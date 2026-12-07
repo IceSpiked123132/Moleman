@@ -1,0 +1,263 @@
+{
+  "frames": {
+    "icon_energy": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 9,
+        "h": 9
+      }
+    },
+    "icon_fullness": {
+      "frame": {
+        "x": 10,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 9,
+        "h": 9
+      }
+    },
+    "icon_joy": {
+      "frame": {
+        "x": 20,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 9,
+        "h": 9
+      }
+    },
+    "icon_calm": {
+      "frame": {
+        "x": 30,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 9,
+        "h": 9
+      }
+    },
+    "icon_wonder": {
+      "frame": {
+        "x": 40,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 9,
+        "h": 9
+      }
+    },
+    "bar_frame": {
+      "frame": {
+        "x": 0,
+        "y": 9,
+        "w": 60,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 9
+      }
+    },
+    "fill_energy": {
+      "frame": {
+        "x": 0,
+        "y": 18,
+        "w": 56,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 5
+      }
+    },
+    "fill_fullness": {
+      "frame": {
+        "x": 0,
+        "y": 23,
+        "w": 56,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 5
+      }
+    },
+    "fill_joy": {
+      "frame": {
+        "x": 0,
+        "y": 28,
+        "w": 56,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 5
+      }
+    },
+    "fill_calm": {
+      "frame": {
+        "x": 0,
+        "y": 33,
+        "w": 56,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 5
+      }
+    },
+    "fill_wonder": {
+      "frame": {
+        "x": 0,
+        "y": 38,
+        "w": 56,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 5
+      }
+    }
+  },
+  "meta": {
+    "image": "ui.png",
+    "size": {
+      "w": 60,
+      "h": 43
+    },
+    "scale": "1",
+    "format": "RGBA8888",
+    "bar": {
+      "fill_x": 2,
+      "fill_y": 2,
+      "fill_w": 56,
+      "fill_h": 5,
+      "fill_width_rule": "round(56 * value / 100)"
+    },
+    "stats": {
+      "energy": {
+        "label": "Energy",
+        "fill": "#f0b13b"
+      },
+      "fullness": {
+        "label": "Fullness",
+        "fill": "#ea8f9b"
+      },
+      "joy": {
+        "label": "Joy",
+        "fill": "#d9533b"
+      },
+      "calm": {
+        "label": "Calm",
+        "fill": "#74a84e"
+      },
+      "wonder": {
+        "label": "Wonder",
+        "fill": "#8fe0d4"
+      }
+    },
+    "mood": "average of joy, calm and wonder (no bar of its own; shown by the face)"
+  }
+}
