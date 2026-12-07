@@ -144,3 +144,12 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files changed: `docs/STATUS.md`.
 - Open questions: economy difficulty (Review CR-E2), for Jonathan.
 - Next step: the local model gate run.
+
+## 2026-12-07 Planner: rent difficulty and soul proposal
+
+- Done: Jonathan's call on economy difficulty recorded in DECISIONS.md (harder, rent must bite). Soul proposal written for stage 3.
+- Files changed: `docs/DECISIONS.md`, `docs/PROPOSAL_SOUL.md`, `docs/STATUS.md`.
+- Change request to Engine (`engine/world.py`): tune rent so the 10-day heuristic run ends with net worth 150 to 500, rent short at least once, no debt spiral. Keep the smoke test passing.
+- Change request to Viewer or Engine: new drawings, pages and chapters no longer show in the gallery since PR 12/13 (Jonathan). Find which side dropped them.
+- Open questions: approve the soul for stage 3?
+- Next step: Engine tunes rent; Jonathan runs the local model gate run after that.
