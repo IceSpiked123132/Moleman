@@ -15,7 +15,7 @@ Inputs: scope document, setup document, `mole.py` (stage 1), first run diary (48
 | Never used | crafting, Bram, Madame Vole, the crystal found at `t4` | |
 | Generic voice | every thought that exists | "Time to dig another layer", "Might as well", "Maybe I'll get lucky" |
 
-Note: the run printed blank thoughts as nothing. The current `mole.py` (15:59) replaces them with `(no thought given)`, requires a thought and adds voice examples, so the run probably used an earlier copy. Fixes below assume the current file as the baseline. Worth rerunning once with it to get a fair before picture.
+Note: confirmed by Jonathan, the run used an older `mole.py`, on Ollama on a laptop. The current `mole.py` already requires a thought and adds voice examples. Fixes below assume the current file as the baseline. Worth rerunning once with it to get a fair before picture.
 
 ## 2. Why (root causes, most important first)
 
@@ -121,7 +121,16 @@ Cheap code checks in `brain/`, no extra model call in the normal case:
 
 - One call per tick, as now. A separate "rewrite in voice" call only if the eval in section 4 still fails after these changes.
 - Temperature about 0.7, `num_ctx` large enough for the prompt (about 4k).
-- Model: `llama3.1:8b` is the current default. Worth A/B testing one or two newer small models in the 8B to 14B range that Jonathan's machine can run, using the eval below, before picking. I have not measured them, so this is a test to run, not a verdict.
+- Model: Ollama on a laptop for now; Jonathan plans to move to a stronger online model later. So the design must not depend on the local model.
+
+### 3.6a Provider-agnostic by design
+
+The prompt, the options menu, the reply shape and the checks are the same for every provider. Only a thin adapter per provider differs:
+- It sends the same system prompt and observation.
+- It enforces the reply shape with whatever the provider offers: a JSON schema in Ollama's `format`, a response schema for Gemini, structured output or a single tool for Claude. Where none exists, parse the JSON and rely on the checks in 3.5.
+- It reports failures the same way, so the rule brain fallback and the call cap work unchanged.
+
+The menu and checks matter most for the small local model. A stronger online model will still benefit (fewer wasted calls, a cleaner ledger), and can get more voice examples and a longer context without other changes. The eval in section 4 is how we compare providers.
 
 ### 3.7 Stage 2 system prompt draft
 
@@ -178,8 +187,8 @@ Each one: what, why, which file. I will not edit these.
 
 ## 6. Open questions
 
-- Was the first run on the current `mole.py`? If not, a rerun gives a fairer baseline.
-- Which local model and hardware? It decides the prompt length budget.
+- Settled: the first run used an older `mole.py`; a rerun on the current file gives a fairer baseline.
+- Settled: Ollama on a laptop now, a stronger online model later. Which online model is still open.
 - CR-6 touches difficulty, an open decision in the scope ("a gentle climb, or a real struggle with rent?").
 
 ## 7. Next step for Brain
