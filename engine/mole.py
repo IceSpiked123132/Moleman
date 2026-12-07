@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""
+Mortimer the mole, stage 2: market, drivers (energy, mood, boredom), workshop and creator letters.
+
+One tick = one action. Each tick the brain sees the world and returns one JSON action
+(or an option id); the world (world.py) accepts or refuses it.
+Brains:
+  heuristic  rule brain in engine/heuristic.py, no key needed (smoke test, fallback)
+  gemini     Google Gemini free tier (needs GEMINI_API_KEY)        -> brain/ package
+  ollama     a free local model on your own computer (Ollama)      -> brain/ package
+  claude     Anthropic API (needs ANTHROPIC_API_KEY, paid)         -> brain/ package
+No pip installs needed.
+
+Usage (from the repo root or engine/):
+  python engine/mole.py --brain heuristic --ticks 240
+  python engine/mole.py --brain ollama --ticks 48 --run second
+  python engine/mole.py --run second --message "I saw a train today. Have you ever seen one?"
+  python engine/split.py runs/second
+
+Files go to runs/<name>/ at the repo root: state.json, ledger.jsonl, diary.md, inbox.txt, projects/.
+Shapes are in CONTRACTS.md (v1).
+"""
+import argparse
+import copy
+import json
+import os
+import random
+import re
+import shutil
+import sys
+
+ENGINE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(ENGINE)
+sys.path.insert(0, ENGINE)
+sys.path.insert(1, ROOT)
+import world as W  # noqa: E402
+from heuristic import HeuristicBrain  # noqa: E402
+
+DEFAULT_RUNS = os.path.join(ROOT, "runs")
+
+
+def make_brain(args):
+    if args.brain == "heuristic":
+        return HeuristicBrain()
+    import brain  # the Brain role's package, see CONTRACTS.md "Brain interface"
+    return brain.make_brain(args.brain, model=args.model, max_calls=args.max_calls,
+                            delay=args.delay, base_url=args.base_url)
+
+
+# ---------------------------------------------------------------- inbox
+def read_inbox(path, already_read):
+    """Creator letters: runs/<name>/inbox.txt, one message per line. Returns unread lines."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf8") as f:
+        lines = f.read().splitlines()
+    return lines[already_read:]
+
+
+def post_letter(path, text):
+    with open(path, "a", encoding="utf8") as f:
+        f.write(W.clean_text(text, 2000) + "\n")
+
+
+# ---------------------------------------------------------------- one tick
+class Runner:
+    def __init__(self, st, brain, brain_name, run_dir=None):
+        self.st, self.brain, self.brain_name, self.dir = st, brain, brain_name, run_dir
+        self.fallback = HeuristicBrain()
+
+    def tick(self):
+        """Run one tick. Returns the ledger line (CONTRACTS.md v1). Raises StopIteration to stop."""
+        st = self.st
+        rng = random.Random(st["seed"] * 100000 + st["tick"])
+        letters = []
+        if self.dir:
+            unread = read_inbox(os.path.join(self.dir, "inbox.txt"), st["inbox_read"])
+            st["inbox_read"] += len(unread)
+            letters = W.deliver_letters(st, unread)
+        view = {"state": copy.deepcopy(st), "observation": W.observe(st), "options": W.options(st)}
+        used = self.brain_name
+        try:
+            a = self.brain.decide(view)
+        except StopIteration:
+            raise
+        except Exception as e:  # a failed model call: the rule brain covers this tick
+            if isinstance(self.brain, HeuristicBrain):
+                raise
+            print(f"brain failed ({type(e).__name__}), rule brain covers tick {st['tick']}", file=sys.stderr)
+            a, used = self.fallback.decide(view), "fallback"
+        if not isinstance(a, dict):
+            a = {}
+        th = W.clean_text(a.get("thought", ""), 240)
+        if len(th) < 12:
+            th = "(no thought given)"
+            st["blank"] += 1
+        out = W.execute(st, rng, a)
+        if a.get("note"):
+            st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-10:]
+        st["last"] = (st["last"] + [out["result"]])[-6:]
+        st["thoughts"] = (st["thoughts"] + [th[:200]])[-6:]
+        t = st["tick"]
+        line = {
+            "v": W.CONTRACT_VERSION, "tick": t, "day": t // W.TICKS_PER_DAY + 1, "brain": used,
+            "choice": a.get("choice"), "action": out["action"], "thought": th,
+            "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
+            "project": out["project"], "interest": out["interest"], "letters": letters,
+            "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
+            "fullness": st["fullness"], "feelings": dict(st["feelings"]),
+            "mood": round(st["mood"], 1), "boredom": dict(st["boredom"]),
+            "mood_delta": out["deltas"]["mood"], "mood_causes": out["mood_causes"],
+            "deltas": out["deltas"], "net_worth": W.net_worth(st),
+        }
+        line["world"] = W.step_world(st, rng)
+        if self.dir and out["project"] and out["project"]["content"]:
+            self._save_project_line(out["project"], t)
+        return line
+
+    def _save_project_line(self, p, t):
+        d = os.path.join(self.dir, "projects")
+        os.makedirs(d, exist_ok=True)
+        slug = re.sub(r"[^a-z0-9]+", "-", p["title"].lower()).strip("-")[:40] or "untitled"
+        path = os.path.join(d, f"{p['id']:03d}-{slug}.md")
+        new = not os.path.exists(path)
+        with open(path, "a", encoding="utf8") as f:
+            if new:
+                f.write(f"# {p['title']}\n\n{p['kind'].replace('_', ' ')} project #{p['id']}, by Mortimer\n\n")
+            f.write(f"- t{t}: {p['content']}\n")
+
+
+def diary_line(line):
+    mark = "" if line["accepted"] else " (refused)"
+    extra = ""
+    if line["letters"]:
+        extra += " Letter: " + " / ".join(f'"{t}"' for t in line["letters"]) + "."
+    if line["project"] and line["project"]["content"]:
+        extra += f" Work: \"{line['project']['content']}\""
+    if line["interest"]:
+        extra += f" New interest: {line['interest']}."
+    who = " (fallback brain)" if line["brain"] == "fallback" else ""
+    return (f"- Day {line['day']}, t{line['tick']}{who}: {line['thought']} [{line['result']}{mark}] "
+            f"(energy {line['energy']}, full {round(line['fullness'])}, joy {round(line['feelings']['joy'])}, "
+            f"calm {round(line['feelings']['calm'])}, wonder {round(line['feelings']['wonder'])}){extra}\n")
+
+
+# ---------------------------------------------------------------- main loop
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    p.add_argument("--brain", choices=["heuristic", "gemini", "ollama", "claude"], default="heuristic")
+    p.add_argument("--model", default=None, help="override the default model name for the chosen brain")
+    p.add_argument("--delay", type=float, default=None, help="seconds to wait after each LLM call")
+    p.add_argument("--base-url", default=None)
+    p.add_argument("--ticks", type=int, default=None, help="ticks to run (default 240, or 0 with --message)")
+    p.add_argument("--run", default="default")
+    p.add_argument("--runs-dir", default=DEFAULT_RUNS)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--fresh", action="store_true", help="delete the run folder and start over")
+    p.add_argument("--max-calls", type=int, default=100, help="hard cap on LLM calls this run")
+    p.add_argument("--message", default=None, help="post a letter from you; he reads it as news on his next tick")
+    args = p.parse_args(argv)
+
+    d = os.path.join(args.runs_dir, args.run)
+    if args.fresh and os.path.isdir(d):
+        shutil.rmtree(d)
+    os.makedirs(d, exist_ok=True)
+    if args.message:
+        post_letter(os.path.join(d, "inbox.txt"), args.message)
+        print("Letter posted. He will read it on his next tick.")
+    ticks = args.ticks if args.ticks is not None else (0 if args.message else 240)
+    sp = os.path.join(d, "state.json")
+    if os.path.exists(sp):
+        with open(sp) as f:
+            st = W.upgrade_state(json.load(f))
+    else:
+        st = W.new_state(args.seed)
+    runner = Runner(st, make_brain(args), args.brain, d)
+
+    end = st["tick"] + ticks
+    with open(os.path.join(d, "ledger.jsonl"), "a") as ledger, open(os.path.join(d, "diary.md"), "a") as diary:
+        while st["tick"] < end:
+            try:
+                line = runner.tick()
+            except StopIteration as e:
+                print("Stopped:", e)
+                break
+            ledger.write(json.dumps(line) + "\n")
+            diary.write(diary_line(line))
+            tmp = sp + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(st, f)
+            os.replace(tmp, sp)
+            if st["tick"] % W.TICKS_PER_DAY == 0:
+                print(f"Day {st['tick'] // W.TICKS_PER_DAY} done: coins {st['coins']}, debt {st['debt']}, "
+                      f"net worth {W.net_worth(st)}, mood {round(st['mood'])}")
+    split = W.time_split(st)
+    print(f"Time split (non-care ticks): market {round(split['market'] * 100)}%, "
+          f"workshop {round(split['workshop'] * 100)}%. Refused actions: {st['attention'].get('refused', 0)}.")
+    print(f"Projects: {len(st['projects'])}, milestones {sum(p['milestones'] for p in st['projects'])}. "
+          f"Interests: {', '.join(i['name'] for i in st['interests']) or 'none yet'}.")
+    print(f"Ticks with no thought: {st['blank']}")
+    print(f"Finished at tick {st['tick']}. Net worth {W.net_worth(st)}. Files in {d}/")
+    return st
+
+
+if __name__ == "__main__":
+    main()
