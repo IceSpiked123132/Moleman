@@ -43,23 +43,11 @@ export function cut(pts, L) {
 const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: 1, dig3: -1 };
 const TRADER_AT = { pip: { x: 30, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const STALL = { pip: 54, bram: 186, vole: 256 };
-const WALK_LEVELS = { surface: { y: GROUND - 10, x0: 6, x1: 314 }, floor: { y: FLOOR - 10, x0: 118, x1: 222 } };
-const VISITOR = [
-  '....hhhh....',
-  '...hhhhhh...',
-  '..kkkkkkkk..',
-  '..kbBBBBbk..',
-  '.kbBwkBwkbk.',
-  '.kbBBBBBBbk.',
-  '.kbbBccBbbk.',
-  'kbbbccccbbbk',
-  'kbbbcwccbbbk',
-  'kbbbbccbbbbk',
-  '.kbbbbbbbbk.',
-  '..kkkkkkkk..',
-  '..kk....kk..',
-];
-const VCOL = { k: '#1b1423', b: '#2f4f86', B: '#5c8fca', h: '#f0b13b', w: '#f4ecd6', c: '#5a5672' };
+// The town (design/town) is three screens wide; Mortimer's home is the middle one. We keep his
+// coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
+const TOWN = '../design/town/';
+let HOME_X = 320;
+const WALK_LEVELS = { surface: { y: GROUND - 10, x0: 6 - 320, x1: 954 - 320 }, floor: { y: FLOOR - 10, x0: 118, x1: 222 } };
 const WALK_PX_S = 70;
 
 class Cancelled extends Error {}
@@ -79,6 +67,10 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     this.load.image('bg', `${BOARD}scene-bg-320x180.png`);
+    this.load.image('town', `${TOWN}town-960x180.png`);
+    this.load.json('town_meta', `${TOWN}town.json`);
+    this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
+    this.load.json('visitor_meta', `${SPR}visitor.json`);
     this.load.json('bg_meta', `${BOARD}scene-bg.json`);
     for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
     for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
@@ -89,13 +81,29 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(0, 0, 'bg').setOrigin(0);
+    // the wide town if Art's map is there, else just the home screen
+    const town = this.cache.json.get('town_meta');
+    if (town && this.textures.exists('town')) {
+      HOME_X = town.home_x ?? 320;
+      this.add.image(-HOME_X, 0, 'town').setOrigin(0);
+      const W = town.size?.w ?? 960;
+      this.cameras.main.setBounds(-HOME_X, 0, W, 180);
+      this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+      this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
+      WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
+      WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
+    } else {
+      this.add.image(0, 0, 'bg').setOrigin(0);
+      this.cameras.main.setBounds(0, 0, 320, 180);
+      WALK_LEVELS.surface.x0 = 6; WALK_LEVELS.surface.x1 = 314;
+      this.townPlaces = []; this.blocked = [];
+    }
     // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
     const ov = this.cache.json.get('bg_meta').overlays;
     this.gallery = [1, 2, 3].map((i) => this.add.image(ov[`gallery-${i}`].x, ov[`gallery-${i}`].y, `gallery-${i}`).setOrigin(0).setVisible(false));
     this.books = [1, 2, 3, 4, 5].map((i) => this.add.image(ov[`book-${i}`].x, ov[`book-${i}`].y, `book-${i}`).setOrigin(0).setVisible(false));
-    for (const a of ['mortimer', 'feelings', 'traders']) {
-      const anims = this.cache.json.get(`${a}_meta`).animations || {};
+    for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
+      const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
         this.anims.create({ key, frames: d.frames.map((f) => ({ key: a, frame: f })), frameRate: d.frameRate, repeat: d.repeat });
       }
@@ -111,7 +119,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.mole = this.add.sprite(HOME.x, HOME.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
-    this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setAlpha(0).setDepth(20);
+    this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
     if (this.readyCb) this.readyCb();
   }
 
@@ -338,31 +346,39 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- the visitor: a tourist only you can see. It never touches the run. ----------
   makeVisitor() {
-    const h = VISITOR.length, w = VISITOR[0].length;
-    for (let f = 0; f < 2; f++) {
-      const c = this.textures.createCanvas(`visitor${f}`, w, h + 1);
-      const ctx = c.getContext();
-      VISITOR.forEach((row, y) => [...row].forEach((ch, x) => {
-        if (ch === '.') return;
-        ctx.fillStyle = VCOL[ch];
-        const yy = y === h - 1 && f === 1 ? y + 1 : y;   // feet shuffle on the second frame
-        ctx.fillRect(x, yy, 1, 1);
-      }));
-      c.refresh();
-    }
-    this.visitor = this.add.image(40, GROUND, 'visitor0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
-    this.vState = { level: 'surface', x: 100, target: null, keys: {}, t: 0 };
+    // Art's rabbit tourist (design/sprites/visitor.png)
+    this.visitor = this.add.sprite(100, GROUND, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
+    if (this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle');
+    this.vState = { level: 'surface', x: 100, target: null, keys: {}, moving: false };
   }
+
+  // what the visitor is standing next to: a place in town with Art's caption
+  nearPlace() {
+    if (!this.walk || this.vState.level !== 'surface') return null;
+    let best = null;
+    for (const p of this.townPlaces) {
+      const d = Math.abs(p.x - this.visitor.x);
+      if (d < 16 && (!best || d < best.d)) best = { ...p, d };
+    }
+    return best;
+  }
+
+  // where the camera looks: at the visitor when walking, else at Mortimer's home
+  camX() { return this.cameras.main.scrollX; }
 
   setWalking(on) {
     this.walk = on;
     this.visitor.setVisible(on);
     if (on) { this.vState.level = 'surface'; this.vState.x = 100; this.vState.target = null; this.placeVisitor(); }
+    else this.tweens.add({ targets: this.cameras.main, scrollX: 0, duration: this.reduced ? 1 : 500 });
   }
 
   placeVisitor() {
     const L = WALK_LEVELS[this.vState.level];
-    this.visitor.setPosition(Math.round(this.vState.x), L.y + 10);
+    const x = Math.round(this.vState.x);
+    // around the pond the path runs a little higher
+    const up = this.vState.level === 'surface' && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
+    this.visitor.setPosition(x, L.y + 10 - up);
   }
 
   visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
@@ -370,6 +386,7 @@ export class WorldScene extends Phaser.Scene {
   // click or tap: walk to the nearest walkable spot, through the burrow mouth if needed
   visitorTo(x, y) {
     if (!this.walk) return;
+    x += this.camX();
     const level = y < (GROUND + FLOOR) / 2 ? 'surface' : 'floor';
     const L = WALK_LEVELS[level];
     this.vState.target = { level, x: Math.max(L.x0, Math.min(L.x1, x)) };
@@ -402,11 +419,15 @@ export class WorldScene extends Phaser.Scene {
       } else { v.x += Math.sign(d) * step; this.visitor.setFlipX(d < 0); }
       moved = true;
     }
-    if (moved) {
-      v.t += delta;
-      this.visitor.setTexture(Math.floor(v.t / 160) % 2 ? 'visitor1' : 'visitor0');
-      this.placeVisitor();
+    if (moved !== v.moving) {
+      v.moving = moved;
+      if (this.anims.exists('visitor_walk')) this.visitor.play(moved ? 'visitor_walk' : 'visitor_idle', true);
     }
+    if (moved) this.placeVisitor();
+    // the camera follows the visitor along the street
+    const cam = this.cameras.main;
+    const want = Math.round(this.visitor.x - 160);
+    cam.scrollX += this.reduced ? want - cam.scrollX : (want - cam.scrollX) * Math.min(1, delta / 150);
   }
 
   // ---------- helpers ----------

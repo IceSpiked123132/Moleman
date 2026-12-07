@@ -9,7 +9,7 @@ A static page. The world is the page: Phaser draws the burrow and market at 320�
 - **Bubbles**: a thought gets one when something happened (a letter, a milestone, a refusal, a rare find, a cave-in, a sale at a loss, a new interest) or when the thought is fresh (new opening words, not "Back to…"). The diary drawer shows only those by default; tick "every tick" for all.
 - **Tunnels** are wide enough for him, and he faces the way he goes (nose up a shaft, along a slope). Each tunnel grows a little with every dig on its layer. The engine only knows layers, not tunnel shapes, so the shape is the viewer's; the length follows his real digs.
 - **Workshop**: drawings hang as framed pictures painted from his strokes (32×32, CONTRACTS.md v1 section 4; his colour names mapped to Art's palette), books open chapter by chapter, and web pages render in a little browser from his blocks (heading, text, list, quote, marquee; blink, rainbow, border). Older runs without strokes or blocks fall back to pictures composed from his notes with Art's sprites. Nothing he writes is ever put on the page as HTML.
-- **Walk**: switch it on and a little tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it.
+- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
 
 ## How "live" works
 
@@ -61,6 +61,6 @@ Art's two requests (background without Mortimer, committed `__pycache__`) are do
 
 1. **Ops or Planner**, `.gitignore`: `runs/` is ignored, so no real run can reach the site. Either allow one published run (`!runs/first/`) or add an Ops step that copies a run to a public place. Until then the site plays `web/demo/`.
 2. **Ops**, repo root: add an empty `.nojekyll` so Pages serves files as they are without running Jekyll.
-3. **Art**, `design/sprites/`: a visitor sprite (idle and walk, about 12×14, readable as "not a citizen of the town", maybe a tourist with a camera). `world.js` draws a stopgap from code.
-4. **Art**, a wider town: the world is one 320×180 screen. To walk further (more stalls, the street left and right, more burrow), Art makes a wider map (Tiled, per the setup doc) and the viewer adds a camera that follows the visitor. Mortimer's places stay where they are.
-5. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
+Art's visitor sprite and the wider town are done in PR 14.
+
+3. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.

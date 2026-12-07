@@ -70,6 +70,16 @@ class Sprites(unittest.TestCase):
             self.assertIn(g, goods)
         self.assertIn("crack", self.sheet("tiles")["frames"])
 
+    def test_town_and_visitor(self):
+        town = json.loads(read(ROOT, "design", "town", "town.json"))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "design", "town", town["image"])))
+        self.assertIn("home_x", town)
+        for p in town["places"]:
+            self.assertTrue({"x", "caption"} <= set(p))
+        anims = self.sheet("visitor")["animations"]
+        self.assertIn("visitor_idle", anims)
+        self.assertIn("visitor_walk", anims)
+
     def test_scene_background(self):
         board = os.path.join(ROOT, "design", "style-board")
         meta = json.loads(read(board, "scene-bg.json"))
