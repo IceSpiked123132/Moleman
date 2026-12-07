@@ -5,7 +5,7 @@ A failed check earns one retry with a nudge. If the retry still fails, the reply
 """
 import re
 
-from . import memory, voice
+from . import memory, voice, workshop
 
 WORKSHOP_KINDS = ("write", "draw", "build_page")
 NEW_PROJECT_IDS = ("w0", "a0", "g0")
@@ -65,6 +65,15 @@ def problems(reply, view):
             out.append(f"you are hungry and have food on hand ({', '.join(food)}). Eat, or say plainly why not.")
         if action["action"] in WORKSHOP_KINDS and not str(reply.get("content", "")).strip():
             out.append('a workshop step needs "content": one line of the actual work.')
+        if action["action"] == "draw" and not workshop.sanitize_strokes(reply.get("strokes")):
+            out.append('a drawing step needs "strokes": 1 to 3 shapes, e.g. [{"shape":"circle","x":16,"y":12,"r":6,"color":"gold"}].')
+        if action["action"] == "build_page" and not workshop.sanitize_block(reply.get("block")):
+            out.append('a build step needs "block", e.g. {"type":"heading","text":"...","style":"blink"}.')
+        if action["action"] in WORKSHOP_KINDS:
+            proj = next((p for p in view["state"].get("projects", []) if p["id"] == action.get("project")), None)
+            content = str(reply.get("content", ""))
+            if proj and any(overlap(content, old) > 0.6 or run_of_words(content, old, 5) for old in proj.get("lines", [])):
+                out.append("that line is nearly the same as an earlier line of this project. Make the next part different.")
         if reply.get("choice") in NEW_PROJECT_IDS and not str(reply.get("new_title", "")).strip():
             out.append('starting a project needs "new_title".')
         said = set(words(thought))
