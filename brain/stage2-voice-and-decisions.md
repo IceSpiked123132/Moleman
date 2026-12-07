@@ -194,3 +194,23 @@ Each one: what, why, which file. I will not edit these.
 ## 7. Next step for Brain
 
 Once `CONTRACTS.md` v1 exists: write `brain/prompt.py` (persona, example picker, observation renderer), `brain/checks.py` (section 3.5) and `brain/eval_diary.py` (section 4), then run 48 ticks locally and compare against the table in section 4.
+
+## 8. Round 2: first Ollama run on contract v1 (7 Dec)
+
+Results (`py brain/eval_diary.py runs/second`, llama3.1:8b): real thoughts 100%, wasted ticks 2%, banned openers 0% (all fixed). Missed: distinct openers 65%, specific 48%, 1 loss round trip, **0 meals**, market 87% / workshop 13%, no projects.
+
+| Symptom | Cause | Fix (Brain) |
+|---|---|---|
+| Lines copied tick to tick (t22, t24, t25 are one sentence growing) | The observation showed his last 3 thoughts verbatim, and a small model continues text it sees | Raw past thoughts are no longer shown. He sees *facts* he remembers, plus a count of the topics he has been on |
+| Voice examples copied word for word | Same examples every tick | Examples he already used are dropped; any 7 word run copied from his own lines or the examples triggers a retry; as a last step, copied sentences are cut and the thought is capped at 2 sentences |
+| Talks only about Pip and the market | Persona listed three grudges; grudge line shown every tick; trader-heavy examples; sell options at the top of a long list | Persona now gives him a life (stomach, burrow, chair, soil, his work). Grudges show only for 24 ticks after they happen, and not while steering. After 3 of 4 trader thoughts, the prompt names another real topic (his project, a letter, what he read, his burrow) and a reply about traders is retried |
+| Never ate | Food options were buried; he sold all his worms | Options are grouped: stomach and bed first, then workshop and reading, then market. Hungry with food on hand and not eating triggers a retry. CR-8 below |
+| No projects, workshop 13% | Workshop options buried under sells; no reason given | Grouping above, and a line saying what lifts each low feeling (joy from project steps, wonder from new things and reading, calm from food and rest), taken from the contract's feeling causes |
+| Memory is short and in his own words | `state.memory` only fills when the model writes a note, which it rarely does | The Brain writes a note itself after notable events (refused haggle, loss, good price, rare find, cave-in, new project, milestone, rent short). The engine keeps it in `state.memory`, so it survives a resume |
+
+### Change requests for Engine (round 2)
+
+- **CR-8 Keep food when selling.** What: for worm and root, also offer a sell that keeps 2 back ("Sell 5 worm, keep 2 to eat"), at least when fullness is under 60. Why: he sold every worm and then went hungry all run with 0 meals. File: `engine/world.py` `options()`.
+- **CR-9 Make a loss obvious.** What: when a sell is below `cost_basis`, the preview says "a LOSS of N coins" and the option is listed last among sells. Why: one round trip at a loss in 48 ticks. File: `engine/world.py` `options()`.
+- **CR-10 Longer notes.** What: keep 20 entries in `state.memory` instead of 10 (the observation can still show 6). Why: the Brain now writes notes from real events, and 10 fill up in about a day. File: `engine/mole.py`, `CONTRACTS.md` (field meaning unchanged, so v1).
+- **CR-11 (low priority) Default observation.** What: drop or rephrase "Your last thoughts (do not repeat them)" in `observe()`. Why: raw past sentences make small models copy them. The Brain already strips the line, so this only matters for other brains. File: `engine/world.py`.

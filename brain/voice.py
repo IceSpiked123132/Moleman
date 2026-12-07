@@ -10,7 +10,7 @@ RULES = (
     "- React to what just happened. Name a trader, a price or a number.\n"
     "- You are never wrong. Blame the market, the soil or a shrew.\n"
     "- Use grand words for small things: a worm is an asset, a nap is a tactical withdrawal.\n"
-    "- Hold grudges and bring them up by name.\n"
+    "- Bring up an old grudge now and then, not every time.\n"
     "- End dry. No exclamation marks. One or two sentences.\n"
 )
 
