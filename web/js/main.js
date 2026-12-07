@@ -65,17 +65,25 @@ function fitWorld() {
     // whole-number pixels: scale 2 (3 on big phones), show as much width as fits, the camera pans with him
     const s = Math.max(2, Math.min(3, Math.floor((window.innerHeight * 0.55) / 180)));
     const viewW = Math.min(320, Math.ceil(w / s));
-    if (scene.scale.width !== viewW) scene.scale.resize(viewW, 180);
-    canvas.style.width = `${viewW * s}px`;
-    canvas.style.height = `${180 * s}px`;
+    size(canvas, viewW, 180, s);
     return;
   }
-  if (scene.scale.width !== 320) scene.scale.resize(320, 180);
+  // desktop: the world fills the whole box. Whole-number scale; the view grows wider (more town)
+  // and taller (more sky and bedrock) to cover the screen instead of leaving dark bars.
   const h = wrap.clientHeight;
-  let s = Math.min(w / 320, h / 180);
-  if (s >= 2) s = Math.floor(s);
-  canvas.style.width = `${Math.floor(320 * s)}px`;
-  canvas.style.height = `${Math.floor(180 * s)}px`;
+  const s = h >= 360 ? Math.floor(h / 180) : h / 180;
+  const viewH = Math.max(180, Math.ceil(h / s));
+  const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
+  size(canvas, viewW, viewH, s);
+}
+
+function size(canvas, vw, vh, s) {
+  if (scene.scale.width !== vw || scene.scale.height !== vh) {
+    scene.scale.resize(vw, vh);
+    scene.setView(vw, vh);
+  }
+  canvas.style.width = `${Math.round(vw * s)}px`;
+  canvas.style.height = `${Math.round(vh * s)}px`;
 }
 
 // world pixels -> pixels inside the world box
@@ -84,7 +92,9 @@ function toScreen(x, y) {
   const cr = c.getBoundingClientRect();
   const wr = $('world-wrap').getBoundingClientRect();
   const vw = scene ? scene.scale.width : 320;
-  return { x: cr.left - wr.left + (x / vw) * cr.width, y: cr.top - wr.top + (y / 180) * cr.height, k: cr.width / vw };
+  const vh = scene ? scene.scale.height : 180;
+  const cy = scene ? scene.camY() : 0;
+  return { x: cr.left - wr.left + (x / vw) * cr.width, y: cr.top - wr.top + ((y - cy) / vh) * cr.height, k: cr.width / vw };
 }
 
 function pop(x, y, text, cls) {
@@ -100,6 +110,12 @@ function pop(x, y, text, cls) {
 
 // ---------- the thought bubble: only for thoughts worth hearing ----------
 let bubbleAt = -1;
+let bubbleSince = 0;
+// time to read a thought at 1x: a calm pace, about 3 words a second, never under 6 s
+function readMs(text) {
+  const words = (text || '').trim().split(/\s+/).length;
+  return Math.max(6000, 2500 + words * 330);
+}
 const TAGS = {
   project_milestone: 'Finished!', found_rare: 'A find', cave_in: 'Cave-in', haggle_refused: 'Refused',
   sold_at_loss: 'Sold at a loss', found_nothing: 'Nothing', refused_tired: 'Too tired', refused_mood: 'Not in the mood',
@@ -116,6 +132,7 @@ function sayThought(i) {
   if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
   p.append(t.thought);
   b.hidden = false;
+  bubbleSince = performance.now();
 }
 
 function track() {
@@ -149,7 +166,7 @@ function track() {
 }
 
 // ---------- show one tick ----------
-function show(i) {
+function show(i, announce = false) {
   const t = ticks[i];
   t.face = faceFor(t);
   panel.render(ticks, i, src.state);
@@ -158,12 +175,13 @@ function show(i) {
     if (p.kind === 'draw') drawings += p.milestones;
     if (p.kind === 'write') chapters += p.milestones;
   }
-  scene.setProgress(drawings, chapters);
+  scene.setProgress(drawings, chapters, announce);
   $('hud-time').textContent = clock(t);
   const live = i === ticks.length - 1;
   $('hud-mode').textContent = live ? 'LIVE' : 'REPLAY';
   $('hud').classList.toggle('live', live);
   sayThought(i);
+  panel.renderLogbook(ticks, i);
   const digs = { 1: 0, 2: 0, 3: 0 };
   for (let k = 0; k <= i; k++) {
     const a = ticks[k].action;
@@ -190,9 +208,15 @@ async function loop() {
       busy = true;
       idx += 1;
       const t = ticks[idx];
-      show(idx);
+      show(idx, true);
       const mine = idx;
       await scene.playTick(t);
+      // a thought worth reading holds the story until it can be read
+      if (mine === idx && bubbleAt === mine) {
+        const left = readMs(t.thought) / Math.sqrt(speed) - (performance.now() - bubbleSince);
+        const until = performance.now() + left;
+        while (mine === idx && playing && performance.now() < until) await new Promise((r) => setTimeout(r, 100));
+      }
       busy = false;
       if (mine === idx) await new Promise((r) => setTimeout(r, 400 / speed));
     } else {
@@ -243,6 +267,10 @@ function wire() {
     };
   });
   $('drawer-close').onclick = () => { open = null; drawer.hidden = true; document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', 'false')); };
+  const logT = $('log-toggle');
+  const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
+  setLog(true);
+  logT.onclick = () => setLog($('log-rows').hidden);
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 
   // walk around: your own visitor, only on your screen. Mortimer never sees it.
@@ -257,11 +285,12 @@ function wire() {
   $('world').addEventListener('pointerdown', (e) => {
     if (!scene.walk) return;
     const c = $('world').querySelector('canvas').getBoundingClientRect();
-    scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * 180);
+    scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
+    if (scene.walk && e.code === 'Space') { e.preventDefault(); scene.jump(); return; }
     if (scene.walk && KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
     if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
     if (e.code === 'ArrowRight') { busy = false; jump(idx + 1); }
@@ -321,6 +350,7 @@ async function main() {
   }
   const atlas = await loadAtlases();
   panel = new Panel(atlas);
+  panel.onJump = (k) => { busy = false; jump(k); };
 
   await new Promise((res) => {
     makeGame('world', (sc) => { scene = sc; res(); });

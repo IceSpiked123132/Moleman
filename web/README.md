@@ -2,14 +2,16 @@
 
 Owner: Viewer. Reads `CONTRACTS.md` v1 (`ledger.jsonl`, `state.json`) and `design/` (sprites, UI kit). Nothing else.
 
-A static page. The world is the page: Phaser draws the burrow and market at 320×180, as large as the screen allows. His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. A small card shows his face, coins and bars. The diary and the chalkboard ledger open in a drawer, and the Workshop opens his drawings, books and web pages. All from Art's sprites and UI kit.
+A static page. The world is the page: Phaser draws the burrow and market at a whole-number scale and fills the screen: a wider screen shows more of the town, a taller one more sky and bedrock (no dark bars). His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. A small card shows his face, coins and bars. The diary and the chalkboard ledger open in a drawer, and the Workshop opens his drawings, books and web pages. All from Art's sprites and UI kit.
 
 ## What you see
 
-- **Bubbles**: a thought gets one when something happened (a letter, a milestone, a refusal, a rare find, a cave-in, a sale at a loss, a new interest) or when the thought is fresh (new opening words, not "Back to…"). The diary drawer shows only those by default; tick "every tick" for all.
+- **Bubbles**: a thought gets one when something happened (a letter, a milestone, a refusal, a rare find, a cave-in, a sale at a loss, a new interest) or when the thought is fresh (new opening words, not "Back to…"). A bubble holds the replay until it can be read (about 3 words a second, at least 6 s at 1×; faster speeds shorten it by the square root). The diary drawer shows only those by default; tick "every tick" for all.
+- **Logbook**: a small panel in the corner of the world with his five best recent thoughts (no repeats, no refusals), newest first; click one to go to that moment. Under the world on phones.
+- **Workshop in the world**: the wall has three frames and the shelf five books. Each new drawing or chapter hops into the next frame or book with a note, so new work always shows. A finished piece counts even when that step had no note.
 - **Tunnels** are wide enough for him, and he faces the way he goes (nose up a shaft, along a slope). Each tunnel grows a little with every dig on its layer. The engine only knows layers, not tunnel shapes, so the shape is the viewer's; the length follows his real digs.
 - **Workshop**: drawings hang as framed pictures painted from his strokes (32×32, CONTRACTS.md v1 section 4; his colour names mapped to Art's palette), books open chapter by chapter, and web pages render in a little browser from his blocks (heading, text, list, quote, marquee; blink, rainbow, border). Older runs without strokes or blocks fall back to pictures composed from his notes with Art's sprites. Nothing he writes is ever put on the page as HTML.
-- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
+- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out; Space, up elsewhere, or tapping your rabbit makes it hop. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
 
 ## How "live" works
 

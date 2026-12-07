@@ -24,6 +24,10 @@
     <div id="world" aria-hidden="true"></div>
     <div class="hud" id="hud"><span id="hud-time">DAY 1 · 00:00</span> · <span id="hud-mode">REPLAY</span><i class="dot"></i></div>
 
+    <section class="logbook" id="logbook" aria-label="Logbook: his best thoughts lately">
+      <button class="log-toggle" id="log-toggle" aria-expanded="true" aria-controls="log-rows">Logbook</button>
+      <ol class="log-rows" id="log-rows"></ol>
+    </section>
     <div id="pops" class="pops" aria-hidden="true"></div>
     <div id="bubble" class="bubble" hidden aria-live="polite"><p id="bubble-text"></p></div>
     <div id="you" class="you-tag" hidden aria-hidden="true">you</div>
@@ -52,7 +56,7 @@
       <button class="ui-button btn" data-drawer="diary">Diary</button>
       <button class="ui-button btn" data-drawer="ledger">Ledger</button>
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
-      <button class="ui-button btn" id="btn-walk" aria-pressed="false" title="Walk around with your own character. Only you see it; Mortimer does not.">Walk</button>
+      <button class="ui-button btn" id="btn-walk" aria-pressed="false" title="Walk around with your own character: arrows or tap to move, Space or tap yourself to hop. Only you see it; Mortimer does not.">Walk</button>
       <button class="ui-button btn small" id="btn-more" aria-haspopup="true" title="More">⋯</button>
       <div class="more" id="more" hidden>
         <button class="ui-button btn" id="btn-write">Write to him</button>

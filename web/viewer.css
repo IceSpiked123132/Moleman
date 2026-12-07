@@ -48,6 +48,19 @@ button { font: inherit; cursor: pointer; }
 .split b { font-weight: 700; }
 .split .m { color: var(--kind-market); } .split .w { color: var(--kind-workshop); } .split .c { color: var(--kind-care); }
 
+/* the logbook: his few best thoughts lately, pinned in the corner of the world */
+.logbook { position: absolute; top: 12px; right: 12px; z-index: 3; width: min(340px, 34vw); background: rgba(27, 20, 35, 0.82); border: 2px solid var(--c-stone); color: var(--c-paper); }
+.log-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; background: none; border: 0; color: var(--c-paper); font-family: var(--font-pixel); font-size: 15px; letter-spacing: 1px; padding: 6px 10px; min-height: 32px; }
+.log-toggle::after { content: '–'; }
+.log-toggle[aria-expanded="false"]::after { content: '+'; }
+.log-toggle:focus-visible, .log-entry:focus-visible { outline: 3px solid var(--c-lamp); }
+.log-rows { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; max-height: 46vh; overflow-y: auto; }
+.log-entry { display: grid; gap: 1px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); color: inherit; padding: 5px 4px; font-size: 14px; line-height: 1.3; }
+.log-entry:hover { background: rgba(255, 255, 255, 0.06); }
+.log-entry .when { font-family: var(--font-pixel); font-size: 11px; color: var(--c-gold); letter-spacing: 1px; }
+.log-entry .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.log-entry:hover .what, .log-entry:focus .what { -webkit-line-clamp: unset; }
+
 /* a dialog covers the world: nothing from the world shows through it */
 body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[open]) .you-tag { visibility: hidden; }
 
@@ -130,6 +143,8 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .app { position: static; min-height: 100%; }
   .world-wrap { flex: none; display: block; }
   #world { display: flex; justify-content: center; }
+  .logbook { position: static; width: auto; margin: 6px 12px 0; }
+  .log-rows { max-height: none; }
   .world-wrap { background: var(--c-ink); }
   .stats-pop { left: 8px; right: 8px; width: auto; }
   .meters { display: none; }
