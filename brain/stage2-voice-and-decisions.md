@@ -214,3 +214,20 @@ Results (`py brain/eval_diary.py runs/second`, llama3.1:8b): real thoughts 100%,
 - **CR-9 Make a loss obvious.** What: when a sell is below `cost_basis`, the preview says "a LOSS of N coins" and the option is listed last among sells. Why: one round trip at a loss in 48 ticks. File: `engine/world.py` `options()`.
 - **CR-10 Longer notes.** What: keep 20 entries in `state.memory` instead of 10 (the observation can still show 6). Why: the Brain now writes notes from real events, and 10 fill up in about a day. File: `engine/mole.py`, `CONTRACTS.md` (field meaning unchanged, so v1).
 - **CR-11 (low priority) Default observation.** What: drop or rephrase "Your last thoughts (do not repeat them)" in `observe()`. Why: raw past sentences make small models copy them. The Brain already strips the line, so this only matters for other brains. File: `engine/world.py`.
+
+## 9. Round 3: workshop work he actually makes (7 Dec)
+
+Jonathan's feedback on the first viewer: workshop lines repeat ("Added X in charcoal, with more dignity than it deserves"), drawings and pages show as text, and thoughts still describe the market too much. The screenshots come from a rule-brain run (those templates live in `engine/heuristic.py`); a model run writes its own lines, but nothing yet made it draw or build.
+
+Brain changes (`brain/workshop.py`, prompt, checks, schema):
+- **Drawings are shapes.** A draw step adds 1 to 3 shapes to a 32x32 canvas: `circle` (x,y,r), `rect` (x,y,w,h), `line` (x,y,x2,y2), `dot` (x,y), each with a colour from `ink, soil, clay, cream, moss, sky, gold, rose` (names the viewer maps to Art's palette). Ollama's schema enforces the shape list; the Brain also sanitises (unknown shapes dropped, numbers clamped to the canvas, unknown colours become ink).
+- **Pages are blocks.** A build step adds one block: `{"type": heading|text|list|quote|marquee, "text": ..., "style": plain|blink|rainbow|border}`. Text loses `<>{}` and is capped at 160 characters, so the viewer never renders model HTML.
+- **Chapters are prose.** `content` on a write step is the next sentence of the story, not a summary.
+- **No repeats.** A step whose line is nearly the same as an earlier line of the same project is retried.
+- **He sees his work so far** (canvas and page, once CR-12 stores them), so he builds on it instead of starting over.
+- **Thoughts over prices.** The steer off traders now starts at 2 of his last 3 thoughts (was 3 of 4), and the prompt says the thought is what he thinks or feels, not a report of prices.
+
+### Change requests for Engine (round 3)
+
+- **CR-12 Store drawings and pages.** What: accept optional `strokes` on `draw` and `block` on `build_page` (same rules as `brain/workshop.py`, enforced by the world too), copy them through `resolve_choice` like `content`, and keep them on the project: `canvas` (shapes of the drawing in progress), `drawings` (finished canvases, one per milestone), `blocks` (blocks of the page in progress), `pages` (finished pages). Put the step's `strokes` / `block` on the ledger `project` object and in `projects/<id>-<slug>.md`. Why: the viewer can then draw them, and the Brain can show him the picture so far. Files: `engine/world.py`, `engine/mole.py`, `CONTRACTS.md` (new fields, so v1).
+- **CR-13 Less templated rule-brain content.** What: the rule brain's workshop lines in `engine/heuristic.py` cycle one template per kind; give it a few templates and sample shapes or blocks so smoke runs and demo screenshots look less repetitive. Why: Jonathan's screenshots came from those templates. File: `engine/heuristic.py`.

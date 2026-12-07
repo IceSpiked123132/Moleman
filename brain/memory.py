@@ -26,14 +26,14 @@ def topics(thought):
     return {name for name, ws in TOPIC_WORDS.items() if any(w in t for w in ws)}
 
 
-def trader_streak(state, n=4):
+def trader_streak(state, n=3):
     """How many of his last n thoughts were about traders or the market."""
     return sum(1 for th in state.get("thoughts", [])[-n:] if "traders" in topics(th))
 
 
 def focus_hint(state):
     """When he has been stuck on traders, name something else that is really in his life right now."""
-    if trader_streak(state) < 3:
+    if trader_streak(state) < 2:
         return None
     tick = state.get("tick", 0)
     choices = []
@@ -54,7 +54,7 @@ def focus_hint(state):
     choices += ["your burrow and the proper chair you want one day", "how you actually feel today",
                 "the soil, the dark and the quiet down here"]
     pick = choices[tick % len(choices)] if len(choices) > 1 else choices[0]
-    return (f"You have talked about traders and coins in {trader_streak(state)} of your last 4 thoughts. "
+    return (f"You have talked about traders and coins in {trader_streak(state)} of your last 3 thoughts. "
             f"This time do not mention Pip, Bram or Vole: think about {pick}.")
 
 
