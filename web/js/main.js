@@ -140,7 +140,8 @@ function track() {
     const b = $('bubble');
     const cx = scene.camX();
     const mp = scene.molePos();
-    const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10;
+    const cy = scene.camY();
+    const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10 || mp.y - cy < -10 || mp.y - cy > scene.scale.height + 10;
     b.style.visibility = away && !phone.matches ? 'hidden' : '';
     if (!b.hidden && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
@@ -166,30 +167,42 @@ function track() {
   requestAnimationFrame(track);
 }
 
-// ---------- the minimap: the whole town small, a gold dot for him and a white one for you ----------
-const townImg = new Image();
-townImg.src = '../design/town/town-960x180.png';
+// ---------- the minimap: the whole world small, a marker for him and one for you ----------
+// Art's big world has its own minimap (design/world/minimap.png, 1 px = 8 world px) and markers;
+// the wide town is drawn small instead.
+const mapImg = { town: new Image(), world: new Image(), markers: new Image() };
+mapImg.town.src = '../design/town/town-960x180.png';
+mapImg.world.src = '../design/world/minimap.png';
+mapImg.markers.src = '../design/world/minimap-markers.png';
+const ok = (i) => i.complete && i.naturalWidth > 0;
 function drawMinimap() {
   const c = $('minimap');
   if (!scene || !scene.worldBounds || c.offsetParent === null) return;
-  const ctx = c.getContext('2d');
   const b = scene.worldBounds;
-  const k = c.width / b.w;
+  const world = scene.mode === 'world' && ok(mapImg.world);
+  const H = world ? Math.round(240 * (b.h / b.w)) : 45;
+  if (c.height !== H) { c.height = H; c.style.aspectRatio = `240 / ${H}`; }
+  const ctx = c.getContext('2d');
+  const kx = c.width / b.w, ky = c.height / b.h;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#1b1423';
   ctx.fillRect(0, 0, c.width, c.height);
-  if (townImg.complete && townImg.naturalWidth && b.w > 320) ctx.drawImage(townImg, 0, 0, c.width, c.height);
+  if (world) ctx.drawImage(mapImg.world, 0, 0, c.width, c.height);
+  else if (ok(mapImg.town) && b.w > 320) ctx.drawImage(mapImg.town, 0, 0, c.width, c.height);
   // what the screen shows now
   ctx.strokeStyle = '#f4ecd6';
   ctx.lineWidth = 1;
-  ctx.strokeRect(Math.round((scene.camX() - b.x) * k) + 0.5, 0.5, Math.round(scene.scale.width * k) - 1, c.height - 1);
-  const dot = (p, fill) => {
-    const x = Math.round((p.x - b.x) * k), y = Math.round(p.y * (c.height / 180));
+  const vx = Math.round((scene.camX() - b.x) * kx), vy = Math.round(Math.max(0, scene.camY()) * ky);
+  ctx.strokeRect(vx + 0.5, vy + 0.5, Math.round(scene.scale.width * kx) - 1, Math.min(c.height - vy, Math.round(scene.scale.height * ky)) - 1);
+  const FRAMES = { mortimer: 0, visitor: 5 };
+  const dot = (p, who, fill) => {
+    const x = Math.round((p.x - b.x) * kx), y = Math.round(p.y * ky);
+    if (world && ok(mapImg.markers)) { ctx.drawImage(mapImg.markers, FRAMES[who], 0, 5, 5, x - 5, y - 5, 10, 10); return; }
     ctx.fillStyle = '#1b1423'; ctx.fillRect(x - 3, y - 3, 6, 6);
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
-  dot(scene.molePos(), '#f0b13b');
-  if (scene.walk) dot(scene.visitorPos(), '#ffffff');
+  dot(scene.molePos(), 'mortimer', '#f0b13b');
+  if (scene.walk) dot(scene.visitorPos(), 'visitor', '#ffffff');
 }
 
 
@@ -358,7 +371,9 @@ function wire() {
     const c = $('minimap').getBoundingClientRect();
     const b = scene.worldBounds;
     const x = b.x + ((e.clientX - c.left) / c.width) * b.w;
-    scene.look(Math.abs(x - scene.molePos().x) < 24 ? 'mole' : x);
+    const y = ((e.clientY - c.top) / c.height) * b.h;
+    const m = scene.molePos();
+    scene.look(Math.hypot(x - m.x, (y - m.y) * (b.h > 180 ? 1 : 0)) < 28 ? 'mole' : { x, y });
   });
   window.addEventListener('resize', fitWorld);
   phone.addEventListener('change', fitWorld);

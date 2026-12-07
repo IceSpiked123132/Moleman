@@ -2,10 +2,10 @@
 // has dug, as a graph of straight edges at foot level. Pure functions (no Phaser), shared by the
 // page and the tests. A position is { e: edge index, t: distance from the edge's first node }.
 
-const near = (p, q) => Math.abs(p.x - q.x) <= 1 && Math.abs(p.y - q.y) <= 1;
-
-// lines: arrays of points; points within 1 px of each other become one node, so lines that meet join
-export function buildGraph(lines) {
+// lines: arrays of points. Points within `join` px of each other become one node, so lines that
+// meet join; a point within `onEdge` px of another line splits that line there and joins it.
+export function buildGraph(lines, join = 1, onEdge = 1) {
+  const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= join;
   const nodes = [];
   const edges = [];
   const nodeAt = (p) => {
@@ -27,7 +27,7 @@ export function buildGraph(lines) {
       const e = edges[i];
       if (e.a === n || e.b === n) continue;
       const q = project(nodes, e, nodes[n]);
-      if (q.d <= 1 && q.t > 1 && q.t < e.len - 1) {
+      if (q.d <= onEdge && q.t > 1 && q.t < e.len - 1) {
         const tail = { a: n, b: e.b, len: e.len - q.t };
         e.b = n; e.len = q.t;
         edges.push(tail);

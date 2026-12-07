@@ -61,7 +61,7 @@ button { font: inherit; cursor: pointer; }
 .log-entry .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .log-entry:hover .what, .log-entry:focus .what { -webkit-line-clamp: unset; }
 
-.minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: 45px; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: pointer; image-rendering: pixelated; }
+.minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: auto; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: pointer; image-rendering: pixelated; }
 
 /* a dialog covers the world: nothing from the world shows through it */
 body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[open]) .you-tag { visibility: hidden; }
@@ -146,7 +146,7 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .world-wrap { flex: none; display: block; }
   #world { display: flex; justify-content: center; }
   .logbook { position: static; width: auto; margin: 6px 12px 0; }
-  .minimap { position: static; display: block; margin: 6px auto 0; width: min(360px, calc(100vw - 24px)); height: auto; aspect-ratio: 240 / 45; }
+  .minimap { position: static; display: block; margin: 6px auto 0; width: min(360px, calc(100vw - 24px)); height: auto; }
   .log-rows { max-height: none; }
   .world-wrap { background: var(--c-ink); }
   .stats-pop { left: 8px; right: 8px; width: auto; }
