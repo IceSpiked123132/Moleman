@@ -243,6 +243,28 @@ def haggle(rng, tr, t_cfg, x, nerves=False):
     return False
 
 
+def haggle_odds(st, tid, x):
+    """Chance the world accepts a haggle x beyond the fair price (mirrors haggle())."""
+    tr = st["traders"][tid]
+    if tr["mood"] < 0.25:
+        return 0.0
+    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0)
+    return 1.0 if x <= tol + 1e-9 else 0.4 if x <= 2 * tol + 1e-9 else 0.0
+
+
+def haggle_offer(st, tid):
+    """Brain CR-14: the haggle worth offering, as (price_pct, odds words), or None.
+    A 10% push when it has at least 2 in 5 odds, else the largest whole-percent push they will surely take."""
+    if haggle_odds(st, tid, 0.10) >= 0.4:
+        return 1.10, "sure to work" if haggle_odds(st, tid, 0.10) == 1.0 else "about 2 in 5"
+    tr = st["traders"][tid]
+    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0)
+    pct = int(tol * 100 + 1e-9)
+    if pct >= 3 and haggle_odds(st, tid, pct / 100) == 1.0:
+        return round(1 + pct / 100, 2), "sure to work"
+    return None
+
+
 def _haggle_gate(st, tid, pushing):
     tr = st["traders"][tid]
     if pushing and tr["refused_tick"] is not None and st["tick"] - tr["refused_tick"] < GRUDGE_TICKS:
@@ -634,10 +656,12 @@ def options(st):
                     note = ""
                 sells.append((loss, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": 1.0},
                               f"Sell {q} {g}{keep} to {cfg['name']} at {bid:.1f} each = about {round(bid * q)} coins{note}"))
-                if not loss and trader_word(st, tid) in ("cheerful", "neutral"):
-                    sells.append((False, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": 1.1},
-                                  f"Sell {q} {g}{keep} to {cfg['name']} and push for 10% more "
-                                  f"({trader_word(st, tid)}; risky)"))
+                push = haggle_offer(st, tid) if not loss and trader_word(st, tid) in ("cheerful", "neutral") else None
+                if push:
+                    pct, odds = push
+                    sells.append((False, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": pct},
+                                  f"Sell {q} {g}{keep} to {cfg['name']} and push for {round((pct - 1) * 100)}% more "
+                                  f"({trader_word(st, tid)}; {odds})"))
     for n, (_, action, preview) in enumerate(sorted(sells, key=lambda x: x[0]), 1):
         add(f"s{n}", action, preview)
     n = 0
