@@ -17,6 +17,17 @@ def load(run_dir):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def daily_shares(lines):
+    """Workshop share of non-care accepted ticks for each full 24-tick day."""
+    days = {}
+    for l in lines:
+        if l["accepted"] and l["kind"] in ("market", "workshop"):
+            d = days.setdefault(l["day"], [0, 0])
+            d[l["kind"] == "workshop"] += 1
+    full = {l["day"] for l in lines if l["tick"] % 24 == 23}
+    return [round(w / (m + w), 2) for day, (m, w) in sorted(days.items()) if day in full and m + w]
+
+
 def report(lines):
     acc = [l for l in lines if l["accepted"]]
     market = sum(1 for l in acc if l["kind"] == "market")
@@ -44,6 +55,12 @@ def report(lines):
                     losses += 1
                     break
     n = len(lines) or 1
+    shares = daily_shares(lines)
+    if len(shares) < 2:
+        varies, varies_text = True, "under 2 full days, not judged"
+    else:
+        varies = len(set(shares)) > 1 and all(0.15 <= x <= 0.85 for x in shares)
+        varies_text = "workshop " + ", ".join(f"{x:.0%}" for x in shares)
     days = max(1, -(-len(lines) // 24))
     ate_days = {l["day"] for l in acc if l["action"].get("action") == "eat"}
     energy_in = {"eat": 0, "rest": 0}
@@ -58,6 +75,7 @@ def report(lines):
         ("Empty thoughts", f"{empty} ({empty / n:.0%})", empty / n < 0.05, "under 5%"),
         ("Buy then sell at a loss within 3 ticks", str(losses), losses <= 2, "2 or fewer"),
         ("Days he ate at least once", f"{len(ate_days)} of {days}", len(ate_days) >= days, "every day"),
+        ("Balance varies day to day", varies_text, varies, "differs, no day over 85% one side"),
         ("Energy from eating (not only rest)", str(energy_in["eat"]), energy_in["eat"] > 0, "above 0"),
     ]
     return {"ticks": len(lines), "market": market, "workshop": workshop,
@@ -71,9 +89,9 @@ def main(argv=None):
         sys.exit(__doc__)
     r = report(load(argv[0]))
     print(f"{r['ticks']} ticks: market {r['market']}, workshop {r['workshop']}, care {r['care']}, refused {r['refused']}")
-    print(f"{'Check':42} {'Value':28} {'Pass?':6} Target")
+    print(f"{'Check':42} {'Value':44} {'Pass?':6} Target")
     for name, value, ok, target in r["checks"]:
-        print(f"{name:42} {value:28} {'yes' if ok else 'NO':6} {target}")
+        print(f"{name:42} {value:44} {'yes' if ok else 'NO':6} {target}")
     print("Not checked here: the smoke test, and whether 20 diary lines make Jonathan laugh.")
     return r
 
