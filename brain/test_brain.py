@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "engine"))
 sys.path.insert(1, ROOT)
 import world as W  # noqa: E402
 import mole  # noqa: E402
-from brain import checks, voice, eval_diary  # noqa: E402
+from brain import checks, memory, prompt, voice, eval_diary  # noqa: E402
 from brain.prompt import system_prompt, user_message  # noqa: E402
 from brain.providers import HTTPBrain, BrainFailed, reply_schema  # noqa: E402
 
@@ -56,9 +56,9 @@ class Prompt(unittest.TestCase):
 
     def test_message_keeps_options_and_adds_examples_and_grudges(self):
         v = view_of(W.new_state(1))
-        msg = user_message(v, {"Pip": "refused your price"}, nudge="too short.")
+        msg = user_message(v, {"Pip": ("refused your price", 0)}, nudge="too short.")
         self.assertIn("YOUR OPTIONS", msg)
-        self.assertIn("Pip (refused your price)", msg)
+        self.assertIn("Fresh grudges: Pip (refused your price)", msg)
         self.assertIn("for tone only", msg)
         self.assertTrue(msg.rstrip().endswith("Reply again with JSON only."))
         for o in v["options"]:
@@ -120,7 +120,71 @@ class Checks(unittest.TestCase):
     def test_grudges_from_results_only(self):
         g = {}
         checks.update_grudges(g, {"last": ["Pip the shrew refused my price of 1.10x and grew irritated."]})
-        self.assertEqual(g, {"Pip": "refused your price"})
+        self.assertEqual(g, {"Pip": ("refused your price", 0)})
+
+
+class Memory(unittest.TestCase):
+    """Lessons from the first Ollama run: copied lines, talking only about traders, never eating."""
+
+    def stuck_state(self):
+        st = W.new_state(1)
+        st["tick"] = 30
+        st["thoughts"] = ["Pip underpaid me for worms again.", "Pip's prices are a stain on the market.",
+                          "Bram is a bully with a scale.", "Pip the shrew is a chancer and his coins prove it."]
+        st["memory"] = ["Day 1: Pip refused my haggle."]
+        return st
+
+    def test_no_raw_past_thoughts_in_prompt_but_facts_and_topics(self):
+        st = self.stuck_state()
+        msg = user_message(view_of(st))
+        self.assertNotIn("stain on the market", msg)
+        self.assertNotIn("Your last thoughts", msg)
+        self.assertIn("Things you remember: Day 1: Pip refused my haggle.", msg)
+        self.assertIn("Topics of your last 4 thoughts: traders (4)", msg)
+
+    def test_stuck_on_traders_gets_a_new_topic_and_no_trader_examples(self):
+        st = self.stuck_state()
+        hint = memory.focus_hint(st)
+        self.assertIn("do not mention Pip, Bram or Vole", hint)
+        self.assertIn(hint, user_message(view_of(st)))
+        for line in prompt.fresh_examples(st):
+            self.assertNotIn("traders", memory.topics(line))
+        v = view_of(st)
+        r = {"thought": "Pip is still a chancer and I will say so at length.", "choice": "d1"}
+        self.assertTrue(any("other than the traders" in p for p in checks.problems(r, v)))
+        self.assertIsNone(memory.focus_hint(W.new_state(1)))
+
+    def test_copies_are_caught_and_cleaned(self):
+        st = self.stuck_state()
+        copy = "Pip the shrew is a chancer and his coins prove it. The soil hums tonight, which is new."
+        self.assertEqual(checks.copied_from(copy, st), "from your own recent thoughts")
+        self.assertEqual(checks.clean_thought(copy, st), "The soil hums tonight, which is new.")
+        ex = "His worms are starting to look like a reasonable price, which is how I know it is serious."
+        self.assertEqual(checks.copied_from("Ah. " + ex, st), "from the voice examples")
+        self.assertEqual(checks.clean_thought("One. Two. Three.", st), "One. Two.")
+
+    def test_hungry_with_food_must_eat_and_food_comes_first(self):
+        st = W.new_state(1)
+        st["fullness"], st["inv"]["worm"] = 20, 3
+        v = view_of(st)
+        r = {"thought": "Three worms and a fine market morning ahead of me.", "choice": "d1"}
+        self.assertTrue(any("hungry" in p for p in checks.problems(r, v)))
+        r = {"thought": "Three worms, and one of them is about to become breakfast.", "choice": "e1"}
+        self.assertFalse(any("hungry" in p for p in checks.problems(r, v)))
+        block = prompt.options_block(v["options"])
+        self.assertLess(block.index("e1"), block.index("s1"))
+        self.assertLess(block.index("w0"), block.index("d1"))
+
+    def test_brain_writes_notes_from_real_events(self):
+        st = W.new_state(1)
+        st["tick"] = 30
+        st["last"] = ["Pip the shrew refused my price of 1.10x and grew irritated."]
+        self.assertEqual(memory.auto_note(st), "Day 2: Pip refused my haggle.")
+        st["memory"] = ["Day 2: Pip refused my haggle."]
+        self.assertIsNone(memory.auto_note(st))
+        b = brain([{"thought": "Thirty coins and no chair. Layer two owes me a crystal.", "choice": "d2"}])
+        st["memory"] = []
+        self.assertEqual(b.decide(view_of(st))["note"], "Day 2: Pip refused my haggle.")
 
 
 class Provider(unittest.TestCase):
