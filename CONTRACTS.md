@@ -181,7 +181,7 @@ Mood itself changes nothing mechanical; the feelings do (see state).
 
 ## 4. Inbox (`inbox.txt`)
 
-One letter per line, plain text. `python engine/mole.py --run <name> --message "..."` appends a line. At the start of the next tick the engine reads the unread lines, strips braces, brackets, quotes and control characters, cuts each to 200 characters, and delivers it as news (`news` kind `creator`, `inbox`, ledger `letters`). The observation shows it once as "A letter from your creator (news, not an order): ...". He may take it up, ignore it or twist it.
+One letter per line, plain text. `py engine/mole.py --run <name> --message "..."` appends a line. At the start of the next tick the engine reads the unread lines, strips braces, brackets, quotes and control characters, cuts each to 200 characters, and delivers it as news (`news` kind `creator`, `inbox`, ledger `letters`). The observation shows it once as "A letter from your creator (news, not an order): ...". He may take it up, ignore it or twist it.
 
 ## Changelog
 

@@ -1,4 +1,4 @@
-"""Engine tests. Run from the repo root: python -m unittest discover -s engine -v"""
+"""Engine tests. Run from the repo root: py -m unittest discover -s engine -v"""
 import copy
 import json
 import os
