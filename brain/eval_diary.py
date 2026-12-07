@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score a run's diary against the stage 2 targets (brain/stage2-voice-and-decisions.md, section 4).
 
-Usage: python brain/eval_diary.py runs/<name>        (reads ledger.jsonl, contract v1)
+Usage: py brain/eval_diary.py runs/<name>        (reads ledger.jsonl, contract v1)
 Prints a table and exits 0. Add --strict to exit 1 when a target is missed.
 """
 import json
