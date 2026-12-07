@@ -1,7 +1,7 @@
 # CONTRACTS.md, version 1
 
 Owner: Engine. Everyone else reads. Brain and Viewer build against the version number, never against engine internals.
-Date: 2026-12-07. Covers stage 2: energy, mood, boredom, the workshop and creator letters.
+Date: 2026-12-07. Covers stage 2: core needs (energy, fullness), feelings (joy, calm, wonder; mood is their average), boredom, the workshop and creator letters.
 
 Four shapes: the **state file**, the **brain interface** (what a brain sees and returns), the **ledger line**, and the **inbox**.
 Every file lives in `runs/<name>/` at the repo root:
@@ -29,10 +29,15 @@ Rules that hold across all shapes:
   "v": 1,                       // contract version
   "seed": 1, "tick": 240,       // tick = number of ticks completed; day = tick // 24 + 1
   "coins": 684, "debt": 0,
-  "energy": 32,                 // 0..100. Digging and workshop steps cost it; rest +35, eat a worm +12
-  "mood": 72.4,                 // 0..100, starts 60, drifts 5% a tick toward 50. Moved by outcomes (see ledger mood_causes)
-  "boredom": {                  // 0..100 per kind. Doing a kind: +10 (+5 more if the exact same action as last tick);
-    "market": 41,               //   every other kind: -4 (-10 if he read). At 60+ doing it again costs 3 mood.
+  "energy": 32,                 // 0..100. Digging and workshop steps cost it. Rest +35 (+15 if hungry, +5 more if calm >= 60); eating +12
+  "fullness": 64,               // 0..100, starts 80. -2 a tick, -1 more per dig. Worm +25, root +15. Under 30 he is hungry:
+                                //   rest gives less and calm drops 2 a tick. Never kills him and never refuses an action
+  "feelings": {"joy": 70.1, "calm": 61.0, "wonder": 66.2},   // 0..100 each, start 60, drift 5% a tick toward 50
+                                //   calm >= 60: rest +5. calm < 30: haggles fail more (nerves)
+                                //   joy >= 60: workshop steps cost 1 less energy. wonder >= 60: boredom rises half as fast
+  "mood": 65.77,                // the average of joy, calm and wonder. Read-only summary for the viewer and the prompt
+  "boredom": {                  // 0..100 per kind. Doing a kind: +10 (+5 more if the exact same action as last tick, halved
+    "market": 41,               //   if wonder >= 60); every other kind: -4 (-10 if he read). At 60+ doing it again costs joy 3, wonder 2.
     "write": 0, "draw": 12, "build_page": 6, "read": 0   // market = dig, sell, buy, craft. Boredom never refuses an action.
   },
   "inv": {"worm": 7, "root": 4, "pebble": 2, "crystal": 0, "fossil": 0, "trinket": 0, "jewel": 0},
@@ -75,7 +80,7 @@ The engine calls one method per tick. It is provider-agnostic: the same shape fo
 brain.decide(view) -> dict
 view = {
   "state": {...},          # a deep copy of state.json; changing it changes nothing
-  "observation": "...",    # the engine's default text view (feelings in words, traders, projects, news, options)
+  "observation": "...",    # the engine's default text view (needs and feelings in words, traders, projects, news, options)
   "options": [             # every action the world would accept right now, bar the dice
     {"id": "s1", "action": {"action": "sell", "trader": "pip", "good": "worm", "qty": 7, "price_pct": 1.0},
      "preview": "Sell 7 worm to Pip the shrew at 2.4 each = about 17 coins (usual 2.2)"}
@@ -87,7 +92,7 @@ A brain may render its own prompt from `state` and `options` instead of using `o
 
 Errors: raise any exception for a failed call, and the engine's rule brain covers that tick (ledger `brain: "fallback"`). Raise `StopIteration` to stop the run (call budget, too many failures). The engine passes `--model`, `--max-calls`, `--delay` and `--base-url` through `brain.make_brain(provider, ...)` in `brain/__init__.py`.
 
-Option ids: `d1..d3` dig, `s<n>` sell (a `price_pct` 1.1 variant is offered only when the trader is cheerful or neutral), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1` eat, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
+Option ids: `d1..d3` dig, `s<n>` sell (a `price_pct` 1.1 variant is offered only when the trader is cheerful or neutral), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
 
 ### Action (what `decide` returns)
 
@@ -109,9 +114,9 @@ or compose an action directly (same fields as `options[].action`):
 | `sell` | `trader`, `good`, `qty`, `price_pct` 0.5..1.5 | above 1.0 is a haggle and can be refused |
 | `buy` | `trader`, `good`, `qty`, `price_pct` 0.5..1.5 | below 1.0 is a haggle and can be refused |
 | `craft` | `recipe` trinket or jewel | trinket = 2 pebble + 1 root, jewel = 1 crystal + 2 pebble |
-| `eat` | | needs a worm, +12 energy |
-| `rest` | | +35 energy |
-| `write`, `draw`, `build_page` | `project` (id or title) to continue, or `new_title` to start; `content` one line (max 200 chars) | 4 / 4 / 6 energy, no coins. One step per tick; a milestone lands every 3 to 7 steps (random). Max 6 projects |
+| `eat` | optional `good` worm or root (default: a worm if he has one, else a root) | worm +25 fullness, root +15; both +12 energy |
+| `rest` | | +35 energy, +15 when hungry, +5 more when calm >= 60 |
+| `write`, `draw`, `build_page` | `project` (id or title) to continue, or `new_title` to start; `content` one line (max 200 chars) | 4 / 4 / 6 energy (1 less when joy >= 60), no coins. One step per tick; a milestone lands every 3 to 7 steps (random). Max 6 projects |
 | `read` | optional `title` | no energy; eases all boredom; makes nothing |
 
 - `thought` is required. Under 12 characters, the engine records `(no thought given)` and counts it.
@@ -136,19 +141,43 @@ or compose an action directly (same fields as `options[].action`):
   "project": {"id": 1, "kind": "write", "title": "Memoirs", "steps": 3, "content": "..."},   // or null
   "interest": null,                  // the interest he named this tick, if accepted
   "letters": [],                     // creator letters delivered at the start of this tick
-  "coins": 120, "debt": 0, "energy": 50, "mood": 63.0,   // after the action, before the world step
+  "coins": 120, "debt": 0, "energy": 50, "fullness": 64,  // after the action, before the world step
+  "feelings": {"joy": 64.0, "calm": 61.0, "wonder": 63.0}, "mood": 62.7,
   "boredom": {"market": 30, "write": 10, "draw": 0, "build_page": 0, "read": 0},
   "mood_delta": 1.0,
-  "mood_causes": [{"cause": "worked on \"Memoirs\"", "delta": 1}],   // every mood change from the action, with its cause
-  "deltas": {"coins": 0, "energy": -4, "mood": 1.0},
+  "mood_causes": [{"stat": "joy", "cause": "worked on \"Memoirs\"", "delta": 2},   // every feeling change from the
+                  {"stat": "wonder", "cause": "worked on \"Memoirs\"", "delta": 1}],  // action: stat joy | calm | wonder
+  "deltas": {"coins": 0, "energy": -4, "fullness": 0, "mood": 1.0, "joy": 2, "calm": 0, "wonder": 1},
   "net_worth": 160,
   "world": [{"tick": 26, "kind": "rent_paid", "text": "Rent day. Paid 15 coins, debt now 0."}]   // news the world step added
 }
 ```
 
-Events: `sold`, `sold_at_loss`, `bought`, `found`, `found_rare`, `found_nothing`, `cave_in`, `crafted`, `ate`, `rested`, `project_step`, `project_milestone`, `read`, `haggle_refused`, and refusals `refused_invalid`, `refused_tired`, `refused_no_worm`, `refused_mood`, `refused_grudge`.
+Events: `sold`, `sold_at_loss`, `bought`, `found`, `found_rare`, `found_nothing`, `cave_in`, `crafted`, `ate`, `rested`, `project_step`, `project_milestone`, `read`, `haggle_refused`, and refusals `refused_invalid`, `refused_tired`, `refused_no_food`, `refused_mood`, `refused_grudge`.
 
-Mood causes (stage 2): good / poor price vs the 24-tick average (+3 / -3), selling below what he paid (-6), haggle worked (+3), haggle refused (-4), rare find (+4), empty hole (-2), cave-in (-6), crafted (+2), project step (+1), milestone (+8), read (+2), refused action (-2), bored of what he just did (-3), named an interest (+3). Outside the action: creator letter (+4), rent paid (+2) or short (-10), energy under 15 (-2 a tick), drift toward 50. In stage 2 mood changes nothing mechanical; it shows in the prompt and the log.
+Feeling causes (stage 2, from the approved needs-and-feelings proposal; Engine tunes the numbers):
+
+| Source | Joy | Calm | Wonder |
+|---|---|---|---|
+| Good / poor price vs the 24-tick average | +3 / -3 | | |
+| Selling below what he paid | -4 | -2 | |
+| Haggle worked / refused | +3 / | / -4 | |
+| Rent paid / short (world step) | +2 / | +4 / -10 | |
+| Eat when fullness under 80 | +2 | +2 | |
+| Rest | | +3 | |
+| Rare find / cave-in / empty hole | +2 / -2 / -2 | / -6 / | +4 / / |
+| Crafted | +2 | | |
+| Project step | +2 | | +1 |
+| Start a new project | | | +6 |
+| Milestone | +8 | +2 | +2 |
+| Read | | +3 | +4 |
+| Creator letter (start of tick, not in mood_causes) | +2 | | +5 |
+| Named an interest | | | +3 |
+| Bored of what he just did | -3 | | -2 |
+| Action refused | | -2 | |
+| Hungry, each world step | | -2 | |
+
+Mood itself changes nothing mechanical; the feelings do (see state).
 
 ## 4. Inbox (`inbox.txt`)
 
@@ -157,3 +186,4 @@ One letter per line, plain text. `python engine/mole.py --run <name> --message "
 ## Changelog
 
 - v1 (2026-12-07): first version. Stage 1 fields plus energy, mood, boredom per kind, workshop projects, options with ids, creator inbox, ledger events and mood causes. `log.jsonl` from stage 1 is now `ledger.jsonl`.
+- v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.
