@@ -1,6 +1,6 @@
 """
 Brain package (owned by the Brain role). Handed over by Engine on 2026-12-07; stage 2 voice, checks and
-eval added by Brain (see stage2-voice-and-decisions.md). Tests: python -m unittest discover -s brain -t .
+eval added by Brain (see stage2-voice-and-decisions.md). Tests: py -m unittest discover -s brain -t .
 
 Interface the engine calls (CONTRACTS.md, "Brain interface"):
     make_brain(provider, model=None, max_calls=100, delay=None, base_url=None) -> brain
