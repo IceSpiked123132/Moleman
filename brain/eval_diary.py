@@ -14,7 +14,7 @@ from brain import voice  # noqa: E402
 from brain.checks import words  # noqa: E402
 
 TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
-WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_mood", "refused_grudge", "haggle_refused"}
+WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_no_food", "refused_mood", "refused_grudge", "haggle_refused"}
 
 
 def load(run_dir):
