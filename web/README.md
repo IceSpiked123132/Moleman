@@ -68,4 +68,12 @@ Ops's publishing (`ops/published/`) and `.nojekyll` cover the earlier requests 1
 Art's visitor sprite and the wider town are done in PR 14.
 
 1. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
-Art's bigger underground (`design/world/`, 960×540 with a nav graph and minimap) is in Art PR 25. The viewer moves onto it once that merges; until then the visitor walks the street, the burrow and his dug tunnels on the 960×180 town.
+Art's big underground (`design/world/`, 960×540, from Art PR 25) is used as soon as its files are on the site; until then the page falls back to the 960×180 town.
+
+## The big world (`design/world/`)
+
+- The map is drawn 320 px to the left like the town, so his street coordinates do not change; Art's coordinates are used minus 320 in x.
+- Mortimer and the visitor walk Art's `nav` graph (plus the street). Art's rooms and corridors meet within a few pixels, so `js/walk.js` joins nodes closer than 14.5 px and splits an edge where a node lies within 4 px of it.
+- His places: `home.spots` (rest, desk, shelf), the stalls on the street, and `dig_faces`. Each dig on a layer pushes that tunnel one pixel further west past its face, drawn in the tunnel's own colours, and both walkers can use it.
+- A long walk (to layer 3) is paced to take at most about 3.5 s at 1×.
+- The camera follows him (or the visitor) left and right and up and down. The minimap uses Art's `minimap.png` and markers.

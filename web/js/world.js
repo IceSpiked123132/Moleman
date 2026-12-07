@@ -1,4 +1,5 @@
-// The burrow and the market, drawn with Phaser at 320x180 and scaled by whole numbers.
+// The burrow and the market, drawn with Phaser and scaled by whole numbers. With Art's big world
+// (design/world) it is the town over a deep underground; without it, the wide town or the home screen.
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
 import { buildGraph, nearest, steer, plan, follow as followPlan, pointOf } from './walk.js';
@@ -47,6 +48,8 @@ const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside th
 // The town (design/town) is three screens wide; Mortimer's home is the middle one. We keep his
 // coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
 const TOWN = '../design/town/';
+const WORLD = '../design/world/';
+const JOIN = 14.5, ON_EDGE = 4;    // Art's nav: rooms and corridors meet within a few pixels
 let HOME_X = 320;
 const WALK_LEVELS = { surface: { x0: 6 - 320, x1: 954 - 320 } };
 const WALK_PX_S = 70;
@@ -62,7 +65,7 @@ export class WorldScene extends Phaser.Scene {
     this.speed = 1;
     this.reduced = false;
     this.onPop = () => {};
-    this.dug = { 1: TUNNEL_START[1], 2: TUNNEL_START[2], 3: TUNNEL_START[3] };
+    this.dug = { 1: 0, 2: 0, 3: 0 };
     this.walk = null;   // the visitor, when someone is walking around
     this.lookAt = null; // where the minimap sent the camera, for a while
   }
@@ -71,6 +74,9 @@ export class WorldScene extends Phaser.Scene {
     this.load.image('bg', `${BOARD}scene-bg-320x180.png`);
     this.load.image('town', `${TOWN}town-960x180.png`);
     this.load.json('town_meta', `${TOWN}town.json`);
+    // Art's big world (design/world): the town plus a deep underground, with a walking graph
+    this.load.image('world', `${WORLD}world-960x540.png`);
+    this.load.json('world_meta', `${WORLD}world.json`);
     this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
     this.load.json('visitor_meta', `${SPR}visitor.json`);
     this.load.json('bg_meta', `${BOARD}scene-bg.json`);
@@ -83,16 +89,31 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
-    // a tall screen shows more sky above and more bedrock below the 180 px scene
-    this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
-    this.add.rectangle(-2000, 180, 4000, 400, 0x2a2338).setOrigin(0);
-    // the wide town if Art's map is there, else just the home screen
+    // three maps, best first: Art's big world (deep underground), the wide town, the home screen
     const town = this.cache.json.get('town_meta');
-    if (town && this.textures.exists('town')) {
+    const world = this.cache.json.get('world_meta');
+    this.mode = world?.nav && town && this.textures.exists('world') ? 'world' : town && this.textures.exists('town') ? 'town' : 'home';
+    // a screen taller than the map shows more sky above and more bedrock below it
+    const mapH = this.mode === 'world' ? world.size?.h ?? 540 : 180;
+    if (this.mode !== 'world') this.dug = { 1: TUNNEL_START[1], 2: TUNNEL_START[2], 3: TUNNEL_START[3] };
+    this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
+    this.add.rectangle(-2000, mapH, 4000, 400, 0x2a2338).setOrigin(0);
+    if (this.mode === 'world') {
+      HOME_X = town.home_x ?? 320;
+      this.add.image(-HOME_X, 0, 'world').setOrigin(0);
+      const W = world.size?.w ?? 960;
+      this.worldBounds = { x: -HOME_X, w: W, h: mapH };
+      this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+      this.underground = (world.scenery || []).filter((p) => p.caption).map((p) => ({ ...p, x: p.x - HOME_X }));
+      this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
+      WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
+      WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
+      this.setupWorld(world);
+    } else if (this.mode === 'town') {
       HOME_X = town.home_x ?? 320;
       this.add.image(-HOME_X, 0, 'town').setOrigin(0);
       const W = town.size?.w ?? 960;
-      this.worldBounds = { x: -HOME_X, w: W };
+      this.worldBounds = { x: -HOME_X, w: W, h: 180 };
       this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
       this.underground = (town.underground || []).filter((p) => p.caption).map((p) => ({ ...p, x: p.x - HOME_X }));
       this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
@@ -100,18 +121,19 @@ export class WorldScene extends Phaser.Scene {
       WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
     } else {
       this.add.image(0, 0, 'bg').setOrigin(0);
-      this.worldBounds = { x: 0, w: 320 };
+      this.worldBounds = { x: 0, w: 320, h: 180 };
       WALK_LEVELS.surface.x0 = 6; WALK_LEVELS.surface.x1 = 314;
       this.townPlaces = []; this.blocked = [];
     }
     // tunnels he has dug, under everything that moves; redrawn as they grow
     this.tunnelG = this.add.graphics();
     this.drawTunnels();
-    this.chamberLayer();
+    if (this.mode !== 'world') this.chamberLayer();
     // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
     const ov = this.cache.json.get('bg_meta').overlays;
-    this.gallery = [1, 2, 3].map((i) => this.add.image(ov[`gallery-${i}`].x, ov[`gallery-${i}`].y, `gallery-${i}`).setOrigin(0).setVisible(false));
-    this.books = [1, 2, 3, 4, 5].map((i) => this.add.image(ov[`book-${i}`].x, ov[`book-${i}`].y, `book-${i}`).setOrigin(0).setVisible(false));
+    const spot = (list, i, key) => (this.wm ? { x: list[i - 1].x - HOME_X, y: list[i - 1].y } : ov[key]);
+    this.gallery = [1, 2, 3].map((i) => { const p = spot(this.wm?.gallery, i, `gallery-${i}`); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
+    this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(this.wm?.books, i, `book-${i}`); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
@@ -124,7 +146,8 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, p] of Object.entries(TRADER_AT)) {
       this.traders[id] = this.add.sprite(p.x, 67, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
     }
-    this.mole = this.add.sprite(HOME.x, HOME.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
+    const start = this.wm ? this.centreOf('home') : HOME;
+    this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
     this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
     this.setView(this.scale.width, this.scale.height);
@@ -166,6 +189,50 @@ export class WorldScene extends Phaser.Scene {
     if (gen !== this.gen) throw new Cancelled();
   }
 
+  // ---------- Art's big world: places are spots on its walking graph (feet level) ----------
+  setupWorld(world) {
+    const at = (p) => ({ x: p[0] - HOME_X, y: p[1] });
+    const sp = world.home?.spots || {};
+    const N = Object.fromEntries(world.nav.nodes.map((n) => [n.id, { x: n.x - HOME_X, y: n.y }]));
+    this.wm = {
+      lines: world.nav.edges.filter((e) => N[e.a] && N[e.b]).map((e) => [N[e.a], N[e.b]]),
+      streetY: N[0]?.y ?? GROUND,
+      spots: { home: at(sp.rest || sp.door), desk: at(sp.desk), shelf: at(sp.shelf), bed: at(sp.bed || sp.rest) },
+      faces: Object.fromEntries(Object.entries(world.dig_faces || {}).map(([k, f]) => [k, { x: f.x - HOME_X, y: f.y }])),
+      gallery: world.home?.gallery || [],
+      books: world.home?.books || [],
+    };
+    // the colours of Art's tunnels, so his own new digging looks the same
+    const img = this.textures.get('world').getSourceImage();
+    const c = document.createElement('canvas');
+    c.width = 1; c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const pick = (x, y) => { ctx.clearRect(0, 0, 1, 1); ctx.drawImage(img, x + HOME_X, y, 1, 1, 0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return (d[0] << 16) | (d[1] << 8) | d[2]; };
+    this.wm.colours = Object.fromEntries(Object.entries(this.wm.faces).map(([k, f]) => [k, pick(f.x + 6, f.y - 12)]));
+  }
+
+  // where each place is (feet), in the big world
+  feetOf(place) {
+    const W = this.wm;
+    if (W.spots[place]) return W.spots[place];
+    if (STALL[place]) return { x: STALL[place], y: W.streetY };
+    const m = /^dig(\d)$/.exec(place);
+    if (m && W.faces[m[1]]) { const f = W.faces[m[1]]; return { x: f.x - this.dug[m[1]] + 5, y: f.y }; }
+    return W.spots.home;
+  }
+
+  centreOf(place) { const f = this.feetOf(place); return { x: f.x, y: f.y - 10 }; }
+
+  // his way there along Art's tunnels (centre points)
+  worldRoute(place) {
+    const g = this.graph;
+    const from = nearest(g, { x: this.mole.x, y: this.mole.y + 10 });
+    const to = nearest(g, this.feetOf(place));
+    const path = plan(g, from, to) || [];
+    const pts = [...path.map((n) => g.nodes[n]), pointOf(g, to)];
+    return pts.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) - 10 }));
+  }
+
   // the burrow chamber from the background, alone, laid over the tunnels: a tunnel's rim stops at
   // the chamber wall and its clay runs straight in, so every tunnel opens into the burrow
   chamberLayer() {
@@ -173,7 +240,7 @@ export class WorldScene extends Phaser.Scene {
       const img = this.textures.get('bg').getSourceImage();
       const c = document.createElement('canvas');
       c.width = 320; c.height = 180;
-      const ctx = c.getContext('2d');
+      const ctx = c.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0);
       const px = ctx.getImageData(0, 0, 320, 180);
       const d = px.data;
@@ -200,11 +267,11 @@ export class WorldScene extends Phaser.Scene {
 
   // the view can be wider and taller than 320 x 180: centre the scene, sky above, bedrock below
   setView(w, h) {
-    const top = Math.floor((h - 180) / 2);
     const b = this.worldBounds;
+    const top = Math.max(0, Math.floor((h - b.h) / 2));
     const cam = this.cameras.main;
-    cam.setBounds(b.x, -top, b.w, Math.max(180, h));
-    cam.scrollY = -top;
+    cam.setBounds(b.x, -top, b.w, Math.max(b.h, h));
+    if (!this.wm || h >= b.h) cam.scrollY = -top;
     this.night?.setSize(w, h);
   }
   camY() { return this.cameras.main.scrollY; }
@@ -212,6 +279,17 @@ export class WorldScene extends Phaser.Scene {
   drawTunnels() {
     const g = this.tunnelG;
     g.clear();
+    if (this.wm) {
+      // his own digging: each dig pushes the tunnel past Art's dig face a pixel further west
+      for (const [k, f] of Object.entries(this.wm.faces)) {
+        const L = this.dug[k];
+        if (L < 1) continue;
+        const y = f.y - 13;
+        g.lineStyle(28, 0x43333f, 1).lineBetween(f.x, y, f.x - L, y).fillStyle(0x43333f, 1).fillCircle(f.x - L, y, 14);
+        g.lineStyle(25, this.wm.colours[k], 1).lineBetween(f.x + 2, y, f.x - L, y).fillStyle(this.wm.colours[k], 1).fillCircle(f.x - L, y, 12.5);
+      }
+      return;
+    }
     const shaft = [{ x: 151, y: 92 }, { x: 151, y: GROUND - 4 }];
     const all = [shaft, ...[1, 2, 3].map((k) => cut(TUNNELS[k], this.dug[k]))];
     // a dark rim, then clay like the chamber walls; no cap where a tunnel meets the chamber
@@ -233,7 +311,8 @@ export class WorldScene extends Phaser.Scene {
   setDigs(counts) {
     let changed = false;
     for (const k of [1, 2, 3]) {
-      const L = Math.min(length(TUNNELS[k]), TUNNEL_START[k] + (counts[k] || 0) * PER_DIG);
+      const face = this.wm?.faces[k];
+      const L = face ? Math.min(Math.max(0, face.x - this.worldBounds.x - 16), (counts[k] || 0)) : Math.min(length(TUNNELS[k]), TUNNEL_START[k] + (counts[k] || 0) * PER_DIG);
       if (L !== this.dug[k]) { this.dug[k] = L; changed = true; }
     }
     if (changed) { this.drawTunnels(); this.buildPaths(); }
@@ -290,8 +369,7 @@ export class WorldScene extends Phaser.Scene {
   snapTo(t) {
     this.cancel();
     const place = placeFor(t);
-    const pts = this.route(place);
-    const end = pts[pts.length - 1];
+    const end = this.wm ? this.centreOf(place) : this.route(place).slice(-1)[0];
     this.place = place;
     this.mole.setPosition(end.x, end.y).setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
@@ -435,8 +513,13 @@ export class WorldScene extends Phaser.Scene {
       [{ x: Math.min(...doors), y: FLOOR }, { x: Math.max(...doors), y: FLOOR }],
       ...tunnels,
     ];
+    if (this.wm) lines.length = 0;
     const here = this.vState.pos && this.graph ? pointOf(this.graph, this.vState.pos) : null;
-    this.graph = buildGraph(lines);
+    if (this.wm) {
+      // Art's tunnels, the street, and his own digging past each dig face
+      const own = Object.entries(this.wm.faces).filter(([k]) => this.dug[k] > 0).map(([k, f]) => [f, { x: f.x - this.dug[k] + 5, y: f.y }]);
+      this.graph = buildGraph([[{ x: S.x0, y: this.wm.streetY }, { x: S.x1, y: this.wm.streetY }], ...this.wm.lines, ...own], JOIN, ON_EDGE);
+    } else this.graph = buildGraph(lines);
     if (here) { this.vState.pos = nearest(this.graph, here); this.vState.path = null; }
   }
 
@@ -466,7 +549,7 @@ export class WorldScene extends Phaser.Scene {
     if (on) {
       const v = this.vState;
       v.path = null; v.to = null; v.hop = 0;
-      v.pos = nearest(this.graph, { x: Math.round(this.camX() + this.scale.width / 2 - 30), y: GROUND });
+      v.pos = nearest(this.graph, { x: Math.round(this.camX() + this.scale.width / 2 - 30), y: this.cameras.main.scrollY + this.scale.height / 2 });
       this.placeVisitor();
     }
   }
@@ -505,13 +588,15 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // look somewhere else for a while (the minimap); the visitor moving brings the camera back
-  lookX() { return this.lookAt === 'mole' ? this.mole.x : this.lookAt; }
+  lookX() { return this.lookAt === 'mole' ? this.mole.x : this.lookAt.x ?? this.lookAt; }
+  lookY() { return this.lookAt === 'mole' ? this.mole.y : this.lookAt.y; }
   look(x) { this.lookAt = x; this.lookUntil = this.game.loop.time + 8000; }
 
   update(time, delta) {
     if (this.lookAt !== null && !this.walk && time > this.lookUntil) this.lookAt = null;
     if (!this.walk) {
-      if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta);
+      if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY());
+      else if (this.wm) this.follow(this.mole.x, -Infinity, Infinity, delta, this.mole.y);
       else this.follow(this.mole.x, 0, 320, delta);
       return;
     }
@@ -550,28 +635,36 @@ export class WorldScene extends Phaser.Scene {
     }
     if (moved) this.placeVisitor();
     // the camera follows the visitor along the street, unless the minimap sent it elsewhere
-    this.follow(this.lookAt !== null ? this.lookX() : this.visitor.x, -Infinity, Infinity, delta);
+    if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY());
+    else this.follow(this.visitor.x, -Infinity, Infinity, delta, this.visitor.y - 10);
   }
 
   // keep x in view; when not walking, stay on his home screen (lo..hi). On a wide screen the home
   // screen fits exactly; on a phone the view is narrower and pans with him.
-  follow(x, lo, hi, delta) {
+  follow(x, lo, hi, delta, y) {
     const cam = this.cameras.main;
     const w = this.scale.width;
     let want = Math.round(x - w / 2);
     want = hi - lo <= w ? Math.round((lo + hi - w) / 2) : Math.max(lo, Math.min(hi - w, want));
-    const d = want - cam.scrollX;
-    if (Math.abs(d) < 0.5) return;
-    cam.scrollX = this.reduced || Math.abs(d) > 200 ? want : cam.scrollX + d * Math.min(1, delta / 150);
+    const ease = (from, to) => (this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / 150));
+    if (Math.abs(want - cam.scrollX) >= 0.5) cam.scrollX = ease(cam.scrollX, want);
+    // up and down too, in the big world; keep a little more below him than above
+    if (y !== undefined && this.wm) {
+      const b = cam.getBounds();
+      const wantY = Math.max(b.y, Math.min(b.y + b.height - this.scale.height, Math.round(y - this.scale.height * 0.45)));
+      if (Math.abs(wantY - cam.scrollY) >= 0.5) cam.scrollY = ease(cam.scrollY, wantY);
+    }
   }
 
   // ---------- helpers ----------
   async goTo(place, carrying) {
     if (place === this.place) return;
-    const back = [...this.route(this.place)].reverse();
-    const out = this.route(place).slice(1);
+    const pts = this.wm ? this.worldRoute(place) : [...[...this.route(this.place)].reverse(), ...this.route(place).slice(1)];
     this.place = place;
-    const pts = [...back, ...out];
+    // a long way (the deep layers) is walked briskly: at most about 3.5 s at 1x
+    let total = 0;
+    for (let i = 0, q = this.mole; i < pts.length; q = pts[i++]) total += Math.hypot(pts[i].x - q.x, pts[i].y - q.y);
+    const pace = Math.max(WALK_PX_S, total / 3.5);
     this.mole.play(carrying ? 'carry' : 'walk', true);
     for (const p of pts) {
       const dx = p.x - this.mole.x;
@@ -588,7 +681,7 @@ export class WorldScene extends Phaser.Scene {
         this.mole.setRotation(dy < 0 ? -Math.PI / 2 : Math.PI / 2);
       }
       if (this.reduced) { this.mole.setPosition(p.x, p.y); continue; }
-      await this.tween({ targets: this.mole, x: p.x, y: p.y, duration: (dist / WALK_PX_S) * 1000 });
+      await this.tween({ targets: this.mole, x: p.x, y: p.y, duration: (dist / pace) * 1000 });
     }
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);
