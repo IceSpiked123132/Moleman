@@ -14,6 +14,10 @@ NOUN = {"write": "my memoirs", "draw": "the portrait", "build_page": "my web pag
 THINGS = ["worms", "Pip", "the soil", "rent", "my chair", "Bram's manners", "pebbles", "Madame Vole"]
 
 
+def inv_value(st):
+    return sum(n for n in st["inv"].values())
+
+
 class HeuristicBrain:
     name = "heuristic"
 
@@ -21,9 +25,13 @@ class HeuristicBrain:
         st = view["state"]
         inv = st["inv"]
         until_rent = W.RENT_EVERY - (st["tick"] % W.RENT_EVERY)
+        food = "worm" if inv["worm"] else "root" if inv["root"] else None
+        if food and (st["fullness"] < 45 or (st["energy"] < 30 and st["fullness"] < W.FULL_ENOUGH)):
+            return {"action": "eat", "good": food, "thought": f"Stomach rumbling. A {food}, then dignity."}
         if st["energy"] < 30:
-            if inv["worm"] > 0:
-                return {"action": "eat", "thought": "Running low. A worm, then dignity."}
+            if not food and st["fullness"] < W.HUNGRY_BELOW and inv_value(st) == 0 and st["coins"] >= 4:
+                return {"action": "buy", "trader": "pip", "good": "worm", "qty": 2,
+                        "thought": "Reduced to buying worms from Pip. History will not record this."}
             return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
         rent_soon = until_rent <= 4 and st["coins"] < W.RENT + st["debt"]
         if st["boredom"]["market"] >= 50 and not rent_soon:

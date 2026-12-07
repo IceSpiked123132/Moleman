@@ -44,6 +44,12 @@ def report(lines):
                     losses += 1
                     break
     n = len(lines) or 1
+    days = max(1, -(-len(lines) // 24))
+    ate_days = {l["day"] for l in acc if l["action"].get("action") == "eat"}
+    energy_in = {"eat": 0, "rest": 0}
+    for l in acc:
+        if l["action"].get("action") in energy_in and l["deltas"]["energy"] > 0:
+            energy_in[l["action"]["action"]] += l["deltas"]["energy"]
     checks = [
         ("Workshop share of non-care ticks", f"{share:.0%}", 0.20 <= share <= 0.60, "20% to 60%"),
         ("Workshop actions tried", f"{len(tried)} ({', '.join(tried) or 'none'})", len(tried) >= 2, "2 of 4"),
@@ -51,6 +57,8 @@ def report(lines):
         ("Longest run of the same action", str(longest), longest <= 6, "6 or fewer"),
         ("Empty thoughts", f"{empty} ({empty / n:.0%})", empty / n < 0.05, "under 5%"),
         ("Buy then sell at a loss within 3 ticks", str(losses), losses <= 2, "2 or fewer"),
+        ("Days he ate at least once", f"{len(ate_days)} of {days}", len(ate_days) >= days, "every day"),
+        ("Energy from eating (not only rest)", str(energy_in["eat"]), energy_in["eat"] > 0, "above 0"),
     ]
     return {"ticks": len(lines), "market": market, "workshop": workshop,
             "care": sum(1 for l in acc if l["kind"] == "care"), "refused": len(lines) - len(acc),
