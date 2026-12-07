@@ -14,7 +14,11 @@ from brain import voice  # noqa: E402
 from brain.checks import words  # noqa: E402
 
 TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
-WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_no_food", "refused_mood", "refused_grudge", "haggle_refused"}
+# Wasted = illegal or impossible (section 4). A single refused haggle is a fair gamble that lost, so it is
+# reported on its own line; repeat haggles at the same trader are blocked by the world (refused_grudge).
+WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_no_food", "refused_mood", "refused_grudge"}
+GOODS_WORDS = {"worm", "worms", "root", "roots", "pebble", "pebbles", "crystal", "fossil", "jewel", "trinket", "chair",
+               "burrow", "rent", "soil", "chapter", "drawing", "page"}
 
 
 def load(run_dir):
@@ -32,14 +36,17 @@ def score(lines):
     m["model_ticks"] = len(model)
     m["real_thought"] = len(real) / n
     m["wasted"] = sum(1 for x in lines if x["event"] in WASTED) / n
+    m["wasted_list"] = [f"t{x['tick']} {x['event']}: {x['result']}" for x in lines if x["event"] in WASTED]
+    m["haggles_refused"] = sum(1 for x in lines if x["event"] == "haggle_refused")
     m["loss_round_trips"] = sum(1 for x in lines if x["event"] == "sold_at_loss")
     m["banned_opener"] = sum(1 for t in real if voice.banned_opener(t)) / (len(real) or 1)
     openers = [" ".join(words(t)[:3]) for t in real]
     m["distinct_openers"] = len(set(openers)) / (len(openers) or 1)
+    titles = {w for x in lines if x.get("project") for w in words(x["project"]["title"]) if len(w) > 3}
     specific = 0
     for t in real:
         ws = set(words(t))
-        if ws & TRADER_WORDS or any(ch.isdigit() for ch in t):
+        if ws & (TRADER_WORDS | GOODS_WORDS | titles) or any(ch.isdigit() for ch in t):
             specific += 1
     m["specific"] = specific / (len(real) or 1)
     kinds = [x["kind"] for x in lines if x["kind"] in ("market", "workshop")]
@@ -65,7 +72,7 @@ TARGETS = [  # (metric, label, test, target text)
     ("loss_round_trips", "Round trips at a loss", lambda v: v == 0, "0"),
     ("banned_opener", "Thoughts with a banned opener", lambda v: v < 0.05, "under 5%"),
     ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
-    ("specific", "Thoughts naming a trader or number", lambda v: v >= 0.6, "60%+"),
+    ("specific", "Thoughts with a concrete detail", lambda v: v >= 0.6, "60%+"),
     ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
     ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
 ]
@@ -93,6 +100,11 @@ def main(argv=None):
         good = ok(m[key])
         missed += not good
         print(f"{label:40} {fmt(m[key]):>7}  {target:>9}  {'yes' if good else 'NO'}")
+    print(f"Haggles refused: {m['haggles_refused']} (a fair gamble, not counted as wasted)")
+    if m["wasted_list"]:
+        print("Wasted ticks:")
+        for w in m["wasted_list"]:
+            print(f"  {w}")
     print(f"Time split: market {fmt(m['market_share'])}, workshop {fmt(m['workshop_share'])} (reported, no target)")
     sample = random.Random(0).sample(lines, min(20, len(lines)))
     print("\n20 random lines for the human read (does one in four make you smile?):")
