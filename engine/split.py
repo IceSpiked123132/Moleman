@@ -3,7 +3,7 @@
 Stage 2 gate report. Reads runs/<name>/ledger.jsonl only (CONTRACTS.md v1) and prints the
 time split and the gate checks from docs/STAGE2_PLAN.md.
 
-Usage: python engine/split.py runs/<name>
+Usage: py engine/split.py runs/<name>
 """
 import json
 import os

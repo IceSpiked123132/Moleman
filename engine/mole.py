@@ -12,10 +12,10 @@ Brains:
 No pip installs needed.
 
 Usage (from the repo root or engine/):
-  python engine/mole.py --brain heuristic --ticks 240
-  python engine/mole.py --brain ollama --ticks 48 --run second
-  python engine/mole.py --run second --message "I saw a train today. Have you ever seen one?"
-  python engine/split.py runs/second
+  py engine/mole.py --brain heuristic --ticks 240
+  py engine/mole.py --brain ollama --ticks 48 --run second
+  py engine/mole.py --run second --message "I saw a train today. Have you ever seen one?"
+  py engine/split.py runs/second
 
 Files go to runs/<name>/ at the repo root: state.json, ledger.jsonl, diary.md, inbox.txt, projects/.
 Shapes are in CONTRACTS.md (v1).
