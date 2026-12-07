@@ -100,6 +100,23 @@ class Options(unittest.TestCase):
         self.assertFalse(out["accepted"])
 
 
+class SellOptions(unittest.TestCase):
+    def test_keep_two_to_eat_when_peckish(self):
+        st = W.new_state(1)
+        st["inv"]["worm"], st["fullness"] = 5, 50
+        previews = [o["preview"] for o in W.options(st) if o["action"]["action"] == "sell"]
+        self.assertTrue(any("Sell 3 worm, keep 2 to eat" in p for p in previews), previews)
+
+    def test_loss_listed_last_and_named(self):
+        st = W.new_state(1)
+        st["inv"].update({"worm": 2, "pebble": 2})
+        st["cost_basis"]["worm"] = 9.0
+        sells = [o for o in W.options(st) if o["action"]["action"] == "sell"]
+        self.assertIn("a LOSS of", sells[-1]["preview"])
+        self.assertNotIn("LOSS", sells[0]["preview"])
+        self.assertFalse(any(o["action"]["good"] == "worm" and o["action"]["price_pct"] > 1 for o in sells))
+
+
 class Workshop(unittest.TestCase):
     def test_project_steps_and_random_milestone(self):
         st = W.new_state(1)

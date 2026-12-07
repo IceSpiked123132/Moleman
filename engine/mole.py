@@ -96,7 +96,7 @@ class Runner:
             st["blank"] += 1
         out = W.execute(st, rng, a)
         if a.get("note"):
-            st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-10:]
+            st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-20:]
         st["last"] = (st["last"] + [out["result"]])[-6:]
         st["thoughts"] = (st["thoughts"] + [th[:200]])[-6:]
         t = st["tick"]
