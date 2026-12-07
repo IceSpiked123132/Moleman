@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortimer the Mole</title>
+<meta name="description" content="Watch Mortimer, an autonomous mole, dig, trade, write and sulk in his market town.">
+<link rel="stylesheet" href="../design/ui/tokens.css">
+<link rel="stylesheet" href="viewer.css">
+<script src="vendor/phaser.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="loading" class="loading" role="status" aria-live="polite">
+  <canvas id="loading-mole" class="pixel" width="32" height="32"></canvas>
+  <p id="loading-text">Mortimer is waking up…</p>
+</div>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="app">
+  <section class="stage" aria-label="Mortimer's world">
+    <div class="world-wrap" id="world-wrap">
+      <div id="world" aria-hidden="true"></div>
+      <div class="hud" id="hud"><span id="hud-time">DAY 1 · 00:00</span> · <span id="hud-mode">REPLAY</span><i class="dot" id="hud-dot"></i></div>
+      <div id="pops" class="pops" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls" role="group" aria-label="Playback">
+      <button class="ui-button btn" id="btn-play" aria-pressed="true">Pause</button>
+      <div class="speeds" role="radiogroup" aria-label="Speed">
+        <button class="ui-button btn small" data-speed="1" aria-pressed="true">1×</button>
+        <button class="ui-button btn small" data-speed="2">2×</button>
+        <button class="ui-button btn small" data-speed="4">4×</button>
+        <button class="ui-button btn small" data-speed="8">8×</button>
+      </div>
+      <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Tick">
+      <button class="ui-button btn" id="btn-now">Now</button>
+      <label class="rm"><input type="checkbox" id="reduced"> Less motion</label>
+    </div>
+
+    <p class="caption" id="caption" aria-live="polite"></p>
+
+    <div class="ui-chalkboard ledger" id="ledger">
+      <div class="ledger-head"><h2>LEDGER</h2><span id="ledger-sum"></span></div>
+      <ol id="ledger-rows" class="ledger-rows"></ol>
+    </div>
+  </section>
+
+  <aside class="ui-panel side" aria-label="Mortimer">
+    <header class="who">
+      <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
+      <div>
+        <h1>Mortimer</h1>
+        <p class="feeling" id="feeling"></p>
+        <p class="purse" id="purse"></p>
+      </div>
+    </header>
+
+    <ul class="bars" id="bars"></ul>
+    <p class="split" id="split"></p>
+
+    <nav class="tabs" aria-label="Sections">
+      <button class="ui-button btn tab" data-tab="diary" aria-pressed="true">Diary</button>
+      <button class="ui-button btn tab" data-tab="ledger">Ledger</button>
+      <button class="ui-button btn tab" data-tab="gallery">Gallery</button>
+    </nav>
+    <div id="tab-ledger-slot"></div>
+
+    <div class="ui-notebook diary" id="diary">
+      <h2>Mortimer's diary</h2>
+      <ol id="diary-rows"></ol>
+    </div>
+
+    <div class="actions">
+      <button class="ui-button btn primary" id="btn-gallery">Gallery</button>
+      <button class="ui-button btn" id="btn-write">Write to him</button>
+      <button class="ui-button btn" id="btn-raw">Raw data</button>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlg-gallery" class="ui-panel dlg">
+  <h2>His workshop</h2>
+  <p class="muted">Everything he has written, drawn and built, up to the tick you are watching.</p>
+  <div id="gallery"></div>
+  <form method="dialog"><button class="ui-button btn">Close</button></form>
+</dialog>
+
+<dialog id="dlg-write" class="ui-panel dlg">
+  <h2>Write to him</h2>
+  <p>Letters reach Mortimer as news on his next tick. He may take them up, ignore them or twist them. He never takes orders.</p>
+  <p>For now only his creator can post, from the computer that runs him. Type a letter and copy the command:</p>
+  <label for="letter">Your letter</label>
+  <textarea id="letter" maxlength="200" rows="3">Have you ever seen a train?</textarea>
+  <pre class="cmd" id="letter-cmd"></pre>
+  <div class="row"><button class="ui-button btn primary" id="btn-copy">Copy command</button>
+  <form method="dialog"><button class="ui-button btn">Close</button></form></div>
+  <p class="muted">Visitor notes come later, through a moderated box (scope: stage 3).</p>
+</dialog>
+
+<dialog id="dlg-raw" class="ui-panel dlg">
+  <h2>Raw data</h2>
+  <p>Everything this page shows comes from two files (CONTRACTS.md v1). Check it yourself:</p>
+  <ul id="raw-links"></ul>
+  <form method="dialog"><button class="ui-button btn">Close</button></form>
+</dialog>
+</body>
+</html>
