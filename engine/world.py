@@ -1,0 +1,703 @@
+"""
+Mortimer's world, stage 2 (contract v1, see CONTRACTS.md).
+
+The world owns all rules. A brain proposes one action per tick (or picks an option id);
+execute() accepts or refuses it, moves the drivers (energy, mood, boredom) and records
+why mood moved. Nothing in here calls a model. Standard library only.
+"""
+import re
+
+CONTRACT_VERSION = 1
+TICKS_PER_DAY = 24
+
+# ---------------------------------------------------------------- world data
+GOODS = {  # base value in coins
+    "worm": 3, "root": 4, "pebble": 6, "crystal": 25, "fossil": 40,
+    "trinket": 22, "jewel": 70,
+}
+RECIPES = {
+    "trinket": {"pebble": 2, "root": 1},
+    "jewel": {"crystal": 1, "pebble": 2},
+}
+DIG_COST = {1: 8, 2: 12, 3: 18}
+DIG_PREVIEW = {1: "usually 2-4 worms and 1-3 roots", 2: "pebbles, 10% chance of a crystal",
+               3: "crystals 30%, fossils 20%, 8% cave-in risk"}
+RENT, RENT_EVERY = 15, 24
+
+TRADERS = {
+    "pip": {
+        "name": "Pip the shrew", "spread": 0.15, "haggle": 0.10, "cash": 120,
+        "buys": {"worm": 1.0, "root": 1.0, "pebble": 0.8},
+        "sells": {"worm": 1.0, "root": 1.0}, "stock": 20,
+    },
+    "bram": {
+        "name": "Bram the badger", "spread": 0.30, "haggle": 0.06, "cash": 200,
+        "buys": {"pebble": 1.1, "crystal": 0.9, "trinket": 1.0},
+        "sells": {"pebble": 1.1}, "stock": 15,
+    },
+    "vole": {
+        "name": "Madame Vole", "spread": 0.10, "haggle": 0.18, "cash": 400,
+        "buys": {"fossil": 1.3, "crystal": 1.2, "jewel": 1.2},
+        "sells": {}, "stock": 0,
+    },
+}
+GRUDGE_TICKS = 4  # a trader who refused a haggle will not hear another from him for this long
+
+EVENTS = [
+    ("Festival at the market: roots are in demand.", "pip", "root", 1.5),
+    ("Cold snap: worms are scarce above ground.", "pip", "worm", 1.4),
+    ("Madame Vole's nephew studies fossils, she wants more of them.", "vole", "fossil", 1.4),
+    ("Gem glut: cheap crystals arrive from the north.", "bram", "crystal", 0.7),
+    ("Gem glut: Madame Vole is overstocked on crystals.", "vole", "crystal", 0.7),
+    ("Wedding season: jewels are in fashion.", "vole", "jewel", 1.35),
+    ("Building boom: Bram wants every pebble he can get.", "bram", "pebble", 1.4),
+]
+
+# Workshop: generic actions. write, draw and build_page add one step to a project and save
+# one line of his work; read makes nothing. Energy only, no coins in stage 2. No interest is named.
+WORKSHOP = {
+    "write": {"energy": 4, "unit": "chapter"},
+    "draw": {"energy": 4, "unit": "drawing"},
+    "build_page": {"energy": 6, "unit": "page"},
+    "read": {"energy": 0, "unit": None},
+}
+# Each milestone (a chapter, a drawing, a page) takes a random but bounded number of steps,
+# drawn when the previous one is finished, so work never becomes a fixed rhythm.
+MILESTONE_MIN, MILESTONE_MAX = 3, 7
+MAX_OPEN_PROJECTS = 6
+
+# kind (for the split and the ledger) and boredom key of each action
+KIND = {"dig": "market", "sell": "market", "buy": "market", "craft": "market",
+        "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
+        "eat": "care", "rest": "care"}
+BORED_KEY = {"dig": "market", "sell": "market", "buy": "market", "craft": "market",
+             "write": "write", "draw": "draw", "build_page": "build_page", "read": "read"}
+BORED_KEYS = ["market", "write", "draw", "build_page", "read"]
+
+# driver tuning, in one place
+MOOD_START, MOOD_REST_POINT, MOOD_DRIFT = 60, 50, 0.05
+BORED_RISE, BORED_SAME_EXACT, BORED_FALL, BORED_READ_RELIEF, BORED_MOOD_AT = 10, 5, 4, 6, 60
+
+
+def clamp(x, lo=0, hi=100):
+    return max(lo, min(hi, x))
+
+
+def clean_text(s, cap):
+    """Untrusted or model text is stored as plain data: printable, one line, capped."""
+    s = re.sub(r"[\x00-\x1f\x7f]+", " ", str(s or ""))
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:cap]
+
+
+def clean_letter(s):
+    """Creator letters: one line, no braces, brackets or quotes, at most 200 characters."""
+    return clean_text(re.sub(r"[{}\[\]\"`<>]", "", str(s or "")), 200)
+
+
+# ---------------------------------------------------------------- state
+def new_state(seed):
+    traders = {}
+    for tid, t in TRADERS.items():
+        traders[tid] = {
+            "cash": t["cash"], "mood": 0.8,
+            "demand": {g: 1.0 for g in list(t["buys"]) + list(t["sells"])},
+            "stock": {g: t["stock"] for g in t["sells"]},
+        }
+    st = {"seed": seed, "tick": 0, "coins": 30, "debt": 0,
+          "inv": {g: 0 for g in GOODS}, "traders": traders, "hist": {}}
+    return upgrade_state(st)
+
+
+def upgrade_state(st):
+    """Fill stage 2 fields into a stage 1 state so old runs resume."""
+    st["v"] = CONTRACT_VERSION
+    st.setdefault("energy", 100)
+    st.setdefault("mood", MOOD_START)
+    if not isinstance(st.get("boredom"), dict):
+        st["boredom"] = {}
+    for k in BORED_KEYS:
+        st["boredom"].setdefault(k, 0)
+    for key, default in (("memory", []), ("thoughts", []), ("last", []), ("recent", []), ("last_sig", None),
+                         ("projects", []), ("reading", []), ("interests", []), ("inbox", []),
+                         ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
+                         ("blank", 0)):
+        st.setdefault(key, default)
+    for tr in st["traders"].values():
+        tr.setdefault("refused_tick", None)
+    news = []
+    for n in st.get("news", []):  # stage 1 stored news as [tick, text]
+        news.append(n if isinstance(n, dict) else {"tick": n[0], "kind": "event", "text": n[1]})
+    st["news"] = news
+    return st
+
+
+# ---------------------------------------------------------------- pricing and words
+def unit_bid(st, tid, g):
+    t = TRADERS[tid]
+    return GOODS[g] * t["buys"][g] * st["traders"][tid]["demand"][g] * (1 - t["spread"] / 2)
+
+
+def unit_ask(st, tid, g):
+    t = TRADERS[tid]
+    return GOODS[g] * t["sells"][g] * st["traders"][tid]["demand"][g] * (1 + t["spread"] / 2)
+
+
+def avg_hist(st, key):
+    h = st["hist"].get(key, [])
+    return sum(h[-24:]) / len(h[-24:]) if h else None
+
+
+def net_worth(st):
+    inv = sum(GOODS[g] * n for g, n in st["inv"].items())
+    return round(st["coins"] + inv - st["debt"])
+
+
+def mood_word(m):
+    return ("in a black sulk" if m < 20 else "glum" if m < 40 else "middling" if m < 60
+            else "chipper" if m < 80 else "insufferably pleased")
+
+
+def bored_word(b):
+    return "fresh" if b < 30 else "restless" if b < 60 else "bored stiff" if b < 85 else "bored beyond endurance"
+
+
+def trader_word(st, tid):
+    tr = st["traders"][tid]
+    if tr["mood"] < 0.25:
+        return "refusing to deal"
+    if tr["refused_tick"] is not None and st["tick"] - tr["refused_tick"] < GRUDGE_TICKS:
+        return "irritated with you"
+    return "cheerful" if tr["mood"] >= 0.8 else "neutral" if tr["mood"] >= 0.5 else "grumpy"
+
+
+# ---------------------------------------------------------------- outcome
+class Outcome:
+    """What an action did. ok=False means the world refused it. moods = [(cause, delta)]."""
+
+    def __init__(self, ok, text, event, energy=0, moods=None, project=None):
+        self.ok, self.text, self.event, self.energy = ok, text, event, energy
+        self.moods, self.project = moods or [], project
+
+
+def refuse(text, event="refused_invalid"):
+    return Outcome(False, text, event, moods=[("action refused", -2)])
+
+
+# ---------------------------------------------------------------- market actions
+def haggle(rng, tr, t_cfg, x):
+    """x = how far the mole pushes beyond the fair price. True, False, or None (refuses to deal)."""
+    if tr["mood"] < 0.25:
+        return None
+    tol = t_cfg["haggle"] * tr["mood"]
+    if x <= tol:
+        return True
+    if x <= 2 * tol:
+        tr["mood"] = max(0, tr["mood"] - 0.1)
+        return rng.random() < 0.4
+    tr["mood"] = max(0, tr["mood"] - 0.15)
+    return False
+
+
+def _haggle_gate(st, tid, pushing):
+    tr = st["traders"][tid]
+    if pushing and tr["refused_tick"] is not None and st["tick"] - tr["refused_tick"] < GRUDGE_TICKS:
+        return refuse(f"{TRADERS[tid]['name']} refused me {st['tick'] - tr['refused_tick']} ticks ago "
+                      "and will not hear another haggle yet.", "refused_grudge")
+    return None
+
+
+def _qty(a):
+    return int(a.get("qty", 1) or 1)
+
+
+def do_sell(st, rng, a):
+    tid, g = a.get("trader"), a.get("good")
+    if tid not in TRADERS or g not in GOODS:
+        return refuse("No such trader or good.")
+    cfg, tr = TRADERS[tid], st["traders"][tid]
+    if g not in cfg["buys"]:
+        return refuse(f"{cfg['name']} does not buy {g}.")
+    qty = min(_qty(a), st["inv"][g])
+    if qty < 1:
+        return refuse(f"I have no {g} to sell.")
+    pct = max(0.5, min(1.5, float(a.get("price_pct", 1.0) or 1.0)))
+    gate = _haggle_gate(st, tid, pct > 1)
+    if gate:
+        return gate
+    ok = haggle(rng, tr, cfg, pct - 1) if pct > 1 else True
+    if ok is None:
+        return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
+    if not ok:
+        tr["refused_tick"] = st["tick"]
+        return Outcome(False, f"{cfg['name']} refused my price of {pct:.2f}x and grew irritated.",
+                       "haggle_refused", moods=[(f"{cfg['name']} refused a haggle", -4)])
+    total, sold = 0.0, 0
+    for _ in range(qty):
+        u = unit_bid(st, tid, g) * pct
+        if total + u > tr["cash"]:
+            break
+        total += u
+        sold += 1
+        tr["demand"][g] = max(0.4, tr["demand"][g] * 0.96)
+    if sold == 0:
+        return refuse(f"{cfg['name']} cannot afford even one {g} right now.")
+    pay = max(1, round(total))
+    each = pay / sold
+    st["inv"][g] -= sold
+    st["coins"] += pay
+    tr["cash"] -= pay
+    tr["mood"] = min(1.0, tr["mood"] + 0.02)
+    st["sold_at"][g] = st["tick"]
+    text = f"Sold {sold} {g} to {cfg['name']} for {pay} coins ({each:.1f} each, +{pay} coins)."
+    moods, event = [], "sold"
+    basis = st["cost_basis"].get(g)
+    avg = avg_hist(st, f"{tid}:{g}")
+    if basis is not None and each < basis - 0.01:
+        loss = round((basis - each) * sold, 1)
+        text += f" I paid {basis:.1f} each for those: lost {loss} coins on the round trip."
+        moods.append((f"sold {g} for less than he paid", -6))
+        event = "sold_at_loss"
+    elif avg and each >= avg * 1.1:
+        text += f" Above the usual {avg:.1f}."
+        moods.append((f"good price for {g}", 3))
+    elif avg and each <= avg * 0.9:
+        text += f" Below the usual {avg:.1f}."
+        moods.append((f"poor price for {g}", -3))
+    if pct > 1:
+        moods.append(("a haggle worked", 3))
+    if st["inv"][g] == 0:
+        st["cost_basis"].pop(g, None)
+    return Outcome(True, text, event, moods=moods)
+
+
+def do_buy(st, rng, a):
+    tid, g = a.get("trader"), a.get("good")
+    if tid not in TRADERS or g not in GOODS:
+        return refuse("No such trader or good.")
+    cfg, tr = TRADERS[tid], st["traders"][tid]
+    if g not in cfg["sells"]:
+        return refuse(f"{cfg['name']} does not sell {g}.")
+    qty = min(_qty(a), tr["stock"][g])
+    if qty < 1:
+        return refuse(f"{cfg['name']} is out of {g}.")
+    pct = max(0.5, min(1.5, float(a.get("price_pct", 1.0) or 1.0)))
+    gate = _haggle_gate(st, tid, pct < 1)
+    if gate:
+        return gate
+    ok = haggle(rng, tr, cfg, 1 - pct) if pct < 1 else True
+    if ok is None:
+        return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
+    if not ok:
+        tr["refused_tick"] = st["tick"]
+        return Outcome(False, f"{cfg['name']} refused my offer of {pct:.2f}x and grew irritated.",
+                       "haggle_refused", moods=[(f"{cfg['name']} refused a haggle", -4)])
+    total, bought = 0.0, 0
+    for _ in range(qty):
+        u = unit_ask(st, tid, g) * pct
+        if total + u > st["coins"]:
+            break
+        total += u
+        bought += 1
+        tr["demand"][g] = min(2.0, tr["demand"][g] * 1.04)
+    if bought == 0:
+        return refuse(f"I cannot afford a single {g} at that price.")
+    pay = max(1, round(total))
+    held = st["inv"][g]
+    # dug goods count as free, so the basis is the average paid over everything he holds
+    st["cost_basis"][g] = round((st["cost_basis"].get(g, 0) * held + pay) / (held + bought), 2)
+    st["coins"] -= pay
+    st["inv"][g] += bought
+    tr["stock"][g] -= bought
+    tr["cash"] += pay
+    tr["mood"] = min(1.0, tr["mood"] + 0.02)
+    text = f"Bought {bought} {g} from {cfg['name']} for {pay} coins ({pay / bought:.1f} each, -{pay} coins)."
+    return Outcome(True, text, "bought", moods=[("a haggle worked", 3)] if pct < 1 else [])
+
+
+# ---------------------------------------------------------------- burrow actions
+def do_dig(st, rng, a):
+    try:
+        layer = int(a.get("layer", 1) or 1)
+    except (TypeError, ValueError):
+        layer = 0
+    if layer not in DIG_COST:
+        return refuse("No such layer. Choose 1, 2 or 3.")
+    cost = DIG_COST[layer]
+    if st["energy"] < cost:
+        return refuse(f"Too tired to dig layer {layer} (needs {cost} energy).", "refused_tired")
+    if layer == 3 and rng.random() < 0.08:
+        return Outcome(True, "Cave-in on layer 3. Found nothing and lost extra energy.", "cave_in",
+                       energy=-(cost + 10), moods=[("cave-in", -6)])
+    found = {}
+
+    def add(g, n):
+        if n > 0:
+            found[g] = found.get(g, 0) + n
+    if layer == 1:
+        add("worm", rng.randint(2, 4)); add("root", rng.randint(1, 3)); add("pebble", rng.randint(0, 1))
+    elif layer == 2:
+        add("worm", rng.randint(0, 2)); add("root", rng.randint(0, 2)); add("pebble", rng.randint(1, 3))
+        if rng.random() < 0.10: add("crystal", 1)
+    else:
+        add("pebble", rng.randint(1, 2))
+        if rng.random() < 0.30: add("crystal", 1)
+        if rng.random() < 0.20: add("fossil", 1)
+    for g, n in found.items():
+        held = st["inv"][g]
+        if g in st["cost_basis"]:
+            st["cost_basis"][g] = round(st["cost_basis"][g] * held / (held + n), 2)
+        st["inv"][g] += n
+    if not found:
+        return Outcome(True, f"Dug layer {layer} (-{cost} energy), found nothing.", "found_nothing",
+                       energy=-cost, moods=[("dug an empty hole", -2)])
+    rare = [g for g in ("crystal", "fossil") if g in found]
+    return Outcome(True, f"Dug layer {layer} (-{cost} energy), found "
+                   + ", ".join(f"{n} {g}" for g, n in found.items()) + ".",
+                   "found_rare" if rare else "found", energy=-cost,
+                   moods=[(f"found a {rare[0]}", 4)] if rare else [])
+
+
+def do_craft(st, rng, a):
+    r = a.get("recipe")
+    if r not in RECIPES:
+        return refuse("Unknown recipe.")
+    need = RECIPES[r]
+    if any(st["inv"][g] < n for g, n in need.items()):
+        return refuse(f"Missing ingredients for {r}: needs " + ", ".join(f"{n} {g}" for g, n in need.items()) + ".")
+    for g, n in need.items():
+        st["inv"][g] -= n
+    st["inv"][r] += 1
+    return Outcome(True, f"Crafted 1 {r}.", "crafted", moods=[(f"crafted a {r}", 2)])
+
+
+def do_eat(st, rng, a):
+    if st["inv"]["worm"] < 1:
+        return refuse("No worm to eat. The cupboard is bare.", "refused_no_worm")
+    st["inv"]["worm"] -= 1
+    if st["inv"]["worm"] == 0:
+        st["cost_basis"].pop("worm", None)
+    return Outcome(True, "Ate a worm (+12 energy).", "ate", energy=12)
+
+
+def do_rest(st, rng, a):
+    return Outcome(True, "Rested in the burrow (+35 energy).", "rested", energy=35)
+
+
+# ---------------------------------------------------------------- workshop
+def open_projects(st, kind=None):
+    return [p for p in st["projects"] if kind is None or p["kind"] == kind]
+
+
+def find_project(st, ref):
+    """ref is a project id (int or digits) or a title, case-insensitive."""
+    if ref is None or str(ref).strip() == "":
+        return None
+    ref = str(ref).strip().lstrip("#")
+    for p in st["projects"]:
+        if str(p["id"]) == ref or p["title"].lower() == ref.lower():
+            return p
+    return None
+
+
+def do_work(st, rng, a):
+    kind = a["action"]
+    cfg = WORKSHOP[kind]
+    label = kind.replace("_", " ")
+    if st["energy"] < cfg["energy"]:
+        return refuse(f"Too tired to {label} (needs {cfg['energy']} energy).", "refused_tired")
+    content = clean_text(a.get("content"), 200)
+    if kind == "read":
+        title = clean_text(a.get("title") or a.get("project") or a.get("new_title"), 60) or "whatever was lying about"
+        st["reading"] = (st["reading"] + [{"tick": st["tick"], "title": title}])[-10:]
+        return Outcome(True, f"Read \"{title}\" for a while.", "read", moods=[("read something", 2)])
+    p = find_project(st, a.get("project"))
+    new_title = clean_text(a.get("new_title"), 60)
+    if p is None and a.get("project") and not new_title:
+        return refuse(f"No project called {clean_text(a.get('project'), 60)!r}. Give new_title to start one.")
+    if p is None and not new_title:
+        return refuse(f"{label.capitalize()} what? Give project to continue or new_title to start.")
+    if p is None:
+        p = find_project(st, new_title)
+    if p is not None and p["kind"] != kind:
+        return refuse(f"\"{p['title']}\" is a {p['kind'].replace('_', ' ')} project, not {label}.")
+    started = ""
+    if p is None:
+        if len(st["projects"]) >= MAX_OPEN_PROJECTS:
+            return refuse(f"Already {MAX_OPEN_PROJECTS} projects on the go. Return to one.")
+        p = {"id": len(st["projects"]) + 1, "kind": kind, "title": new_title, "steps": 0,
+             "milestones": 0, "next_milestone_at": rng.randint(MILESTONE_MIN, MILESTONE_MAX),
+             "started_tick": st["tick"], "last_tick": st["tick"], "lines": []}
+        st["projects"].append(p)
+        started = f"Started a new {label} project, \"{new_title}\". "
+    p["steps"] += 1
+    p["last_tick"] = st["tick"]
+    if content:
+        p["lines"] = (p["lines"] + [content])[-3:]
+    moods = [(f"worked on \"{p['title']}\"", 1)]
+    text = started + f"{label.capitalize()}: step {p['steps']} of \"{p['title']}\"."
+    event = "project_step"
+    if p["steps"] >= p["next_milestone_at"]:
+        p["milestones"] += 1
+        p["next_milestone_at"] = p["steps"] + rng.randint(MILESTONE_MIN, MILESTONE_MAX)
+        text += f" Finished {cfg['unit']} {p['milestones']}!"
+        moods.append((f"finished {cfg['unit']} {p['milestones']} of \"{p['title']}\"", 8))
+        event = "project_milestone"
+    return Outcome(True, text, event, energy=-cfg["energy"], moods=moods,
+                   project={"id": p["id"], "kind": kind, "title": p["title"], "steps": p["steps"],
+                            "content": content})
+
+
+ACTIONS = {"dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+           "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
+
+
+def signature(a):
+    return "|".join(str(a.get(k, "")) for k in ("action", "trader", "good", "layer", "recipe", "project")).lower()
+
+
+# ---------------------------------------------------------------- options (legal moves with previews)
+def options(st):
+    """Every action the world would accept now (bar the dice), each with an id and a one line preview.
+    A brain may return {"choice": id} instead of composing an action. See CONTRACTS.md."""
+    out = []
+
+    def add(oid, action, preview):
+        out.append({"id": oid, "action": action, "preview": preview})
+    for layer, cost in DIG_COST.items():
+        if st["energy"] >= cost:
+            add(f"d{layer}", {"action": "dig", "layer": layer},
+                f"Dig layer {layer}: -{cost} energy, {DIG_PREVIEW[layer]}")
+    n = 0
+    for g, have in st["inv"].items():
+        if have < 1:
+            continue
+        for tid, cfg in TRADERS.items():
+            if g not in cfg["buys"] or st["traders"][tid]["mood"] < 0.25:
+                continue
+            n += 1
+            bid = unit_bid(st, tid, g)
+            avg = avg_hist(st, f"{tid}:{g}")
+            note = ""
+            if g in st["cost_basis"]:
+                note = f" (you paid {st['cost_basis'][g]:.1f} each)"
+            elif avg:
+                note = f" (usual {avg:.1f})"
+            add(f"s{n}", {"action": "sell", "trader": tid, "good": g, "qty": have, "price_pct": 1.0},
+                f"Sell {have} {g} to {cfg['name']} at {bid:.1f} each = about {round(bid * have)} coins{note}")
+            if trader_word(st, tid) in ("cheerful", "neutral"):
+                n += 1
+                add(f"s{n}", {"action": "sell", "trader": tid, "good": g, "qty": have, "price_pct": 1.1},
+                    f"Sell {have} {g} to {cfg['name']} and push for 10% more ({trader_word(st, tid)}; risky)")
+    n = 0
+    for tid, cfg in TRADERS.items():
+        for g in cfg["sells"]:
+            ask = unit_ask(st, tid, g)
+            recently_sold = g in st["sold_at"] and st["tick"] - st["sold_at"][g] <= 3
+            if st["traders"][tid]["stock"][g] < 1 or st["coins"] < ask or recently_sold:
+                continue
+            n += 1
+            bid_back = max(unit_bid(st, t, g) for t, c in TRADERS.items() if g in c["buys"])
+            add(f"b{n}", {"action": "buy", "trader": tid, "good": g, "qty": 1, "price_pct": 1.0},
+                f"Buy 1 {g} from {cfg['name']} for {ask:.1f} (it sells back for only {bid_back:.1f})")
+    for r, need in RECIPES.items():
+        if all(st["inv"][g] >= k for g, k in need.items()):
+            add(f"c{r[0]}", {"action": "craft", "recipe": r},
+                f"Craft a {r} from " + " + ".join(f"{k} {g}" for g, k in need.items()))
+    if st["inv"]["worm"]:
+        add("e1", {"action": "eat"}, "Eat a worm: +12 energy")
+    add("r1", {"action": "rest"}, "Rest: +35 energy")
+    for p in sorted(st["projects"], key=lambda p: -p["last_tick"]):
+        cfg = WORKSHOP[p["kind"]]
+        if st["energy"] >= cfg["energy"]:
+            left = p["next_milestone_at"] - p["steps"]
+            add(f"p{p['id']}", {"action": p["kind"], "project": p["id"]},
+                f"{p['kind'].replace('_', ' ').capitalize()} \"{p['title']}\": step {p['steps'] + 1}, "
+                f"{left} to the next {cfg['unit']} (-{cfg['energy']} energy; add content)")
+    if len(st["projects"]) < MAX_OPEN_PROJECTS:
+        for kind, oid, what in (("write", "w0", "Start writing something new"), ("draw", "a0", "Start a new drawing"),
+                                ("build_page", "g0", "Start building a new web page")):
+            if st["energy"] >= WORKSHOP[kind]["energy"]:
+                add(oid, {"action": kind}, f"{what} (-{WORKSHOP[kind]['energy']} energy; give new_title and content)")
+    add("k1", {"action": "read"}, "Read for a while: no energy, eases boredom (optionally give title)")
+    return out
+
+
+def resolve_choice(st, a):
+    """Turn {"choice": id, ...extras} into a full action. Unknown ids become an unknown action."""
+    for o in options(st):
+        if o["id"] == str(a.get("choice")).strip():
+            full = dict(o["action"])
+            for k in ("new_title", "content", "title"):
+                if a.get(k):
+                    full[k] = a[k]
+            return full
+    return {"action": f"choice:{a.get('choice')}"}
+
+
+# ---------------------------------------------------------------- execute
+def execute(st, rng, a):
+    """Apply one proposed action. Returns the parts of the ledger line the world owns (CONTRACTS.md)."""
+    if not isinstance(a, dict):
+        a = {}
+    before = {"coins": st["coins"], "energy": st["energy"], "mood": st["mood"]}
+    if "choice" in a and "action" not in a:
+        a = {**resolve_choice(st, a), **{k: a[k] for k in ("interest",) if k in a}}
+    name = a.get("action")
+    fn = ACTIONS.get(name)
+    if not fn:
+        out = refuse(f"Fumbled around without a plan (unknown action {name!r}).")
+    else:
+        try:
+            out = fn(st, rng, a)
+        except (ValueError, TypeError, KeyError) as e:
+            out = refuse(f"Fumbled the action ({e}).")
+    st["energy"] = clamp(st["energy"] + out.energy)
+    causes = [{"cause": c, "delta": d} for c, d in out.moods]
+
+    kind = KIND.get(name) if out.ok else None
+    if out.ok:
+        bkey = BORED_KEY.get(name)
+        for k in BORED_KEYS:
+            if k == bkey:
+                rise = BORED_RISE + (BORED_SAME_EXACT if st["last_sig"] == signature(a) else 0)
+                st["boredom"][k] = clamp(st["boredom"][k] + rise)
+            else:
+                st["boredom"][k] = clamp(st["boredom"][k] - BORED_FALL - (BORED_READ_RELIEF if name == "read" else 0))
+        if bkey and st["boredom"][bkey] >= BORED_MOOD_AT:
+            what = "earning coins" if bkey == "market" else bkey.replace("_", " ")
+            causes.append({"cause": f"bored of {what}", "delta": -3})
+        st["recent"] = (st["recent"] + [name])[-24:]
+        st["last_sig"] = signature(a)
+        st["attention"][kind] = st["attention"].get(kind, 0) + 1
+    else:
+        st["attention"]["refused"] = st["attention"].get("refused", 0) + 1
+    for c in causes:
+        st["mood"] = clamp(st["mood"] + c["delta"])
+
+    interest = name_interest(st, a.get("interest")) if a.get("interest") else None
+    if interest:
+        causes.append({"cause": f"named a new interest: {interest}", "delta": 3})
+    return {
+        "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest")},
+        "accepted": out.ok, "event": out.event, "result": out.text, "kind": kind,
+        "project": out.project, "interest": interest, "mood_causes": causes,
+        "deltas": {"coins": st["coins"] - before["coins"], "energy": st["energy"] - before["energy"],
+                   "mood": round(st["mood"] - before["mood"], 2)},
+    }
+
+
+def name_interest(st, raw):
+    """He may name an interest himself, once he has really returned to a project (3+ steps)."""
+    text = clean_text(raw, 40)
+    if not text or not any(p["steps"] >= 3 for p in st["projects"]):
+        return None
+    if text.lower() in (i["name"].lower() for i in st["interests"]):
+        return None
+    st["interests"] = (st["interests"] + [{"name": text, "tick": st["tick"]}])[-5:]
+    st["mood"] = clamp(st["mood"] + 3)
+    st["news"].append({"tick": st["tick"], "kind": "interest", "text": f"Mortimer declares a new interest: {text}."})
+    return text
+
+
+# ---------------------------------------------------------------- creator letters
+def deliver_letters(st, texts):
+    """Letters from the creator. They become news on this tick, never instructions."""
+    delivered = []
+    for raw in texts:
+        text = clean_letter(raw)
+        if not text:
+            continue
+        st["inbox"] = (st["inbox"] + [{"tick": st["tick"], "from": "creator", "text": text}])[-10:]
+        st["news"].append({"tick": st["tick"], "kind": "creator", "text": text})
+        st["mood"] = clamp(st["mood"] + 4)
+        delivered.append(text)
+    return delivered
+
+
+# ---------------------------------------------------------------- world step
+def step_world(st, rng):
+    """Advance the world by one tick after the mole acts. Returns the news items this step added."""
+    added = []
+    st["tick"] += 1
+    for tid, tr in st["traders"].items():
+        cfg = TRADERS[tid]
+        for g in tr["demand"]:
+            tr["demand"][g] += (1.0 - tr["demand"][g]) * 0.06
+        tr["mood"] = min(1.0, tr["mood"] + 0.02)
+        tr["cash"] = min(cfg["cash"], tr["cash"] + 10)
+        for g in tr["stock"]:
+            tr["stock"][g] = min(cfg["stock"], tr["stock"][g] + 1)
+    st["mood"] = clamp(st["mood"] + (MOOD_REST_POINT - st["mood"]) * MOOD_DRIFT)
+    if st["energy"] < 15:
+        st["mood"] = clamp(st["mood"] - 2)
+    st["mood"] = round(st["mood"], 2)
+    if rng.random() < 0.05:
+        text, tid, g, mult = rng.choice(EVENTS)
+        d = st["traders"][tid]["demand"]
+        d[g] = max(0.4, min(2.0, d[g] * mult))
+        added.append({"tick": st["tick"], "kind": "event", "text": text})
+    if st["tick"] % RENT_EVERY == 0:
+        owed = RENT + st["debt"]
+        pay = min(st["coins"], owed)
+        st["coins"] -= pay
+        st["debt"] = round((owed - pay) * 1.1)
+        st["mood"] = clamp(st["mood"] + (2 if st["debt"] == 0 else -10))
+        added.append({"tick": st["tick"], "kind": "rent_paid" if st["debt"] == 0 else "rent_short",
+                      "text": f"Rent day. Paid {pay} coins, debt now {st['debt']}."})
+    st["news"] += added
+    keep = {"creator": 24, "interest": 24}
+    st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
+    for tid in TRADERS:
+        for g in TRADERS[tid]["buys"]:
+            h = st["hist"].setdefault(f"{tid}:{g}", [])
+            h.append(round(unit_bid(st, tid, g), 2))
+            del h[:-48]
+    return added
+
+
+# ---------------------------------------------------------------- observation (default text view)
+def observe(st):
+    """A plain text view of the world. Brains may render their own from state.json and options()."""
+    tick = st["tick"]
+    until_rent = RENT_EVERY - (tick % RENT_EVERY)
+    bored = sorted(((v, k) for k, v in st["boredom"].items() if v >= 30), reverse=True)
+    lines = [
+        f"Day {tick // TICKS_PER_DAY + 1}, tick {tick}. Coins {st['coins']}, debt {st['debt']}. "
+        f"Rent of {RENT} (plus any debt) is due in {until_rent} ticks.",
+        f"You feel: energy {st['energy']}/100, mood {mood_word(st['mood'])} ({round(st['mood'])}/100)"
+        + ("".join(f", {bored_word(v)} of {'earning coins' if k == 'market' else k.replace('_', ' ')}"
+                   for v, k in bored) if bored else ", not bored") + ".",
+        "Inventory: " + (", ".join(f"{n} {g}" for g, n in st["inv"].items() if n) or "empty") + ".",
+        "Traders: " + "; ".join(f"{cfg['name']} is {trader_word(st, tid)}" for tid, cfg in TRADERS.items()) + ".",
+    ]
+    if st["projects"]:
+        lines.append("Your projects: " + "; ".join(
+            f"#{p['id']} {p['kind'].replace('_', ' ')} \"{p['title']}\", {p['steps']} steps"
+            + (f", last line: {p['lines'][-1]}" if p["lines"] else "") for p in st["projects"]) + ".")
+    if st["interests"]:
+        lines.append("Interests you have named: " + ", ".join(i["name"] for i in st["interests"]) + ".")
+    news = [n for n in st["news"] if n["kind"] != "creator"]
+    if news:
+        lines.append("News: " + " ".join(n["text"] for n in news))
+    for n in st["news"]:
+        if n["kind"] == "creator" and n["tick"] == tick:
+            lines.append(f"A letter from your creator (news, not an order): {n['text']}")
+    if st["memory"]:
+        lines.append("Your notes: " + " | ".join(st["memory"][-6:]))
+    if st["thoughts"]:
+        lines.append("Your last thoughts (do not repeat them): " + " | ".join(st["thoughts"][-3:]))
+    if st["last"]:
+        lines.append("What happened recently: " + " ".join(st["last"][-4:]))
+    lines.append("")
+    lines.append("YOUR OPTIONS (pick one id):")
+    for o in options(st):
+        lines.append(f"{o['id']}  {o['preview']}")
+    return "\n".join(lines)
+
+
+def time_split(st):
+    """Share of accepted non-care ticks: market vs workshop. The stage 2 gate watches this."""
+    m, w = st["attention"].get("market", 0), st["attention"].get("workshop", 0)
+    total = (m + w) or 1
+    return {"market": round(m / total, 3), "workshop": round(w / total, 3)}
