@@ -104,7 +104,13 @@ export function projectsUpTo(ticks, i) {
     cur.title = p.title || cur.title;
     cur.steps = p.steps ?? cur.steps + 1;
     cur.last = ticks[k].tick;
-    if (p.content) cur.lines.push({ tick: ticks[k].tick, text: p.content });
+    // strokes (a drawing step) and block (a page step): CONTRACTS.md v1, section 4
+    const strokes = Array.isArray(p.strokes) && p.strokes.length ? p.strokes : null;
+    const block = p.block && typeof p.block === 'object' ? [p.block] : null;
+    if (p.content || strokes || block) {
+      cur.lines.push({ tick: ticks[k].tick, text: p.content || '', milestone: ticks[k].event === 'project_milestone' || !!p.finished,
+        shapes: strokes, blocks: block });
+    }
     if (ticks[k].event === 'project_milestone') cur.milestones += 1;
     map.set(p.id, cur);
   }
@@ -121,3 +127,36 @@ export function splitForDay(ticks, i) {
 }
 
 export function hourOf(t) { return ((t.tick % 24) + 24) % 24; }
+
+// Is this tick worth a thought bubble? Routine trades and "Back to digging" are not;
+// milestones, letters, refusals, rare finds, big mood swings and fresh phrasing are.
+const LOUD = new Set(['project_milestone', 'found_rare', 'cave_in', 'haggle_refused', 'sold_at_loss', 'found_nothing',
+  'refused_invalid', 'refused_tired', 'refused_no_food', 'refused_mood', 'refused_grudge']);
+
+export function interest(ticks, i) {
+  const t = ticks[i];
+  const th = (t.thought || '').trim();
+  if (th.length < 12) return 0;
+  let s = 0;
+  if (LOUD.has(t.event)) s += 3;
+  if ((t.letters || []).length) s += 3;
+  if ((t.world || []).some((w) => w.kind === 'rent_short')) s += 2;
+  if (t.interest) s += 3;
+  if (Math.abs(t.mood_delta || 0) >= 2) s += 1;
+  const opener = th.toLowerCase().split(/\s+/).slice(0, 3).join(' ');
+  let fresh = true;
+  for (let k = Math.max(0, i - 12); k < i; k++) {
+    if ((ticks[k].thought || '').toLowerCase().split(/\s+/).slice(0, 3).join(' ') === opener) { fresh = false; break; }
+  }
+  if (fresh) s += 2;
+  if (th.length >= 45) s += 1;
+  if (/^(back to|bored of)/i.test(th)) s -= 2;
+  return s;
+}
+
+export function isHighlight(ticks, i) {
+  const t = ticks[i];
+  if ((t.thought || '').trim().length < 12) return false;
+  if ((t.letters || []).length || t.interest || LOUD.has(t.event)) return true;
+  return interest(ticks, i) >= 3;
+}
