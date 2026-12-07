@@ -67,6 +67,7 @@ Activity kinds: market = dig, sell, buy, craft. Workshop = write, draw, build_pa
 | Check | Pass |
 |---|---|
 | Workshop share of non-care ticks | between 20% and 60% |
+| Balance varies | across the days of the run, the daily workshop share is not the same every day, and no day is over 85% one side |
 | Workshop actions tried | at least 2 of 4 |
 | Return to a project | at least one project with 3 or more steps |
 | Longest run of the same action | 6 ticks or fewer |
@@ -79,13 +80,15 @@ A second run with one creator message checks intake only: the message shows up a
 
 ## Open questions that block stage 2
 
-Each has a recommendation. The first four block Engine 3 and 4.
+Each has a recommendation.
 
-1. **Attention balance.** Recommend no target share, only a band: workshop between 20% and 60% of non-care ticks. A fixed number would be a default share, which pillar 3 rules out. The band is what the gate checks.
-2. **Workshop actions.** Recommend all four from the scope: write, draw, build_page, read. Write, draw and build_page add one step to a project and save one line he writes. Read lowers boredom and lifts mood a little, and makes nothing. Drawings are a text description, since image generation is out of scope.
-3. **How boredom works.** Recommend one boredom value per activity kind (market, workshop) and per action. It rises when he repeats, falls when he does something else, and when high it costs mood. The world never refuses an action for boredom. The prompt shows it in words ("bored stiff of worms"), not numbers.
-4. **What moves mood.** Recommend: a trade above or below the 24-tick average, a refused haggle, a project step, a project reaching 5 steps, rent paid or missed, a creator message. In stage 2 mood changes nothing mechanical; it shows in the prompt and the log. That keeps the economy stable while we watch.
-5. **Do workshop actions cost anything?** Recommend energy only (write 4, draw 4, build_page 6, read 0) and no coins in stage 2. Supplies that cost coins wait for stage 3, when his work can also be sold.
+Questions 1 to 4 were settled by Jonathan on 7 Dec 2026 (see DECISIONS.md). Engine 3 and 4 are unblocked.
+
+1. **Attention balance. Settled.** Random but balanced, so he is fun to watch and not just working. No fixed share: the split varies from run to run and day to day, inside the band of 20% to 60% workshop. Randomness comes from his drivers and the world (boredom, mood, prices, events), never from a dice roll that picks his action for him.
+2. **Workshop actions. Settled.** All four: write, draw, build_page, read. They cost energy, and each one gives him a reason to do it: a project step lifts mood and relieves boredom, a project reaching 5 steps gives a bigger mood lift, and read relieves boredom most and lifts mood a little. His projects and their progress appear in his prompt, so he can see what he has made. Drawings are a text description.
+3. **Boredom. Settled.** One boredom value per activity kind and per action. It rises when he repeats, falls when he does something else, and when high it costs mood. The world never refuses an action for boredom. The prompt shows it in words, not numbers.
+4. **Mood. Settled.** Moved by trades above or below the 24-tick average, refused haggles, project steps and milestones, rent paid or missed, and creator messages. In stage 2 mood changes nothing mechanical; it shows in the prompt and the log.
+5. **Exact numbers.** Engine proposes the energy costs and mood and boredom amounts (a starting point: write 4, draw 4, build_page 6, read 0 energy; no coins in stage 2), tunes them on heuristic runs, and lists them in its handoff. Supplies that cost coins wait for stage 3, when his work can also be sold.
 6. **How creator messages reach him.** Recommend a text file `runs/<name>/inbox.txt`, one message per line, read at the next tick, cut to 200 characters, stripped of braces and quotes, and shown once as "A letter from your creator: ...". Never placed in the system prompt.
 7. **Code split.** mole.py holds both the world and the prompt, so Brain cannot work without touching `engine/`. Recommend Engine delivery 2 above before any Brain work lands.
 8. **Local model choice.** The first run's empty thoughts point at the model as much as the prompt. Recommend Brain compares two local models on the same seed for 48 ticks and picks by empty-thought rate and the split, and that the gate uses the winner. Gemini can replace it later without changing the gate.
