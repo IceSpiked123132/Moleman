@@ -82,7 +82,11 @@ class Feelings(unittest.TestCase):
         line = voice.feelings_line(st)
         self.assertEqual(line, "Inside, you are: hungry, smug beyond words, twitchy, dull as a wet Tuesday.")
         msg = user_message(view_of(st))
-        self.assertIn(line, msg)
+        self.assertIn("You feel", msg)          # the engine words his feelings ...
+        self.assertNotIn("Inside, you are", msg)  # ... so ours is not repeated
+        self.assertIn("buy food (b1, b2)", msg)    # hungry with an empty pantry: point at Pip's worms and roots
+        st["inv"]["worm"] = 1
+        self.assertIn("eat now (e1)", user_message(view_of(st)))
         ex = voice.pick_examples(st)
         self.assertIn(voice.EXAMPLES["hungry"][0], ex)
 

@@ -176,6 +176,20 @@ def feelings_line(state):
     return "Inside, you are: " + ", ".join(parts) + "."
 
 
+def hunger_hint(state, options):
+    """When he is hungry, say plainly what it costs and where food is. Food should matter (CR from Engine, item 2)."""
+    f = state.get("fullness")
+    if f is None or f >= 30:
+        return None
+    ids = [o["id"] for o in options]
+    food = [i for i in ("e1", "e2") if i in ids]
+    buy = [o["id"] for o in options if o["action"].get("action") == "buy" and o["action"].get("good") in ("worm", "root")]
+    where = (f"eat now ({', '.join(food)})" if food else
+             f"buy food ({', '.join(buy)})" if buy else "dig layer 1 for worms and roots")
+    return ("Your stomach is complaining: hungry moles rest badly and get twitchy. "
+            f"A worm fills you 25, a root 15. You could {where}.")
+
+
 def pick_examples(state, n=6):
     """Up to n example lines: the ones that fit now first, then a couple of plain ones for range."""
     out = []

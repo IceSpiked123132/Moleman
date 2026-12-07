@@ -36,9 +36,13 @@ def user_message(view, grudges=None, nudge=None):
     obs = view["observation"]
     head, sep, opts = obs.partition("YOUR OPTIONS")
     extra = []
-    feelings = voice.feelings_line(view["state"])
-    if feelings:
-        extra.append(feelings)
+    if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
+        feelings = voice.feelings_line(view["state"])
+        if feelings:
+            extra.append(feelings)
+    hunger = voice.hunger_hint(view["state"], view["options"])
+    if hunger:
+        extra.append(hunger)
     if grudges:
         extra.append("Your grudges: " + "; ".join(f"{who} ({why})" for who, why in grudges.items()) + ".")
     extra.append("Lines in your voice, for tone only (do not copy them):")
