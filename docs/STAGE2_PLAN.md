@@ -73,6 +73,7 @@ Activity kinds: market = dig, sell, buy, craft. Workshop = write, draw, build_pa
 | Longest run of the same action | 6 ticks or fewer |
 | Empty thoughts | under 5% |
 | Buy then sell the same good at a loss within 3 ticks | 2 or fewer |
+| Eating | eats at least once a day; rest is not his only energy source |
 | Smoke test (heuristic, 240 ticks) | passes |
 | Jonathan reads 20 diary lines | at least a few make him laugh |
 

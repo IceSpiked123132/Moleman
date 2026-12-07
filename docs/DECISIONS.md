@@ -12,6 +12,7 @@ Settled decisions, with a date, so they are not reopened by accident. Proposed o
 - 2026-12-07: Workshop actions are write, draw, build_page and read. They may cost energy, and each must give him an incentive: mood lift and boredom relief, with a bigger lift at project milestones. (Jonathan.)
 - 2026-12-07: Boredom rises with repetition, falls with variety, costs mood when high, and never makes the world refuse an action. (Jonathan agreed.)
 - 2026-12-07: Mood moves with trades, refused haggles, project progress, rent and creator messages. In stage 2 it changes nothing mechanical. (Jonathan agreed.)
+- 2026-12-07: Stage 2 adds fullness as a second core need and joy, calm and wonder as feelings; mood becomes their average. Supersedes "mood changes nothing mechanical": feelings now modify rest, workshop cost, boredom and haggles. Details in `docs/PROPOSAL_NEEDS_AND_FEELINGS.md`. Scope's stage 2 driver list to be updated to match. (Jonathan.)
 
 ## Proposed, waiting for Jonathan
 
