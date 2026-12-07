@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "engine"))
 sys.path.insert(1, ROOT)
 import world as W  # noqa: E402
 import mole  # noqa: E402
-from brain import checks, memory, prompt, voice, eval_diary  # noqa: E402
+from brain import checks, memory, prompt, voice, workshop, eval_diary  # noqa: E402
 from brain.prompt import system_prompt, user_message  # noqa: E402
 from brain.providers import HTTPBrain, BrainFailed, reply_schema  # noqa: E402
 
@@ -185,6 +185,63 @@ class Memory(unittest.TestCase):
         b = brain([{"thought": "Thirty coins and no chair. Layer two owes me a crystal.", "choice": "d2"}])
         st["memory"] = []
         self.assertEqual(b.decide(view_of(st))["note"], "Day 2: Pip refused my haggle.")
+
+
+class Workshop(unittest.TestCase):
+    """Jonathan (7 Dec): drawings and pages should be pictures, and workshop lines should not repeat."""
+
+    def drawing_state(self):
+        st = W.new_state(1)
+        st["projects"] = [{"id": 1, "kind": "draw", "title": "Pip, Unflattering", "steps": 2, "milestones": 0,
+                           "next_milestone_at": 5, "started_tick": 0, "last_tick": 1,
+                           "lines": ["Pip's nose, far too large, in clay."],
+                           "canvas": [{"shape": "circle", "x": 16, "y": 12, "r": 6, "color": "clay"}]},
+                          {"id": 2, "kind": "build_page", "title": "mortimer.html", "steps": 1, "milestones": 0,
+                           "next_milestone_at": 5, "started_tick": 0, "last_tick": 1, "lines": [],
+                           "blocks": [{"type": "heading", "text": "The Burrow", "style": "blink"}]}]
+        return st
+
+    def test_sanitize_keeps_only_safe_shapes_and_blocks(self):
+        raw = [{"shape": "circle", "x": 99, "y": -4, "r": 0, "color": "purple"},
+               {"shape": "script", "x": 1}, {"shape": "line", "x": 1, "y": 2, "x2": "3", "y2": 4.6, "color": "gold"},
+               {"shape": "dot", "x": 1, "y": 1}, {"shape": "dot", "x": 2, "y": 2}]
+        out = workshop.sanitize_strokes(raw)
+        self.assertEqual(out[0], {"shape": "circle", "color": "ink", "x": 31, "y": 0, "r": 1})
+        self.assertEqual(out[1], {"shape": "line", "color": "gold", "x": 1, "y": 2, "x2": 3, "y2": 5})
+        self.assertEqual(len(out), 3)
+        self.assertEqual(workshop.sanitize_block({"type": "text", "text": "<script>hi</script>", "style": "x"}),
+                         {"type": "text", "text": "scripthi/script", "style": "plain"})
+        self.assertIsNone(workshop.sanitize_block({"type": "iframe", "text": "x"}))
+
+    def test_model_sees_its_picture_and_page_so_far(self):
+        msg = user_message(view_of(self.drawing_state()))
+        self.assertIn('On the canvas of "Pip, Unflattering" so far: a clay circle at 16,12.', msg)
+        self.assertIn('Your page "mortimer.html" so far: heading "The Burrow".', msg)
+        self.assertIn('"strokes"', system_prompt())
+
+    def test_draw_needs_strokes_build_needs_block_and_no_repeats(self):
+        v = view_of(self.drawing_state())
+        r = {"thought": "Pip's ears deserve to be recorded for history.", "choice": "p1",
+             "content": "Pip's ears, two sad little flags."}
+        self.assertTrue(any("strokes" in p for p in checks.problems(r, v)))
+        r["strokes"] = [{"shape": "circle", "x": 10, "y": 6, "r": 2, "color": "clay"}]
+        self.assertEqual(checks.problems(r, v), [])
+        r["content"] = "Pip's nose, far too large, in clay again."
+        self.assertTrue(any("earlier line" in p for p in checks.problems(r, v)))
+        r = {"thought": "The world deserves to know where I live.", "choice": "p2", "content": "A welcome."}
+        self.assertTrue(any("block" in p for p in checks.problems(r, v)))
+
+    def test_schema_and_cleanup_pass_shapes_through(self):
+        v = view_of(self.drawing_state())
+        reply = {"thought": "Pip's ears deserve to be recorded for history.", "choice": "p1",
+                 "content": "Pip's ears, two sad little flags.",
+                 "strokes": [{"shape": "circle", "x": 10, "y": 6, "r": 2, "color": "clay", "onclick": "x"}]}
+        b = brain([reply])
+        a = b.decide(v)
+        self.assertEqual(a["strokes"], [{"shape": "circle", "color": "clay", "x": 10, "y": 6, "r": 2}])
+        fmt = b.transport.sent[0]["format"]["properties"]
+        self.assertEqual(fmt["strokes"]["items"]["properties"]["color"]["enum"], list(workshop.COLORS))
+        self.assertIn("block", fmt)
 
 
 class Provider(unittest.TestCase):

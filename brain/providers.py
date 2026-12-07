@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, memory
+from . import checks, memory, workshop
 from .prompt import system_prompt, user_message
 
 
@@ -31,6 +31,18 @@ def reply_schema(option_ids):
             "new_title": {"type": "string"},
             "note": {"type": "string"},
             "interest": {"type": "string"},
+            "strokes": {"type": "array", "maxItems": workshop.MAX_STROKES, "items": {
+                "type": "object",
+                "properties": {"shape": {"type": "string", "enum": list(workshop.SHAPES)},
+                               "color": {"type": "string", "enum": list(workshop.COLORS)},
+                               **{k: {"type": "integer", "minimum": 0, "maximum": workshop.CANVAS - 1}
+                                  for k in ("x", "y", "r", "w", "h", "x2", "y2")}},
+                "required": ["shape", "x", "y", "color"]}},
+            "block": {"type": "object", "properties": {
+                "type": {"type": "string", "enum": list(workshop.BLOCK_TYPES)},
+                "text": {"type": "string"},
+                "style": {"type": "string", "enum": list(workshop.BLOCK_STYLES)}},
+                "required": ["type", "text"]},
         },
         "required": ["thought", "choice"],
     }
@@ -151,6 +163,10 @@ class HTTPBrain:
                 a, issues = b, b_issues
         if issues:
             self.stats["still_flawed"] += 1
+        if "strokes" in a:
+            a["strokes"] = workshop.sanitize_strokes(a["strokes"])
+        if "block" in a:
+            a["block"] = workshop.sanitize_block(a["block"])
         if isinstance(a.get("thought"), str):
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
         if not a.get("note"):
