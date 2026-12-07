@@ -51,6 +51,9 @@ def problems(reply, view):
                 break
         if "!" in thought:
             out.append("no exclamation marks; Mortimer is dry.")
+        first = " ".join(words(thought)[:3])
+        if any(" ".join(words(old)[:3]) == first for old in view["state"].get("thoughts", [])[-6:]):
+            out.append(f'you started with "{first}" recently. Open differently.')
         copied = copied_from(thought, view["state"])
         if copied:
             out.append(f"you copied a line ({copied}). Write a new sentence of your own.")
@@ -60,6 +63,9 @@ def problems(reply, view):
     if action is None and "action" not in reply:
         out.append(f"choice must be one of: {', '.join(ids)}.")
     if action is not None:
+        if action["action"] == "sell" and action.get("price_pct", 1) > 1 and \
+                view["state"].get("feelings", {}).get("calm", 50) < 40:
+            out.append("your nerves are shot (calm is low), so haggles fail more. Sell at the plain price or do something else.")
         food = [o["id"] for o in opts if o["action"]["action"] == "eat"]
         if view["state"].get("fullness", 100) < 30 and food and action["action"] != "eat":
             out.append(f"you are hungry and have food on hand ({', '.join(food)}). Eat, or say plainly why not.")
@@ -120,6 +126,29 @@ def clean_thought(thought, state, max_sentences=2):
     if not keep:
         return thought
     return " ".join(keep[:max_sentences])
+
+
+KIND_OF_NEW = {"w0": "write", "a0": "draw", "g0": "build_page"}
+KIND_NOUN = {"write": "writing", "draw": "drawing", "build_page": "page"}
+
+
+def fix_new_project(reply, state):
+    """Stop the world refusing a new project over a missing or clashing title (run 3: about a fifth of wasted ticks).
+    Uses only his own words: new_title, else title, else the start of his content."""
+    kind = KIND_OF_NEW.get(str(reply.get("choice", "")).strip())
+    if not kind:
+        return reply
+    title = str(reply.get("new_title") or reply.get("title") or "").strip()
+    if not title:
+        title = " ".join(str(reply.get("content", "")).split()[:5]).strip(" .,;:") or "Untitled"
+    for p in state.get("projects", []):
+        if p["title"].lower() == title.lower():
+            if p["kind"] == kind:  # he meant to continue it: do that instead of a refused duplicate
+                reply = dict(reply, choice=f"p{p['id']}")
+                reply.pop("new_title", None)
+                return reply
+            title = f"{title} ({KIND_NOUN[kind]})"
+    return dict(reply, new_title=title[:60])
 
 
 # ---------------------------------------------------------------- grudges

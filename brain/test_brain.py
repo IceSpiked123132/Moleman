@@ -244,6 +244,50 @@ class Workshop(unittest.TestCase):
         self.assertIn("block", fmt)
 
 
+class Run3(unittest.TestCase):
+    """Third Ollama run: 21% wasted ticks, ate on half the days, repeated openers."""
+
+    def test_new_project_title_is_filled_or_unclashed(self):
+        st = W.new_state(1)
+        st["projects"] = [{"id": 1, "kind": "draw", "title": "My Memoirs", "steps": 1}]
+        fix = checks.fix_new_project
+        self.assertEqual(fix({"choice": "w0", "title": "Soil Notes"}, st)["new_title"], "Soil Notes")
+        self.assertEqual(fix({"choice": "w0", "content": "Once upon a time, under a stall"}, st)["new_title"],
+                         "Once upon a time, under")
+        self.assertEqual(fix({"choice": "w0", "new_title": "my memoirs"}, st)["new_title"], "my memoirs (writing)")
+        self.assertEqual(fix({"choice": "a0", "new_title": "My Memoirs"}, st)["choice"], "p1")
+        self.assertEqual(fix({"choice": "d1"}, st), {"choice": "d1"})
+
+    def test_no_haggling_when_rattled_and_no_repeated_openers(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 4
+        st["feelings"]["calm"] = 25
+        v = view_of(st)
+        haggle = next(o["id"] for o in v["options"] if o["action"].get("price_pct", 1) > 1)
+        r = {"thought": "Four worms and a plan that cannot fail, much like the last one.", "choice": haggle}
+        self.assertTrue(any("nerves" in p for p in checks.problems(r, v)))
+        v["state"]["thoughts"] = ["The soil is quiet today and so am I, mostly."]
+        r = {"thought": "The soil is loud, which I resent more than I can say.", "choice": "d1"}
+        self.assertTrue(any("Open differently" in p for p in checks.problems(r, v)))
+
+    def test_peckish_hint_before_hungry(self):
+        st = W.new_state(1)
+        st["fullness"], st["inv"]["root"] = 45, 1
+        self.assertIn("peckish", voice.hunger_hint(st, W.options(st)))
+        st["fullness"] = 70
+        self.assertIsNone(voice.hunger_hint(st, W.options(st)))
+
+    def test_eval_separates_haggles_from_waste(self):
+        base = {"brain": "ollama", "thought": "x" * 30, "kind": "market", "day": 1, "project": None}
+        lines = [dict(base, tick=0, event="haggle_refused", result="Pip refused"),
+                 dict(base, tick=1, event="refused_invalid", result="Write what?"),
+                 dict(base, tick=2, event="sold", result="Sold")]
+        m = eval_diary.score(lines)
+        self.assertAlmostEqual(m["wasted"], 1 / 3)
+        self.assertEqual(m["haggles_refused"], 1)
+        self.assertEqual(m["wasted_list"], ["t1 refused_invalid: Write what?"])
+
+
 class Provider(unittest.TestCase):
     def test_ollama_gets_schema_with_current_ids(self):
         v = view_of(W.new_state(1))
