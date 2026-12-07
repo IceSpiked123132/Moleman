@@ -1,0 +1,114 @@
+"""Viewer checks. Run from the repo root:  py web/test_web.py
+
+1. Every file the page loads exists (scripts, styles, fonts, sprites, Art's UI kit).
+2. Every sprite frame and animation the viewer names exists in design/sprites.
+3. The demo run matches CONTRACTS.md v1 on every field the viewer reads.
+4. Run text never reaches the page as HTML (no innerHTML in the viewer code).
+"""
+import json
+import os
+import re
+import unittest
+
+WEB = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(WEB)
+SPR = os.path.join(ROOT, "design", "sprites")
+
+
+def read(*p):
+    with open(os.path.join(*p), encoding="utf-8") as f:
+        return f.read()
+
+
+class Files(unittest.TestCase):
+    def test_index_refs_exist(self):
+        html = read(WEB, "index.html")
+        for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+
+    def test_css_refs_exist(self):
+        css = read(WEB, "viewer.css")
+        for ref in re.findall(r"url\('([^']+)'\)", css):
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+        tokens = os.path.join(ROOT, "design", "ui", "tokens.css")
+        for ref in re.findall(r"url\('([^']+)'\)", read(tokens)):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, "design", "ui", ref)), ref)
+
+    def test_assets(self):
+        for f in ["vendor/phaser.min.js", "demo/ledger.jsonl", "demo/state.json"]:
+            self.assertTrue(os.path.exists(os.path.join(WEB, f)), f)
+
+
+class Sprites(unittest.TestCase):
+    def sheet(self, name):
+        return json.loads(read(SPR, f"{name}.json"))
+
+    def test_mortimer_anims(self):
+        anims = self.sheet("mortimer")["animations"]
+        for a in ["idle", "walk", "dig", "carry", "sleep", "write", "draw", "build", "celebrate", "sulk", "eat", "eat_root"]:
+            self.assertIn(a, anims)
+
+    def test_feelings_and_ui(self):
+        fe = self.sheet("feelings")
+        ui = self.sheet("ui")
+        for f in ["joy", "calm", "wonder", "rattled", "flat", "hungry"]:
+            self.assertIn(f, fe["animations"])
+            self.assertIn(f"{f}_portrait", fe["frames"])
+        for s in ["energy", "fullness", "joy", "calm", "wonder"]:
+            self.assertIn(f"icon_{s}", ui["frames"])
+            self.assertIn(f"fill_{s}", ui["frames"])
+            self.assertIn(s, ui["meta"]["stats"])
+        self.assertIn("bar_frame", ui["frames"])
+
+    def test_world_sheets(self):
+        tr = self.sheet("traders")["animations"]
+        for t in ["pip", "bram", "vole"]:
+            self.assertIn(f"{t}_idle", tr)
+            self.assertIn(f"{t}_talk", tr)
+        goods = self.sheet("goods")["frames"]
+        for g in ["worm", "root", "pebble", "crystal", "fossil", "trinket", "jewel"]:
+            self.assertIn(g, goods)
+        self.assertIn("crack", self.sheet("tiles")["frames"])
+
+    def test_scene_background(self):
+        board = os.path.join(ROOT, "design", "style-board")
+        meta = json.loads(read(board, "scene-bg.json"))
+        self.assertTrue(os.path.exists(os.path.join(board, meta["background"])))
+        for k in [f"gallery-{i}" for i in (1, 2, 3)] + [f"book-{i}" for i in range(1, 6)]:
+            self.assertIn(k, meta["overlays"])
+            self.assertTrue(os.path.exists(os.path.join(board, f"{k}.png")), k)
+
+
+class Contract(unittest.TestCase):
+    FIELDS = ["v", "tick", "day", "action", "thought", "accepted", "event", "result", "kind", "project",
+              "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "deltas", "net_worth", "world"]
+
+    def test_demo_ledger_v1(self):
+        lines = read(WEB, "demo", "ledger.jsonl").splitlines()
+        self.assertGreater(len(lines), 24)
+        for i, line in enumerate(lines):
+            d = json.loads(line)
+            self.assertEqual(d["v"], 1)
+            for f in self.FIELDS:
+                self.assertIn(f, d, f"line {i + 1}: {f}")
+            self.assertEqual(set(d["feelings"]), {"joy", "calm", "wonder"})
+            if d["project"]:
+                for f in ["id", "kind", "title", "steps"]:
+                    self.assertIn(f, d["project"])
+        self.assertTrue(any(json.loads(x)["letters"] for x in lines), "demo has a creator letter")
+
+    def test_demo_state_v1(self):
+        st = json.loads(read(WEB, "demo", "state.json"))
+        self.assertEqual(st["v"], 1)
+
+
+class Safety(unittest.TestCase):
+    def test_no_html_injection(self):
+        for f in os.listdir(os.path.join(WEB, "js")):
+            src = read(WEB, "js", f)
+            self.assertNotIn("innerHTML", src, f)
+            self.assertNotIn("insertAdjacentHTML", src, f)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
