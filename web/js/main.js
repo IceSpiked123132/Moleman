@@ -1,5 +1,5 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
-import { runConfig, RunSource, faceFor, CONTRACT_VERSION } from './data.js';
+import { runConfig, RunSource, faceFor, projectsUpTo, CONTRACT_VERSION } from './data.js';
 import { makeGame } from './world.js';
 import { Panel, clock, shortResult } from './panel.js';
 
@@ -82,6 +82,12 @@ function show(i) {
   const t = ticks[i];
   t.face = faceFor(t);
   panel.render(ticks, i, src.state);
+  let drawings = 0, chapters = 0;
+  for (const p of projectsUpTo(ticks, i)) {
+    if (p.kind === 'draw') drawings += p.milestones;
+    if (p.kind === 'write') chapters += p.milestones;
+  }
+  scene.setProgress(drawings, chapters);
   $('hud-time').textContent = clock(t);
   const live = i === ticks.length - 1;
   $('hud-mode').textContent = live ? 'LIVE' : 'REPLAY';

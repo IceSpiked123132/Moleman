@@ -3,6 +3,7 @@
 /* global Phaser */
 
 const SPR = '../design/sprites/';
+const BOARD = '../design/style-board/';
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 const HOME = { x: 160, y: 117 };
 const SURFACE = [HOME, { x: 151, y: 117 }, { x: 151, y: 92 }, { x: 150, y: 67 }];
@@ -37,7 +38,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('bg', 'assets/scene-bg.png');
+    this.load.image('bg', `${BOARD}scene-bg-320x180.png`);
+    this.load.json('bg_meta', `${BOARD}scene-bg.json`);
+    for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
+    for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
     for (const a of ['mortimer', 'feelings', 'traders', 'goods', 'tiles']) {
       this.load.atlas(a, `${SPR}${a}.png`, `${SPR}${a}.json`);
       this.load.json(`${a}_meta`, `${SPR}${a}.json`);
@@ -46,6 +50,10 @@ export class WorldScene extends Phaser.Scene {
 
   create() {
     this.add.image(0, 0, 'bg').setOrigin(0);
+    // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
+    const ov = this.cache.json.get('bg_meta').overlays;
+    this.gallery = [1, 2, 3].map((i) => this.add.image(ov[`gallery-${i}`].x, ov[`gallery-${i}`].y, `gallery-${i}`).setOrigin(0).setVisible(false));
+    this.books = [1, 2, 3, 4, 5].map((i) => this.add.image(ov[`book-${i}`].x, ov[`book-${i}`].y, `book-${i}`).setOrigin(0).setVisible(false));
     for (const a of ['mortimer', 'feelings', 'traders']) {
       const anims = this.cache.json.get(`${a}_meta`).animations || {};
       for (const [key, d] of Object.entries(anims)) {
@@ -108,6 +116,11 @@ export class WorldScene extends Phaser.Scene {
   async step(p, gen) {
     await p;
     if (gen !== this.gen) throw new Cancelled();
+  }
+
+  setProgress(drawings, chapters) {
+    this.gallery.forEach((g, i) => g.setVisible(i < drawings));
+    this.books.forEach((b, i) => b.setVisible(i < chapters));
   }
 
   molePos() { return { x: this.mole.x, y: this.mole.y - 28 }; }
@@ -283,7 +296,7 @@ export class WorldScene extends Phaser.Scene {
       if (!GOODS.includes(good)) continue;
       const x = this.mole.x + (i++ - (list.length - 1) / 2) * 14;
       const icon = this.add.image(x, this.mole.y - 26, 'goods', good).setOrigin(0.5);
-      this.onPop(x, this.mole.y - 34, `${qty > 1 ? qty + ' ' : ''}${good}`, 'muted');
+      this.onPop(this.mole.x, this.mole.y - 34 - (i - 1) * 11, `${qty > 1 ? qty + ' ' : ''}${good}`, 'muted');
       let to = { y: icon.y - 12 };
       if (dir === 'give') { const tr = this.traders[this.place]; to = { x: tr.x, y: tr.y - 20 }; }
       if (dir === 'take') { icon.setPosition(this.traders[this.place].x, this.traders[this.place].y - 20); to = { x, y: this.mole.y - 26 }; }
