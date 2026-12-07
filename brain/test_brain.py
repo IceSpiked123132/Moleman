@@ -1,4 +1,4 @@
-"""Brain tests, no network. Run from the repo root: python -m unittest discover -s brain -t . -v"""
+"""Brain tests, no network. Run from the repo root: py -m unittest discover -s brain -t . -v"""
 import json
 import os
 import random
