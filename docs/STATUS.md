@@ -24,3 +24,10 @@ Append a note at the end of each chat: done, files changed, open questions, next
 - Files changed: `docs/PROPOSAL_NEEDS_AND_FEELINGS.md`, `docs/STATUS.md`.
 - Open questions: Jonathan approves all of it, fullness only, or neither. It changes the scope's stage 2 driver list.
 - Next step: on approval, Engine adds it to the world and the contract, Brain to the prompt, Art the faces and bars.
+
+## 2026-12-07 Planner: needs and feelings approved
+
+- Done: Jonathan approved fullness plus joy, calm and wonder for stage 2. DECISIONS.md and the proposal updated.
+- Change request to Engine: build it per `docs/PROPOSAL_NEEDS_AND_FEELINGS.md` (world, contract, heuristic brain), decide v1 or v2. Gate adds: eats at least once a day, rest is not the only energy source.
+- Change request to Brain: feelings and hunger in the prompt as words. Change request to Art: faces for joy, calm, wonder and four bars.
+- Change request to Jonathan: update the scope's stage 2 driver list.

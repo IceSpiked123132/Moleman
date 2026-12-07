@@ -1,6 +1,6 @@
 # Proposal: core needs and feelings (stage 2)
 
-Planner, 7 Dec 2026. Status: **proposed, waiting for Jonathan**. Answers CR-6 (eating is pointless while rest is free).
+Planner, 7 Dec 2026. Status: **approved by Jonathan for stage 2, 7 Dec 2026**. Answers CR-6 (eating is pointless while rest is free).
 
 ## The problem
 
