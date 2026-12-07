@@ -1,7 +1,7 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
-import { runConfig, RunSource, faceFor, projectsUpTo, CONTRACT_VERSION } from './data.js';
+import { runConfig, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION } from './data.js';
 import { makeGame } from './world.js';
-import { Panel, clock, shortResult } from './panel.js';
+import { Panel, clock } from './panel.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = runConfig();
@@ -22,7 +22,7 @@ function loadImage(url) {
 
 async function loadAtlases() {
   const img = {}, json = {};
-  await Promise.all(['ui', 'feelings', 'mortimer'].map(async (k) => {
+  await Promise.all(['ui', 'feelings', 'mortimer', 'traders', 'goods'].map(async (k) => {
     json[k] = await (await fetch(`${SPR}${k}.json`)).json();
     img[k] = await loadImage(`${SPR}${k}.png`);
   }));
@@ -53,28 +53,85 @@ function fail(msg, hint) {
   if (hint) { p.append(document.createElement('br')); const c = document.createElement('code'); c.textContent = hint; p.append(c); }
 }
 
-// ---------- world size: whole-number scale when it fits, else fill the phone width ----------
+// ---------- world size: as big as the screen allows, whole-number scale when it is large ----------
+const phone = matchMedia('(max-width: 760px)');
 function fitWorld() {
   const wrap = $('world-wrap');
   const canvas = $('world').querySelector('canvas');
   if (!canvas) return;
-  const avail = wrap.parentElement.clientWidth - 6;
-  const availH = window.innerWidth <= 900 ? window.innerHeight * 0.42 : window.innerHeight * 0.66;
-  let s = Math.min(Math.floor(avail / 320), Math.floor(availH / 180));
-  if (s < 2) s = Math.min(avail / 320, availH / 180);
+  document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
+  const w = wrap.clientWidth;
+  const h = phone.matches ? window.innerHeight * 0.5 : wrap.clientHeight;
+  let s = Math.min(w / 320, h / 180);
+  if (s >= 3) s = Math.floor(s);
   canvas.style.width = `${Math.floor(320 * s)}px`;
   canvas.style.height = `${Math.floor(180 * s)}px`;
 }
 
-// ---------- pops: crisp HTML text over the canvas ----------
+// world pixels -> pixels inside the world box
+function toScreen(x, y) {
+  const c = $('world').querySelector('canvas');
+  const cr = c.getBoundingClientRect();
+  const wr = $('world-wrap').getBoundingClientRect();
+  return { x: cr.left - wr.left + (x / 320) * cr.width, y: cr.top - wr.top + (y / 180) * cr.height, k: cr.width / 320 };
+}
+
 function pop(x, y, text, cls) {
   const d = document.createElement('div');
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
-  d.style.left = `${(x / 320) * 100}%`;
-  d.style.top = `${(y / 180) * 100}%`;
+  const p = toScreen(x, y);
+  d.style.left = `${p.x}px`;
+  d.style.top = `${p.y}px`;
   $('pops').append(d);
   setTimeout(() => d.remove(), 1200 / Math.max(1, speed / 2));
+}
+
+// ---------- the thought bubble: only for thoughts worth hearing ----------
+let bubbleAt = -1;
+const TAGS = {
+  project_milestone: 'Finished!', found_rare: 'A find', cave_in: 'Cave-in', haggle_refused: 'Refused',
+  sold_at_loss: 'Sold at a loss', found_nothing: 'Nothing', refused_tired: 'Too tired', refused_mood: 'Not in the mood',
+};
+function sayThought(i) {
+  const t = ticks[i];
+  const b = $('bubble');
+  if (!isHighlight(ticks, i)) {
+    if (i > bubbleAt + 1 || i < bubbleAt) b.classList.add('fade');
+    if (i < bubbleAt || i > bubbleAt + 3) b.hidden = true;
+    return;
+  }
+  bubbleAt = i;
+  const p = $('bubble-text');
+  p.textContent = '';
+  const tag = (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
+  if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
+  p.append(t.thought);
+  b.hidden = false;
+  b.classList.remove('fade');
+}
+
+function track() {
+  if (scene) {
+    const b = $('bubble');
+    if (!b.hidden && !phone.matches) {
+      const m = toScreen(scene.molePos().x, scene.molePos().y);
+      const wr = $('world-wrap').getBoundingClientRect();
+      const half = b.offsetWidth / 2;
+      const x = Math.max(half + 8, Math.min(wr.width - half - 8, m.x));
+      const top = Math.max(b.offsetHeight + 26, m.y);
+      b.style.left = `${x}px`;
+      b.style.top = `${top}px`;
+      b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, half + (m.x - x)))}px`);
+    }
+    const you = $('you');
+    if (scene.walk) {
+      const v = toScreen(scene.visitorPos().x, scene.visitorPos().y);
+      you.style.left = `${v.x}px`;
+      you.style.top = `${v.y}px`;
+    }
+  }
+  requestAnimationFrame(track);
 }
 
 // ---------- show one tick ----------
@@ -92,14 +149,13 @@ function show(i) {
   const live = i === ticks.length - 1;
   $('hud-mode').textContent = live ? 'LIVE' : 'REPLAY';
   $('hud').classList.toggle('live', live);
-  const cap = $('caption');
-  cap.textContent = '';
-  const q = document.createElement('q');
-  q.textContent = t.thought || '(no thought given)';
-  const res = document.createElement('span');
-  res.className = 'res';
-  res.textContent = `Tick ${t.tick}: ${shortResult(t)}`;
-  cap.append(q, res);
+  sayThought(i);
+  const digs = { 1: 0, 2: 0, 3: 0 };
+  for (let k = 0; k <= i; k++) {
+    const a = ticks[k].action;
+    if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
+  }
+  scene.setDigs(digs);
   const s = $('scrub');
   s.max = String(ticks.length - 1);
   s.value = String(i);
@@ -139,45 +195,60 @@ function setPlaying(p) {
 
 function wire() {
   $('btn-play').onclick = () => setPlaying(!playing);
-  document.querySelectorAll('[data-speed]').forEach((b) => {
-    b.onclick = () => {
-      speed = Number(b.dataset.speed);
-      scene.setSpeed(speed);
-      document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    };
-  });
+  const speeds = [1, 2, 4, 8];
+  $('btn-speed').onclick = () => {
+    speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
+    scene.setSpeed(speed);
+    $('btn-speed').textContent = `${speed}×`;
+  };
   $('scrub').oninput = (e) => { busy = false; jump(Number(e.target.value)); };
   $('btn-now').onclick = () => { busy = false; jump(ticks.length - 1); setPlaying(true); };
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.reduced = rm.checked;
   rm.onchange = () => { scene.reduced = rm.checked; };
+  $('btn-more').onclick = () => { $('more').hidden = !$('more').hidden; };
+
+  // drawers: diary or ledger, one at a time
+  const drawer = $('drawer');
+  let open = null;
+  document.querySelectorAll('[data-drawer]').forEach((b) => {
+    b.onclick = () => {
+      const which = b.dataset.drawer;
+      open = open === which ? null : which;
+      drawer.hidden = !open;
+      $('diary').hidden = open !== 'diary';
+      $('ledger').hidden = open !== 'ledger';
+      document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.drawer === open)));
+      if (open) panel.render(ticks, idx, src.state);
+    };
+  });
+  $('drawer-close').onclick = () => { open = null; drawer.hidden = true; document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', 'false')); };
+  $('every').onchange = () => panel.renderDiary(ticks, idx);
+
+  // walk around: your own visitor, only on your screen. Mortimer never sees it.
+  const walkBtn = $('btn-walk');
+  walkBtn.onclick = () => {
+    const on = !scene.walk;
+    scene.setWalking(on);
+    walkBtn.setAttribute('aria-pressed', String(on));
+    $('you').hidden = !on;
+    $('world').classList.toggle('walking', on);
+  };
+  $('world').addEventListener('pointerdown', (e) => {
+    if (!scene.walk) return;
+    const c = $('world').querySelector('canvas').getBoundingClientRect();
+    scene.visitorTo(((e.clientX - c.left) / c.width) * 320, ((e.clientY - c.top) / c.height) * 180);
+  });
+  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest('textarea, input, dialog')) return;
+    if (e.target.closest?.('textarea, input[type=text], dialog')) return;
+    if (scene.walk && KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
     if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
     if (e.code === 'ArrowRight') { busy = false; jump(idx + 1); }
     if (e.code === 'ArrowLeft') { busy = false; jump(idx - 1); }
   });
-
-  // phone tabs: diary, ledger (moved into the sheet), gallery
-  const ledger = $('ledger');
-  const home = ledger.parentElement;
-  const phone = matchMedia('(max-width: 900px)');
-  const placeLedger = () => {
-    if (phone.matches) $('tab-ledger-slot').append(ledger); else home.append(ledger);
-    showTab(phone.matches ? currentTab : 'diary');
-  };
-  let currentTab = 'diary';
-  const showTab = (tab) => {
-    if (tab === 'gallery') { openGallery(); return; }
-    currentTab = tab;
-    $('diary').hidden = phone.matches && tab !== 'diary';
-    ledger.hidden = phone.matches && tab !== 'ledger';
-    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
-  };
-  document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
-  phone.addEventListener('change', () => { placeLedger(); fitWorld(); });
-  placeLedger();
+  document.addEventListener('keyup', (e) => { if (KEYS[e.code]) scene.vState.keys[KEYS[e.code]] = false; });
 
   const openGallery = () => { panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
@@ -186,11 +257,12 @@ function wire() {
     $('letter-cmd').textContent = `py engine/mole.py --run ${cfg.run === 'demo' ? 'first' : cfg.run} --message "${text}"`;
   };
   $('letter').oninput = letterCmd;
-  $('btn-write').onclick = () => { letterCmd(); $('dlg-write').showModal(); };
+  $('btn-write').onclick = () => { letterCmd(); $('dlg-write').showModal(); $('more').hidden = true; };
   $('btn-copy').onclick = async () => {
     try { await navigator.clipboard.writeText($('letter-cmd').textContent); $('btn-copy').textContent = 'Copied'; } catch { $('btn-copy').textContent = 'Select and copy it'; }
   };
   $('btn-raw').onclick = () => {
+    $('more').hidden = true;
     const ul = $('raw-links');
     ul.textContent = '';
     for (const f of ['ledger.jsonl', 'state.json', 'diary.md']) {
@@ -206,6 +278,7 @@ function wire() {
     $('dlg-raw').showModal();
   };
   window.addEventListener('resize', fitWorld);
+  phone.addEventListener('change', fitWorld);
 }
 
 async function main() {
@@ -234,6 +307,7 @@ async function main() {
   scene.onPop = pop;
   wire();
   fitWorld();
+  requestAnimationFrame(track);
 
   // start: ?t=<tick>, else the start of the latest day, so there is always a day to watch
   let start;
