@@ -1,0 +1,178 @@
+{
+  "version": "0.1",
+  "light": "upper-left",
+  "colours": [
+    {
+      "name": "ink",
+      "hex": "#1b1423",
+      "ramp": "neutral"
+    },
+    {
+      "name": "night",
+      "hex": "#2a2338",
+      "ramp": "deep"
+    },
+    {
+      "name": "deep slate",
+      "hex": "#3b3552",
+      "ramp": "deep"
+    },
+    {
+      "name": "stone",
+      "hex": "#5a5672",
+      "ramp": "deep"
+    },
+    {
+      "name": "fog",
+      "hex": "#8d8aa3",
+      "ramp": "deep"
+    },
+    {
+      "name": "paper",
+      "hex": "#f4ecd6",
+      "ramp": "neutral"
+    },
+    {
+      "name": "clay",
+      "hex": "#5e3a2e",
+      "ramp": "soil"
+    },
+    {
+      "name": "loam",
+      "hex": "#8c5234",
+      "ramp": "soil"
+    },
+    {
+      "name": "topsoil",
+      "hex": "#c07a42",
+      "ramp": "soil"
+    },
+    {
+      "name": "sand",
+      "hex": "#e6b876",
+      "ramp": "soil"
+    },
+    {
+      "name": "fur dark",
+      "hex": "#43333f",
+      "ramp": "fur"
+    },
+    {
+      "name": "fur",
+      "hex": "#6e5662",
+      "ramp": "fur"
+    },
+    {
+      "name": "fur light",
+      "hex": "#a3878f",
+      "ramp": "fur"
+    },
+    {
+      "name": "nose pink",
+      "hex": "#ea8f9b",
+      "ramp": "fur"
+    },
+    {
+      "name": "berry",
+      "hex": "#a8384a",
+      "ramp": "accent"
+    },
+    {
+      "name": "brick",
+      "hex": "#d9533b",
+      "ramp": "accent"
+    },
+    {
+      "name": "gold",
+      "hex": "#f0b13b",
+      "ramp": "accent"
+    },
+    {
+      "name": "lamp",
+      "hex": "#ffe48f",
+      "ramp": "accent"
+    },
+    {
+      "name": "moss",
+      "hex": "#3e6a3e",
+      "ramp": "green"
+    },
+    {
+      "name": "leaf",
+      "hex": "#74a84e",
+      "ramp": "green"
+    },
+    {
+      "name": "lime",
+      "hex": "#c2dc72",
+      "ramp": "green"
+    },
+    {
+      "name": "sky deep",
+      "hex": "#2f4f86",
+      "ramp": "sky"
+    },
+    {
+      "name": "sky",
+      "hex": "#5c8fca",
+      "ramp": "sky"
+    },
+    {
+      "name": "ice",
+      "hex": "#8fe0d4",
+      "ramp": "sky"
+    }
+  ],
+  "lighter": {
+    "ink": "night",
+    "night": "deep slate",
+    "deep slate": "stone",
+    "stone": "fog",
+    "fog": "paper",
+    "clay": "loam",
+    "loam": "topsoil",
+    "topsoil": "sand",
+    "sand": "lamp",
+    "fur dark": "fur",
+    "fur": "fur light",
+    "fur light": "paper",
+    "berry": "brick",
+    "brick": "gold",
+    "gold": "lamp",
+    "lamp": "lamp",
+    "paper": "paper",
+    "moss": "leaf",
+    "leaf": "lime",
+    "lime": "lamp",
+    "sky deep": "sky",
+    "sky": "ice",
+    "ice": "paper",
+    "nose pink": "paper"
+  },
+  "darker": {
+    "ink": "ink",
+    "night": "ink",
+    "deep slate": "night",
+    "stone": "deep slate",
+    "fog": "stone",
+    "paper": "fog",
+    "clay": "fur dark",
+    "loam": "clay",
+    "topsoil": "loam",
+    "sand": "topsoil",
+    "fur dark": "ink",
+    "fur": "fur dark",
+    "fur light": "fur",
+    "nose pink": "berry",
+    "berry": "fur dark",
+    "brick": "berry",
+    "gold": "topsoil",
+    "lamp": "gold",
+    "moss": "night",
+    "leaf": "moss",
+    "lime": "leaf",
+    "sky deep": "night",
+    "sky": "sky deep",
+    "ice": "sky"
+  }
+}
