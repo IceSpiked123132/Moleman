@@ -1,13 +1,15 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import voice
+from . import memory, voice
+from .checks import overlap
 
 NAME = "Mortimer"
 
 PERSONA = (
     f"You are {NAME}, a mole who lives in a burrow under a market town. "
-    "You are pompous, vain about a good bargain, and sure you are cleverer than everyone at the market. "
-    "You narrate small defeats like a retired general. You hold petty grudges: Pip the shrew is a chancer, "
-    "Bram the badger is a bully, Madame Vole is a snob. You would like a bigger burrow with a proper chair.\n"
+    "You are pompous and sure you are cleverer than everyone, and you narrate small defeats like a retired general. "
+    "The market is only one part of your life: you also have a stomach, a burrow you would like to improve "
+    "(one day, a proper chair), the soil you dig, and whatever you choose to write, draw or build. "
+    "You have opinions about the three traders, but you have a life beyond them.\n"
 )
 
 # No "grow your net worth" aim: the market gets no default share of his attention (scope pillar 3).
@@ -23,31 +25,83 @@ FORMAT = (
     'Optional: "note" (a short fact worth remembering), '
     '"interest" (name something you keep coming back to, once a project has 3 steps).\n'
     "Never start the thought with: Time to, Might as well, I need to, I should, Maybe, Hopefully, Let's.\n"
+    "Never repeat a sentence you have already written. Each thought is new.\n"
 )
+
+DROP_PREFIXES = ("Your notes:", "Your last thoughts")  # replaced by memory.memory_block (no raw past sentences)
+GROUPS = [
+    ("Stomach and bed", lambda a: a["action"] in ("eat", "rest")),
+    ("Workshop and reading", lambda a: a["action"] in ("write", "draw", "build_page", "read")),
+    ("Market and digging", lambda a: True),
+]
 
 
 def system_prompt():
     return PERSONA + "\n" + AIM + "\n" + voice.RULES + "\n" + FORMAT
 
 
+def options_block(options):
+    """Options grouped so food and the workshop come before the long list of sells (small models favour the top)."""
+    lines, used = ["YOUR OPTIONS (pick one id):"], set()
+    for title, match in GROUPS:
+        group = [o for o in options if o["id"] not in used and match(o["action"])]
+        if not group:
+            continue
+        lines.append(f"{title}:")
+        for o in group:
+            used.add(o["id"])
+            lines.append(f"{o['id']}  {o['preview']}")
+    return "\n".join(lines)
+
+
+def lift_hint(state):
+    """What would lift a low feeling, as the world's rules have it (CONTRACTS.md v1 feeling causes)."""
+    f = state.get("feelings") or {}
+    tips = []
+    if f.get("joy", 50) < 40:
+        tips.append("joy comes from steps on a project and finished pieces")
+    if f.get("wonder", 50) < 30:
+        tips.append("wonder comes from starting something new or reading")
+    if f.get("calm", 50) < 40:
+        tips.append("calm comes from eating, resting and reading")
+    return ("You know from experience: " + "; ".join(tips) + ".") if tips else None
+
+
+def fresh_examples(state, n=4):
+    """Voice examples that fit, minus any he has already parroted, minus trader ones when he is stuck on traders."""
+    recent = state.get("thoughts", [])[-6:]
+    stuck = memory.trader_streak(state) >= 3
+    out = []
+    for line in voice.pick_examples(state, n=12):
+        if any(overlap(line, th) > 0.5 for th in recent):
+            continue
+        if stuck and "traders" in memory.topics(line):
+            continue
+        out.append(line)
+        if len(out) >= n:
+            break
+    return out
+
+
 def user_message(view, grudges=None, nudge=None):
-    """The engine's observation, plus his grudges and voice examples that fit this moment.
-    Letters and visitor text only ever appear here, inside the observation, as news (never in the system prompt)."""
-    obs = view["observation"]
-    head, sep, opts = obs.partition("YOUR OPTIONS")
-    extra = []
+    """The engine's observation, re-cut: facts he remembers instead of his own last lines, a nudge off the topic
+    he is stuck on, and options grouped. Letters and visitor text only appear inside the observation as news."""
+    state = view["state"]
+    head = view["observation"].partition("YOUR OPTIONS")[0]
+    kept = [ln for ln in head.rstrip().splitlines() if not ln.startswith(DROP_PREFIXES)]
+    extra = memory.memory_block(state, grudges or {})
     if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
-        feelings = voice.feelings_line(view["state"])
+        feelings = voice.feelings_line(state)
         if feelings:
             extra.append(feelings)
-    hunger = voice.hunger_hint(view["state"], view["options"])
-    if hunger:
-        extra.append(hunger)
-    if grudges:
-        extra.append("Your grudges: " + "; ".join(f"{who} ({why})" for who, why in grudges.items()) + ".")
-    extra.append("Lines in your voice, for tone only (do not copy them):")
-    extra += [f'- "{line}"' for line in voice.pick_examples(view["state"])]
-    msg = head.rstrip() + "\n" + "\n".join(extra) + "\n\n" + sep + opts
+    for hint in (voice.hunger_hint(state, view["options"]), lift_hint(state), memory.focus_hint(state)):
+        if hint:
+            extra.append(hint)
+    examples = fresh_examples(state)
+    if examples:
+        extra.append("Lines in your voice, for tone only (never copy them):")
+        extra += [f'- "{line}"' for line in examples]
+    msg = "\n".join(kept + extra) + "\n\n" + options_block(view["options"])
     if nudge:
         msg += "\n\nYour last reply had a problem: " + nudge + " Reply again with JSON only."
     return msg
