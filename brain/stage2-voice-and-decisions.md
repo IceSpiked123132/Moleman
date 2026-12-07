@@ -1,6 +1,6 @@
 # Brain, stage 2: why the diary is bland and how to fix it
 
-Role: Brain. Status: analysis and prompt drafts only. No code until Engine publishes CONTRACTS.md v1.
+Role: Brain. Status: implemented against CONTRACTS.md v1 in `brain/` (voice.py, prompt.py, checks.py, providers.py, eval_diary.py). Engine delivered CR-1 to CR-5 and CR-7 in contract v1; CR-6 waits on Jonathan.
 Inputs: scope document, setup document, `mole.py` (stage 1), first run diary (48 ticks, local model, 7 Dec 2026).
 
 ## 1. What the first run shows

@@ -1,4 +1,10 @@
-"""Model providers (claude, gemini, ollama). Standard library only, no pip installs."""
+"""Model providers (claude, gemini, ollama). Standard library only, no pip installs.
+
+Provider-agnostic by design: every provider gets the same system prompt, the same per-tick message
+and the same checks. Only the transport differs, plus whatever the provider offers to enforce the
+reply shape (Ollama takes a JSON schema in `format`). Swapping Ollama for an online model later
+means picking another provider, nothing else.
+"""
 import json
 import os
 import sys
@@ -6,24 +12,49 @@ import time
 import urllib.error
 import urllib.request
 
-from .prompt import system_prompt
+from . import checks
+from .prompt import system_prompt, user_message
 
 
 class BrainFailed(Exception):
     """One failed call. The engine falls back to its rule brain for this tick."""
 
 
+def reply_schema(option_ids):
+    """JSON schema for the reply. The enum stops a small model from inventing an option id."""
+    return {
+        "type": "object",
+        "properties": {
+            "thought": {"type": "string", "minLength": 20},
+            "choice": {"type": "string", "enum": list(option_ids)},
+            "content": {"type": "string"},
+            "new_title": {"type": "string"},
+            "note": {"type": "string"},
+            "interest": {"type": "string"},
+        },
+        "required": ["thought", "choice"],
+    }
+
+
+def parse_reply(text):
+    a = json.loads(text[text.index("{"): text.rindex("}") + 1])
+    if not isinstance(a, dict):
+        raise ValueError("reply was not a JSON object")
+    return a
+
+
 class HTTPBrain:
-    """Asks an LLM what to do. Uses only the standard library (no pip install).
-    providers: claude, gemini, ollama (local, free)."""
+    """Asks an LLM what to do, checks the reply, retries once with a nudge if it is weak."""
 
     DEFAULTS = {
         "claude": ("claude-haiku-5-5", "https://api.anthropic.com", "ANTHROPIC_API_KEY", 0),
         "gemini": ("gemini-flash-latest", "https://generativelanguage.googleapis.com", "GEMINI_API_KEY", 4),
         "ollama": ("llama3.1:8b", "http://localhost:11434", None, 0),
     }
+    TEMPERATURE = 0.7  # Ollama only; creativity should come from the prompt, not noise in the choice
+    RETRIES = 1
 
-    def __init__(self, provider, model, max_calls, delay, base_url):
+    def __init__(self, provider, model, max_calls, delay, base_url, transport=None):
         dmodel, dbase, envkey, ddelay = self.DEFAULTS[provider]
         self.provider = provider
         self.model = model or dmodel
@@ -31,63 +62,61 @@ class HTTPBrain:
         self.delay = ddelay if delay is None else delay
         self.max_calls, self.calls, self.fails_in_row = max_calls, 0, 0
         self.key = os.environ.get(envkey) if envkey else None
-        if envkey and not self.key:
+        if envkey and not self.key and transport is None:
             sys.exit(f"Set {envkey} first (see the instructions).")
+        self.transport = transport or self._post
+        self.grudges = {}
+        self.stats = {"retries": 0, "still_flawed": 0}
 
+    # ------------------------------------------------------------ transport
     def _post(self, url, headers, body):
         req = urllib.request.Request(url, json.dumps(body).encode(),
                                      {"Content-Type": "application/json", **headers})
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
 
-    def _ask(self, obs):
-        system = system_prompt()
+    def _ask(self, system, msg, option_ids):
         if self.provider == "claude":
-            d = self._post(self.base + "/v1/messages",
-                           {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
-                           {"model": self.model, "max_tokens": 400, "system": system,
-                            "messages": [{"role": "user", "content": obs}]})
-            return d["content"][0]["text"]
+            d = self.transport(self.base + "/v1/messages",
+                               {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
+                               {"model": self.model, "max_tokens": 600, "system": system,
+                                "messages": [{"role": "user", "content": msg}]})
+            return "".join(b.get("text", "") for b in d["content"] if b.get("type") == "text")
         if self.provider == "gemini":
-            d = self._post(f"{self.base}/v1beta/models/{self.model}:generateContent",
-                           {"x-goog-api-key": self.key},
-                           {"systemInstruction": {"parts": [{"text": system}]},
-                            "contents": [{"role": "user", "parts": [{"text": obs}]}],
-                            "generationConfig": {"maxOutputTokens": 2048,
-                                                 "responseMimeType": "application/json"}})
+            d = self.transport(f"{self.base}/v1beta/models/{self.model}:generateContent",
+                               {"x-goog-api-key": self.key},
+                               {"systemInstruction": {"parts": [{"text": system}]},
+                                "contents": [{"role": "user", "parts": [{"text": msg}]}],
+                                "generationConfig": {"maxOutputTokens": 2048,
+                                                     "responseMimeType": "application/json"}})
             return d["candidates"][0]["content"]["parts"][0]["text"]
-        d = self._post(self.base + "/api/chat", {},
-                       {"model": self.model, "stream": False, "format": "json",
-                        "options": {"temperature": 0.9},
-                        "messages": [{"role": "system", "content": system},
-                                     {"role": "user", "content": obs}]})
+        d = self.transport(self.base + "/api/chat", {},
+                           {"model": self.model, "stream": False, "format": reply_schema(option_ids),
+                            "options": {"temperature": self.TEMPERATURE, "num_ctx": 4096},
+                            "messages": [{"role": "system", "content": system},
+                                         {"role": "user", "content": msg}]})
         return d["message"]["content"]
 
-    def _ask_with_retry(self, obs):
+    def _ask_with_retry(self, system, msg, option_ids):
         """Busy or rate limited servers (503, 429 and friends) are usually temporary, so wait and retry."""
         waits = [5, 15, 30, 60]
         for i in range(len(waits) + 1):
             try:
-                return self._ask(obs)
+                return self._ask(system, msg, option_ids)
             except urllib.error.HTTPError as e:
-                if e.code not in (429, 500, 502, 503, 504) or i == len(waits) or (self.provider == 'ollama' and e.code == 500):
+                if e.code not in (429, 500, 502, 503, 504) or i == len(waits) or (self.provider == "ollama" and e.code == 500):
                     raise
                 body = e.read().decode("utf8", "replace")[:300].replace("\n", " ")
                 print(f"Server error (HTTP {e.code}): {body}\n  retrying in {waits[i]}s... (Ctrl+C to stop)", file=sys.stderr)
                 time.sleep(waits[i])
 
-    def decide(self, view):
+    def _call(self, system, msg, option_ids):
         if self.calls >= self.max_calls:
             raise StopIteration("call budget reached (--max-calls)")
         self.calls += 1
         try:
-            text = self._ask_with_retry(view["observation"])
-            a = json.loads(text[text.index("{"): text.rindex("}") + 1])
-            if not isinstance(a, dict):
-                raise ValueError("reply was not a JSON object")
+            a = parse_reply(self._ask_with_retry(system, msg, option_ids))
             self.fails_in_row = 0
-            if self.delay:
-                time.sleep(self.delay)
             return a
         except Exception as e:
             detail = f"{type(e).__name__}: {e}"
@@ -98,3 +127,28 @@ class HTTPBrain:
             if self.fails_in_row >= 5:
                 raise StopIteration("5 failed LLM calls in a row. Check the key, the model name and your rate limits.")
             raise BrainFailed(detail)
+        finally:
+            if self.delay:
+                time.sleep(self.delay)
+
+    # ------------------------------------------------------------ the interface the engine calls
+    def decide(self, view):
+        checks.update_grudges(self.grudges, view["state"])
+        system = system_prompt()
+        ids = [o["id"] for o in view["options"]]
+        a = self._call(system, user_message(view, self.grudges), ids)
+        issues = checks.problems(a, view)
+        tries = 0
+        while issues and tries < self.RETRIES and self.calls < self.max_calls:
+            tries += 1
+            self.stats["retries"] += 1
+            try:
+                b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues)), ids)
+            except BrainFailed:
+                break
+            b_issues = checks.problems(b, view)
+            if len(b_issues) <= len(issues):
+                a, issues = b, b_issues
+        if issues:
+            self.stats["still_flawed"] += 1
+        return a
