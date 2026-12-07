@@ -5,23 +5,49 @@
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
-const HOME = { x: 160, y: 117 };
-const SURFACE = [HOME, { x: 151, y: 117 }, { x: 151, y: 92 }, { x: 150, y: 67 }];
+// All positions are the centre of Mortimer's body (he is about 27 x 19 px). Feet are 10 px lower.
+const FLOOR = 117;          // chamber floor (Art's scene-bg.json)
+const GROUND = 67;          // the market street
+const HOME = { x: 166, y: FLOOR - 10 };
+const SURFACE = [HOME, { x: 151, y: FLOOR - 10 }, { x: 151, y: GROUND - 10 }];
+const TUNNEL_W = 21;        // wide enough for him, so he never clips through soil
 
-// Feet positions. A path always starts at HOME; moving A -> B walks A back home, then out to B.
-const PLACES = {
-  home: [HOME],
-  desk: [HOME, { x: 196, y: 117 }],
-  shelf: [HOME, { x: 136, y: 117 }],
-  dig1: [HOME, { x: 108, y: 110 }, { x: 62, y: 100 }],
-  dig2: [HOME, { x: 232, y: 112 }, { x: 268, y: 132 }],
-  dig3: [HOME, { x: 112, y: 116 }, { x: 92, y: 140 }, { x: 74, y: 170 }],
-  pip: [...SURFACE, { x: 56, y: 67 }],
-  bram: [...SURFACE, { x: 188, y: 67 }],
-  vole: [...SURFACE, { x: 258, y: 67 }],
+// Tunnels he digs, one per layer, as centre lines. Only the dug part is drawn and walked; it grows
+// with every dig on that layer (the engine keeps layers, not tunnel shapes: see web/README.md).
+export const TUNNELS = {
+  1: [{ x: 102, y: 102 }, { x: 88, y: 94 }, { x: 10, y: 88 }],
+  2: [{ x: 238, y: 106 }, { x: 254, y: 120 }, { x: 312, y: 124 }],
+  3: [{ x: 140, y: 126 }, { x: 140, y: 164 }, { x: 10, y: 164 }],
 };
+// where each tunnel leaves the chamber floor
+const DOOR = { 1: { x: 114, y: FLOOR - 10 }, 2: { x: 226, y: FLOOR - 10 }, 3: { x: 140, y: FLOOR - 10 } };
+const TUNNEL_START = { 1: 40, 2: 40, 3: 70 };   // px dug before the first visible dig
+const PER_DIG = 3;
+
+function length(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return l; }
+
+// the dug part of a tunnel: its points up to length L
+export function cut(pts, L) {
+  const out = [pts[0]];
+  let left = L;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    if (left >= d) { out.push(pts[i]); left -= d; continue; }
+    const f = left / d;
+    out.push({ x: Math.round(pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f), y: Math.round(pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f) });
+    break;
+  }
+  return out;
+}
+
 const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: 1, dig3: -1 };
 const TRADER_AT = { pip: { x: 30, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
+const STALL = { pip: 54, bram: 186, vole: 256 };
+// The town (design/town) is three screens wide; Mortimer's home is the middle one. We keep his
+// coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
+const TOWN = '../design/town/';
+let HOME_X = 320;
+const WALK_LEVELS = { surface: { y: GROUND - 10, x0: 6 - 320, x1: 954 - 320 }, floor: { y: FLOOR - 10, x0: 118, x1: 222 } };
 const WALK_PX_S = 70;
 
 class Cancelled extends Error {}
@@ -35,10 +61,16 @@ export class WorldScene extends Phaser.Scene {
     this.speed = 1;
     this.reduced = false;
     this.onPop = () => {};
+    this.dug = { 1: TUNNEL_START[1], 2: TUNNEL_START[2], 3: TUNNEL_START[3] };
+    this.walk = null;   // the visitor, when someone is walking around
   }
 
   preload() {
     this.load.image('bg', `${BOARD}scene-bg-320x180.png`);
+    this.load.image('town', `${TOWN}town-960x180.png`);
+    this.load.json('town_meta', `${TOWN}town.json`);
+    this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
+    this.load.json('visitor_meta', `${SPR}visitor.json`);
     this.load.json('bg_meta', `${BOARD}scene-bg.json`);
     for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
     for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
@@ -49,37 +81,45 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(0, 0, 'bg').setOrigin(0);
+    // the wide town if Art's map is there, else just the home screen
+    const town = this.cache.json.get('town_meta');
+    if (town && this.textures.exists('town')) {
+      HOME_X = town.home_x ?? 320;
+      this.add.image(-HOME_X, 0, 'town').setOrigin(0);
+      const W = town.size?.w ?? 960;
+      this.cameras.main.setBounds(-HOME_X, 0, W, 180);
+      this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+      this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
+      WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
+      WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
+    } else {
+      this.add.image(0, 0, 'bg').setOrigin(0);
+      this.cameras.main.setBounds(0, 0, 320, 180);
+      WALK_LEVELS.surface.x0 = 6; WALK_LEVELS.surface.x1 = 314;
+      this.townPlaces = []; this.blocked = [];
+    }
     // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
     const ov = this.cache.json.get('bg_meta').overlays;
     this.gallery = [1, 2, 3].map((i) => this.add.image(ov[`gallery-${i}`].x, ov[`gallery-${i}`].y, `gallery-${i}`).setOrigin(0).setVisible(false));
     this.books = [1, 2, 3, 4, 5].map((i) => this.add.image(ov[`book-${i}`].x, ov[`book-${i}`].y, `book-${i}`).setOrigin(0).setVisible(false));
-    for (const a of ['mortimer', 'feelings', 'traders']) {
-      const anims = this.cache.json.get(`${a}_meta`).animations || {};
+    for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
+      const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
         this.anims.create({ key, frames: d.frames.map((f) => ({ key: a, frame: f })), frameRate: d.frameRate, repeat: d.repeat });
       }
     }
-    // tunnels he has dug, under everything that moves
-    const g = this.add.graphics();
-    for (const k of ['dig1', 'dig2', 'dig3']) {
-      const pts = PLACES[k].slice(1);
-      // a dark core with a clay rim, like the shaft down from the burrow mouth
-      for (const [w, c] of [[9, 0x5e3a2e], [6, 0x43333f]]) {
-        g.lineStyle(w, c, 1);
-        for (let i = 1; i < pts.length; i++) g.lineBetween(pts[i - 1].x, pts[i - 1].y - 4, pts[i].x, pts[i].y - 4);
-        const end = pts[pts.length - 1];
-        g.fillStyle(c, 1).fillCircle(end.x, end.y - 5, w / 2 + 2);
-      }
-    }
-    this.crack = this.add.image(PLACES.dig3[3].x - 4, PLACES.dig3[3].y - 22, 'tiles', 'crack').setOrigin(0.5).setAlpha(0);
+    // tunnels he has dug, under everything that moves; redrawn as they grow
+    this.tunnelG = this.add.graphics();
+    this.drawTunnels();
+    this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0);
 
     this.traders = {};
     for (const [id, p] of Object.entries(TRADER_AT)) {
       this.traders[id] = this.add.sprite(p.x, 67, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
     }
-    this.mole = this.add.sprite(HOME.x, HOME.y + 1, 'mortimer', 'idle_0').setOrigin(0.5, 1).play('idle');
-    this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setAlpha(0);
+    this.mole = this.add.sprite(HOME.x, HOME.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
+    this.makeVisitor();
+    this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
     if (this.readyCb) this.readyCb();
   }
 
@@ -118,12 +158,60 @@ export class WorldScene extends Phaser.Scene {
     if (gen !== this.gen) throw new Cancelled();
   }
 
+  drawTunnels() {
+    const g = this.tunnelG;
+    g.clear();
+    const shaft = [{ x: 151, y: 92 }, { x: 151, y: GROUND - 4 }];
+    const all = [shaft, ...[1, 2, 3].map((k) => cut(TUNNELS[k], this.dug[k]))];
+    // a dark rim, then clay like the chamber walls; no cap where a tunnel meets the chamber
+    for (const [w, c] of [[TUNNEL_W + 2, 0x43333f], [TUNNEL_W - 2, 0x5e3a2e]]) {
+      g.lineStyle(w, c, 1).fillStyle(c, 1);
+      for (const pts of all) {
+        for (let i = 1; i < pts.length; i++) g.lineBetween(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
+        for (const p of pts.slice(1)) g.fillCircle(p.x, p.y, w / 2);
+      }
+    }
+    // the floor of each tunnel catches a little light, so it reads as a passage
+    g.lineStyle(1, 0x8c5234, 1);
+    for (const pts of all.slice(1)) for (let i = 1; i < pts.length; i++) {
+      if (Math.abs(pts[i].x - pts[i - 1].x) > Math.abs(pts[i].y - pts[i - 1].y)) g.lineBetween(pts[i - 1].x, pts[i - 1].y + TUNNEL_W / 2 - 1, pts[i].x, pts[i].y + TUNNEL_W / 2 - 1);
+    }
+  }
+
+  // digs per layer so far: each one lengthens that tunnel a little
+  setDigs(counts) {
+    let changed = false;
+    for (const k of [1, 2, 3]) {
+      const L = Math.min(length(TUNNELS[k]), TUNNEL_START[k] + (counts[k] || 0) * PER_DIG);
+      if (L !== this.dug[k]) { this.dug[k] = L; changed = true; }
+    }
+    if (changed) this.drawTunnels();
+  }
+
+  route(place) {
+    if (place === 'home') return [HOME];
+    if (place === 'desk') return [HOME, { x: 200, y: HOME.y }];
+    if (place === 'shelf') return [HOME, { x: 134, y: HOME.y }];
+    if (STALL[place]) return [...SURFACE, { x: STALL[place], y: GROUND - 10 }];
+    const m = /^dig(\d)$/.exec(place);
+    if (m) {
+      const pts = cut(TUNNELS[m[1]], this.dug[m[1]]);
+      const end = pts[pts.length - 1];
+      const prev = pts[pts.length - 2] || pts[0];
+      const d = Math.hypot(end.x - prev.x, end.y - prev.y) || 1;
+      // stop a body length short of the face, so his nose is at the soil
+      const stop = { x: Math.round(end.x - ((end.x - prev.x) / d) * 6), y: Math.round(end.y - ((end.y - prev.y) / d) * 6) };
+      return [HOME, DOOR[m[1]], ...pts.slice(0, -1), stop];
+    }
+    return [HOME];
+  }
+
   setProgress(drawings, chapters) {
     this.gallery.forEach((g, i) => g.setVisible(i < drawings));
     this.books.forEach((b, i) => b.setVisible(i < chapters));
   }
 
-  molePos() { return { x: this.mole.x, y: this.mole.y - 28 }; }
+  molePos() { return { x: this.mole.x, y: this.mole.y - 12 }; }
 
   // ---------- state without animation (scrubbing, first frame) ----------
   setHour(hour, animate = true) {
@@ -137,10 +225,10 @@ export class WorldScene extends Phaser.Scene {
   snapTo(t) {
     this.cancel();
     const place = placeFor(t);
-    const pts = PLACES[place];
+    const pts = this.route(place);
     const end = pts[pts.length - 1];
     this.place = place;
-    this.mole.setPosition(end.x, end.y + 1);
+    this.mole.setPosition(end.x, end.y).setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
     this.crack.setAlpha(0);
     for (const tr of Object.values(this.traders)) tr.play(`${tr.frame.name.split('_')[0]}_idle`, true);
@@ -177,14 +265,14 @@ export class WorldScene extends Phaser.Scene {
         this.mole.play('sulk');
         await S(this.later(1400));
       } else if (a === 'dig') {
-        const place = `dig${act.layer || 1}`;
+        const place = `dig${[1, 2, 3].includes(act.layer) ? act.layer : 1}`;
         await S(this.goTo(place, false));
         this.mole.play('dig');
         this.dust();
         await S(this.later(1300));
         if (ev === 'cave_in') {
           if (!this.reduced) this.cameras.main.shake(300, 0.01);
-          this.crack.setAlpha(1);
+          this.crack.setPosition(this.mole.x + (this.mole.flipX ? -12 : 12), this.mole.y - 4).setAlpha(1);
           this.pop('cave-in!', 'bad');
           this.mole.play('sulk');
           await S(this.later(1400));
@@ -256,24 +344,119 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  // ---------- the visitor: a tourist only you can see. It never touches the run. ----------
+  makeVisitor() {
+    // Art's rabbit tourist (design/sprites/visitor.png)
+    this.visitor = this.add.sprite(100, GROUND, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
+    if (this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle');
+    this.vState = { level: 'surface', x: 100, target: null, keys: {}, moving: false };
+  }
+
+  // what the visitor is standing next to: a place in town with Art's caption
+  nearPlace() {
+    if (!this.walk || this.vState.level !== 'surface') return null;
+    let best = null;
+    for (const p of this.townPlaces) {
+      const d = Math.abs(p.x - this.visitor.x);
+      if (d < 16 && (!best || d < best.d)) best = { ...p, d };
+    }
+    return best;
+  }
+
+  // where the camera looks: at the visitor when walking, else at Mortimer's home
+  camX() { return this.cameras.main.scrollX; }
+
+  setWalking(on) {
+    this.walk = on;
+    this.visitor.setVisible(on);
+    if (on) { this.vState.level = 'surface'; this.vState.x = 100; this.vState.target = null; this.placeVisitor(); }
+    else this.tweens.add({ targets: this.cameras.main, scrollX: 0, duration: this.reduced ? 1 : 500 });
+  }
+
+  placeVisitor() {
+    const L = WALK_LEVELS[this.vState.level];
+    const x = Math.round(this.vState.x);
+    // around the pond the path runs a little higher
+    const up = this.vState.level === 'surface' && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
+    this.visitor.setPosition(x, L.y + 10 - up);
+  }
+
+  visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
+
+  // click or tap: walk to the nearest walkable spot, through the burrow mouth if needed
+  visitorTo(x, y) {
+    if (!this.walk) return;
+    x += this.camX();
+    const level = y < (GROUND + FLOOR) / 2 ? 'surface' : 'floor';
+    const L = WALK_LEVELS[level];
+    this.vState.target = { level, x: Math.max(L.x0, Math.min(L.x1, x)) };
+  }
+
+  update(time, delta) {
+    if (!this.walk) return;
+    const v = this.vState, k = v.keys;
+    const step = (60 * delta) / 1000;
+    let moved = false;
+    const L = WALK_LEVELS[v.level];
+    if (k.left || k.right) {
+      v.target = null;
+      v.x = Math.max(L.x0, Math.min(L.x1, v.x + (k.right ? step : -step)));
+      this.visitor.setFlipX(!!k.left);
+      moved = true;
+    } else if ((k.up || k.down) && Math.abs(v.x - 151) < 10) {
+      v.target = null;
+      if (k.up && v.level === 'floor') v.level = 'surface';
+      if (k.down && v.level === 'surface') v.level = 'floor';
+      v.x = 151;
+      k.up = k.down = false;
+      moved = true;
+    } else if (v.target) {
+      const goal = v.target.level === v.level ? v.target.x : 151;
+      const d = goal - v.x;
+      if (Math.abs(d) <= step) {
+        v.x = goal;
+        if (v.target.level !== v.level) v.level = v.target.level; else v.target = null;
+      } else { v.x += Math.sign(d) * step; this.visitor.setFlipX(d < 0); }
+      moved = true;
+    }
+    if (moved !== v.moving) {
+      v.moving = moved;
+      if (this.anims.exists('visitor_walk')) this.visitor.play(moved ? 'visitor_walk' : 'visitor_idle', true);
+    }
+    if (moved) this.placeVisitor();
+    // the camera follows the visitor along the street
+    const cam = this.cameras.main;
+    const want = Math.round(this.visitor.x - 160);
+    cam.scrollX += this.reduced ? want - cam.scrollX : (want - cam.scrollX) * Math.min(1, delta / 150);
+  }
+
   // ---------- helpers ----------
   async goTo(place, carrying) {
     if (place === this.place) return;
-    const back = [...PLACES[this.place]].reverse();
-    const out = PLACES[place].slice(1);
+    const back = [...this.route(this.place)].reverse();
+    const out = this.route(place).slice(1);
     this.place = place;
     const pts = [...back, ...out];
     this.mole.play(carrying ? 'carry' : 'walk', true);
     for (const p of pts) {
       const dx = p.x - this.mole.x;
-      const dy = p.y + 1 - this.mole.y;
+      const dy = p.y - this.mole.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 1) continue;
-      if (Math.abs(dx) > 1) this.mole.setFlipX(dx < 0);
-      if (this.reduced) { this.mole.setPosition(p.x, p.y + 1); continue; }
-      await this.tween({ targets: this.mole, x: p.x, y: p.y + 1, duration: (dist / WALK_PX_S) * 1000 });
+      // face the way he goes; nose up a shaft, nose along a slope
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        this.mole.setFlipX(dx < 0);
+        const tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dy, Math.abs(dx))));
+        this.mole.setRotation(dx < 0 ? -tilt : tilt);
+      } else {
+        this.mole.setFlipX(false);
+        this.mole.setRotation(dy < 0 ? -Math.PI / 2 : Math.PI / 2);
+      }
+      if (this.reduced) { this.mole.setPosition(p.x, p.y); continue; }
+      await this.tween({ targets: this.mole, x: p.x, y: p.y, duration: (dist / WALK_PX_S) * 1000 });
     }
     if (this.reduced) await this.later(200);
+    this.mole.setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
   }
 
@@ -295,11 +478,11 @@ export class WorldScene extends Phaser.Scene {
     for (const { good, qty } of list) {
       if (!GOODS.includes(good)) continue;
       const x = this.mole.x + (i++ - (list.length - 1) / 2) * 14;
-      const icon = this.add.image(x, this.mole.y - 26, 'goods', good).setOrigin(0.5);
-      this.onPop(this.mole.x, this.mole.y - 34 - (i - 1) * 11, `${qty > 1 ? qty + ' ' : ''}${good}`, 'muted');
+      const icon = this.add.image(x, this.mole.y - 16, 'goods', good).setOrigin(0.5).setDepth(11);
+      this.onPop(this.mole.x, this.mole.y - 24 - (i - 1) * 11, `${qty > 1 ? qty + ' ' : ''}${good}`, 'muted');
       let to = { y: icon.y - 12 };
       if (dir === 'give') { const tr = this.traders[this.place]; to = { x: tr.x, y: tr.y - 20 }; }
-      if (dir === 'take') { icon.setPosition(this.traders[this.place].x, this.traders[this.place].y - 20); to = { x, y: this.mole.y - 26 }; }
+      if (dir === 'take') { icon.setPosition(this.traders[this.place].x, this.traders[this.place].y - 20); to = { x, y: this.mole.y - 16 }; }
       this.tween({ targets: icon, ...to, alpha: { from: 1, to: 0.15 }, duration: this.reduced ? 1 : 800 }).then(() => icon.destroy());
     }
     await this.later(900);
@@ -310,7 +493,7 @@ export class WorldScene extends Phaser.Scene {
     const colours = [0xc07a42, 0x8c5234, 0xe6b876];
     for (let i = 0; i < 8; i++) {
       const dir = this.mole.flipX ? 1 : -1;
-      const d = this.add.rectangle(this.mole.x, this.mole.y - 4, 1, 1, colours[i % 3]);
+      const d = this.add.rectangle(this.mole.x + (this.mole.flipX ? -12 : 12), this.mole.y + 4, 1, 1, colours[i % 3]).setDepth(11);
       this.tweens.add({
         targets: d, x: d.x + dir * Phaser.Math.Between(6, 16), y: d.y - Phaser.Math.Between(2, 10), alpha: 0,
         delay: i * 120, duration: 600, onComplete: () => d.destroy(),
@@ -322,8 +505,8 @@ export class WorldScene extends Phaser.Scene {
 export function placeFor(t) {
   const a = t.action || {};
   switch (a.action) {
-    case 'dig': return `dig${a.layer || 1}`;
-    case 'sell': case 'buy': return PLACES[a.trader] ? a.trader : 'home';
+    case 'dig': return `dig${[1, 2, 3].includes(a.layer) ? a.layer : 1}`;
+    case 'sell': case 'buy': return STALL[a.trader] ? a.trader : 'home';
     case 'craft': case 'write': case 'draw': case 'build_page': return 'desk';
     case 'read': return 'shelf';
     default: return 'home';

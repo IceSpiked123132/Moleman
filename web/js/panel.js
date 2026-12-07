@@ -1,6 +1,7 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight } from './data.js';
+import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
 const KIND_WORD = { write: 'writing', draw: 'drawing', build_page: 'building' };
@@ -94,7 +95,7 @@ export class Panel {
     document.getElementById('ledger-sum').textContent = `coins ${t.coins} · net worth ${t.net_worth ?? '?'} · rent due in ${due}`;
     const ol = document.getElementById('ledger-rows');
     ol.textContent = '';
-    for (let k = i; k >= Math.max(0, i - 5); k--) {
+    for (let k = i; k >= Math.max(0, i - 23); k--) {
       const r = ticks[k];
       const li = el('li');
       const kind = r.accepted ? (r.kind || 'none') : 'none';
@@ -109,46 +110,43 @@ export class Panel {
   }
 
   renderDiary(ticks, i) {
-    const key = `${ticks.length}:${i}`;
+    const every = document.getElementById('every')?.checked;
+    const key = `${ticks.length}:${i}:${every}`;
     if (key === this.lastDiaryKey) return;
     this.lastDiaryKey = key;
     const ol = document.getElementById('diary-rows');
     ol.textContent = '';
-    for (let k = i; k >= Math.max(0, i - 40); k--) {
+    let shown = 0;
+    for (let k = i; k >= 0 && shown < 40; k--) {
       const r = ticks[k];
+      const hi = isHighlight(ticks, k);
+      if (!every && !hi && !(r.world || []).length && !(r.letters || []).length) continue;
+      shown += 1;
       for (const w of r.world || []) {
         const li = el('li');
         li.append(el('span', 'when', `Day ${Math.floor(w.tick / 24) + 1}, tick ${w.tick}`), el('span', 'world', w.text));
         ol.append(li);
       }
+      if (!every && !hi) { addLetters(ol, r); continue; }
       const li = el('li');
       li.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`));
       li.append(el('span', '', r.thought || '(no thought given)'));
       li.append(el('span', 'res', r.project?.content ? `${shortResult(r)} “${r.project.content}”` : shortResult(r)));
       ol.append(li);
-      for (const l of r.letters || []) {
-        const ll = el('li');
-        ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), el('span', 'letter', `A letter from his creator: “${l.text ?? l}”`));
-        ol.append(ll);
-      }
+      addLetters(ol, r);
     }
   }
 
   renderGallery(ticks, i) {
-    const box = document.getElementById('gallery');
-    box.textContent = '';
-    const ps = projectsUpTo(ticks, i);
-    if (!ps.length) { box.append(el('p', 'muted', 'Nothing yet. He has not picked up a quill, a brush or a hammer.')); return; }
-    const noun = { write: 'chapters', draw: 'drawings', build_page: 'pages' };
-    for (const p of ps) {
-      const d = el('section', 'proj');
-      d.append(el('h3', '', p.title || `Project ${p.id}`));
-      d.append(el('p', 'meta', `${KIND_WORD[p.kind] || p.kind} · ${p.steps} steps · ${p.milestones} ${noun[p.kind] || 'milestones'} finished · since tick ${p.started}`));
-      const ol = el('ol');
-      for (const ln of p.lines) ol.append(el('li', '', ln.text));
-      d.append(ol);
-      box.append(d);
-    }
+    renderWorkshop(document.getElementById('gallery'), projectsUpTo(ticks, i), this.atlas);
+  }
+}
+
+function addLetters(ol, r) {
+  for (const l of r.letters || []) {
+    const ll = el('li');
+    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), el('span', 'letter', `A letter from his creator: “${l.text ?? l}”`));
+    ol.append(ll);
   }
 }
 

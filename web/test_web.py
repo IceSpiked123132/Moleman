@@ -70,6 +70,16 @@ class Sprites(unittest.TestCase):
             self.assertIn(g, goods)
         self.assertIn("crack", self.sheet("tiles")["frames"])
 
+    def test_town_and_visitor(self):
+        town = json.loads(read(ROOT, "design", "town", "town.json"))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "design", "town", town["image"])))
+        self.assertIn("home_x", town)
+        for p in town["places"]:
+            self.assertTrue({"x", "caption"} <= set(p))
+        anims = self.sheet("visitor")["animations"]
+        self.assertIn("visitor_idle", anims)
+        self.assertIn("visitor_walk", anims)
+
     def test_scene_background(self):
         board = os.path.join(ROOT, "design", "style-board")
         meta = json.loads(read(board, "scene-bg.json"))
@@ -96,6 +106,22 @@ class Contract(unittest.TestCase):
                 for f in ["id", "kind", "title", "steps"]:
                     self.assertIn(f, d["project"])
         self.assertTrue(any(json.loads(x)["letters"] for x in lines), "demo has a creator letter")
+
+    def test_demo_has_workshop_data(self):
+        """Section 4: drawings come as strokes and pages as blocks (once Engine PR 12 is in)."""
+        lines = [json.loads(x) for x in read(WEB, "demo", "ledger.jsonl").splitlines()]
+        strokes = [s for d in lines if d["project"] for s in (d["project"].get("strokes") or [])]
+        blocks = [d["project"]["block"] for d in lines if d["project"] and d["project"].get("block")]
+        self.assertTrue(strokes, "demo has drawing strokes")
+        self.assertTrue(blocks, "demo has page blocks")
+        colours = {"ink", "soil", "clay", "cream", "moss", "sky", "gold", "rose"}
+        for s in strokes:
+            self.assertIn(s.get("color", "ink"), colours)
+        for b in blocks:
+            self.assertIn(b["type"], {"heading", "text", "list", "quote", "marquee"})
+        workshop = read(WEB, "js", "workshop.js")
+        for c in colours:
+            self.assertIn(f"{c}:", workshop.replace(" ", ""), f"colour {c} mapped")
 
     def test_demo_state_v1(self):
         st = json.loads(read(WEB, "demo", "state.json"))

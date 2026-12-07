@@ -18,10 +18,10 @@
 - Day 1, t17: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 66, full 88, joy 61, calm 65, wonder 64)
 - Day 1, t18: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 17 coins (2.4 each, +17 coins). Below the usual 2.8.] (energy 66, full 86, joy 58, calm 64, wonder 63)
 - Day 1, t19: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins). Below the usual 3.5.] (energy 66, full 84, joy 54, calm 63, wonder 63)
-- Day 1, t20: Bored of the market. Back to my memoirs. [Started a new write project, "Memoirs of a Misunderstood Mole". Write: step 1 of "Memoirs of a Misunderstood Mole".] (energy 62, full 82, joy 56, calm 63, wonder 69) Work: "Chapter 1, in which I am proved right about worms."
+- Day 1, t20: Bored of the market. Back to my memoirs. [Started a new write project, "Memoirs of a Misunderstood Mole". Write: step 1 of "Memoirs of a Misunderstood Mole".] (energy 62, full 82, joy 56, calm 63, wonder 69) Work: "Chapter 1, in which a crystal looks at me and I look back, and the reader will forgive me."
 - Day 1, t21: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 crystal.] (energy 44, full 79, joy 58, calm 62, wonder 72)
-- Day 1, t22: Bored of the market. Back to the portrait. [Started a new draw project, "Portrait of Pip, Unflattering". Draw: step 1 of "Portrait of Pip, Unflattering".] (energy 40, full 77, joy 60, calm 61, wonder 78) Work: "Added Pip in charcoal, with more dignity than it deserves."
-- Day 1, t23: Bored of the market. Back to my web page. [Started a new build page project, "mortimer.html". Build page: step 1 of "mortimer.html".] (energy 34, full 75, joy 61, calm 61, wonder 83) Work: "Added a section about the soil, with a blinking border."
+- Day 1, t22: Bored of the market. Back to a drawing. [Started a new draw project, "Pip, Unflattering". Draw: step 1 of "Pip, Unflattering".] (energy 40, full 77, joy 60, calm 61, wonder 78) Work: "Worked on the shrew, with more confidence than skill."
+- Day 1, t23: Bored of the market. Back to my web page. [Started a new build page project, "mortimer.html". Build page: step 1 of "mortimer.html".] (energy 34, full 75, joy 61, calm 61, wonder 83) Work: "Added a list to the page."
 - Day 2, t24: A polished jewel beats a raw crystal. [Crafted 1 jewel.] (energy 34, full 73, joy 64, calm 64, wonder 82)
 - Day 2, t25: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 34, full 71, joy 64, calm 67, wonder 84)
 - Day 2, t26: jewel sells best to vole right now. [Sold 1 jewel to Madame Vole for 78 coins (78.0 each, +78 coins).] (energy 34, full 69, joy 63, calm 66, wonder 82)
@@ -38,19 +38,19 @@
 - Day 2, t37: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 2 root.] (energy 26, full 91, joy 60, calm 67, wonder 75)
 - Day 2, t38: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 66, full 89, joy 60, calm 69, wonder 74)
 - Day 2, t39: root sells best to pip right now. [Sold 5 root to Pip the shrew for 14 coins (2.8 each, +14 coins).] (energy 66, full 87, joy 59, calm 68, wonder 72)
-- Day 2, t40: Bored of the market. Back to my memoirs. [Write: step 2 of "Memoirs of a Misunderstood Mole".] (energy 62, full 85, joy 61, calm 67, wonder 72) Work: "Chapter 4, in which I am proved right about rent."
-- Day 2, t41: Bored of the market. Back to the portrait. [Draw: step 2 of "Portrait of Pip, Unflattering".] (energy 59, full 83, joy 62, calm 66, wonder 72) Work: "Added my chair in charcoal, with more dignity than it deserves."
+- Day 2, t40: Bored of the market. Back to my memoirs. [Write: step 2 of "Memoirs of a Misunderstood Mole".] (energy 62, full 85, joy 61, calm 67, wonder 72) Work: "Chapter 1, a correction: the soil and I reach an understanding, and nobody apologises."
+- Day 2, t41: Bored of the market. Back to a drawing. [Draw: step 2 of "Pip, Unflattering".] (energy 59, full 83, joy 62, calm 66, wonder 72) Work: "Worked on the shrew, with more confidence than skill."
 - Day 2, t42: Back to digging layer 2. [Dug layer 2 (-12 energy), found 3 pebble.] (energy 47, full 80, joy 62, calm 65, wonder 71)
-- Day 2, t43: Bored of the market. Back to my web page. [Build page: step 2 of "mortimer.html".] (energy 42, full 78, joy 63, calm 65, wonder 71) Work: "Added a section about Bram's manners, with a blinking border."
+- Day 2, t43: Bored of the market. Back to my web page. [Build page: step 2 of "mortimer.html".] (energy 42, full 78, joy 63, calm 65, wonder 71) Work: "Added a marquee to the page."
 - Day 2, t44: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 42, full 76, joy 62, calm 64, wonder 70)
-- Day 2, t45: Bored of the market. Back to my memoirs. [Write: step 3 of "Memoirs of a Misunderstood Mole".] (energy 39, full 74, joy 64, calm 63, wonder 70) Work: "Chapter 7, in which I am proved right about pebbles."
+- Day 2, t45: Bored of the market. Back to my memoirs. [Write: step 3 of "Memoirs of a Misunderstood Mole".] (energy 39, full 74, joy 64, calm 63, wonder 70) Work: "Chapter 1, a correction: I dig a hole of historical importance, though I was tired at the time."
 - Day 2, t46: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 3 root, 1 pebble.] (energy 31, full 71, joy 63, calm 62, wonder 69)
 - Day 2, t47: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 69, joy 62, calm 65, wonder 72)
 - Day 3, t48: worm sells best to pip right now. [Sold 6 worm to Pip the shrew for 13 coins (2.2 each, +13 coins).] (energy 31, full 67, joy 64, calm 68, wonder 71)
 - Day 3, t49: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 2 root, 1 pebble.] (energy 23, full 64, joy 63, calm 67, wonder 70)
 - Day 3, t50: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 35, full 87, joy 65, calm 68, wonder 69)
 - Day 3, t51: root sells best to pip right now. [Sold 5 root to Pip the shrew for 14 coins (2.8 each, +14 coins).] (energy 35, full 85, joy 64, calm 67, wonder 68)
-- Day 3, t52: Bored of the market. Back to the portrait. [Draw: step 3 of "Portrait of Pip, Unflattering".] (energy 32, full 83, joy 65, calm 67, wonder 71) Work: "Added Madame Vole in charcoal, with more dignity than it deserves." New interest: writing.
+- Day 3, t52: Bored of the market. Back to a drawing. [Draw: step 3 of "Pip, Unflattering".] (energy 32, full 83, joy 65, calm 67, wonder 71) Work: "Worked on the shrew, with more confidence than skill." New interest: writing.
 - Day 3, t53: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 32, full 81, joy 64, calm 69, wonder 74)
 - Day 3, t54: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 2 root.] (energy 24, full 78, joy 64, calm 68, wonder 73)
 - Day 3, t55: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 36, full 100, joy 65, calm 69, wonder 72)
@@ -58,9 +58,9 @@
 - Day 3, t57: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 68, full 95, joy 63, calm 70, wonder 70)
 - Day 3, t58: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 14 coins (2.0 each, +14 coins).] (energy 68, full 93, joy 63, calm 69, wonder 69)
 - Day 3, t59: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 68, full 91, joy 62, calm 68, wonder 68)
-- Day 3, t60: Bored of the market. Back to my web page. [Build page: step 3 of "mortimer.html".] (energy 63, full 89, joy 64, calm 67, wonder 68) Work: "Added a section about worms, with a blinking border."
+- Day 3, t60: Bored of the market. Back to my web page. [Build page: step 3 of "mortimer.html".] (energy 63, full 89, joy 64, calm 67, wonder 68) Work: "Added a list to the page."
 - Day 3, t61: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble.] (energy 45, full 86, joy 63, calm 66, wonder 67)
-- Day 3, t62: Bored of the market. Back to my memoirs. [Write: step 4 of "Memoirs of a Misunderstood Mole".] (energy 42, full 84, joy 64, calm 66, wonder 67) Work: "Chapter 10, in which I am proved right about Pip."
+- Day 3, t62: Bored of the market. Back to my memoirs. [Write: step 4 of "Memoirs of a Misunderstood Mole".] (energy 42, full 84, joy 64, calm 66, wonder 67) Work: "Chapter 1, a correction: Madame Vole mistakes me for a lesser mole, and nobody apologises."
 - Day 3, t63: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 worm, 1 pebble.] (energy 30, full 81, joy 64, calm 65, wonder 66)
 - Day 3, t64: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 30, full 79, joy 63, calm 67, wonder 69)
 - Day 3, t65: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 1 root, 1 pebble.] (energy 22, full 76, joy 62, calm 66, wonder 68)
@@ -71,28 +71,28 @@
 - Day 3, t70: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 3 root, 1 pebble.] (energy 26, full 90, joy 64, calm 67, wonder 68)
 - Day 3, t71: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 66, full 88, joy 63, calm 69, wonder 67)
 - Day 4, t72: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 14 coins (2.0 each, +14 coins).] (energy 66, full 86, joy 65, calm 72, wonder 66)
-- Day 4, t73: Bored of the market. Back to the portrait. [Draw: step 4 of "Portrait of Pip, Unflattering". Finished drawing 1!] (energy 63, full 84, joy 74, calm 73, wonder 68) Work: "Added the soil in charcoal, with more dignity than it deserves."
+- Day 4, t73: Bored of the market. Back to a drawing. [Draw: step 4 of "Pip, Unflattering". Finished drawing 1!] (energy 63, full 84, joy 74, calm 73, wonder 68) Work: "Worked on the shrew, with more confidence than skill."
 - Day 4, t74: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble.] (energy 45, full 81, joy 73, calm 72, wonder 67)
-- Day 4, t75: Bored of the market. Back to my web page. [Build page: step 4 of "mortimer.html". Finished page 1!] (energy 40, full 79, joy 82, calm 73, wonder 70) Work: "Added a section about rent, with a blinking border."
+- Day 4, t75: Bored of the market. Back to my web page. [Build page: step 4 of "mortimer.html". Finished page 1!] (energy 40, full 79, joy 82, calm 73, wonder 70) Work: "Added a quote to the page."
 - Day 4, t76: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 2 root, 1 pebble.] (energy 28, full 76, joy 80, calm 72, wonder 69)
 - Day 4, t77: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 99, joy 80, calm 72, wonder 68)
 - Day 4, t78: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 17 coins (5.7 each, +17 coins).] (energy 40, full 97, joy 79, calm 71, wonder 67)
-- Day 4, t79: Bored of the market. Back to my memoirs. [Write: step 5 of "Memoirs of a Misunderstood Mole".] (energy 37, full 95, joy 79, calm 70, wonder 67) Work: "Chapter 13, in which I am proved right about my chair."
-- Day 4, t80: Bored of the market. Back to the portrait. [Draw: step 5 of "Portrait of Pip, Unflattering".] (energy 34, full 93, joy 80, calm 69, wonder 67) Work: "Added Bram's manners in charcoal, with more dignity than it deserves."
+- Day 4, t79: Bored of the market. Back to my memoirs. [Write: step 5 of "Memoirs of a Misunderstood Mole".] (energy 37, full 95, joy 79, calm 70, wonder 67) Work: "Chapter 1, in which a crystal looks at me and I look back, and I am, once again, right."
+- Day 4, t80: Bored of the market. Back to a drawing. [Draw: step 5 of "Pip, Unflattering".] (energy 34, full 93, joy 80, calm 69, wonder 67) Work: "Worked on the shrew, with more confidence than skill."
 - Day 4, t81: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins).] (energy 34, full 91, joy 78, calm 68, wonder 66)
 - Day 4, t82: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 34, full 89, joy 77, calm 70, wonder 69)
 - Day 4, t83: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root, 1 pebble.] (energy 26, full 86, joy 76, calm 69, wonder 68)
 - Day 4, t84: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 66, full 84, joy 74, calm 71, wonder 68)
 - Day 4, t85: Back to digging layer 3. [Dug layer 3 (-18 energy), found 2 pebble, 1 fossil.] (energy 48, full 81, joy 75, calm 70, wonder 71)
 - Day 4, t86: fossil sells best to vole right now. [Sold 1 fossil to Madame Vole for 49 coins (49.0 each, +49 coins).] (energy 48, full 79, joy 74, calm 69, wonder 70)
-- Day 4, t87: Bored of the market. Back to my web page. [Build page: step 5 of "mortimer.html".] (energy 43, full 77, joy 75, calm 68, wonder 70) Work: "Added a section about pebbles, with a blinking border."
+- Day 4, t87: Bored of the market. Back to my web page. [Build page: step 5 of "mortimer.html".] (energy 43, full 77, joy 75, calm 68, wonder 70) Work: "Added a heading to the page."
 - Day 4, t88: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 16 coins (5.3 each, +16 coins).] (energy 43, full 75, joy 74, calm 67, wonder 69)
-- Day 4, t89: Bored of the market. Back to my memoirs. [Write: step 6 of "Memoirs of a Misunderstood Mole".] (energy 40, full 73, joy 74, calm 67, wonder 69) Work: "Chapter 16, in which I am proved right about Madame Vole."
+- Day 4, t89: Bored of the market. Back to my memoirs. [Write: step 6 of "Memoirs of a Misunderstood Mole".] (energy 40, full 73, joy 74, calm 67, wonder 69) Work: "Chapter 1, in which a crystal looks at me and I look back, though I was tired at the time."
 - Day 4, t90: Back to digging layer 2. [Dug layer 2 (-12 energy), found 3 pebble, 1 crystal.] (energy 28, full 70, joy 75, calm 66, wonder 72)
 - Day 4, t91: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 93, joy 76, calm 67, wonder 71)
-- Day 4, t92: Bored of the market. Back to the portrait. [Draw: step 6 of "Portrait of Pip, Unflattering".] (energy 37, full 91, joy 77, calm 66, wonder 71) Work: "Added worms in charcoal, with more dignity than it deserves."
+- Day 4, t92: Bored of the market. Back to a drawing. [Draw: step 6 of "Pip, Unflattering".] (energy 37, full 91, joy 77, calm 66, wonder 71) Work: "Worked on the shrew, with more confidence than skill."
 - Day 4, t93: A polished jewel beats a raw crystal. [Crafted 1 jewel.] (energy 37, full 89, joy 77, calm 65, wonder 70)
-- Day 4, t94: Bored of the market. Back to my web page. [Build page: step 6 of "mortimer.html".] (energy 32, full 87, joy 78, calm 65, wonder 70) Work: "Added a section about Pip, with a blinking border."
+- Day 4, t94: Bored of the market. Back to my web page. [Build page: step 6 of "mortimer.html".] (energy 32, full 87, joy 78, calm 65, wonder 70) Work: "Added a text to the page."
 - Day 4, t95: jewel sells best to vole right now. [Sold 1 jewel to Madame Vole for 80 coins (80.0 each, +80 coins).] (energy 32, full 85, joy 76, calm 64, wonder 69)
 - Day 5, t96: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 32, full 83, joy 77, calm 70, wonder 72)
 - Day 5, t97: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 1 root, 1 pebble.] (energy 24, full 80, joy 76, calm 69, wonder 71)
@@ -101,14 +101,14 @@
 - Day 5, t100: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 68, full 95, joy 74, calm 71, wonder 68)
 - Day 5, t101: root sells best to pip right now. [Sold 7 root to Pip the shrew for 21 coins (3.0 each, +21 coins).] (energy 68, full 93, joy 73, calm 70, wonder 67)
 - Day 5, t102: worm sells best to pip right now. [Sold 9 worm to Pip the shrew for 20 coins (2.2 each, +20 coins).] (energy 68, full 91, joy 72, calm 69, wonder 66)
-- Day 5, t103: Bored of the market. Back to my memoirs. [Write: step 7 of "Memoirs of a Misunderstood Mole". Finished chapter 1!] (energy 65, full 89, joy 81, calm 70, wonder 68) Work: "Chapter 19, in which I am proved right about the soil."
-- Day 5, t104: Bored of the market. Back to the portrait. [Draw: step 7 of "Portrait of Pip, Unflattering".] (energy 62, full 87, joy 81, calm 69, wonder 68) Work: "Added rent in charcoal, with more dignity than it deserves."
+- Day 5, t103: Bored of the market. Back to my memoirs. [Write: step 7 of "Memoirs of a Misunderstood Mole". Finished chapter 1!] (energy 65, full 89, joy 81, calm 70, wonder 68) Work: "Chapter 1, a correction: the soil and I reach an understanding, though I was tired at the time."
+- Day 5, t104: Bored of the market. Back to a drawing. [Draw: step 7 of "Pip, Unflattering".] (energy 62, full 87, joy 81, calm 69, wonder 68) Work: "Worked on the shrew, with more confidence than skill."
 - Day 5, t105: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 62, full 85, joy 79, calm 68, wonder 67)
-- Day 5, t106: Bored of the market. Back to my web page. [Build page: step 7 of "mortimer.html". Finished page 2!] (energy 57, full 83, joy 88, calm 69, wonder 69) Work: "Added a section about my chair, with a blinking border."
+- Day 5, t106: Bored of the market. Back to my web page. [Build page: step 7 of "mortimer.html". Finished page 2!] (energy 57, full 83, joy 88, calm 69, wonder 69) Work: "Added a quote to the page."
 - Day 5, t107: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 root, 3 pebble.] (energy 45, full 80, joy 86, calm 68, wonder 69)
-- Day 5, t108: Bored of the market. Back to my memoirs. [Write: step 8 of "Memoirs of a Misunderstood Mole".] (energy 42, full 78, joy 86, calm 67, wonder 69) Work: "Chapter 22, in which I am proved right about Bram's manners."
+- Day 5, t108: Bored of the market. Back to my memoirs. [Write: step 8 of "Memoirs of a Misunderstood Mole".] (energy 42, full 78, joy 86, calm 67, wonder 69) Work: "Chapter 2, a correction: I invent a chair in my mind and sit in it, and nobody apologises."
 - Day 5, t109: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 14 coins (4.7 each, +14 coins).] (energy 42, full 76, joy 84, calm 67, wonder 68)
-- Day 5, t110: Bored of the market. Back to the portrait. [Draw: step 8 of "Portrait of Pip, Unflattering".] (energy 39, full 74, joy 85, calm 66, wonder 68) Work: "Added pebbles in charcoal, with more dignity than it deserves."
+- Day 5, t110: Bored of the market. Back to a drawing. [Draw: step 8 of "Pip, Unflattering".] (energy 39, full 74, joy 85, calm 66, wonder 68) Work: "Worked on the shrew, with more confidence than skill."
 - Day 5, t111: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 2 root, 1 pebble.] (energy 31, full 71, joy 83, calm 65, wonder 67)
 - Day 5, t112: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 69, joy 81, calm 67, wonder 70)
 - Day 5, t113: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 23, full 66, joy 80, calm 66, wonder 69)
@@ -116,125 +116,125 @@
 - Day 5, t115: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root, 1 pebble.] (energy 27, full 86, joy 79, calm 67, wonder 67)
 - Day 5, t116: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 67, full 84, joy 77, calm 69, wonder 66)
 - Day 5, t117: root sells best to pip right now. [Sold 7 root to Pip the shrew for 20 coins (2.9 each, +20 coins).] (energy 67, full 82, joy 76, calm 68, wonder 66)
-- Day 5, t118: Bored of the market. Back to my web page. [Build page: step 8 of "mortimer.html".] (energy 62, full 80, joy 77, calm 67, wonder 66) Work: "Added a section about Madame Vole, with a blinking border."
-- Day 5, t119: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 62, full 78, joy 75, calm 66, wonder 65)
-- Day 6, t120: Bored of the market. Back to my memoirs. [Write: step 9 of "Memoirs of a Misunderstood Mole".] (energy 59, full 76, joy 80, calm 69, wonder 70) Letter: "Have you ever seen a train?". Work: "Chapter 25, in which I am proved right about worms."
-- Day 6, t121: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 14 coins (4.7 each, +14 coins).] (energy 59, full 74, joy 79, calm 68, wonder 69)
-- Day 6, t122: Bored of the market. Back to the portrait. [Draw: step 9 of "Portrait of Pip, Unflattering".] (energy 56, full 72, joy 79, calm 67, wonder 69) Work: "Added Pip in charcoal, with more dignity than it deserves."
-- Day 6, t123: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 root, 2 pebble.] (energy 44, full 69, joy 78, calm 67, wonder 68)
-- Day 6, t124: Bored of the market. Back to my web page. [Build page: step 9 of "mortimer.html".] (energy 39, full 67, joy 78, calm 66, wonder 68) Work: "Added a section about the soil, with a blinking border."
-- Day 6, t125: Bored of the market. Back to my memoirs. [Write: step 10 of "Memoirs of a Misunderstood Mole".] (energy 36, full 65, joy 79, calm 65, wonder 68) Work: "Chapter 28, in which I am proved right about rent."
-- Day 6, t126: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root.] (energy 28, full 62, joy 77, calm 64, wonder 68)
-- Day 6, t127: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 85, joy 78, calm 65, wonder 67)
-- Day 6, t128: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 1 pebble.] (energy 28, full 82, joy 77, calm 65, wonder 66)
-- Day 6, t129: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 68, full 80, joy 75, calm 67, wonder 65)
-- Day 6, t130: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 14 coins (4.7 each, +14 coins).] (energy 68, full 78, joy 74, calm 66, wonder 64)
-- Day 6, t131: Bored of the market. Back to the portrait. [Draw: step 10 of "Portrait of Pip, Unflattering". Finished drawing 2!] (energy 65, full 76, joy 83, calm 67, wonder 67) Work: "Added my chair in charcoal, with more dignity than it deserves."
-- Day 6, t132: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble.] (energy 47, full 73, joy 81, calm 66, wonder 66)
-- Day 6, t133: Bored of the market. Back to my web page. [Build page: step 10 of "mortimer.html".] (energy 42, full 71, joy 82, calm 66, wonder 66) Work: "Added a section about Bram's manners, with a blinking border."
-- Day 6, t134: Bored of the market. Back to my memoirs. [Write: step 11 of "Memoirs of a Misunderstood Mole". Finished chapter 2!] (energy 39, full 69, joy 90, calm 67, wonder 68) Work: "Chapter 31, in which I am proved right about pebbles."
-- Day 6, t135: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 31, full 66, joy 88, calm 66, wonder 67)
-- Day 6, t136: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 64, joy 86, calm 68, wonder 70)
-- Day 6, t137: worm sells best to pip right now. [Sold 8 worm to Pip the shrew for 17 coins (2.1 each, +17 coins).] (energy 31, full 62, joy 84, calm 67, wonder 69)
-- Day 6, t138: root sells best to pip right now. [Sold 5 root to Pip the shrew for 16 coins (3.2 each, +16 coins).] (energy 31, full 60, joy 83, calm 66, wonder 68)
-- Day 6, t139: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 58, joy 81, calm 69, wonder 71)
-- Day 6, t140: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 23, full 55, joy 79, calm 68, wonder 70)
-- Day 6, t141: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 35, full 78, joy 80, calm 69, wonder 69)
-- Day 6, t142: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 1 root.] (energy 27, full 75, joy 79, calm 68, wonder 68)
-- Day 6, t143: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 39, full 98, joy 79, calm 69, wonder 67)
-- Day 7, t144: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 31, full 95, joy 80, calm 72, wonder 67)
-- Day 7, t145: worm sells best to pip right now. [Sold 8 worm to Pip the shrew for 15 coins (1.9 each, +15 coins). Below the usual 2.2.] (energy 31, full 93, joy 75, calm 71, wonder 66)
-- Day 7, t146: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 91, joy 74, calm 73, wonder 69)
-- Day 7, t147: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins).] (energy 31, full 89, joy 73, calm 72, wonder 68)
-- Day 7, t148: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 23, full 86, joy 72, calm 71, wonder 67)
-- Day 7, t149: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 63, full 84, joy 70, calm 73, wonder 66)
-- Day 7, t150: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 63, full 82, joy 69, calm 71, wonder 65)
-- Day 7, t151: Bored of the market. Back to the portrait. [Draw: step 11 of "Portrait of Pip, Unflattering".] (energy 60, full 80, joy 70, calm 70, wonder 66) Work: "Added Madame Vole in charcoal, with more dignity than it deserves."
-- Day 7, t152: Bored of the market. Back to my web page. [Build page: step 11 of "mortimer.html". Finished page 3!] (energy 55, full 78, joy 79, calm 71, wonder 68) Work: "Added a section about worms, with a blinking border."
-- Day 7, t153: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 1 root, 2 pebble.] (energy 43, full 75, joy 78, calm 70, wonder 67)
-- Day 7, t154: Bored of the market. Back to my memoirs. [Write: step 12 of "Memoirs of a Misunderstood Mole".] (energy 40, full 73, joy 79, calm 69, wonder 67) Work: "Chapter 34, in which I am proved right about Pip."
-- Day 7, t155: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 worm, 1 root, 3 pebble.] (energy 28, full 70, joy 77, calm 68, wonder 66)
-- Day 7, t156: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 93, joy 78, calm 69, wonder 65)
-- Day 7, t157: Pebbles and roots become trinkets. [Crafted 1 trinket.] (energy 40, full 91, joy 78, calm 68, wonder 65)
-- Day 7, t158: Bored of the market. Back to the portrait. [Draw: step 12 of "Portrait of Pip, Unflattering".] (energy 37, full 89, joy 79, calm 68, wonder 65) Work: "Added the soil in charcoal, with more dignity than it deserves."
-- Day 7, t159: trinket sells best to bram right now. [Sold 1 trinket to Bram the badger for 19 coins (19.0 each, +19 coins).] (energy 37, full 87, joy 78, calm 67, wonder 64)
-- Day 7, t160: Bored of the market. Back to my web page. [Build page: step 12 of "mortimer.html".] (energy 32, full 85, joy 78, calm 66, wonder 65) Work: "Added a section about rent, with a blinking border."
-- Day 7, t161: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 32, full 83, joy 77, calm 68, wonder 68)
-- Day 7, t162: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 32, full 81, joy 75, calm 67, wonder 67)
-- Day 7, t163: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 2 root.] (energy 24, full 78, joy 74, calm 66, wonder 66)
-- Day 7, t164: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 36, full 100, joy 75, calm 67, wonder 65)
-- Day 7, t165: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 36, full 98, joy 74, calm 67, wonder 64)
-- Day 7, t166: Bored of the market. Back to my memoirs. [Write: step 13 of "Memoirs of a Misunderstood Mole".] (energy 33, full 96, joy 75, calm 66, wonder 65) Work: "Chapter 37, in which I am proved right about my chair."
-- Day 7, t167: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 25, full 93, joy 73, calm 65, wonder 64)
-- Day 8, t168: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 65, full 91, joy 74, calm 71, wonder 63)
-- Day 8, t169: root sells best to pip right now. [Sold 5 root to Pip the shrew for 16 coins (3.2 each, +16 coins).] (energy 65, full 89, joy 73, calm 70, wonder 63)
-- Day 8, t170: Bored of the market. Back to the portrait. [Draw: step 13 of "Portrait of Pip, Unflattering".] (energy 62, full 87, joy 74, calm 69, wonder 63) Work: "Added Bram's manners in charcoal, with more dignity than it deserves."
-- Day 8, t171: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 crystal.] (energy 44, full 84, joy 75, calm 68, wonder 66)
-- Day 8, t172: Bored of the market. Back to my web page. [Build page: step 13 of "mortimer.html".] (energy 39, full 82, joy 75, calm 67, wonder 67) Work: "Added a section about pebbles, with a blinking border."
-- Day 8, t173: Bored of the market. Back to my memoirs. [Write: step 14 of "Memoirs of a Misunderstood Mole". Finished chapter 3!] (energy 36, full 80, joy 84, calm 68, wonder 69) Work: "Chapter 40, in which I am proved right about Madame Vole."
-- Day 8, t174: A polished jewel beats a raw crystal. [Crafted 1 jewel.] (energy 36, full 78, joy 84, calm 67, wonder 68)
-- Day 8, t175: Bored of the market. Back to the portrait. [Draw: step 14 of "Portrait of Pip, Unflattering". Finished drawing 3!] (energy 33, full 76, joy 93, calm 69, wonder 70) Work: "Added worms in charcoal, with more dignity than it deserves."
-- Day 8, t176: jewel sells best to vole right now. [Sold 1 jewel to Madame Vole for 92 coins (92.0 each, +92 coins).] (energy 33, full 74, joy 91, calm 68, wonder 69)
-- Day 8, t177: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 33, full 72, joy 88, calm 70, wonder 72)
-- Day 8, t178: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 2 root.] (energy 25, full 69, joy 87, calm 69, wonder 71)
-- Day 8, t179: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 37, full 92, joy 87, calm 70, wonder 70)
-- Day 8, t180: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root.] (energy 29, full 89, joy 85, calm 69, wonder 69)
-- Day 8, t181: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 87, joy 83, calm 71, wonder 68)
-- Day 8, t182: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins).] (energy 69, full 85, joy 82, calm 70, wonder 67)
-- Day 8, t183: worm sells best to pip right now. [Sold 6 worm to Pip the shrew for 13 coins (2.2 each, +13 coins).] (energy 69, full 83, joy 80, calm 69, wonder 66)
-- Day 8, t184: Bored of the market. Back to my web page. [Build page: step 14 of "mortimer.html".] (energy 64, full 81, joy 80, calm 68, wonder 66) Work: "Added a section about Pip, with a blinking border."
-- Day 8, t185: Bored of the market. Back to my memoirs. [Write: step 15 of "Memoirs of a Misunderstood Mole".] (energy 61, full 79, joy 81, calm 67, wonder 67) Work: "Chapter 43, in which I am proved right about the soil."
-- Day 8, t186: Back to digging layer 3. [Cave-in on layer 3. Found nothing and lost extra energy.] (energy 33, full 76, joy 77, calm 60, wonder 66)
-- Day 8, t187: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 33, full 74, joy 76, calm 63, wonder 69)
-- Day 8, t188: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root.] (energy 25, full 71, joy 75, calm 62, wonder 68)
-- Day 8, t189: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 37, full 94, joy 75, calm 63, wonder 67)
-- Day 8, t190: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 3 root.] (energy 29, full 91, joy 74, calm 63, wonder 66)
-- Day 8, t191: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 89, joy 73, calm 65, wonder 65)
-- Day 9, t192: root sells best to pip right now. [Sold 6 root to Pip the shrew for 17 coins (2.8 each, +17 coins).] (energy 69, full 87, joy 74, calm 68, wonder 65)
-- Day 9, t193: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 crystal.] (energy 51, full 84, joy 75, calm 67, wonder 68)
-- Day 9, t194: Bored of the market. Back to the portrait. [Draw: step 15 of "Portrait of Pip, Unflattering".] (energy 48, full 82, joy 75, calm 67, wonder 68) Work: "Added rent in charcoal, with more dignity than it deserves."
-- Day 9, t195: crystal sells best to vole right now. [Sold 1 crystal to Madame Vole for 28 coins (28.0 each, +28 coins).] (energy 48, full 80, joy 74, calm 66, wonder 67)
-- Day 9, t196: Bored of the market. Back to my web page. [Build page: step 15 of "mortimer.html".] (energy 43, full 78, joy 75, calm 65, wonder 67) Work: "Added a section about my chair, with a blinking border."
-- Day 9, t197: Bored of the market. Back to my memoirs. [Write: step 16 of "Memoirs of a Misunderstood Mole".] (energy 40, full 76, joy 76, calm 64, wonder 67) Work: "Chapter 46, in which I am proved right about Bram's manners."
-- Day 9, t198: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 2 root, 2 pebble.] (energy 28, full 73, joy 74, calm 64, wonder 67)
-- Day 9, t199: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 96, joy 75, calm 65, wonder 66)
-- Day 9, t200: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 16 coins (5.3 each, +16 coins).] (energy 40, full 94, joy 74, calm 64, wonder 65)
-- Day 9, t201: Bored of the market. Back to the portrait. [Draw: step 16 of "Portrait of Pip, Unflattering".] (energy 37, full 92, joy 75, calm 63, wonder 65) Work: "Added pebbles in charcoal, with more dignity than it deserves."
-- Day 9, t202: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 29, full 89, joy 73, calm 63, wonder 64)
-- Day 9, t203: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 87, joy 72, calm 65, wonder 64)
-- Day 9, t204: worm sells best to pip right now. [Sold 9 worm to Pip the shrew for 20 coins (2.2 each, +20 coins).] (energy 69, full 85, joy 71, calm 64, wonder 63)
-- Day 9, t205: Bored of the market. Back to my web page. [Build page: step 16 of "mortimer.html".] (energy 64, full 83, joy 72, calm 64, wonder 63) Work: "Added a section about Madame Vole, with a blinking border."
-- Day 9, t206: Bored of the market. Back to my memoirs. [Write: step 17 of "Memoirs of a Misunderstood Mole".] (energy 61, full 81, joy 73, calm 63, wonder 64) Work: "Chapter 49, in which I am proved right about worms."
-- Day 9, t207: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 fossil.] (energy 43, full 78, joy 74, calm 62, wonder 67)
-- Day 9, t208: Bored of the market. Back to the portrait. [Draw: step 17 of "Portrait of Pip, Unflattering".] (energy 40, full 76, joy 75, calm 62, wonder 67) Work: "Added Pip in charcoal, with more dignity than it deserves."
-- Day 9, t209: fossil sells best to vole right now. [Sold 1 fossil to Madame Vole for 49 coins (49.0 each, +49 coins).] (energy 40, full 74, joy 73, calm 61, wonder 66)
-- Day 9, t210: Bored of the market. Back to my web page. [Build page: step 17 of "mortimer.html". Finished page 4!] (energy 35, full 72, joy 82, calm 63, wonder 68) Work: "Added a section about the soil, with a blinking border."
-- Day 9, t211: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root.] (energy 27, full 69, joy 81, calm 62, wonder 68)
-- Day 9, t212: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 39, full 92, joy 81, calm 63, wonder 67)
-- Day 9, t213: root sells best to pip right now. [Sold 7 root to Pip the shrew for 21 coins (3.0 each, +21 coins).] (energy 39, full 90, joy 80, calm 63, wonder 66)
-- Day 9, t214: Bored of the market. Back to my memoirs. [Write: step 18 of "Memoirs of a Misunderstood Mole".] (energy 36, full 88, joy 80, calm 62, wonder 66) Work: "Chapter 52, in which I am proved right about rent."
-- Day 9, t215: Bored of the market. Back to the portrait. [Draw: step 18 of "Portrait of Pip, Unflattering". Finished drawing 4!] (energy 33, full 86, joy 89, calm 63, wonder 68) Work: "Added my chair in charcoal, with more dignity than it deserves."
-- Day 10, t216: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root.] (energy 25, full 83, joy 89, calm 67, wonder 67)
-- Day 10, t217: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 65, full 81, joy 87, calm 69, wonder 66)
-- Day 10, t218: worm sells best to pip right now. [Sold 6 worm to Pip the shrew for 13 coins (2.2 each, +13 coins).] (energy 65, full 79, joy 85, calm 68, wonder 66)
-- Day 10, t219: Bored of the market. Back to my web page. [Build page: step 18 of "mortimer.html".] (energy 60, full 77, joy 85, calm 67, wonder 66) Work: "Added a section about Bram's manners, with a blinking border."
-- Day 10, t220: Back to digging layer 3. [Dug layer 3 (-18 energy), found 2 pebble.] (energy 42, full 74, joy 83, calm 66, wonder 65)
-- Day 10, t221: Bored of the market. Back to my memoirs. [Write: step 19 of "Memoirs of a Misunderstood Mole". Finished chapter 4!] (energy 39, full 72, joy 92, calm 67, wonder 67) Work: "Chapter 55, in which I am proved right about pebbles."
-- Day 10, t222: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 16 coins (5.3 each, +16 coins).] (energy 39, full 70, joy 90, calm 67, wonder 66)
-- Day 10, t223: Bored of the market. Back to the portrait. [Draw: step 19 of "Portrait of Pip, Unflattering".] (energy 36, full 68, joy 90, calm 66, wonder 67) Work: "Added Madame Vole in charcoal, with more dignity than it deserves."
-- Day 10, t224: Bored of the market. Back to my web page. [Build page: step 19 of "mortimer.html".] (energy 31, full 66, joy 90, calm 65, wonder 67) Work: "Added a section about worms, with a blinking border."
-- Day 10, t225: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root, 1 pebble.] (energy 23, full 63, joy 88, calm 64, wonder 66)
-- Day 10, t226: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 35, full 86, joy 88, calm 65, wonder 65)
-- Day 10, t227: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 27, full 83, joy 86, calm 65, wonder 64)
-- Day 10, t228: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 67, full 81, joy 84, calm 67, wonder 64)
-- Day 10, t229: root sells best to pip right now. [Sold 6 root to Pip the shrew for 18 coins (3.0 each, +18 coins).] (energy 67, full 79, joy 82, calm 66, wonder 63)
-- Day 10, t230: Bored of the market. Back to my memoirs. [Write: step 20 of "Memoirs of a Misunderstood Mole".] (energy 64, full 77, joy 83, calm 65, wonder 63) Work: "Chapter 58, in which I am proved right about Pip."
-- Day 10, t231: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 64, full 75, joy 81, calm 65, wonder 63)
-- Day 10, t232: Bored of the market. Back to the portrait. [Draw: step 20 of "Portrait of Pip, Unflattering".] (energy 61, full 73, joy 82, calm 64, wonder 63) Work: "Added the soil in charcoal, with more dignity than it deserves."
-- Day 10, t233: Bored of the market. Back to my web page. [Build page: step 20 of "mortimer.html".] (energy 56, full 71, joy 82, calm 63, wonder 63) Work: "Added a section about rent, with a blinking border."
-- Day 10, t234: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 pebble.] (energy 44, full 68, joy 80, calm 62, wonder 63)
-- Day 10, t235: Bored of the market. Back to my memoirs. [Write: step 21 of "Memoirs of a Misunderstood Mole".] (energy 41, full 66, joy 81, calm 62, wonder 63) Work: "Chapter 61, in which I am proved right about my chair."
-- Day 10, t236: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 root, 2 pebble.] (energy 29, full 63, joy 79, calm 61, wonder 62)
-- Day 10, t237: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 41, full 86, joy 80, calm 63, wonder 62)
-- Day 10, t238: Pebbles and roots become trinkets. [Crafted 1 trinket.] (energy 41, full 84, joy 80, calm 62, wonder 61)
-- Day 10, t239: Bored of the market. Back to the portrait. [Draw: step 21 of "Portrait of Pip, Unflattering".] (energy 38, full 82, joy 81, calm 61, wonder 62) Work: "Added Bram's manners in charcoal, with more dignity than it deserves."
+- Day 5, t118: Bored of the market. Back to my web page. [Started a new build page project, "grudges.html". Build page: step 1 of "grudges.html".] (energy 62, full 80, joy 77, calm 67, wonder 72) Work: "Added a marquee to the page."
+- Day 5, t119: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 62, full 78, joy 75, calm 66, wonder 71)
+- Day 6, t120: Bored of the market. Back to my memoirs. [Write: step 9 of "Memoirs of a Misunderstood Mole".] (energy 59, full 76, joy 80, calm 69, wonder 76) Letter: "Have you ever seen a train?". Work: "From chapter 2: rent arrives early, as rent does, and I rise above it, slowly."
+- Day 6, t121: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 14 coins (4.7 each, +14 coins).] (energy 59, full 74, joy 79, calm 68, wonder 74)
+- Day 6, t122: Bored of the market. Back to a drawing. [Draw: step 9 of "Pip, Unflattering".] (energy 56, full 72, joy 79, calm 67, wonder 74) Work: "Worked on the shrew, with more confidence than skill."
+- Day 6, t123: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 root, 2 pebble.] (energy 44, full 69, joy 78, calm 67, wonder 73)
+- Day 6, t124: Bored of the market. Back to my web page. [Build page: step 2 of "grudges.html".] (energy 39, full 67, joy 78, calm 66, wonder 73) Work: "Added a quote to the page."
+- Day 6, t125: Bored of the market. Back to my memoirs. [Write: step 10 of "Memoirs of a Misunderstood Mole".] (energy 36, full 65, joy 79, calm 65, wonder 73) Work: "Part 2: rent arrives early, as rent does, which I note for the record."
+- Day 6, t126: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root.] (energy 28, full 62, joy 77, calm 64, wonder 71)
+- Day 6, t127: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 85, joy 78, calm 65, wonder 70)
+- Day 6, t128: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 1 pebble.] (energy 28, full 82, joy 77, calm 65, wonder 69)
+- Day 6, t129: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 68, full 80, joy 75, calm 67, wonder 68)
+- Day 6, t130: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 14 coins (4.7 each, +14 coins).] (energy 68, full 78, joy 74, calm 66, wonder 68)
+- Day 6, t131: Bored of the market. Back to a drawing. [Draw: step 10 of "Pip, Unflattering". Finished drawing 2!] (energy 65, full 76, joy 83, calm 67, wonder 70) Work: "Worked on the shrew, with more confidence than skill."
+- Day 6, t132: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble.] (energy 47, full 73, joy 81, calm 66, wonder 69)
+- Day 6, t133: Bored of the market. Back to my web page. [Build page: step 3 of "grudges.html".] (energy 42, full 71, joy 82, calm 66, wonder 69) Work: "Added a list to the page."
+- Day 6, t134: Bored of the market. Back to my memoirs. [Write: step 11 of "Memoirs of a Misunderstood Mole". Finished chapter 2!] (energy 39, full 69, joy 90, calm 67, wonder 71) Work: "From chapter 2: Bram calls my pebbles 'gravel', though I was tired at the time."
+- Day 6, t135: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 31, full 66, joy 88, calm 66, wonder 70)
+- Day 6, t136: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 64, joy 86, calm 68, wonder 73)
+- Day 6, t137: worm sells best to pip right now. [Sold 8 worm to Pip the shrew for 17 coins (2.1 each, +17 coins).] (energy 31, full 62, joy 84, calm 67, wonder 72)
+- Day 6, t138: root sells best to pip right now. [Sold 5 root to Pip the shrew for 16 coins (3.2 each, +16 coins).] (energy 31, full 60, joy 83, calm 66, wonder 71)
+- Day 6, t139: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 58, joy 81, calm 69, wonder 74)
+- Day 6, t140: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 23, full 55, joy 79, calm 68, wonder 72)
+- Day 6, t141: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 35, full 78, joy 80, calm 69, wonder 71)
+- Day 6, t142: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 1 root.] (energy 27, full 75, joy 79, calm 68, wonder 70)
+- Day 6, t143: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 39, full 98, joy 79, calm 69, wonder 69)
+- Day 7, t144: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 31, full 95, joy 80, calm 72, wonder 68)
+- Day 7, t145: worm sells best to pip right now. [Sold 8 worm to Pip the shrew for 15 coins (1.9 each, +15 coins). Below the usual 2.2.] (energy 31, full 93, joy 75, calm 71, wonder 67)
+- Day 7, t146: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 31, full 91, joy 74, calm 73, wonder 70)
+- Day 7, t147: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins).] (energy 31, full 89, joy 73, calm 72, wonder 69)
+- Day 7, t148: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 23, full 86, joy 72, calm 71, wonder 68)
+- Day 7, t149: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 63, full 84, joy 70, calm 73, wonder 68)
+- Day 7, t150: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 63, full 82, joy 69, calm 71, wonder 67)
+- Day 7, t151: Bored of the market. Back to a drawing. [Started a new draw project, "The Worm Who Got Away". Draw: step 1 of "The Worm Who Got Away".] (energy 60, full 80, joy 70, calm 70, wonder 73) Work: "Worked on the shrew, with more confidence than skill."
+- Day 7, t152: Bored of the market. Back to my web page. [Build page: step 4 of "grudges.html".] (energy 55, full 78, joy 71, calm 69, wonder 73) Work: "Added a quote to the page."
+- Day 7, t153: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 1 root, 2 pebble.] (energy 43, full 75, joy 70, calm 68, wonder 72)
+- Day 7, t154: Bored of the market. Back to my memoirs. [Started a new write project, "A Brief History of Holes". Write: step 1 of "A Brief History of Holes".] (energy 40, full 73, joy 71, calm 68, wonder 77) Work: "From chapter 1: a crystal looks at me and I look back, and I rise above it, slowly."
+- Day 7, t155: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 worm, 1 root, 3 pebble.] (energy 28, full 70, joy 70, calm 67, wonder 76)
+- Day 7, t156: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 93, joy 71, calm 68, wonder 75)
+- Day 7, t157: Pebbles and roots become trinkets. [Crafted 1 trinket.] (energy 40, full 91, joy 72, calm 67, wonder 74)
+- Day 7, t158: Bored of the market. Back to a drawing. [Draw: step 2 of "The Worm Who Got Away".] (energy 37, full 89, joy 73, calm 66, wonder 73) Work: "Worked on the worm, with more confidence than skill."
+- Day 7, t159: trinket sells best to bram right now. [Sold 1 trinket to Bram the badger for 19 coins (19.0 each, +19 coins).] (energy 37, full 87, joy 72, calm 65, wonder 72)
+- Day 7, t160: Bored of the market. Back to my web page. [Build page: step 5 of "grudges.html". Finished page 1!] (energy 32, full 85, joy 81, calm 66, wonder 74) Work: "Added a heading to the page."
+- Day 7, t161: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 32, full 83, joy 79, calm 69, wonder 77)
+- Day 7, t162: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 15 coins (5.0 each, +15 coins).] (energy 32, full 81, joy 78, calm 68, wonder 76)
+- Day 7, t163: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 2 root.] (energy 24, full 78, joy 76, calm 67, wonder 74)
+- Day 7, t164: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 36, full 100, joy 77, calm 68, wonder 73)
+- Day 7, t165: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 36, full 98, joy 76, calm 67, wonder 72)
+- Day 7, t166: Bored of the market. Back to my memoirs. [Write: step 2 of "A Brief History of Holes".] (energy 33, full 96, joy 76, calm 66, wonder 72) Work: "From chapter 1: the soil and I reach an understanding, which I note for the record."
+- Day 7, t167: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root, 1 pebble.] (energy 25, full 93, joy 75, calm 65, wonder 71)
+- Day 8, t168: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 65, full 91, joy 76, calm 72, wonder 70)
+- Day 8, t169: root sells best to pip right now. [Sold 5 root to Pip the shrew for 16 coins (3.2 each, +16 coins).] (energy 65, full 89, joy 75, calm 71, wonder 69)
+- Day 8, t170: Bored of the market. Back to a drawing. [Draw: step 3 of "The Worm Who Got Away".] (energy 62, full 87, joy 75, calm 70, wonder 69) Work: "Worked on the worm, with more confidence than skill."
+- Day 8, t171: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 crystal.] (energy 44, full 84, joy 76, calm 69, wonder 72)
+- Day 8, t172: Bored of the market. Back to my web page. [Build page: step 6 of "grudges.html".] (energy 39, full 82, joy 77, calm 68, wonder 72) Work: "Added a list to the page."
+- Day 8, t173: Bored of the market. Back to my memoirs. [Write: step 3 of "A Brief History of Holes".] (energy 36, full 80, joy 77, calm 67, wonder 72) Work: "Chapter 1, a correction: I dig a hole of historical importance, and I rise above it, slowly."
+- Day 8, t174: A polished jewel beats a raw crystal. [Crafted 1 jewel.] (energy 36, full 78, joy 78, calm 66, wonder 71)
+- Day 8, t175: Bored of the market. Back to a drawing. [Draw: step 4 of "The Worm Who Got Away".] (energy 33, full 76, joy 79, calm 65, wonder 71) Work: "Worked on the worm, with more confidence than skill."
+- Day 8, t176: jewel sells best to vole right now. [Sold 1 jewel to Madame Vole for 92 coins (92.0 each, +92 coins).] (energy 33, full 74, joy 77, calm 64, wonder 70)
+- Day 8, t177: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 33, full 72, joy 76, calm 67, wonder 73)
+- Day 8, t178: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 2 root.] (energy 25, full 69, joy 75, calm 66, wonder 71)
+- Day 8, t179: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 37, full 92, joy 75, calm 67, wonder 70)
+- Day 8, t180: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root.] (energy 29, full 89, joy 74, calm 66, wonder 69)
+- Day 8, t181: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 87, joy 73, calm 68, wonder 68)
+- Day 8, t182: root sells best to pip right now. [Sold 5 root to Pip the shrew for 15 coins (3.0 each, +15 coins).] (energy 69, full 85, joy 72, calm 67, wonder 67)
+- Day 8, t183: worm sells best to pip right now. [Sold 6 worm to Pip the shrew for 13 coins (2.2 each, +13 coins).] (energy 69, full 83, joy 71, calm 67, wonder 67)
+- Day 8, t184: Bored of the market. Back to my web page. [Build page: step 7 of "grudges.html".] (energy 64, full 81, joy 72, calm 66, wonder 67) Work: "Added a heading to the page."
+- Day 8, t185: Bored of the market. Back to my memoirs. [Write: step 4 of "A Brief History of Holes". Finished chapter 1!] (energy 61, full 79, joy 81, calm 67, wonder 69) Work: "From chapter 1: I invent a chair in my mind and sit in it, and I am, once again, right."
+- Day 8, t186: Back to digging layer 3. [Cave-in on layer 3. Found nothing and lost extra energy.] (energy 33, full 76, joy 77, calm 60, wonder 68)
+- Day 8, t187: Bored of everything. Reading about soil, ironically. [Read "A Treatise on Soil" for a while.] (energy 33, full 74, joy 76, calm 63, wonder 71)
+- Day 8, t188: Back to digging layer 1. [Dug layer 1 (-8 energy), found 2 worm, 3 root.] (energy 25, full 71, joy 74, calm 62, wonder 70)
+- Day 8, t189: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 37, full 94, joy 75, calm 63, wonder 69)
+- Day 8, t190: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 3 root.] (energy 29, full 91, joy 74, calm 63, wonder 68)
+- Day 8, t191: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 89, joy 73, calm 65, wonder 67)
+- Day 9, t192: root sells best to pip right now. [Sold 6 root to Pip the shrew for 17 coins (2.8 each, +17 coins).] (energy 69, full 87, joy 74, calm 68, wonder 66)
+- Day 9, t193: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 crystal.] (energy 51, full 84, joy 74, calm 67, wonder 69)
+- Day 9, t194: Bored of the market. Back to a drawing. [Draw: step 5 of "The Worm Who Got Away".] (energy 48, full 82, joy 75, calm 67, wonder 70) Work: "Worked on the worm, with more confidence than skill."
+- Day 9, t195: crystal sells best to vole right now. [Sold 1 crystal to Madame Vole for 28 coins (28.0 each, +28 coins).] (energy 48, full 80, joy 74, calm 66, wonder 69)
+- Day 9, t196: Bored of the market. Back to my web page. [Build page: step 8 of "grudges.html".] (energy 43, full 78, joy 75, calm 65, wonder 69) Work: "Added a list to the page."
+- Day 9, t197: Bored of the market. Back to my memoirs. [Write: step 5 of "A Brief History of Holes".] (energy 40, full 76, joy 75, calm 64, wonder 69) Work: "Chapter 2, a correction: a crystal looks at me and I look back, and the reader will forgive me."
+- Day 9, t198: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 worm, 2 root, 2 pebble.] (energy 28, full 73, joy 74, calm 63, wonder 68)
+- Day 9, t199: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 40, full 96, joy 75, calm 65, wonder 67)
+- Day 9, t200: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 16 coins (5.3 each, +16 coins).] (energy 40, full 94, joy 74, calm 64, wonder 66)
+- Day 9, t201: Bored of the market. Back to a drawing. [Draw: step 6 of "The Worm Who Got Away". Finished drawing 1!] (energy 37, full 92, joy 83, calm 65, wonder 68) Work: "Worked on the worm, with more confidence than skill."
+- Day 9, t202: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 29, full 89, joy 81, calm 65, wonder 67)
+- Day 9, t203: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 69, full 87, joy 79, calm 67, wonder 66)
+- Day 9, t204: worm sells best to pip right now. [Sold 9 worm to Pip the shrew for 20 coins (2.2 each, +20 coins).] (energy 69, full 85, joy 78, calm 66, wonder 66)
+- Day 9, t205: Bored of the market. Back to my web page. [Build page: step 9 of "grudges.html". Finished page 2!] (energy 64, full 83, joy 87, calm 67, wonder 68) Work: "Added a quote to the page."
+- Day 9, t206: Bored of the market. Back to my memoirs. [Write: step 6 of "A Brief History of Holes".] (energy 61, full 81, joy 87, calm 66, wonder 68) Work: "From chapter 2: Madame Vole mistakes me for a lesser mole, and I rise above it, slowly."
+- Day 9, t207: Back to digging layer 3. [Dug layer 3 (-18 energy), found 1 pebble, 1 fossil.] (energy 43, full 78, joy 87, calm 66, wonder 71)
+- Day 9, t208: Bored of the market. Back to a drawing. [Draw: step 7 of "The Worm Who Got Away".] (energy 40, full 76, joy 87, calm 65, wonder 71) Work: "Worked on the worm, with more confidence than skill."
+- Day 9, t209: fossil sells best to vole right now. [Sold 1 fossil to Madame Vole for 49 coins (49.0 each, +49 coins).] (energy 40, full 74, joy 85, calm 64, wonder 70)
+- Day 9, t210: Bored of the market. Back to my web page. [Build page: step 10 of "grudges.html".] (energy 35, full 72, joy 85, calm 63, wonder 70) Work: "Added a marquee to the page."
+- Day 9, t211: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root.] (energy 27, full 69, joy 84, calm 63, wonder 69)
+- Day 9, t212: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 39, full 92, joy 84, calm 64, wonder 68)
+- Day 9, t213: root sells best to pip right now. [Sold 7 root to Pip the shrew for 21 coins (3.0 each, +21 coins).] (energy 39, full 90, joy 82, calm 63, wonder 67)
+- Day 9, t214: Bored of the market. Back to my memoirs. [Write: step 7 of "A Brief History of Holes".] (energy 36, full 88, joy 83, calm 63, wonder 67) Work: "From chapter 2: Madame Vole mistakes me for a lesser mole, and I am, once again, right."
+- Day 9, t215: Bored of the market. Back to a drawing. [Draw: step 8 of "The Worm Who Got Away".] (energy 33, full 86, joy 83, calm 62, wonder 67) Work: "Worked on the worm, with more confidence than skill."
+- Day 10, t216: Back to digging layer 1. [Dug layer 1 (-8 energy), found 3 worm, 1 root.] (energy 25, full 83, joy 83, calm 65, wonder 67)
+- Day 10, t217: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 65, full 81, joy 82, calm 68, wonder 66)
+- Day 10, t218: worm sells best to pip right now. [Sold 6 worm to Pip the shrew for 13 coins (2.2 each, +13 coins).] (energy 65, full 79, joy 80, calm 67, wonder 65)
+- Day 10, t219: Bored of the market. Back to my web page. [Build page: step 11 of "grudges.html".] (energy 60, full 77, joy 81, calm 66, wonder 65) Work: "Added a heading to the page."
+- Day 10, t220: Back to digging layer 3. [Dug layer 3 (-18 energy), found 2 pebble.] (energy 42, full 74, joy 79, calm 65, wonder 64)
+- Day 10, t221: Bored of the market. Back to my memoirs. [Write: step 8 of "A Brief History of Holes".] (energy 39, full 72, joy 80, calm 64, wonder 65) Work: "Chapter 2, in which rent arrives early, as rent does, and I am, once again, right."
+- Day 10, t222: pebble sells best to bram right now. [Sold 3 pebble to Bram the badger for 16 coins (5.3 each, +16 coins).] (energy 39, full 70, joy 78, calm 64, wonder 64)
+- Day 10, t223: Bored of the market. Back to a drawing. [Draw: step 9 of "The Worm Who Got Away".] (energy 36, full 68, joy 79, calm 63, wonder 64) Work: "Worked on the worm, with more confidence than skill."
+- Day 10, t224: Bored of the market. Back to my web page. [Build page: step 12 of "grudges.html".] (energy 31, full 66, joy 79, calm 62, wonder 65) Work: "Added a list to the page."
+- Day 10, t225: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 3 root, 1 pebble.] (energy 23, full 63, joy 78, calm 62, wonder 64)
+- Day 10, t226: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 35, full 86, joy 78, calm 63, wonder 63)
+- Day 10, t227: Back to digging layer 1. [Dug layer 1 (-8 energy), found 4 worm, 2 root.] (energy 27, full 83, joy 77, calm 62, wonder 62)
+- Day 10, t228: Too tired to be clever. Lying down for strategic reasons. [Rested in the burrow (+40 energy).] (energy 67, full 81, joy 76, calm 65, wonder 62)
+- Day 10, t229: root sells best to pip right now. [Sold 6 root to Pip the shrew for 18 coins (3.0 each, +18 coins).] (energy 67, full 79, joy 74, calm 64, wonder 61)
+- Day 10, t230: Bored of the market. Back to my memoirs. [Write: step 9 of "A Brief History of Holes".] (energy 64, full 77, joy 75, calm 63, wonder 62) Work: "Chapter 2, a correction: the soil and I reach an understanding, which I note for the record."
+- Day 10, t231: worm sells best to pip right now. [Sold 7 worm to Pip the shrew for 15 coins (2.1 each, +15 coins).] (energy 64, full 75, joy 74, calm 63, wonder 61)
+- Day 10, t232: Bored of the market. Back to a drawing. [Draw: step 10 of "The Worm Who Got Away".] (energy 61, full 73, joy 75, calm 62, wonder 62) Work: "Worked on the worm, with more confidence than skill."
+- Day 10, t233: Bored of the market. Back to my web page. [Build page: step 13 of "grudges.html".] (energy 56, full 71, joy 75, calm 61, wonder 62) Work: "Added a heading to the page."
+- Day 10, t234: Back to digging layer 2. [Dug layer 2 (-12 energy), found 1 pebble.] (energy 44, full 68, joy 74, calm 61, wonder 61)
+- Day 10, t235: Bored of the market. Back to my memoirs. [Write: step 10 of "A Brief History of Holes".] (energy 41, full 66, joy 75, calm 60, wonder 62) Work: "Part 2: Madame Vole mistakes me for a lesser mole, and I am, once again, right."
+- Day 10, t236: Back to digging layer 2. [Dug layer 2 (-12 energy), found 2 root, 2 pebble.] (energy 29, full 63, joy 74, calm 60, wonder 61)
+- Day 10, t237: Stomach rumbling. A worm, then dignity. [Ate a worm (+25 fullness, +12 energy).] (energy 41, full 86, joy 75, calm 61, wonder 61)
+- Day 10, t238: Pebbles and roots become trinkets. [Crafted 1 trinket.] (energy 41, full 84, joy 75, calm 61, wonder 60)
+- Day 10, t239: Bored of the market. Back to a drawing. [Draw: step 11 of "The Worm Who Got Away".] (energy 38, full 82, joy 76, calm 60, wonder 61) Work: "Worked on the worm, with more confidence than skill."
