@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import memory, voice
+from . import memory, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -26,7 +26,8 @@ FORMAT = (
     '"interest" (name something you keep coming back to, once a project has 3 steps).\n'
     "Never start the thought with: Time to, Might as well, I need to, I should, Maybe, Hopefully, Let's.\n"
     "Never repeat a sentence you have already written. Each thought is new.\n"
-)
+    "Your thought is what you think or feel, not a report of prices. Prices are on the list already.\n"
+) + workshop.HOWTO
 
 DROP_PREFIXES = ("Your notes:", "Your last thoughts")  # replaced by memory.memory_block (no raw past sentences)
 GROUPS = [
@@ -70,7 +71,7 @@ def lift_hint(state):
 def fresh_examples(state, n=4):
     """Voice examples that fit, minus any he has already parroted, minus trader ones when he is stuck on traders."""
     recent = state.get("thoughts", [])[-6:]
-    stuck = memory.trader_streak(state) >= 3
+    stuck = memory.trader_streak(state) >= 2
     out = []
     for line in voice.pick_examples(state, n=12):
         if any(overlap(line, th) > 0.5 for th in recent):
@@ -89,7 +90,7 @@ def user_message(view, grudges=None, nudge=None):
     state = view["state"]
     head = view["observation"].partition("YOUR OPTIONS")[0]
     kept = [ln for ln in head.rstrip().splitlines() if not ln.startswith(DROP_PREFIXES)]
-    extra = memory.memory_block(state, grudges or {})
+    extra = memory.memory_block(state, grudges or {}) + workshop.work_so_far(state)
     if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
         feelings = voice.feelings_line(state)
         if feelings:
