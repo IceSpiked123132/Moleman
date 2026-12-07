@@ -6,13 +6,28 @@ export const CONTRACT_VERSION = 1;
 
 export function runConfig(search = location.search) {
   const p = new URLSearchParams(search);
+  const auto = !p.get('run') && !p.get('src');
   const run = (p.get('run') || 'demo').replace(/[^A-Za-z0-9_.-]/g, '');
   // ?src= points at any folder that holds ledger.jsonl and state.json (another host, later a feed)
   let base = p.get('src');
   if (!base) base = run === 'demo' ? 'demo/' : `../runs/${run}/`;
   if (!base.endsWith('/')) base += '/';
   const poll = Math.max(2, Number(p.get('poll')) || 10);
-  return { run, base, poll, start: p.get('t') };
+  return { run, base, poll, start: p.get('t'), auto };
+}
+
+// With no ?run or ?src, open the newest run Ops has published (ops/published/index.json),
+// else the demo. Only a plain folder name from the index is accepted.
+export async function resolveLatest(cfg) {
+  if (!cfg.auto) return cfg;
+  try {
+    const r = await fetch(`../ops/published/index.json?_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return cfg;
+    const idx = await r.json();
+    const name = String(idx.latest || '');
+    if (!/^[A-Za-z0-9_.-]+$/.test(name) || name.startsWith('.')) return cfg;
+    return { ...cfg, run: name, base: `../ops/published/${name}/`, published: true };
+  } catch { return cfg; }
 }
 
 export function parseLedger(text) {
