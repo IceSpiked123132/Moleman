@@ -207,17 +207,17 @@
       {
         "id": 35,
         "x": 191,
-        "y": 484
+        "y": 482
       },
       {
         "id": 36,
         "x": 309,
-        "y": 484
+        "y": 483
       },
       {
         "id": 37,
         "x": 791,
-        "y": 480
+        "y": 484
       },
       {
         "id": 38,
@@ -311,12 +311,6 @@
         "height": 34
       },
       {
-        "a": 16,
-        "b": 17,
-        "tunnel": "l2_hall",
-        "height": 34
-      },
-      {
         "a": 17,
         "b": 18,
         "tunnel": "l2_hall",
@@ -365,40 +359,10 @@
         "height": 42
       },
       {
-        "a": 25,
-        "b": 26,
-        "tunnel": "l3_cavern",
-        "height": 50
-      },
-      {
-        "a": 26,
-        "b": 24,
-        "tunnel": "l3_cavern",
-        "height": 50
-      },
-      {
         "a": 24,
         "b": 27,
         "tunnel": "l3_cavern",
         "height": 50
-      },
-      {
-        "a": 27,
-        "b": 28,
-        "tunnel": "l3_cavern",
-        "height": 50
-      },
-      {
-        "a": 29,
-        "b": 30,
-        "tunnel": "home",
-        "height": 68
-      },
-      {
-        "a": 31,
-        "b": 32,
-        "tunnel": "rival_burrow",
-        "height": 52
       },
       {
         "a": 33,
@@ -407,16 +371,124 @@
         "height": 64
       },
       {
+        "a": 37,
+        "b": 38,
+        "tunnel": "crystal_cave",
+        "height": 76
+      },
+      {
+        "a": 29,
+        "b": 4,
+        "tunnel": "home",
+        "height": 68
+      },
+      {
+        "a": 4,
+        "b": 30,
+        "tunnel": "home",
+        "height": 68
+      },
+      {
+        "a": 31,
+        "b": 12,
+        "tunnel": "rival_burrow",
+        "height": 52
+      },
+      {
+        "a": 12,
+        "b": 32,
+        "tunnel": "rival_burrow",
+        "height": 52
+      },
+      {
         "a": 35,
+        "b": 26,
+        "tunnel": "site_l3",
+        "height": 80
+      },
+      {
+        "a": 26,
         "b": 36,
         "tunnel": "site_l3",
         "height": 80
       },
       {
+        "a": 16,
+        "b": 33,
+        "tunnel": "l2_hall",
+        "height": 34
+      },
+      {
+        "a": 33,
+        "b": 34,
+        "tunnel": "l2_hall",
+        "height": 34
+      },
+      {
+        "a": 34,
+        "b": 17,
+        "tunnel": "l2_hall",
+        "height": 34
+      },
+      {
+        "a": 25,
+        "b": 35,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 35,
+        "b": 26,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 26,
+        "b": 36,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 36,
+        "b": 24,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 27,
+        "b": 37,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
         "a": 37,
         "b": 38,
-        "tunnel": "crystal_cave",
-        "height": 76
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 38,
+        "b": 28,
+        "tunnel": "l3_cavern",
+        "height": 50
+      },
+      {
+        "a": 5,
+        "b": 29,
+        "tunnel": "bridge",
+        "height": 30
+      },
+      {
+        "a": 9,
+        "b": 30,
+        "tunnel": "bridge",
+        "height": 30
+      },
+      {
+        "a": 11,
+        "b": 31,
+        "tunnel": "bridge",
+        "height": 30
       }
     ]
   },

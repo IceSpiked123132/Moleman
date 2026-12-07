@@ -302,7 +302,44 @@ def nav_graph():
         (cx, cy), (rx, ry), floor, _ = ROOMS[name]
         a, b = (cx - int(rx * 0.85), floor), (cx + int(rx * 0.85), floor)
         edges.append({"a": nid(a), "b": nid(b), "tunnel": name, "height": 2 * ry})
+    # stitch: a node within 4 px of another edge splits that edge (and snaps onto it); otherwise
+    # a node within 15 px of another node gets a short bridge edge. The graph is then connected by ids.
+    for n in nodes:
+        for e in list(edges):
+            if n["id"] in (e["a"], e["b"]):
+                continue
+            a, b = nodes[e["a"]], nodes[e["b"]]
+            if not (min(a["x"], b["x"]) < n["x"] < max(a["x"], b["x"])):
+                continue
+            t = (n["x"] - a["x"]) / (b["x"] - a["x"])
+            y = a["y"] + (b["y"] - a["y"]) * t
+            if abs(y - n["y"]) <= 4:
+                n["y"] = round(y)
+                edges.remove(e)
+                edges.append({**e, "b": n["id"]})
+                edges.append({**e, "a": n["id"]})
+                break
+    linked = {(min(e["a"], e["b"]), max(e["a"], e["b"])) for e in edges}
+    for n in nodes:
+        for m in nodes:
+            if m["id"] <= n["id"]:
+                continue
+            if math.hypot(n["x"] - m["x"], n["y"] - m["y"]) <= 15 and (n["id"], m["id"]) not in linked:
+                edges.append({"a": n["id"], "b": m["id"], "tunnel": "bridge", "height": 30})
+                linked.add((n["id"], m["id"]))
     return nodes, edges
+
+
+def connected(nodes, edges, start):
+    adj = {n["id"]: set() for n in nodes}
+    for e in edges:
+        adj[e["a"]].add(e["b"]); adj[e["b"]].add(e["a"])
+    seen, todo = {start}, [start]
+    while todo:
+        for k in adj[todo.pop()]:
+            if k not in seen:
+                seen.add(k); todo.append(k)
+    return len(seen) == len(nodes)
 
 
 SCENERY = [
@@ -447,6 +484,8 @@ def check(cv, m):
             yy = int(y) - 8
             if yy >= SURFACE_ROWS:
                 assert m[yy][int(x)], f"{e['tunnel']}: soil at {(int(x), yy)}"
+    mouth = next(n["id"] for n in nodes if (n["x"], n["y"]) == (471, GROUND))
+    assert connected(nodes, edges, mouth), "nav graph is not connected by node ids"
     # clearance: 26 px of open space above every floor point in layer 1/2 tunnels (Mortimer is 19 tall)
     for name, (path, r) in PATHS.items():
         for x, y in sample(path, 4.0):
@@ -467,7 +506,7 @@ def main():
     mini, markers = minimap(a.out, m)
     preview(a.out, cv, nodes, edges, mini, markers)
     print(f"OK: world {WW}x{WH}, surface identical to the town, {len(nodes)} nav nodes / {len(edges)} edges all in open "
-          f"tunnel with >= 26 px headroom, {len(ROOMS)} rooms, {len(lamp_spots)} lamps, minimap {mini.width}x{mini.height}.")
+          f"tunnel, connected by ids, with >= 26 px headroom, {len(ROOMS)} rooms, {len(lamp_spots)} lamps, minimap {mini.width}x{mini.height}.")
 
 
 if __name__ == "__main__":
