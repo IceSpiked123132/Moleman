@@ -16,7 +16,7 @@ import split  # noqa: E402
 LEDGER_KEYS = {"v", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world"}
-STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
+STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
               "reading", "interests", "inbox", "news", "attention"}
 
 
@@ -297,6 +297,25 @@ class NeedsAndFeelings(unittest.TestCase):
         st["mood"] = 42
         st = W.upgrade_state(st)
         self.assertEqual(st["feelings"], {"joy": 42, "calm": 42, "wonder": 42})
+
+
+class Rent(unittest.TestCase):
+    def test_rent_ramps_and_caps(self):
+        self.assertEqual(W.rent_due(0), W.RENT)
+        self.assertEqual(W.rent_due(23), W.RENT)
+        self.assertEqual(W.rent_due(W.RENT_EVERY * W.RENT_RISE_DAYS), W.RENT + W.RENT_RISE)
+        self.assertEqual(W.rent_due(24 * 1000), W.RENT_MAX)
+
+    def test_short_rent_becomes_debt_and_raise_is_news(self):
+        st = W.new_state(1)
+        st["coins"], st["tick"] = 10, W.RENT_EVERY * W.RENT_RISE_DAYS - 1
+        added = W.step_world(st, rng())
+        kinds = [n["kind"] for n in added]
+        self.assertIn("rent_short", kinds)
+        self.assertEqual(st["coins"], 0)
+        self.assertEqual(st["debt"], round((W.rent_due(st["tick"] - 1) - 10) * (1 + W.DEBT_INTEREST)))
+        self.assertTrue(any("raises the rent" in n["text"] for n in added))
+        self.assertEqual(st["rent"], W.rent_due(st["tick"]))
 
 
 class Letters(unittest.TestCase):
