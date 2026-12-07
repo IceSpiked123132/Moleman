@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks
+from . import checks, memory
 from .prompt import system_prompt, user_message
 
 
@@ -151,4 +151,10 @@ class HTTPBrain:
                 a, issues = b, b_issues
         if issues:
             self.stats["still_flawed"] += 1
+        if isinstance(a.get("thought"), str):
+            a["thought"] = checks.clean_thought(a["thought"], view["state"])
+        if not a.get("note"):
+            note = memory.auto_note(view["state"])
+            if note:
+                a["note"] = note
         return a
