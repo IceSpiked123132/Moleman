@@ -147,6 +147,51 @@ class Workshop(unittest.TestCase):
         self.assertEqual(W.execute(st, rng(), {"action": "rest", "interest": "trains"})["interest"], "trains")
 
 
+class DrawingsAndPages(unittest.TestCase):
+    def test_strokes_are_whitelisted_and_clamped(self):
+        st = W.new_state(1)
+        strokes = [{"shape": "circle", "x": 99, "y": -4, "r": 40, "color": "gold"},
+                   {"shape": "spiral", "x": 1}, {"shape": "dot", "x": 3, "y": "x"},
+                   {"shape": "dot", "x": 3, "y": 3, "color": "<script>"}, {"shape": "dot", "x": 1, "y": 1},
+                   {"shape": "dot", "x": 2, "y": 2}]
+        out = W.execute(st, rng(), {"action": "draw", "new_title": "Moon", "strokes": strokes})
+        got = out["project"]["strokes"]
+        self.assertEqual(got[0], {"shape": "circle", "color": "gold", "x": 31, "y": 0, "r": 31})
+        self.assertEqual(got[1]["color"], "ink")
+        self.assertEqual(len(got), W.MAX_STROKES)
+        self.assertEqual(st["projects"][0]["canvas"], got)
+
+    def test_block_is_structured_not_html(self):
+        st = W.new_state(1)
+        out = W.execute(st, rng(), {"action": "build_page", "new_title": "me.html",
+                                    "block": {"type": "heading", "text": "<b>Hi</b>", "style": "evil"}})
+        self.assertEqual(out["project"]["block"], {"type": "heading", "text": "bHi/b", "style": "plain"})
+        self.assertIsNone(W.execute(st, rng(), {"action": "build_page", "project": 1,
+                                                "block": {"type": "script", "text": "x"}})["project"]["block"])
+
+    def test_choice_carries_strokes(self):
+        st = W.new_state(1)
+        W.execute(st, rng(), {"action": "draw", "new_title": "Moon"})
+        W.execute(st, rng(), {"choice": "p1", "strokes": [{"shape": "dot", "x": 5, "y": 5, "color": "sky"}]})
+        self.assertEqual(st["projects"][0]["canvas"], [{"shape": "dot", "color": "sky", "x": 5, "y": 5}])
+
+    def test_milestone_finishes_the_drawing_and_saves_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = W.new_state(1)
+            r = mole.Runner(st, None, "test", d)
+            finished = None
+            for i in range(W.MILESTONE_MAX):
+                out = W.execute(st, rng(), {"action": "draw", "project": "Moon", "new_title": "Moon",
+                                            "strokes": [{"shape": "dot", "x": i, "y": i}]})
+                r._save_project_json(out["project"])
+                finished = finished or out["project"]["finished"]
+            self.assertIsNotNone(finished)
+            with open(os.path.join(d, "projects", "001.json")) as f:
+                doc = json.load(f)
+            self.assertEqual(doc["drawings"][0]["strokes"], finished["strokes"])
+            self.assertEqual(doc["kind"], "draw")
+
+
 class Drivers(unittest.TestCase):
     def test_boredom_rises_with_repeats_and_costs_mood(self):
         st = W.new_state(1)
