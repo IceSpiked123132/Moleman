@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Score a run's diary against the stage 2 targets (brain/stage2-voice-and-decisions.md, section 4).
+
+Usage: python brain/eval_diary.py runs/<name>        (reads ledger.jsonl, contract v1)
+Prints a table and exits 0. Add --strict to exit 1 when a target is missed.
+"""
+import json
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from brain import voice  # noqa: E402
+from brain.checks import words  # noqa: E402
+
+TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
+WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_no_food", "refused_mood", "refused_grudge", "haggle_refused"}
+
+
+def load(run_dir):
+    with open(os.path.join(run_dir, "ledger.jsonl"), encoding="utf8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def score(lines):
+    n = len(lines) or 1
+    model = [x for x in lines if x["brain"] not in ("heuristic", "fallback")]
+    thoughts = [x["thought"] for x in lines]
+    real = [t for t in thoughts if t != "(no thought given)" and len(t) >= 20]
+    m = {}
+    m["ticks"] = len(lines)
+    m["model_ticks"] = len(model)
+    m["real_thought"] = len(real) / n
+    m["wasted"] = sum(1 for x in lines if x["event"] in WASTED) / n
+    m["loss_round_trips"] = sum(1 for x in lines if x["event"] == "sold_at_loss")
+    m["banned_opener"] = sum(1 for t in real if voice.banned_opener(t)) / (len(real) or 1)
+    openers = [" ".join(words(t)[:3]) for t in real]
+    m["distinct_openers"] = len(set(openers)) / (len(openers) or 1)
+    specific = 0
+    for t in real:
+        ws = set(words(t))
+        if ws & TRADER_WORDS or any(ch.isdigit() for ch in t):
+            specific += 1
+    m["specific"] = specific / (len(real) or 1)
+    kinds = [x["kind"] for x in lines if x["kind"] in ("market", "workshop")]
+    m["market_share"] = kinds.count("market") / (len(kinds) or 1)
+    m["workshop_share"] = kinds.count("workshop") / (len(kinds) or 1)
+    m["fallback"] = sum(1 for x in lines if x["brain"] == "fallback") / n
+    # Needs gate (planner/PROPOSAL_NEEDS_AND_FEELINGS.md): he eats at least once every game day,
+    # and rest is not his only energy source. Only full days count.
+    days = {}
+    for x in lines:
+        days.setdefault(x["day"], []).append(x)
+    full = [d for d, xs in days.items() if len(xs) >= 24]
+    m["days_with_meal"] = (sum(1 for d in full if any(x["event"] == "ate" for x in days[d])) / len(full)) if full else None
+    ate = sum(1 for x in lines if x["event"] == "ate")
+    rested = sum(1 for x in lines if x["event"] == "rested")
+    m["meals"], m["rests"] = ate, rested
+    return m
+
+
+TARGETS = [  # (metric, label, test, target text)
+    ("real_thought", "Ticks with a real thought", lambda v: v >= 0.95, "95%+"),
+    ("wasted", "Wasted ticks (refused or impossible)", lambda v: v < 0.05, "under 5%"),
+    ("loss_round_trips", "Round trips at a loss", lambda v: v == 0, "0"),
+    ("banned_opener", "Thoughts with a banned opener", lambda v: v < 0.05, "under 5%"),
+    ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
+    ("specific", "Thoughts naming a trader or number", lambda v: v >= 0.6, "60%+"),
+    ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
+    ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
+]
+
+
+def fmt(v):
+    if v is None:
+        return "n/a"
+    return f"{v * 100:.0f}%" if isinstance(v, float) else str(v)
+
+
+def main(argv=None):
+    args = argv if argv is not None else sys.argv[1:]
+    strict = "--strict" in args
+    args = [a for a in args if a != "--strict"]
+    if not args:
+        print(__doc__)
+        return 2
+    lines = load(args[0])
+    m = score(lines)
+    print(f"{m['ticks']} ticks, {m['model_ticks']} by the model, fallback {fmt(m['fallback'])}")
+    print(f"{'Metric':40} {'Value':>7}  {'Target':>9}  OK")
+    missed = 0
+    for key, label, ok, target in TARGETS:
+        good = ok(m[key])
+        missed += not good
+        print(f"{label:40} {fmt(m[key]):>7}  {target:>9}  {'yes' if good else 'NO'}")
+    print(f"Time split: market {fmt(m['market_share'])}, workshop {fmt(m['workshop_share'])} (reported, no target)")
+    sample = random.Random(0).sample(lines, min(20, len(lines)))
+    print("\n20 random lines for the human read (does one in four make you smile?):")
+    for x in sorted(sample, key=lambda x: x["tick"]):
+        print(f"- t{x['tick']}: {x['thought']}")
+    return 1 if strict and missed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
