@@ -56,11 +56,13 @@ def parse_reply(text):
 
 
 class HTTPBrain:
-    """Asks an LLM what to do, checks the reply, retries once with a nudge if it is weak."""
+    """Asks an LLM what to do, checks the reply, retries once with a nudge if it is weak.
+    Defaults are pinned to cheap models for 24/7 runs (Ops CR-2): an alias like gemini-flash-latest
+    can silently move to a much pricier model. Override with --model."""
 
     DEFAULTS = {
         "claude": ("claude-haiku-5-5", "https://api.anthropic.com", "ANTHROPIC_API_KEY", 0),
-        "gemini": ("gemini-flash-latest", "https://generativelanguage.googleapis.com", "GEMINI_API_KEY", 4),
+        "gemini": ("gemini-2.5-flash-lite", "https://generativelanguage.googleapis.com", "GEMINI_API_KEY", 4),
         "ollama": ("llama3.1:8b", "http://localhost:11434", None, 0),
     }
     TEMPERATURE = 0.7  # Ollama only; creativity should come from the prompt, not noise in the choice
@@ -91,8 +93,13 @@ class HTTPBrain:
         if self.provider == "claude":
             d = self.transport(self.base + "/v1/messages",
                                {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
-                               {"model": self.model, "max_tokens": 600, "system": system,
+                               {"model": self.model, "max_tokens": 2000, "system": system,
+                                # Haiku 5.5 thinks by default and thinking counts toward max_tokens (Ops CR-1):
+                                # low effort keeps it short, 2000 leaves room for the reply.
+                                "output_config": {"effort": "low"},
                                 "messages": [{"role": "user", "content": msg}]})
+            if d.get("stop_reason") in ("max_tokens", "refusal"):
+                raise ValueError(f"Claude stopped early ({d['stop_reason']})")
             return "".join(b.get("text", "") for b in d["content"] if b.get("type") == "text")
         if self.provider == "gemini":
             d = self.transport(f"{self.base}/v1beta/models/{self.model}:generateContent",
