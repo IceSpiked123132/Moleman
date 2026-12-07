@@ -17,3 +17,10 @@ Append a note at the end of each chat: done, files changed, open questions, next
 - Files changed: `docs/STAGE2_PLAN.md`, `docs/DECISIONS.md`, `docs/STATUS.md`.
 - Open questions: 5 to 9 in the plan, none block Engine.
 - Next step: Engine finishes contract v1, splits mole.py, then builds drivers (delivery 3) and the workshop (delivery 4).
+
+## 2026-12-07 Planner: needs and feelings proposal
+
+- Done: proposal for fullness (core) plus joy, calm and wonder (feelings) that average into mood, answering CR-6.
+- Files changed: `docs/PROPOSAL_NEEDS_AND_FEELINGS.md`, `docs/STATUS.md`.
+- Open questions: Jonathan approves all of it, fullness only, or neither. It changes the scope's stage 2 driver list.
+- Next step: on approval, Engine adds it to the world and the contract, Brain to the prompt, Art the faces and bars.
