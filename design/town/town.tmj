@@ -1,0 +1,482 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "width": 60,
+  "height": 12,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "infinite": false,
+  "nextlayerid": 3,
+  "nextobjectid": 24,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "town",
+      "type": "imagelayer",
+      "image": "town-960x180.png",
+      "x": 0,
+      "y": 0,
+      "offsetx": 0,
+      "offsety": 0,
+      "opacity": 1,
+      "visible": true,
+      "repeatx": false,
+      "repeaty": false
+    },
+    {
+      "id": 2,
+      "name": "places",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "bakery",
+          "type": "place",
+          "x": 26,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "BREAD. Mortimer cannot afford it. He has checked."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "sock_shop",
+          "type": "place",
+          "x": 69,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "SOCKS. Every mole has wondered."
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "notice_board",
+          "type": "place",
+          "x": 135,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "LOST: one dignity. Last seen near Bram's stall."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "well",
+          "type": "place",
+          "x": 177,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Wishing well. Mostly worms down there."
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "town_hall",
+          "type": "place",
+          "x": 228,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Town Hall. Rent goes in, nothing comes out."
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "bench",
+          "type": "place",
+          "x": 265,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A bench. Pip naps here between bad offers."
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "pip",
+          "type": "place",
+          "x": 374,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Pip the shrew sells worms. Prices negotiable, feelings not."
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "rent_board",
+          "type": "place",
+          "x": 402,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "RENT 15c. Due every day, like a bad joke."
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "burrow",
+          "type": "place",
+          "x": 471,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Mortimer's front door. Please knock. He will not answer."
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "bram",
+          "type": "place",
+          "x": 506,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Bram the badger. NO REFUNDS, no smiles, good pebbles."
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "vole",
+          "type": "place",
+          "x": 576,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Madame Vole buys the fancy things. Bring a fossil, not small talk."
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "tea_house",
+          "type": "place",
+          "x": 664,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "TEA. Calm is sold by the cup."
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "town_limit",
+          "type": "place",
+          "x": 702,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "TOWN LIMIT. Rent does not apply past this sign. Nothing does."
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "pond",
+          "type": "place",
+          "x": 846,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A pond. A frog is judging you."
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "more_dirt",
+          "type": "place",
+          "x": 930,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "MORE DIRT ->. Mortimer's idea of a holiday."
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "drain_pipe",
+          "type": "underground",
+          "x": 80,
+          "y": 81,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An old drain. Mortimer avoids it on principle."
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "lost_boot",
+          "type": "underground",
+          "x": 215,
+          "y": 99,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A boot. Nobody has ever come back for it."
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "giant_fossil",
+          "type": "underground",
+          "x": 66,
+          "y": 154,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Something enormous died here. Madame Vole would pay a fortune."
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "stream",
+          "type": "underground",
+          "x": 225,
+          "y": 168,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An underground stream. The deepest, coldest bath in town."
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "rival_burrow",
+          "type": "underground",
+          "x": 720,
+          "y": 107,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An abandoned burrow. KEEP OUT. Whose was it?"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "treasure",
+          "type": "underground",
+          "x": 847,
+          "y": 150,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A chest, half buried. Not on any ledger. Yet."
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "crystal_cave",
+          "type": "underground",
+          "x": 912,
+          "y": 158,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A crystal cave in layer 3."
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "walk_surface",
+          "type": "walk",
+          "x": 6,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 948,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "size": {
+    "w": 960,
+    "h": 180
+  },
+  "image": "town-960x180.png",
+  "home_x": 320,
+  "home_note": "x 320..640 is scene-bg-320x180.png exactly. Add home_x to every coordinate on Mortimer's screen.",
+  "ground_y": 66,
+  "walk": {
+    "surface": {
+      "y": 56,
+      "x0": 6,
+      "x1": 954,
+      "note": "visitor feet line, same as the viewer's"
+    }
+  },
+  "blocked": [
+    {
+      "x0": 818,
+      "x1": 876,
+      "why": "the pond (the visitor walks around it on the path above)"
+    }
+  ],
+  "camera": {
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "w": 960,
+      "h": 180
+    },
+    "start_x": 320,
+    "note": "follow the visitor horizontally; the world is one screen tall"
+  },
+  "places": [
+    {
+      "name": "bakery",
+      "x": 26,
+      "y": 56,
+      "caption": "BREAD. Mortimer cannot afford it. He has checked."
+    },
+    {
+      "name": "sock_shop",
+      "x": 69,
+      "y": 56,
+      "caption": "SOCKS. Every mole has wondered."
+    },
+    {
+      "name": "notice_board",
+      "x": 135,
+      "y": 56,
+      "caption": "LOST: one dignity. Last seen near Bram's stall."
+    },
+    {
+      "name": "well",
+      "x": 177,
+      "y": 56,
+      "caption": "Wishing well. Mostly worms down there."
+    },
+    {
+      "name": "town_hall",
+      "x": 228,
+      "y": 56,
+      "caption": "Town Hall. Rent goes in, nothing comes out."
+    },
+    {
+      "name": "bench",
+      "x": 265,
+      "y": 56,
+      "caption": "A bench. Pip naps here between bad offers."
+    },
+    {
+      "name": "pip",
+      "x": 374,
+      "y": 56,
+      "caption": "Pip the shrew sells worms. Prices negotiable, feelings not."
+    },
+    {
+      "name": "rent_board",
+      "x": 402,
+      "y": 56,
+      "caption": "RENT 15c. Due every day, like a bad joke."
+    },
+    {
+      "name": "burrow",
+      "x": 471,
+      "y": 56,
+      "caption": "Mortimer's front door. Please knock. He will not answer."
+    },
+    {
+      "name": "bram",
+      "x": 506,
+      "y": 56,
+      "caption": "Bram the badger. NO REFUNDS, no smiles, good pebbles."
+    },
+    {
+      "name": "vole",
+      "x": 576,
+      "y": 56,
+      "caption": "Madame Vole buys the fancy things. Bring a fossil, not small talk."
+    },
+    {
+      "name": "tea_house",
+      "x": 664,
+      "y": 56,
+      "caption": "TEA. Calm is sold by the cup."
+    },
+    {
+      "name": "town_limit",
+      "x": 702,
+      "y": 56,
+      "caption": "TOWN LIMIT. Rent does not apply past this sign. Nothing does."
+    },
+    {
+      "name": "pond",
+      "x": 846,
+      "y": 56,
+      "caption": "A pond. A frog is judging you."
+    },
+    {
+      "name": "more_dirt",
+      "x": 930,
+      "y": 56,
+      "caption": "MORE DIRT ->. Mortimer's idea of a holiday."
+    }
+  ],
+  "underground": [
+    {
+      "name": "drain_pipe",
+      "x": 80,
+      "y": 81,
+      "caption": "An old drain. Mortimer avoids it on principle."
+    },
+    {
+      "name": "lost_boot",
+      "x": 215,
+      "y": 99,
+      "caption": "A boot. Nobody has ever come back for it."
+    },
+    {
+      "name": "giant_fossil",
+      "x": 66,
+      "y": 154,
+      "caption": "Something enormous died here. Madame Vole would pay a fortune."
+    },
+    {
+      "name": "stream",
+      "x": 225,
+      "y": 168,
+      "caption": "An underground stream. The deepest, coldest bath in town."
+    },
+    {
+      "name": "rival_burrow",
+      "x": 720,
+      "y": 107,
+      "caption": "An abandoned burrow. KEEP OUT. Whose was it?"
+    },
+    {
+      "name": "treasure",
+      "x": 847,
+      "y": 150,
+      "caption": "A chest, half buried. Not on any ledger. Yet."
+    },
+    {
+      "name": "crystal_cave",
+      "x": 912,
+      "y": 158,
+      "caption": "A crystal cave in layer 3."
+    }
+  ]
+}
