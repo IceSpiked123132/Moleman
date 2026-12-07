@@ -106,6 +106,7 @@ class Runner:
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
             "project": out["project"], "interest": out["interest"], "letters": letters,
             "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
+            "fullness": st["fullness"], "feelings": dict(st["feelings"]),
             "mood": round(st["mood"], 1), "boredom": dict(st["boredom"]),
             "mood_delta": out["deltas"]["mood"], "mood_causes": out["mood_causes"],
             "deltas": out["deltas"], "net_worth": W.net_worth(st),
@@ -138,7 +139,8 @@ def diary_line(line):
         extra += f" New interest: {line['interest']}."
     who = " (fallback brain)" if line["brain"] == "fallback" else ""
     return (f"- Day {line['day']}, t{line['tick']}{who}: {line['thought']} [{line['result']}{mark}] "
-            f"(energy {line['energy']}, mood {round(line['mood'])}){extra}\n")
+            f"(energy {line['energy']}, full {round(line['fullness'])}, joy {round(line['feelings']['joy'])}, "
+            f"calm {round(line['feelings']['calm'])}, wonder {round(line['feelings']['wonder'])}){extra}\n")
 
 
 # ---------------------------------------------------------------- main loop
