@@ -14,14 +14,14 @@ const TUNNEL_W = 21;        // wide enough for him, so he never clips through so
 
 // Tunnels he digs, one per layer, as centre lines. Only the dug part is drawn and walked; it grows
 // with every dig on that layer (the engine keeps layers, not tunnel shapes: see web/README.md).
+// Each starts inside the chamber, so the opening is cut through the chamber wall; the chamber is
+// painted again on top (chamberLayer), so only the part outside the burrow shows.
 export const TUNNELS = {
-  1: [{ x: 102, y: 102 }, { x: 88, y: 94 }, { x: 10, y: 88 }],
-  2: [{ x: 238, y: 106 }, { x: 254, y: 120 }, { x: 312, y: 124 }],
-  3: [{ x: 140, y: 126 }, { x: 140, y: 164 }, { x: 10, y: 164 }],
+  1: [{ x: 114, y: FLOOR - 10 }, { x: 102, y: 102 }, { x: 88, y: 94 }, { x: 10, y: 88 }],
+  2: [{ x: 226, y: FLOOR - 10 }, { x: 238, y: 106 }, { x: 254, y: 120 }, { x: 312, y: 124 }],
+  3: [{ x: 140, y: FLOOR - 10 }, { x: 140, y: 126 }, { x: 140, y: 164 }, { x: 10, y: 164 }],
 };
-// where each tunnel leaves the chamber floor
-const DOOR = { 1: { x: 114, y: FLOOR - 10 }, 2: { x: 226, y: FLOOR - 10 }, 3: { x: 140, y: FLOOR - 10 } };
-const TUNNEL_START = { 1: 40, 2: 40, 3: 70 };   // px dug before the first visible dig
+const TUNNEL_START = { 1: 53, 2: 52, 3: 89 };   // px dug before the first visible dig (from inside the chamber)
 const PER_DIG = 3;
 
 function length(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return l; }
@@ -81,23 +81,30 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    // a tall screen shows more sky above and more bedrock below the 180 px scene
+    this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
+    this.add.rectangle(-2000, 180, 4000, 400, 0x2a2338).setOrigin(0);
     // the wide town if Art's map is there, else just the home screen
     const town = this.cache.json.get('town_meta');
     if (town && this.textures.exists('town')) {
       HOME_X = town.home_x ?? 320;
       this.add.image(-HOME_X, 0, 'town').setOrigin(0);
       const W = town.size?.w ?? 960;
-      this.cameras.main.setBounds(-HOME_X, 0, W, 180);
+      this.worldBounds = { x: -HOME_X, w: W };
       this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
       this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
       WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
       WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
     } else {
       this.add.image(0, 0, 'bg').setOrigin(0);
-      this.cameras.main.setBounds(0, 0, 320, 180);
+      this.worldBounds = { x: 0, w: 320 };
       WALK_LEVELS.surface.x0 = 6; WALK_LEVELS.surface.x1 = 314;
       this.townPlaces = []; this.blocked = [];
     }
+    // tunnels he has dug, under everything that moves; redrawn as they grow
+    this.tunnelG = this.add.graphics();
+    this.drawTunnels();
+    this.chamberLayer();
     // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
     const ov = this.cache.json.get('bg_meta').overlays;
     this.gallery = [1, 2, 3].map((i) => this.add.image(ov[`gallery-${i}`].x, ov[`gallery-${i}`].y, `gallery-${i}`).setOrigin(0).setVisible(false));
@@ -108,9 +115,6 @@ export class WorldScene extends Phaser.Scene {
         this.anims.create({ key, frames: d.frames.map((f) => ({ key: a, frame: f })), frameRate: d.frameRate, repeat: d.repeat });
       }
     }
-    // tunnels he has dug, under everything that moves; redrawn as they grow
-    this.tunnelG = this.add.graphics();
-    this.drawTunnels();
     this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0);
 
     this.traders = {};
@@ -120,6 +124,7 @@ export class WorldScene extends Phaser.Scene {
     this.mole = this.add.sprite(HOME.x, HOME.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
     this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
+    this.setView(this.scale.width, this.scale.height);
     if (this.readyCb) this.readyCb();
   }
 
@@ -157,6 +162,49 @@ export class WorldScene extends Phaser.Scene {
     await p;
     if (gen !== this.gen) throw new Cancelled();
   }
+
+  // the burrow chamber from the background, alone, laid over the tunnels: a tunnel's rim stops at
+  // the chamber wall and its clay runs straight in, so every tunnel opens into the burrow
+  chamberLayer() {
+    if (!this.textures.exists('chamber')) {
+      const img = this.textures.get('bg').getSourceImage();
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 180;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, 320, 180);
+      const d = px.data;
+      // per row, the chamber runs between its first and last wall-coloured pixel (Art's scene-bg)
+      const wall = (i) => (d[i] === 94 && d[i + 1] === 58 && d[i + 2] === 46) || (d[i] === 67 && d[i + 1] === 51 && d[i + 2] === 63);
+      const keep = new Uint8Array(320 * 180);
+      let span = null;
+      for (let y = 86; y <= 121; y++) {
+        let x0 = -1, x1 = -1;
+        for (let x = 95; x < 250; x++) if (wall((y * 320 + x) * 4)) { if (x0 < 0) x0 = x; x1 = x; }
+        if (x0 >= 0) span = [x0, x1];   // the floor line row has no wall colour: keep the row above's span
+        if (!span) continue;
+        for (let x = span[0]; x <= span[1]; x++) keep[y * 320 + x] = 1;
+      }
+      // the way down to layer 3 goes through the floor
+      const t3 = TUNNELS[3][0].x;
+      for (let y = FLOOR - 4; y <= 121; y++) for (let x = t3 - 9; x <= t3 + 9; x++) keep[y * 320 + x] = 0;
+      for (let k = 0; k < keep.length; k++) if (!keep[k]) d[k * 4 + 3] = 0;
+      ctx.putImageData(px, 0, 0);
+      this.textures.addCanvas('chamber', c);
+    }
+    this.add.image(0, 0, 'chamber').setOrigin(0);
+  }
+
+  // the view can be wider and taller than 320 x 180: centre the scene, sky above, bedrock below
+  setView(w, h) {
+    const top = Math.floor((h - 180) / 2);
+    const b = this.worldBounds;
+    const cam = this.cameras.main;
+    cam.setBounds(b.x, -top, b.w, Math.max(180, h));
+    cam.scrollY = -top;
+    this.night?.setSize(w, h);
+  }
+  camY() { return this.cameras.main.scrollY; }
 
   drawTunnels() {
     const g = this.tunnelG;
@@ -201,14 +249,28 @@ export class WorldScene extends Phaser.Scene {
       const d = Math.hypot(end.x - prev.x, end.y - prev.y) || 1;
       // stop a body length short of the face, so his nose is at the soil
       const stop = { x: Math.round(end.x - ((end.x - prev.x) / d) * 6), y: Math.round(end.y - ((end.y - prev.y) / d) * 6) };
-      return [HOME, DOOR[m[1]], ...pts.slice(0, -1), stop];
+      return [HOME, ...pts.slice(0, -1), stop];
     }
     return [HOME];
   }
 
-  setProgress(drawings, chapters) {
+  // the wall has room for three drawings and the shelf for five books; a new one always shows:
+  // it takes the next frame round, with a little hop and a note, so the wall never goes quiet
+  setProgress(drawings, chapters, announce = false) {
     this.gallery.forEach((g, i) => g.setVisible(i < drawings));
     this.books.forEach((b, i) => b.setVisible(i < chapters));
+    const was = this.made || { drawings, chapters };
+    this.made = { drawings, chapters };
+    if (!announce) return;
+    const hop = (img, text) => {
+      img.baseY ??= img.y;
+      const y = img.baseY;
+      img.setY(y);
+      this.tweens.add({ targets: img, y: y - 3, duration: 160, yoyo: true, repeat: 2, onComplete: () => img.setY(y) });
+      this.onPop(img.x + img.width / 2, y - 4, text, 'gold');
+    };
+    if (drawings > was.drawings) hop(this.gallery[(drawings - 1) % this.gallery.length], 'New drawing!');
+    if (chapters > was.chapters) hop(this.books[(chapters - 1) % this.books.length], 'New chapter!');
   }
 
   molePos() { return { x: this.mole.x, y: this.mole.y - 12 }; }
@@ -349,7 +411,7 @@ export class WorldScene extends Phaser.Scene {
     // Art's rabbit tourist (design/sprites/visitor.png)
     this.visitor = this.add.sprite(100, GROUND, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
     if (this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle');
-    this.vState = { level: 'surface', x: 100, target: null, keys: {}, moving: false };
+    this.vState = { level: 'surface', x: 100, target: null, keys: {}, moving: false, hop: 0, vy: 0 };
   }
 
   // what the visitor is standing next to: a place in town with Art's caption
@@ -381,7 +443,15 @@ export class WorldScene extends Phaser.Scene {
     const x = Math.round(this.vState.x);
     // around the pond the path runs a little higher
     const up = this.vState.level === 'surface' && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
-    this.visitor.setPosition(x, L.y + 10 - up);
+    this.visitor.setPosition(x, L.y + 10 - up - Math.round(this.vState.hop));
+  }
+
+  // a hop: high in the open air, a small one under the low burrow ceiling
+  jump() {
+    const v = this.vState;
+    if (!this.walk || v.hop > 0) return;
+    v.vy = v.level === 'surface' ? 150 : 80;
+    v.hop = 0.01;
   }
 
   visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
@@ -390,6 +460,8 @@ export class WorldScene extends Phaser.Scene {
   visitorTo(x, y) {
     if (!this.walk) return;
     x += this.camX();
+    // tap the visitor itself to hop
+    if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
     const level = y < (GROUND + FLOOR) / 2 ? 'surface' : 'floor';
     const L = WALK_LEVELS[level];
     this.vState.target = { level, x: Math.max(L.x0, Math.min(L.x1, x)) };
@@ -401,6 +473,14 @@ export class WorldScene extends Phaser.Scene {
     const step = (60 * delta) / 1000;
     let moved = false;
     const L = WALK_LEVELS[v.level];
+    if (v.hop > 0) {
+      const dt = Math.min(delta, 50) / 1000;
+      v.vy -= 520 * dt;
+      v.hop = Math.max(0, v.hop + v.vy * dt);
+      this.placeVisitor();
+    }
+    // up (or W) away from the burrow mouth is a hop
+    if (k.up && Math.abs(v.x - 151) >= 10) { this.jump(); k.up = false; }
     if (k.left || k.right) {
       v.target = null;
       v.x = Math.max(L.x0, Math.min(L.x1, v.x + (k.right ? step : -step)));
@@ -437,7 +517,7 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const w = this.scale.width;
     let want = Math.round(x - w / 2);
-    want = Math.max(lo, Math.min(hi - w, want));
+    want = hi - lo <= w ? Math.round((lo + hi - w) / 2) : Math.max(lo, Math.min(hi - w, want));
     const d = want - cam.scrollX;
     if (Math.abs(d) < 0.5) return;
     cam.scrollX = this.reduced || Math.abs(d) > 200 ? want : cam.scrollX + d * Math.min(1, delta / 150);
