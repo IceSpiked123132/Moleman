@@ -67,6 +67,16 @@ WORKSHOP = {
 MILESTONE_MIN, MILESTONE_MAX = 3, 7
 MAX_OPEN_PROJECTS = 6
 
+# What a workshop step adds, so the viewer can show it (CONTRACTS.md "Drawings and pages", Brain CR-12).
+# A draw step adds 1 to 3 strokes to a 32x32 canvas; a build step adds one block to a page. Never raw HTML.
+CANVAS = 32
+COLORS = ("ink", "soil", "clay", "cream", "moss", "sky", "gold", "rose")
+SHAPES = {"circle": ("x", "y", "r"), "rect": ("x", "y", "w", "h"), "line": ("x", "y", "x2", "y2"), "dot": ("x", "y")}
+MAX_STROKES, MAX_CANVAS = 3, 60
+BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee")
+BLOCK_STYLES = ("plain", "blink", "rainbow", "border")
+MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
+
 # kind (for the split and the ledger) and boredom key of each action
 KIND = {"dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
@@ -135,6 +145,9 @@ def upgrade_state(st):
         st.setdefault(key, default)
     for tr in st["traders"].values():
         tr.setdefault("refused_tick", None)
+    for p in st["projects"]:
+        for k, v in empty_work(p["kind"]).items():
+            p.setdefault(k, v)
     news = []
     for n in st.get("news", []):  # stage 1 stored news as [tick, text]
         news.append(n if isinstance(n, dict) else {"tick": n[0], "kind": "event", "text": n[1]})
@@ -435,6 +448,10 @@ def do_rest(st, rng, a):
                    moods=[("calm", "a rest", 3)])
 
 
+def empty_work(kind):
+    return {"draw": {"canvas": [], "drawings": []}, "build_page": {"blocks": [], "pages": []}}.get(kind, {})
+
+
 def work_cost(st, kind):
     """Joy at 60 or more makes workshop steps 1 energy cheaper. Happy moles make things."""
     c = WORKSHOP[kind]["energy"]
@@ -444,6 +461,47 @@ def work_cost(st, kind):
 # ---------------------------------------------------------------- workshop
 def open_projects(st, kind=None):
     return [p for p in st["projects"] if kind is None or p["kind"] == kind]
+
+
+def _num(v, lo=0, hi=CANVAS - 1):
+    try:
+        return max(lo, min(hi, int(round(float(v)))))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def clean_strokes(raw):
+    """Brain CR-12: up to 3 whitelisted shapes, known colours, integers clamped to 0..31."""
+    if isinstance(raw, dict):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for sh in raw:
+        if not isinstance(sh, dict) or sh.get("shape") not in SHAPES:
+            continue
+        stroke = {"shape": sh["shape"], "color": sh.get("color") if sh.get("color") in COLORS else "ink"}
+        for k in SHAPES[sh["shape"]]:
+            v = _num(sh.get(k), 1 if k in ("r", "w", "h") else 0)
+            if v is None:
+                break
+            stroke[k] = v
+        else:
+            out.append(stroke)
+        if len(out) >= MAX_STROKES:
+            break
+    return out
+
+
+def clean_block(raw):
+    """Brain CR-12: one block, known type and style, text up to 160 chars without < > { }."""
+    if not isinstance(raw, dict) or raw.get("type") not in BLOCK_TYPES:
+        return None
+    text = "".join(ch for ch in clean_text(raw.get("text"), 160) if ch not in "<>{}").strip()
+    if not text:
+        return None
+    return {"type": raw["type"], "text": text,
+            "style": raw.get("style") if raw.get("style") in BLOCK_STYLES else "plain"}
 
 
 def find_project(st, ref):
@@ -486,12 +544,25 @@ def do_work(st, rng, a):
         p = {"id": len(st["projects"]) + 1, "kind": kind, "title": new_title, "steps": 0,
              "milestones": 0, "next_milestone_at": rng.randint(MILESTONE_MIN, MILESTONE_MAX),
              "started_tick": st["tick"], "last_tick": st["tick"], "lines": []}
+        p.update(empty_work(kind))
         st["projects"].append(p)
         started = f"Started a new {label} project, \"{new_title}\". "
     p["steps"] += 1
     p["last_tick"] = st["tick"]
     if content:
         p["lines"] = (p["lines"] + [content])[-3:]
+    strokes = clean_strokes(a.get("strokes")) if kind == "draw" else []
+    block = clean_block(a.get("block")) if kind == "build_page" else None
+    for k, v in empty_work(kind).items():
+        p.setdefault(k, v)
+    if strokes:
+        strokes = strokes[:max(0, MAX_CANVAS - len(p["canvas"]))]
+        p["canvas"] += strokes
+    if block and len(p["blocks"]) < MAX_BLOCKS_PAGE:
+        p["blocks"].append(block)
+    else:
+        block = None
+    finished = None
     moods = [("joy", f"worked on \"{p['title']}\"", 2), ("wonder", f"worked on \"{p['title']}\"", 1)]
     if started:
         moods.append(("wonder", f"started \"{p['title']}\"", 6))
@@ -504,9 +575,17 @@ def do_work(st, rng, a):
         why = f"finished {cfg['unit']} {p['milestones']} of \"{p['title']}\""
         moods += [("joy", why, 8), ("calm", why, 2), ("wonder", why, 2)]
         event = "project_milestone"
+        if kind == "draw":
+            finished = {"n": p["milestones"], "tick": st["tick"], "strokes": p["canvas"]}
+            p["drawings"] = (p["drawings"] + [finished])[-KEEP_FINISHED:]
+            p["canvas"] = []
+        elif kind == "build_page":
+            finished = {"n": p["milestones"], "tick": st["tick"], "blocks": p["blocks"]}
+            p["pages"] = (p["pages"] + [finished])[-KEEP_FINISHED:]
+            p["blocks"] = []
     return Outcome(True, text, event, energy=-cost, moods=moods,
                    project={"id": p["id"], "kind": kind, "title": p["title"], "steps": p["steps"],
-                            "content": content})
+                            "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
 ACTIONS = {"dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
@@ -603,7 +682,7 @@ def resolve_choice(st, a):
     for o in options(st):
         if o["id"] == str(a.get("choice")).strip():
             full = dict(o["action"])
-            for k in ("new_title", "content", "title"):
+            for k in ("new_title", "content", "title", "strokes", "block"):
                 if a.get(k):
                     full[k] = a[k]
             return full
@@ -658,7 +737,7 @@ def execute(st, rng, a):
         feel(st, c["stat"], c["delta"])
     sync_mood(st)
     return {
-        "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest")},
+        "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest", "strokes", "block")},
         "accepted": out.ok, "event": out.event, "result": out.text, "kind": kind,
         "project": out.project, "interest": interest, "mood_causes": causes,
         "deltas": {"coins": st["coins"] - before["coins"], "energy": st["energy"] - before["energy"],

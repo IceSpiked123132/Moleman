@@ -112,9 +112,25 @@ class Runner:
             "deltas": out["deltas"], "net_worth": W.net_worth(st),
         }
         line["world"] = W.step_world(st, rng)
-        if self.dir and out["project"] and out["project"]["content"]:
-            self._save_project_line(out["project"], t)
+        if self.dir and out["project"]:
+            if out["project"]["content"]:
+                self._save_project_line(out["project"], t)
+            self._save_project_json(out["project"])
         return line
+
+    def _save_project_json(self, p):
+        """runs/<name>/projects/<id>.json: the project as the viewer needs it, rewritten after each step."""
+        proj = W.find_project(self.st, p["id"])
+        if not proj:
+            return
+        d = os.path.join(self.dir, "projects")
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, f"{p['id']:03d}.json")
+        doc = {"v": W.CONTRACT_VERSION, **{k: v for k, v in proj.items() if k != "next_milestone_at"}}
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf8") as f:
+            json.dump(doc, f)
+        os.replace(tmp, path)
 
     def _save_project_line(self, p, t):
         d = os.path.join(self.dir, "projects")
