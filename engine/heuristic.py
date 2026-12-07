@@ -4,14 +4,12 @@ when a model brain fails. It follows the same interface as any brain (see CONTRA
 decide(view) -> action dict, where view = {"state", "observation", "options"}.
 """
 import world as W
+from rule_pieces import SUBJECTS, rule_piece
 
-TITLES = {"write": "Memoirs of a Misunderstood Mole", "draw": "Portrait of Pip, Unflattering",
-          "build_page": "mortimer.html"}
-LINES = {"write": "Chapter {n}, in which I am proved right about {thing}.",
-         "draw": "Added {thing} in charcoal, with more dignity than it deserves.",
-         "build_page": "Added a section about {thing}, with a blinking border."}
-NOUN = {"write": "my memoirs", "draw": "the portrait", "build_page": "my web page"}
-THINGS = ["worms", "Pip", "the soil", "rent", "my chair", "Bram's manners", "pebbles", "Madame Vole"]
+TITLES = {"write": ["Memoirs of a Misunderstood Mole", "A Brief History of Holes"],
+          "draw": list(SUBJECTS),
+          "build_page": ["mortimer.html", "grudges.html"]}
+NOUN = {"write": "my memoirs", "draw": "a drawing", "build_page": "my web page"}
 
 
 def inv_value(st):
@@ -77,13 +75,17 @@ class HeuristicBrain:
         if st["energy"] < W.WORKSHOP[kind]["energy"]:
             return None
         mine = [p for p in st["projects"] if p["kind"] == kind]
-        n = sum(p["steps"] for p in st["projects"])
-        line = LINES[kind].format(n=n + 1, thing=THINGS[n % len(THINGS)])
+        project = mine[-1] if mine else None
+        if project and project["milestones"] >= 2 and len(st["projects"]) < W.MAX_OPEN_PROJECTS \
+                and len(mine) < len(TITLES[kind]):
+            project = None  # enough of that one; start the next
+        extra, line = rule_piece(kind, st, project)
         a = {"action": kind, "content": line, "thought": f"Bored of the market. Back to {NOUN[kind]}."}
-        if mine:
-            a["project"] = mine[-1]["id"]
+        a.update(extra)
+        if project:
+            a["project"] = project["id"]
         else:
-            a["new_title"] = TITLES[kind]
+            a["new_title"] = TITLES[kind][len(mine) % len(TITLES[kind])]
         if not st["interests"] and any(p["steps"] >= 3 for p in st["projects"]):
             fav = max(st["projects"], key=lambda p: p["steps"])
             a["interest"] = {"write": "writing", "draw": "drawing", "build_page": "web pages"}[fav["kind"]]

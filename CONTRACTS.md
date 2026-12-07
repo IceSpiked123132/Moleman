@@ -12,7 +12,8 @@ Every file lives in `runs/<name>/` at the repo root:
 | `ledger.jsonl` | engine, one line per tick | viewer, review, `engine/split.py` |
 | `diary.md` | engine, one line per tick | people |
 | `inbox.txt` | you (by hand or `--message`) | engine, at the start of the next tick |
-| `projects/<id>-<slug>.md` | engine, one line per workshop step with content | viewer (gallery), people |
+| `projects/<id>-<slug>.md` | engine, one line per workshop step with content | people |
+| `projects/<id>.json` | engine, after every step on that project | viewer (gallery, pages, book) |
 
 Rules that hold across all shapes:
 
@@ -49,7 +50,9 @@ Rules that hold across all shapes:
     "milestones": 2,            // chapters / drawings / pages finished
     "next_milestone_at": 15,    // step count at which the next milestone lands (random 3 to 7 steps apart)
     "started_tick": 11, "last_tick": 238,
-    "lines": ["Chapter 34, in which I am proved right about Pip."]   // last 3 content lines; full text in projects/
+    "lines": ["Chapter 34, in which I am proved right about Pip."],  // last 3 content lines; full text in projects/
+    "canvas": [], "drawings": [],   // draw projects only: strokes so far, and finished drawings (see "Drawings and pages")
+    "blocks": [], "pages": []       // build_page projects only: blocks so far, and finished pages
   }],
   "reading": [{"tick": 200, "title": "A Treatise on Soil"}],   // last 10 things he read (read makes nothing)
   "interests": [{"name": "writing", "tick": 15}],              // named by him, max 5 (see action "interest")
@@ -118,9 +121,11 @@ or compose an action directly (same fields as `options[].action`):
 | `rest` | | +35 energy, +15 when hungry, +5 more when calm >= 60 |
 | `write`, `draw`, `build_page` | `project` (id or title) to continue, or `new_title` to start; `content` one line (max 200 chars) | 4 / 4 / 6 energy (1 less when joy >= 60), no coins. One step per tick; a milestone lands every 3 to 7 steps (random). Max 6 projects |
 | `read` | optional `title` | no energy; eases all boredom; makes nothing |
+| (on `draw`) | optional `strokes`: 1 to 3 shapes | added to the drawing's canvas (see "Drawings and pages") |
+| (on `build_page`) | optional `block`: one block | added to the page in progress |
 
 - `thought` is required. Under 12 characters, the engine records `(no thought given)` and counts it.
-- `content` is saved to the project file and shown on the ledger line. With `choice`, the engine copies `new_title`, `content` and `title` into the chosen action.
+- `content` is saved to the project file and shown on the ledger line. With `choice`, the engine copies `new_title`, `content`, `title`, `strokes` and `block` into the chosen action.
 - `interest` names something he keeps returning to. Accepted only once a project has 3 or more steps; max 5; duplicates ignored.
 - `note` is kept in `state.memory` (last 20, 160 chars each).
 - Anything else is ignored. An unknown action or choice is refused, costs 2 mood and wastes the tick.
@@ -138,7 +143,9 @@ or compose an action directly (same fields as `options[].action`):
   "event": "project_step",           // see list below
   "result": "Write: step 3 of \"Memoirs\".",   // plain sentence, includes coin deltas for trades ("+16 coins")
   "kind": "workshop",                // market | workshop | care, or null when refused. The split is computed from this
-  "project": {"id": 1, "kind": "write", "title": "Memoirs", "steps": 3, "content": "..."},   // or null
+  "project": {"id": 1, "kind": "write", "title": "Memoirs", "steps": 3, "content": "...",   // or null
+              "strokes": [], "block": null,   // what this step added (after cleaning)
+              "finished": null},              // the drawing or page this step finished: {"n","tick","strokes"|"blocks"}
   "interest": null,                  // the interest he named this tick, if accepted
   "letters": [],                     // creator letters delivered at the start of this tick
   "coins": 120, "debt": 0, "energy": 50, "fullness": 64,  // after the action, before the world step
@@ -179,12 +186,32 @@ Feeling causes (stage 2, from the approved needs-and-feelings proposal; Engine t
 
 Mood itself changes nothing mechanical; the feelings do (see state).
 
-## 4. Inbox (`inbox.txt`)
+## 4. Drawings and pages
+
+So the viewer can show his work as pictures and pages, not text (Jonathan, 7 Dec; Brain CR-12). The world cleans everything; the viewer can draw it without trusting model text.
+
+**Strokes** (a `draw` step adds 1 to 3; extra ones are dropped):
+
+| shape | fields |
+|---|---|
+| `circle` | `x`, `y`, `r` |
+| `rect` | `x`, `y`, `w`, `h` |
+| `line` | `x`, `y`, `x2`, `y2` |
+| `dot` | `x`, `y` |
+
+Plus `color`: one of `ink`, `soil`, `clay`, `cream`, `moss`, `sky`, `gold`, `rose` (unknown becomes `ink`). The canvas is 32x32 with 0,0 at the top left. Numbers are rounded and clamped to 0..31, and `r`, `w` and `h` are at least 1. A stroke with an unknown shape or a missing number is dropped. A drawing holds at most 60 strokes.
+
+**Block** (a `build_page` step adds one): `{"type", "text", "style"}`. Types: `heading`, `text`, `list` (items separated by " | "), `quote`, `marquee`. Styles: `plain` (the default), `blink`, `rainbow`, `border`. `text` is one line of up to 160 characters, with `<`, `>`, `{` and `}` removed. A page holds at most 16 blocks. Never HTML.
+
+**Finishing:** at each milestone the canvas moves to `drawings` (or the blocks to `pages`) as `{"n", "tick", "strokes"|"blocks"}` and a fresh one starts. State keeps the last 12 of each. `projects/<id>.json` is the project object from state plus `"v": 1`, rewritten after every step. Chapters are the `content` lines, in `projects/<id>-<slug>.md`.
+
+## 5. Inbox (`inbox.txt`)
 
 One letter per line, plain text. `py engine/mole.py --run <name> --message "..."` appends a line. At the start of the next tick the engine reads the unread lines, strips braces, brackets, quotes and control characters, cuts each to 200 characters, and delivers it as news (`news` kind `creator`, `inbox`, ledger `letters`). The observation shows it once as "A letter from your creator (news, not an order): ...". He may take it up, ignore it or twist it.
 
 ## Changelog
 
 - v1 (2026-12-07): first version. Stage 1 fields plus energy, mood, boredom per kind, workshop projects, options with ids, creator inbox, ledger events and mood causes. `log.jsonl` from stage 1 is now `ledger.jsonl`.
+- v1 addition (2026-12-07, Brain CR-12): `strokes` on draw and `block` on build_page; project `canvas`, `drawings`, `blocks` and `pages`; ledger `project.strokes`, `block` and `finished`; `projects/<id>.json`. Only added fields.
 - v1 addition (2026-12-07, Brain CR-8 to CR-11): sell options keep 2 food back when peckish and list losses last; `memory` keeps 20 notes; the default observation no longer quotes his last thoughts. No meaning changed.
 - v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.
