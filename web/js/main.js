@@ -162,8 +162,36 @@ function track() {
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
     }
   }
+  drawMinimap();
   requestAnimationFrame(track);
 }
+
+// ---------- the minimap: the whole town small, a gold dot for him and a white one for you ----------
+const townImg = new Image();
+townImg.src = '../design/town/town-960x180.png';
+function drawMinimap() {
+  const c = $('minimap');
+  if (!scene || !scene.worldBounds || c.offsetParent === null) return;
+  const ctx = c.getContext('2d');
+  const b = scene.worldBounds;
+  const k = c.width / b.w;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#1b1423';
+  ctx.fillRect(0, 0, c.width, c.height);
+  if (townImg.complete && townImg.naturalWidth && b.w > 320) ctx.drawImage(townImg, 0, 0, c.width, c.height);
+  // what the screen shows now
+  ctx.strokeStyle = '#f4ecd6';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round((scene.camX() - b.x) * k) + 0.5, 0.5, Math.round(scene.scale.width * k) - 1, c.height - 1);
+  const dot = (p, fill) => {
+    const x = Math.round((p.x - b.x) * k), y = Math.round(p.y * (c.height / 180));
+    ctx.fillStyle = '#1b1423'; ctx.fillRect(x - 3, y - 3, 6, 6);
+    ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
+  };
+  dot(scene.molePos(), '#f0b13b');
+  if (scene.walk) dot(scene.visitorPos(), '#ffffff');
+}
+
 
 // ---------- show one tick ----------
 function show(i, announce = false) {
@@ -325,6 +353,13 @@ function wire() {
     ul.append(li);
     $('dlg-raw').showModal();
   };
+  // click the map to look there for a while; click near him to find him
+  $('minimap').addEventListener('pointerdown', (e) => {
+    const c = $('minimap').getBoundingClientRect();
+    const b = scene.worldBounds;
+    const x = b.x + ((e.clientX - c.left) / c.width) * b.w;
+    scene.look(Math.abs(x - scene.molePos().x) < 24 ? 'mole' : x);
+  });
   window.addEventListener('resize', fitWorld);
   phone.addEventListener('change', fitWorld);
 }

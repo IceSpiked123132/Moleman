@@ -128,6 +128,18 @@ class Contract(unittest.TestCase):
         self.assertEqual(st["v"], 1)
 
 
+class Walk(unittest.TestCase):
+    """The visitor's paths through the street, the burrow and the tunnels (needs node)."""
+    def test_walk_graph(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        out = subprocess.run([node, os.path.join(WEB, "test_walk.mjs")], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+
+
 class Safety(unittest.TestCase):
     def test_no_html_injection(self):
         for f in os.listdir(os.path.join(WEB, "js")):
