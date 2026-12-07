@@ -14,9 +14,9 @@ import mole  # noqa: E402
 import split  # noqa: E402
 
 LEDGER_KEYS = {"v", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
-               "project", "interest", "letters", "coins", "debt", "energy", "mood", "boredom", "mood_delta",
+               "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world"}
-STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "energy", "mood", "boredom", "inv", "traders", "projects",
+STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
               "reading", "interests", "inbox", "news", "attention"}
 
 
@@ -68,7 +68,7 @@ class Market(unittest.TestCase):
         st = W.new_state(1)
         out = W.execute(st, rng(), {"action": "eat"})
         self.assertFalse(out["accepted"])
-        self.assertEqual(out["event"], "refused_no_worm")
+        self.assertEqual(out["event"], "refused_no_food")
 
     def test_grudge_blocks_repeat_haggle(self):
         st = W.new_state(1)
@@ -133,12 +133,13 @@ class Workshop(unittest.TestCase):
 class Drivers(unittest.TestCase):
     def test_boredom_rises_with_repeats_and_costs_mood(self):
         st = W.new_state(1)
+        st["feelings"]["wonder"] = 0  # wonder slows boredom; test the plain rate
         causes = []
         for _ in range(8):
             causes += W.execute(st, rng(), {"action": "dig", "layer": 1})["mood_causes"]
             st["energy"] = 100
         self.assertGreaterEqual(st["boredom"]["market"], 60)
-        self.assertTrue(any(c["cause"].startswith("bored of") for c in causes))
+        self.assertTrue(any(c["cause"].startswith("bored of") and c["stat"] == "joy" for c in causes))
         before = st["boredom"]["market"]
         W.execute(st, rng(), {"action": "read"})
         self.assertLess(st["boredom"]["market"], before)
@@ -159,6 +160,61 @@ class Drivers(unittest.TestCase):
         self.assertEqual(st["news"][0]["text"], "Rent day.")
         W.execute(st, rng(), {"action": "rest"})
         W.step_world(st, rng())
+
+
+class NeedsAndFeelings(unittest.TestCase):
+    def test_mood_is_average_of_feelings(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 2
+        st["fullness"] = 40
+        out = W.execute(st, rng(), {"action": "eat"})
+        self.assertEqual(st["fullness"], 65)
+        self.assertEqual({c["stat"] for c in out["mood_causes"]}, {"joy", "calm"})
+        self.assertAlmostEqual(st["mood"], sum(st["feelings"].values()) / 3, places=1)
+
+    def test_eat_a_root(self):
+        st = W.new_state(1)
+        st["inv"]["root"] = 1
+        st["fullness"] = 50
+        self.assertTrue(W.execute(st, rng(), {"action": "eat"})["accepted"])
+        self.assertEqual(st["fullness"], 65)
+
+    def test_fullness_drops_and_hunger_halves_rest(self):
+        st = W.new_state(1)
+        W.step_world(st, rng())
+        self.assertEqual(st["fullness"], W.FULL_START - W.FULL_DROP)
+        st["fullness"], st["energy"], st["feelings"]["calm"] = 10, 0, 50
+        W.execute(st, rng(), {"action": "rest"})
+        self.assertEqual(st["energy"], W.REST_HUNGRY)
+        calm = st["feelings"]["calm"]
+        W.step_world(st, rng())
+        self.assertLess(st["feelings"]["calm"], calm)
+
+    def test_calm_bonus_on_rest(self):
+        st = W.new_state(1)
+        st["energy"], st["feelings"]["calm"] = 0, 70
+        W.execute(st, rng(), {"action": "rest"})
+        self.assertEqual(st["energy"], W.REST_ENERGY + W.REST_CALM_BONUS)
+
+    def test_joy_makes_work_cheaper(self):
+        st = W.new_state(1)
+        st["feelings"]["joy"] = 70
+        out = W.execute(st, rng(), {"action": "build_page", "new_title": "mole.html"})
+        self.assertEqual(out["deltas"]["energy"], -(W.WORKSHOP["build_page"]["energy"] - 1))
+
+    def test_wonder_slows_boredom(self):
+        a, b = W.new_state(1), W.new_state(1)
+        a["feelings"]["wonder"], b["feelings"]["wonder"] = 70, 40
+        W.execute(a, rng(), {"action": "dig", "layer": 1})
+        W.execute(b, rng(), {"action": "dig", "layer": 1})
+        self.assertLess(a["boredom"]["market"], b["boredom"]["market"])
+
+    def test_old_v1_state_gets_feelings(self):
+        st = W.new_state(1)
+        del st["feelings"], st["fullness"]
+        st["mood"] = 42
+        st = W.upgrade_state(st)
+        self.assertEqual(st["feelings"], {"joy": 42, "calm": 42, "wonder": 42})
 
 
 class Letters(unittest.TestCase):
