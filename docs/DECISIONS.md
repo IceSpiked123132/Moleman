@@ -8,11 +8,15 @@ Settled decisions, with a date, so they are not reopened by accident. Proposed o
 - 2026-12-07: Stage 2 runs on a local model for now, because Gemini is unreachable. (Jonathan, project chat.)
 - 2026-12-07: Work lives in github.com/IceSpiked123132/Moleman. (Jonathan, project chat.)
 
+- 2026-12-07: Attention balance for stage 2 is random but balanced, so he is fun to watch and not just working. No fixed share; the gate band is 20% to 60% workshop of non-care ticks, and the split must vary across days. (Jonathan.)
+- 2026-12-07: Workshop actions are write, draw, build_page and read. They may cost energy, and each must give him an incentive: mood lift and boredom relief, with a bigger lift at project milestones. (Jonathan.)
+- 2026-12-07: Boredom rises with repetition, falls with variety, costs mood when high, and never makes the world refuse an action. (Jonathan agreed.)
+- 2026-12-07: Mood moves with trades, refused haggles, project progress, rent and creator messages. In stage 2 it changes nothing mechanical. (Jonathan agreed.)
+
 ## Proposed, waiting for Jonathan
 
-See `docs/STAGE2_PLAN.md`, open questions 1 to 9.
+See `docs/STAGE2_PLAN.md`, open questions 5 to 9.
 
-- Attention balance: no target share, workshop between 20% and 60% of non-care ticks as the gate band.
-- Workshop actions: write, draw, build_page, read, energy cost only.
-- Selling his work stays in stage 3.
+- Selling his work stays in stage 3, and no coin costs for the workshop in stage 2.
 - Creator messages via `runs/<name>/inbox.txt`, filtered, shown once as news.
+- Brain compares two local models on the same seed and the gate uses the winner.
