@@ -14,6 +14,7 @@ Settled decisions, with a date, so they are not reopened by accident. Proposed o
 - 2026-12-07: Mood moves with trades, refused haggles, project progress, rent and creator messages. In stage 2 it changes nothing mechanical. (Jonathan agreed.)
 - 2026-12-07: Stage 2 adds fullness as a second core need and joy, calm and wonder as feelings; mood becomes their average. Supersedes "mood changes nothing mechanical": feelings now modify rest, workshop cost, boredom and haggles. Details in `docs/PROPOSAL_NEEDS_AND_FEELINGS.md`. Scope's stage 2 driver list to be updated to match. (Jonathan.)
 - 2026-12-07: Economy difficulty: harder than now, "make him work a little harder". Rent must bite. Engine tunes rent so that in the 10-day heuristic run net worth ends between 150 and 500, rent is short at least once, and debt never spirals (Review CR-E2). (Jonathan.)
+- 2026-12-07: The four-stage soul (lingering thought, notion, idea, belief) is the first stage 3 delivery, built once the stage 2 gate passes. Brain may draft the nightly reflection prompt early. See `docs/PROPOSAL_SOUL.md`. (Jonathan.)
 
 ## Proposed, waiting for Jonathan
 
@@ -22,4 +23,3 @@ See `docs/STAGE2_PLAN.md`, open questions 5 to 9.
 - Selling his work stays in stage 3, and no coin costs for the workshop in stage 2.
 - Creator messages via `runs/<name>/inbox.txt`, filtered, shown once as news.
 - Brain compares two local models on the same seed and the gate uses the winner.
-- Soul (lingering thought, notion, idea, belief) for stage 3, as the shape of the trait sheet. See `docs/PROPOSAL_SOUL.md`.

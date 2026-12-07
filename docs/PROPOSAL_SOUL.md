@@ -1,6 +1,6 @@
 # Proposal: a soul that grows thoughts into beliefs
 
-Planner, 7 Dec 2026. Status: **proposed, waiting for Jonathan**.
+Planner, 7 Dec 2026. Status: **approved by Jonathan as the first stage 3 delivery, 7 Dec 2026**.
 
 ## The idea
 
