@@ -74,6 +74,19 @@ class Prompt(unittest.TestCase):
         self.assertLessEqual(len(ex), 6)
 
 
+class Feelings(unittest.TestCase):
+    def test_words_not_numbers_and_absent_fields_are_skipped(self):
+        st = W.new_state(1)
+        self.assertIsNone(voice.feelings_line({}))
+        st["fullness"], st["feelings"] = 22, {"joy": 85, "calm": 25, "wonder": 10}
+        line = voice.feelings_line(st)
+        self.assertEqual(line, "Inside, you are: hungry, smug beyond words, twitchy, dull as a wet Tuesday.")
+        msg = user_message(view_of(st))
+        self.assertIn(line, msg)
+        ex = voice.pick_examples(st)
+        self.assertIn(voice.EXAMPLES["hungry"][0], ex)
+
+
 class Checks(unittest.TestCase):
     def setUp(self):
         self.v = view_of(W.new_state(1))
