@@ -151,5 +151,5 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files changed: `docs/DECISIONS.md`, `docs/PROPOSAL_SOUL.md`, `docs/STATUS.md`.
 - Change request to Engine (`engine/world.py`): tune rent so the 10-day heuristic run ends with net worth 150 to 500, rent short at least once, no debt spiral. Keep the smoke test passing.
 - Change request to Viewer or Engine: new drawings, pages and chapters no longer show in the gallery since PR 12/13 (Jonathan). Find which side dropped them.
-- Open questions: approve the soul for stage 3?
+- Soul approved by Jonathan as the first stage 3 delivery.
 - Next step: Engine tunes rent; Jonathan runs the local model gate run after that.
