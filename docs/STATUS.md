@@ -2,6 +2,31 @@
 
 Append a note at the end of each chat: done, files changed, open questions, next step.
 
+## Where stage 2 stands (7 Dec 2026, after PRs 1 to 15)
+
+| # | Delivery | Owner | State |
+|---|---|---|---|
+| 1 | CONTRACTS.md v1, with stage 2 fields | Engine | Delivered, PR 4 (plus additions in PRs 10 and 12) |
+| 2 | mole.py split into engine/ and brain/ | Engine | Delivered, PR 4 |
+| 3 | Drivers: energy, fullness, joy, calm, wonder, mood, boredom | Engine | Delivered, PR 4 |
+| 4 | Workshop: write, draw, build_page, read, projects | Engine | Delivered, PRs 4 and 12 |
+| 5 | Split report `engine/split.py` | Engine | Delivered, PR 4. "Balance varies" row missing (Review CR-E1) |
+| 6 | Prompt v2, voice, checks, tuned on a local model | Brain | Delivered, PRs 2, 9 and 11 |
+| 7 | Creator message intake | Engine and Brain | Delivered, PR 4 (inbox) and PR 2 (prompt) |
+| 8 | Gate run and review | Review | Heuristic review done, PR 15. **Local model gate run pending on Jonathan's laptop** |
+| 9 | Gate decision | Planner | Waiting on 8 |
+
+Outside the gate: Art delivered the style board, sprites, feelings, UI kit and town map (PRs 3, 7, 14). Viewer delivered v0.1 and v0.2 of the live page (PRs 8, 13).
+
+Test commands:
+- Smoke: `py engine/mole.py --brain heuristic --ticks 240`
+- Engine: `py -m unittest discover -s engine`
+- Brain: `py -m unittest discover -s brain -t .`
+- Viewer: `py web/test_web.py`
+- Gate: `py engine/mole.py --brain ollama --ticks 120 --run gate2 --fresh` then `py engine/split.py runs/gate2`
+
+Open for Jonathan: run the gate on the local model and share `runs/gate2`; economy difficulty (gentle climb or real struggle, Review CR-E2); update the scope's stage 2 line (local model, fullness and feelings); how real runs reach the public site (`runs/` is gitignored, Viewer CR 1).
+
 ## 2026-12-07 Planner: stage 2 plan
 
 - Done: stage 2 broken into ordered deliveries per role, gate made measurable, first-run diary analysed.
@@ -31,3 +56,91 @@ Append a note at the end of each chat: done, files changed, open questions, next
 - Change request to Engine: build it per `docs/PROPOSAL_NEEDS_AND_FEELINGS.md` (world, contract, heuristic brain), decide v1 or v2. Gate adds: eats at least once a day, rest is not the only energy source.
 - Change request to Brain: feelings and hunger in the prompt as words. Change request to Art: faces for joy, calm, wonder and four bars.
 - Change request to Jonathan: update the scope's stage 2 driver list.
+
+## 2026-12-07 Engine: stage 2 world, CONTRACTS.md v1, brain split (PR 4)
+
+- Done: CONTRACTS.md v1, mole.py split into engine/ and brain/, energy, fullness, feelings, boredom, workshop, options with previews, creator inbox, split report, tests. Needs and feelings built as a v1 amendment before merge.
+- Files changed: `CONTRACTS.md`, `engine/{world,mole,heuristic,split,test_engine}.py`, `brain/{__init__,prompt,providers}.py`, `.gitignore`.
+- Open questions: should project lines go into the gallery or the diary in stage 3?
+- Next step: Brain prompt v2 against the options list.
+
+## 2026-12-07 Brain: stage 2 voice, checks, providers and diary eval (PR 2)
+
+- Done: voice rules, new system prompt, reply checks with one retry, provider-agnostic adapters (Ollama with a JSON schema), diary eval, 16 tests. Hunger and feelings shown in words.
+- Files changed: `brain/{voice,prompt,checks,providers,eval_diary,test_brain}.py`, `brain/stage2-voice-and-decisions.md`.
+- Open questions: none beyond the gate run.
+- Next step: a real Ollama run on Jonathan's laptop, then `py brain/eval_diary.py runs/<name>`.
+
+## 2026-12-07 Engine and Brain: `py` in usage text (PRs 5, 6)
+
+- Done: command examples say `py` (Windows launcher), per Jonathan. Text only.
+
+## 2026-12-07 Art: style board, sprites, feelings, traders, goods and tiles (PR 3)
+
+- Done: style board v0.1 (24 colours, upper-left light), approved by Jonathan. Mortimer sprite sheet (12 states incl. eat), feelings faces, stat bars, traders, goods, tiles.
+- Files changed: `design/style-board/*`, `design/sprites/*`, `design/tools/*`.
+- Open questions: fonts proposed (Pixelify Sans, Atkinson Hyperlegible, both OFL).
+- Next step: UI kit and mockups (done in PR 7).
+
+## 2026-12-07 Art: UI kit v0.1 and mockups (PR 7)
+
+- Done: 9-slice panels, chalkboard ledger, diary notebook, buttons, kind chips, `tokens.css`, desktop and phone mockups, world background without Mortimer, gallery and book overlays.
+- Files changed: `design/ui/*`, `design/tools/make_ui_kit.py`, `design/style-board/scene-bg*`, `gallery-*`, `book-*`.
+- Open questions: self-host the fonts or load them from Google Fonts.
+- Next step: Viewer builds from `design/ui/README.md`.
+
+## 2026-12-07 Viewer: live Mortimer page v0.1 (PR 8)
+
+- Done: Phaser world, side panel, diary, chalkboard ledger, gallery, playback, polling, local live server (`py web/serve.py <run>`). Run text only via `textContent`.
+- Files changed: `web/` only.
+- Open questions: how a real run reaches the public site (`runs/` is gitignored); keep the repo public after testing; root `.nojekyll` (Ops).
+- Next step: Jonathan turns on GitHub Pages.
+
+## 2026-12-07 Brain: memory of facts, topic steering, food-first options (PR 9)
+
+- Done: fixes from the first Ollama run on contract v1. Memory of facts not sentences, steer off traders, options grouped food and bed first, retries on copying and on not eating while hungry. 22 tests.
+- Files changed: `brain/{memory,prompt,checks,providers}.py`, `brain/stage2-voice-and-decisions.md` section 8.
+- Next step: Engine CR-8 to CR-11 (done in PR 10).
+
+## 2026-12-07 Engine: Brain CR-8 to CR-11 (PR 10)
+
+- Done: sell options keep 2 food back when peckish, losses say so and come last, 20 notes, observation no longer quotes his thoughts. Contract stays v1.
+- Files changed: `engine/world.py`, `engine/test_engine.py`, `CONTRACTS.md`.
+
+## 2026-12-07 Brain: drawings as shapes, pages as blocks (PR 11)
+
+- Done: `brain/workshop.py` (32x32 canvas shapes, page blocks, sanitising), prompt shows his work so far, retries on empty or repeated workshop steps, steer off prices sooner. 26 tests.
+- Files changed: `brain/{workshop,prompt,checks,providers,memory}.py`.
+- Next step: Engine CR-12 and CR-13 (done in PR 12).
+
+## 2026-12-07 Engine: drawings and pages as data, varied rule-brain workshop (PR 12)
+
+- Done: `strokes` on draw and `block` on build_page, whitelisted; projects keep canvas and pages; `runs/<name>/projects/<id>.json`; varied rule-brain pieces. Contract stays v1 (section 4 added). 33 tests.
+- Files changed: `engine/{world,rule_pieces,test_engine}.py`, `CONTRACTS.md`.
+
+## 2026-12-07 Art: wide walkable town map and visitor sprite (PR 14)
+
+- Done: 960x180 town map (Tiled), 15 surface places with captions, visitor sprite.
+- Files changed: `design/town/*`, `design/sprites/visitor.*`, `design/tools/make_town_map.py`, `design/tools/make_style_board.py`.
+- Open questions: should Mortimer ever reach the new places (chest, rival burrow)? That would be an Engine change.
+
+## 2026-12-07 Viewer: v0.2, world first (PR 13)
+
+- Done: world fills the page, thought bubbles for interesting ticks, drawings, book and pages rendered from his data, tunnels that grow with digs, a visitor only you can see walking the whole town. 11 tests.
+- Files changed: `web/` only.
+- Open questions: real runs on the site (Ops); persistent tunnel shapes (Engine, optional).
+- Next step: Jonathan publishes a model run to see real thoughts in bubbles.
+
+## 2026-12-07 Review: stage 2 deliveries (PR 15)
+
+- Done: smoke, engine (33), brain (26) and viewer (12) tests pass; heuristic split passes every printed gate check; a creator letter arrives as news once; viewer renders on desktop and phone.
+- Files changed: `reviews/2026-12-07-stage2.md`, `reviews/2026-12-07-stage2/*.png`.
+- Change requests: CR-E1 and CR-E2 (Engine), CR-V1 to CR-V4 (Viewer), CR-A1 (Art), CR-P1 (Planner, this update).
+- Next step: Jonathan runs the Ollama gate run and the letter run; Review checks them; Planner decides the gate.
+
+## 2026-12-07 Planner: STATUS.md caught up (Review CR-P1)
+
+- Done: handoffs for PRs 2 to 15 added, and a "Where stage 2 stands" table at the top.
+- Files changed: `docs/STATUS.md`.
+- Open questions: economy difficulty (Review CR-E2), for Jonathan.
+- Next step: the local model gate run.
