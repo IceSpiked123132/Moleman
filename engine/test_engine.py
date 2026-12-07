@@ -49,6 +49,26 @@ class Smoke(unittest.TestCase):
             self.assertEqual(a, b)
 
 
+class SplitReport(unittest.TestCase):
+    @staticmethod
+    def _day(day, workshop, market):
+        out = []
+        for i in range(24):
+            kind = "workshop" if i < workshop else "market" if i < workshop + market else "care"
+            out.append({"tick": (day - 1) * 24 + i, "day": day, "accepted": True, "kind": kind})
+        return out
+
+    def test_daily_shares(self):
+        lines = self._day(1, 6, 12) + self._day(2, 9, 9) + self._day(3, 3, 1)[:10]
+        self.assertEqual(split.daily_shares(lines), [0.33, 0.5])   # day 3 is not a full day
+
+    def test_one_sided_day_fails_balance(self):
+        lines = self._day(1, 20, 2) + self._day(2, 9, 9)
+        r = {n: ok for n, _, ok, _ in split.report(
+            [dict(l, action={"action": "rest"}, thought="x" * 20, project=None, event="", deltas={"energy": 0}) for l in lines])["checks"]}
+        self.assertFalse(r["Balance varies day to day"])
+
+
 class Market(unittest.TestCase):
     def test_round_trip_loss_hurts(self):
         st = W.new_state(1)
