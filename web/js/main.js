@@ -80,7 +80,7 @@ function pop(x, y, text, cls) {
   const d = document.createElement('div');
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
-  const p = toScreen(x, y);
+  const p = toScreen(x - (scene ? scene.camX() : 0), y);
   d.style.left = `${p.x}px`;
   d.style.top = `${p.y}px`;
   $('pops').append(d);
@@ -114,8 +114,12 @@ function sayThought(i) {
 function track() {
   if (scene) {
     const b = $('bubble');
+    const cx = scene.camX();
+    const mp = scene.molePos();
+    const away = mp.x - cx < -10 || mp.x - cx > 330;
+    b.style.visibility = away && !phone.matches ? 'hidden' : '';
     if (!b.hidden && !phone.matches) {
-      const m = toScreen(scene.molePos().x, scene.molePos().y);
+      const m = toScreen(mp.x - cx, mp.y);
       const wr = $('world-wrap').getBoundingClientRect();
       const half = b.offsetWidth / 2;
       const x = Math.max(half + 8, Math.min(wr.width - half - 8, m.x));
@@ -126,9 +130,12 @@ function track() {
     }
     const you = $('you');
     if (scene.walk) {
-      const v = toScreen(scene.visitorPos().x, scene.visitorPos().y);
+      const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
       you.style.left = `${v.x}px`;
       you.style.top = `${v.y}px`;
+      const near = scene.nearPlace();
+      const text = near ? near.caption : 'you';
+      if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
     }
   }
   requestAnimationFrame(track);
