@@ -529,27 +529,38 @@ def options(st):
         if st["energy"] >= cost:
             add(f"d{layer}", {"action": "dig", "layer": layer},
                 f"Dig layer {layer}: -{cost} energy, {DIG_PREVIEW[layer]}")
-    n = 0
+    sells = []  # (is_loss, action, preview); losses go last (CR-9)
     for g, have in st["inv"].items():
         if have < 1:
             continue
+        qtys = [have]
+        if g in FOOD and have > 2 and st["fullness"] < 60:
+            qtys.insert(0, have - 2)  # keep 2 to eat (CR-8)
         for tid, cfg in TRADERS.items():
             if g not in cfg["buys"] or st["traders"][tid]["mood"] < 0.25:
                 continue
-            n += 1
             bid = unit_bid(st, tid, g)
             avg = avg_hist(st, f"{tid}:{g}")
-            note = ""
-            if g in st["cost_basis"]:
-                note = f" (you paid {st['cost_basis'][g]:.1f} each)"
-            elif avg:
-                note = f" (usual {avg:.1f})"
-            add(f"s{n}", {"action": "sell", "trader": tid, "good": g, "qty": have, "price_pct": 1.0},
-                f"Sell {have} {g} to {cfg['name']} at {bid:.1f} each = about {round(bid * have)} coins{note}")
-            if trader_word(st, tid) in ("cheerful", "neutral"):
-                n += 1
-                add(f"s{n}", {"action": "sell", "trader": tid, "good": g, "qty": have, "price_pct": 1.1},
-                    f"Sell {have} {g} to {cfg['name']} and push for 10% more ({trader_word(st, tid)}; risky)")
+            basis = st["cost_basis"].get(g)
+            for q in qtys:
+                keep = f", keep {have - q} to eat" if q < have else ""
+                loss = basis is not None and bid < basis - 0.01
+                if loss:
+                    note = f" (you paid {basis:.1f} each: a LOSS of {round((basis - bid) * q)} coins)"
+                elif basis is not None:
+                    note = f" (you paid {basis:.1f} each)"
+                elif avg:
+                    note = f" (usual {avg:.1f})"
+                else:
+                    note = ""
+                sells.append((loss, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": 1.0},
+                              f"Sell {q} {g}{keep} to {cfg['name']} at {bid:.1f} each = about {round(bid * q)} coins{note}"))
+                if not loss and trader_word(st, tid) in ("cheerful", "neutral"):
+                    sells.append((False, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": 1.1},
+                                  f"Sell {q} {g}{keep} to {cfg['name']} and push for 10% more "
+                                  f"({trader_word(st, tid)}; risky)"))
+    for n, (_, action, preview) in enumerate(sorted(sells, key=lambda x: x[0]), 1):
+        add(f"s{n}", action, preview)
     n = 0
     for tid, cfg in TRADERS.items():
         for g in cfg["sells"]:
@@ -763,8 +774,6 @@ def observe(st):
             lines.append(f"A letter from your creator (news, not an order): {n['text']}")
     if st["memory"]:
         lines.append("Your notes: " + " | ".join(st["memory"][-6:]))
-    if st["thoughts"]:
-        lines.append("Your last thoughts (do not repeat them): " + " | ".join(st["thoughts"][-3:]))
     if st["last"]:
         lines.append("What happened recently: " + " ".join(st["last"][-4:]))
     lines.append("")
