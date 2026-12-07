@@ -11,7 +11,8 @@ A static page. The world is the page: Phaser draws the burrow and market at a wh
 - **Workshop in the world**: the wall has three frames and the shelf five books. Each new drawing or chapter hops into the next frame or book with a note, so new work always shows. A finished piece counts even when that step had no note.
 - **Tunnels** are wide enough for him, and he faces the way he goes (nose up a shaft, along a slope). Each tunnel grows a little with every dig on its layer. The engine only knows layers, not tunnel shapes, so the shape is the viewer's; the length follows his real digs.
 - **Workshop**: drawings hang as framed pictures painted from his strokes (32×32, CONTRACTS.md v1 section 4; his colour names mapped to Art's palette), books open chapter by chapter, and web pages render in a little browser from his blocks (heading, text, list, quote, marquee; blink, rainbow, border). Older runs without strokes or blocks fall back to pictures composed from his notes with Art's sprites. Nothing he writes is ever put on the page as HTML.
-- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out; Space, up elsewhere, or tapping your rabbit makes it hop. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
+- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes down into the burrow, along the chamber floor and into every tunnel he has dug so far (they grow with his digs). Click or tap anywhere and it finds the way there (`js/walk.js`, a small path graph). Space, up where there is no way up, or tapping your rabbit makes it hop. Things in the soil show Art's captions when you pass them.
+- **Minimap**: bottom left, the whole town small: a gold dot for Mortimer, a white one for you, and a frame for what the screen shows. Click it to look there for a while; click near the gold dot to follow him. Moving your rabbit brings the camera back. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
 
 ## How "live" works
 
@@ -43,6 +44,7 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 - `index.html`, `viewer.css`: the page. World fills the screen, a slim dock below, drawers on demand; on a phone the card and the thought sit under the world.
 - `js/data.js`: loads and polls the run, derives face, projects and the day's time split.
 - `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig spot or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing.
+- `js/walk.js`: where the visitor can walk (street, burrow mouth, chamber floor, dug tunnels) as a small graph: arrow-key steering, click routing. No Phaser; tested by `test_walk.mjs`.
 - `js/workshop.js`: drawings, books and pages.
 - `js/panel.js`: portrait, bars (drawn from `ui.png`), ledger, diary. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
 - `js/main.js`: playback, controls, dialogs, the waking-up screen.
@@ -66,3 +68,4 @@ Ops's publishing (`ops/published/`) and `.nojekyll` cover the earlier requests 1
 Art's visitor sprite and the wider town are done in PR 14.
 
 1. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
+Art's bigger underground (`design/world/`, 960×540 with a nav graph and minimap) is in Art PR 25. The viewer moves onto it once that merges; until then the visitor walks the street, the burrow and his dug tunnels on the 960×180 town.

@@ -1,6 +1,7 @@
 // The burrow and the market, drawn with Phaser at 320x180 and scaled by whole numbers.
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
+import { buildGraph, nearest, steer, plan, follow as followPlan, pointOf } from './walk.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -47,7 +48,7 @@ const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside th
 // coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
 const TOWN = '../design/town/';
 let HOME_X = 320;
-const WALK_LEVELS = { surface: { y: GROUND - 10, x0: 6 - 320, x1: 954 - 320 }, floor: { y: FLOOR - 10, x0: 118, x1: 222 } };
+const WALK_LEVELS = { surface: { x0: 6 - 320, x1: 954 - 320 } };
 const WALK_PX_S = 70;
 
 class Cancelled extends Error {}
@@ -63,6 +64,7 @@ export class WorldScene extends Phaser.Scene {
     this.onPop = () => {};
     this.dug = { 1: TUNNEL_START[1], 2: TUNNEL_START[2], 3: TUNNEL_START[3] };
     this.walk = null;   // the visitor, when someone is walking around
+    this.lookAt = null; // where the minimap sent the camera, for a while
   }
 
   preload() {
@@ -92,6 +94,7 @@ export class WorldScene extends Phaser.Scene {
       const W = town.size?.w ?? 960;
       this.worldBounds = { x: -HOME_X, w: W };
       this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+      this.underground = (town.underground || []).filter((p) => p.caption).map((p) => ({ ...p, x: p.x - HOME_X }));
       this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
       WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
       WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
@@ -233,7 +236,7 @@ export class WorldScene extends Phaser.Scene {
       const L = Math.min(length(TUNNELS[k]), TUNNEL_START[k] + (counts[k] || 0) * PER_DIG);
       if (L !== this.dug[k]) { this.dug[k] = L; changed = true; }
     }
-    if (changed) this.drawTunnels();
+    if (changed) { this.drawTunnels(); this.buildPaths(); }
   }
 
   route(place) {
@@ -411,16 +414,44 @@ export class WorldScene extends Phaser.Scene {
     // Art's rabbit tourist (design/sprites/visitor.png)
     this.visitor = this.add.sprite(100, GROUND, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
     if (this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle');
-    this.vState = { level: 'surface', x: 100, target: null, keys: {}, moving: false, hop: 0, vy: 0 };
+    this.vState = { pos: null, path: null, to: null, keys: {}, moving: false, hop: 0, vy: 0 };
+    this.buildPaths();
   }
 
-  // what the visitor is standing next to: a place in town with Art's caption
+  // the street, the burrow mouth, the chamber floor and every tunnel dug so far, at foot level
+  buildPaths() {
+    const S = WALK_LEVELS.surface;
+    const feet = (pts) => pts.map((p) => ({ x: p.x, y: p.y + 10 }));
+    const tunnels = [1, 2, 3].map((k) => {
+      const pts = feet(cut(TUNNELS[k], this.dug[k]));
+      // stop short of the soil face
+      const L = length(pts);
+      return L > 8 ? cut(pts, L - 5) : pts;
+    });
+    const doors = [1, 2, 3].map((k) => TUNNELS[k][0].x);
+    const lines = [
+      [{ x: S.x0, y: GROUND }, { x: S.x1, y: GROUND }],
+      [{ x: 151, y: GROUND }, { x: 151, y: FLOOR }],
+      [{ x: Math.min(...doors), y: FLOOR }, { x: Math.max(...doors), y: FLOOR }],
+      ...tunnels,
+    ];
+    const here = this.vState.pos && this.graph ? pointOf(this.graph, this.vState.pos) : null;
+    this.graph = buildGraph(lines);
+    if (here) { this.vState.pos = nearest(this.graph, here); this.vState.path = null; }
+  }
+
+  // what the visitor is standing next to: a place in town, or a thing in the soil, with Art's caption
   nearPlace() {
-    if (!this.walk || this.vState.level !== 'surface') return null;
+    if (!this.walk) return null;
+    const { x, y } = this.visitor;
     let best = null;
     for (const p of this.townPlaces) {
-      const d = Math.abs(p.x - this.visitor.x);
-      if (d < 16 && (!best || d < best.d)) best = { ...p, d };
+      const d = Math.abs(p.x - x);
+      if (y <= GROUND + 2 && d < 16 && (!best || d < best.d)) best = { ...p, d };
+    }
+    for (const p of this.underground || []) {
+      const d = Math.hypot(p.x - x, p.y - (y - 8));
+      if (d < 18 && (!best || d < best.d)) best = { ...p, d };
     }
     return best;
   }
@@ -431,84 +462,95 @@ export class WorldScene extends Phaser.Scene {
   setWalking(on) {
     this.walk = on;
     this.visitor.setVisible(on);
+    this.lookAt = null;
     if (on) {
-      this.vState.level = 'surface'; this.vState.target = null;
-      this.vState.x = Math.round(this.camX() + this.scale.width / 2 - 30);
+      const v = this.vState;
+      v.path = null; v.to = null; v.hop = 0;
+      v.pos = nearest(this.graph, { x: Math.round(this.camX() + this.scale.width / 2 - 30), y: GROUND });
       this.placeVisitor();
     }
   }
 
   placeVisitor() {
-    const L = WALK_LEVELS[this.vState.level];
-    const x = Math.round(this.vState.x);
+    const v = this.vState;
+    const p = pointOf(this.graph, v.pos);
+    const x = Math.round(p.x);
     // around the pond the path runs a little higher
-    const up = this.vState.level === 'surface' && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
-    this.visitor.setPosition(x, L.y + 10 - up - Math.round(this.vState.hop));
+    const up = p.y <= GROUND && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
+    this.visitor.setPosition(x, Math.round(p.y) - up - Math.round(v.hop));
   }
 
-  // a hop: high in the open air, a small one under the low burrow ceiling
+  // a hop: high in the open air, a small one under a tunnel roof
   jump() {
     const v = this.vState;
     if (!this.walk || v.hop > 0) return;
-    v.vy = v.level === 'surface' ? 150 : 80;
+    v.vy = pointOf(this.graph, v.pos).y <= GROUND ? 150 : 70;
     v.hop = 0.01;
   }
 
   visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
 
-  // click or tap: walk to the nearest walkable spot, through the burrow mouth if needed
+  // click or tap (world pixels): walk there along the street, down the burrow mouth and the tunnels
   visitorTo(x, y) {
     if (!this.walk) return;
     x += this.camX();
     // tap the visitor itself to hop
     if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
-    const level = y < (GROUND + FLOOR) / 2 ? 'surface' : 'floor';
-    const L = WALK_LEVELS[level];
-    this.vState.target = { level, x: Math.max(L.x0, Math.min(L.x1, x)) };
+    const v = this.vState;
+    const to = nearest(this.graph, { x, y });
+    const path = plan(this.graph, v.pos, to);
+    if (!to || path === null) return;
+    v.to = to; v.path = path;
+    this.lookAt = null;
   }
 
+  // look somewhere else for a while (the minimap); the visitor moving brings the camera back
+  lookX() { return this.lookAt === 'mole' ? this.mole.x : this.lookAt; }
+  look(x) { this.lookAt = x; this.lookUntil = this.game.loop.time + 8000; }
+
   update(time, delta) {
-    if (!this.walk) { this.follow(this.mole.x, 0, 320, delta); return; }
+    if (this.lookAt !== null && !this.walk && time > this.lookUntil) this.lookAt = null;
+    if (!this.walk) {
+      if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta);
+      else this.follow(this.mole.x, 0, 320, delta);
+      return;
+    }
     const v = this.vState, k = v.keys;
     const step = (60 * delta) / 1000;
+    const before = pointOf(this.graph, v.pos);
     let moved = false;
-    const L = WALK_LEVELS[v.level];
     if (v.hop > 0) {
       const dt = Math.min(delta, 50) / 1000;
       v.vy -= 520 * dt;
       v.hop = Math.max(0, v.hop + v.vy * dt);
       this.placeVisitor();
     }
-    // up (or W) away from the burrow mouth is a hop
-    if (k.up && Math.abs(v.x - 151) >= 10) { this.jump(); k.up = false; }
-    if (k.left || k.right) {
-      v.target = null;
-      v.x = Math.max(L.x0, Math.min(L.x1, v.x + (k.right ? step : -step)));
-      this.visitor.setFlipX(!!k.left);
+    const dir = { x: (k.right ? 1 : 0) - (k.left ? 1 : 0), y: (k.down ? 1 : 0) - (k.up ? 1 : 0) };
+    if (dir.x || dir.y) {
+      v.path = null;
+      const r = steer(this.graph, v.pos, dir, step);
+      v.pos = r.pos;
+      moved = r.moved;
+      // up where there is no way up is a hop
+      if (!r.moved && k.up) { this.jump(); k.up = false; }
+    } else if (v.path) {
+      const r = followPlan(this.graph, v.pos, v.path, v.to, step);
+      v.pos = r.pos;
       moved = true;
-    } else if ((k.up || k.down) && Math.abs(v.x - 151) < 10) {
-      v.target = null;
-      if (k.up && v.level === 'floor') v.level = 'surface';
-      if (k.down && v.level === 'surface') v.level = 'floor';
-      v.x = 151;
-      k.up = k.down = false;
-      moved = true;
-    } else if (v.target) {
-      const goal = v.target.level === v.level ? v.target.x : 151;
-      const d = goal - v.x;
-      if (Math.abs(d) <= step) {
-        v.x = goal;
-        if (v.target.level !== v.level) v.level = v.target.level; else v.target = null;
-      } else { v.x += Math.sign(d) * step; this.visitor.setFlipX(d < 0); }
-      moved = true;
+      if (r.arrived) v.path = null;
+    }
+    if (moved) {
+      const after = pointOf(this.graph, v.pos);
+      if (Math.abs(after.x - before.x) > 0.01) this.visitor.setFlipX(after.x < before.x);
+      this.lookAt = null;
     }
     if (moved !== v.moving) {
       v.moving = moved;
       if (this.anims.exists('visitor_walk')) this.visitor.play(moved ? 'visitor_walk' : 'visitor_idle', true);
     }
     if (moved) this.placeVisitor();
-    // the camera follows the visitor along the street
-    this.follow(this.visitor.x, -Infinity, Infinity, delta);
+    // the camera follows the visitor along the street, unless the minimap sent it elsewhere
+    this.follow(this.lookAt !== null ? this.lookX() : this.visitor.x, -Infinity, Infinity, delta);
   }
 
   // keep x in view; when not walking, stay on his home screen (lo..hi). On a wide screen the home
