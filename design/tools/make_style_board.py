@@ -342,7 +342,8 @@ def goods_on_counter(cv, x0, items):
             x += 6
 
 
-def build_scene():
+def build_scene(mortimer_in=True, frames=3, books=5):
+    """The sample scene. mortimer_in=False, frames=0, books=0 gives the Viewer's empty background."""
     cv = Canvas(W, H, "sky")
     # sky: two dithered bands, darker high up, pale at the horizon
     cv.dither_v(0, W, 0, 22, "sky deep", "sky")
@@ -490,7 +491,7 @@ def build_scene():
     cv.set(lx, ly - 1, "lamp"); cv.set(lx - 1, ly - 2, "lamp")
     cv.rect(lx - 2, ly + 2, lx + 3, ly + 3, "ink")
     # gallery: his drawings on the wall (interests live in the world)
-    for gx, gy, doodle in [(118, 96, "worm"), (132, 93, "sun"), (205, 95, "bram")]:
+    for gx, gy, doodle in [(118, 96, "worm"), (132, 93, "sun"), (205, 95, "bram")][:frames]:
         cv.rect(gx, gy, gx + 10, gy + 8, "paper")
         cv.rect(gx, gy, gx + 10, gy + 1, "sand")
         for y in range(gy + 1, gy + 9):
@@ -517,10 +518,12 @@ def build_scene():
     cv.set(dx0 + 10, floor - 9, "fog"); cv.set(dx0 + 10, floor - 8, "fog")
     cv.rect(dx0 + 6, floor - 8, dx0 + 9, floor - 7, "stone")
     cv.set(dx0 + 16, floor - 12, "paper"); cv.set(dx0 + 15, floor - 11, "paper"); cv.set(dx0 + 14, floor - 10, "ink")
-    for i, c in enumerate(["berry", "sky deep", "moss", "gold", "berry"]):
+    for i, c in enumerate(["berry", "sky deep", "moss", "gold", "berry"][:books]):
         cv.rect(112 + i * 3, floor - 9, 114 + i * 3, floor, c)
         cv.set(112 + i * 3, floor - 9, LIGHTER[c])
     cv.rect(111, floor, 127, floor + 1, "topsoil")
+    if not mortimer_in:
+        return cv
     # Mortimer, with a cast shadow down and right
     m = mortimer("content")
     mx, my = 152, floor - 20
@@ -743,6 +746,44 @@ def check(scene):
     return len(used)
 
 
+def export_viewer_background(out_dir):
+    """World background without Mortimer, plus gallery frames and books as cropped overlays.
+
+    Each overlay is the exact pixel difference it makes to the scene (including its 1 px shadow),
+    so the Viewer can add one per finished drawing or chapter at the position in scene-bg.json.
+    """
+    base = build_scene(mortimer_in=False, frames=0, books=0)
+    base.to_image(1).save(os.path.join(out_dir, "scene-bg-320x180.png"))
+    meta = {"size": {"w": W, "h": H}, "background": "scene-bg-320x180.png", "overlays": {},
+            "mortimer": {"x": 152, "floor_y": 117, "note": "feet row; chamber floor runs x 110..230"}}
+
+    def diff(prev, cur, name):
+        pts = [(x, y) for y in range(H) for x in range(W) if prev.px[y][x] != cur.px[y][x]]
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        x1, y1 = max(p[0] for p in pts) + 1, max(p[1] for p in pts) + 1
+        img = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        for x, y in pts:
+            img.putpixel((x - x0, y - y0), (*C[cur.px[y][x]], 255))
+        img.save(os.path.join(out_dir, f"{name}.png"))
+        meta["overlays"][name] = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+
+    prev = base
+    for k in range(1, 4):
+        cur = build_scene(mortimer_in=False, frames=k, books=0)
+        diff(prev, cur, f"gallery-{k}")
+        prev = cur
+    prev = base
+    for k in range(1, 6):
+        cur = build_scene(mortimer_in=False, frames=0, books=k)
+        diff(prev, cur, f"book-{k}")
+        prev = cur
+    meta["order"] = "Add gallery-1..3 as drawings are finished and book-1..5 as chapters are finished, in order."
+    with open(os.path.join(out_dir, "scene-bg.json"), "w") as f:
+        json.dump(meta, f, indent=2)
+        f.write("\n")
+    assert all(c for row in base.px for c in row), "background must be opaque"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "style-board"))
@@ -755,6 +796,7 @@ def main():
     palette_image().save(os.path.join(a.out, "palette.png"))
     board(scene, a.out)
     write_palette_files(a.out)
+    export_viewer_background(a.out)
     # the PNGs must only contain palette colours too
     im = Image.open(os.path.join(a.out, "scene-320x180.png")).convert("RGB")
     stray = set(im.getcolors(1 << 16) and [c for _, c in im.getcolors(1 << 16)]) - set(C.values())
