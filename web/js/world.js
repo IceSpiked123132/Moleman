@@ -41,8 +41,8 @@ export function cut(pts, L) {
 }
 
 const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: 1, dig3: -1 };
-const TRADER_AT = { pip: { x: 30, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
-const STALL = { pip: 54, bram: 186, vole: 256 };
+const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
+const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
 // The town (design/town) is three screens wide; Mortimer's home is the middle one. We keep his
 // coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
 const TOWN = '../design/town/';
@@ -369,8 +369,11 @@ export class WorldScene extends Phaser.Scene {
   setWalking(on) {
     this.walk = on;
     this.visitor.setVisible(on);
-    if (on) { this.vState.level = 'surface'; this.vState.x = 100; this.vState.target = null; this.placeVisitor(); }
-    else this.tweens.add({ targets: this.cameras.main, scrollX: 0, duration: this.reduced ? 1 : 500 });
+    if (on) {
+      this.vState.level = 'surface'; this.vState.target = null;
+      this.vState.x = Math.round(this.camX() + this.scale.width / 2 - 30);
+      this.placeVisitor();
+    }
   }
 
   placeVisitor() {
@@ -393,7 +396,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (!this.walk) return;
+    if (!this.walk) { this.follow(this.mole.x, 0, 320, delta); return; }
     const v = this.vState, k = v.keys;
     const step = (60 * delta) / 1000;
     let moved = false;
@@ -425,9 +428,19 @@ export class WorldScene extends Phaser.Scene {
     }
     if (moved) this.placeVisitor();
     // the camera follows the visitor along the street
+    this.follow(this.visitor.x, -Infinity, Infinity, delta);
+  }
+
+  // keep x in view; when not walking, stay on his home screen (lo..hi). On a wide screen the home
+  // screen fits exactly; on a phone the view is narrower and pans with him.
+  follow(x, lo, hi, delta) {
     const cam = this.cameras.main;
-    const want = Math.round(this.visitor.x - 160);
-    cam.scrollX += this.reduced ? want - cam.scrollX : (want - cam.scrollX) * Math.min(1, delta / 150);
+    const w = this.scale.width;
+    let want = Math.round(x - w / 2);
+    want = Math.max(lo, Math.min(hi - w, want));
+    const d = want - cam.scrollX;
+    if (Math.abs(d) < 0.5) return;
+    cam.scrollX = this.reduced || Math.abs(d) > 200 ? want : cam.scrollX + d * Math.min(1, delta / 150);
   }
 
   // ---------- helpers ----------

@@ -23,7 +23,7 @@ GitHub Pages (and Cloudflare Pages later) can only serve files, so the page neve
 
 ## Use
 
-- Hosted: `https://icespiked123132.github.io/Moleman/web/` once Pages is on (see below).
+- Hosted: `https://icespiked123132.github.io/Moleman/web/` once Pages is on (see below). With no `?run` or `?src` it opens the newest run Ops published (`ops/published/index.json` → `latest`), else `web/demo/`. `?run=demo` always shows the demo.
 - Locally, live: `py web/serve.py first` opens `http://localhost:8000/web/?run=first&poll=3`. In a second terminal: `py engine/mole.py --brain ollama --run first --ticks 48`.
 - URL options: `?run=<name>` reads `runs/<name>/`; `?src=<folder url>` reads any folder with the two files; `?t=<tick>` starts at a tick; `?poll=<seconds>` (default 10).
 - Controls: Play/Pause (space), speed 1× to 8×, the slider scrubs to any tick (arrow keys step, unless you are walking), Now jumps to the latest tick. Under ⋯: Write to him, Raw data, Less motion (no walking, shakes or dust; also follows the system setting).
@@ -59,8 +59,8 @@ py web/test_web.py
 
 Art's two requests (background without Mortimer, committed `__pycache__`) are done in PR 7.
 
-1. **Ops or Planner**, `.gitignore`: `runs/` is ignored, so no real run can reach the site. Either allow one published run (`!runs/first/`) or add an Ops step that copies a run to a public place. Until then the site plays `web/demo/`.
-2. **Ops**, repo root: add an empty `.nojekyll` so Pages serves files as they are without running Jekyll.
+Ops's publishing (`ops/published/`) and `.nojekyll` cover the earlier requests 1 and 2 (Ops PR 17).
+
 Art's visitor sprite and the wider town are done in PR 14.
 
-3. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
+1. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.

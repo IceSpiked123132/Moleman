@@ -33,6 +33,26 @@ export class Panel {
       this.bars[s] = { c, label, li };
     }
     this.lastDiaryKey = null;
+    // five small meters in the dock, each with its colour and icon; the full bars open on click
+    this.meters = {};
+    const box = document.getElementById('meters');
+    for (const s of STATS) {
+      const m = el('span', `meter m-${s}`);
+      m.append(el('i'));
+      const ic = el('canvas', 'pixel');
+      ic.width = 9; ic.height = 9;
+      m.append(ic);
+      box.append(m);
+      this.meters[s] = m;
+    }
+  }
+
+  drawMeterIcons() {
+    for (const s of STATS) {
+      const c = this.meters[s].querySelector('canvas').getContext('2d');
+      c.imageSmoothingEnabled = false;
+      this.drawFrame(c, 'ui', `icon_${s}`, 0, 0);
+    }
   }
 
   frame(sheet, name) { return this.atlas.json[sheet].frames[name].frame; }
@@ -45,6 +65,7 @@ export class Panel {
   render(ticks, i, state) {
     const t = ticks[i];
     if (!t) return;
+    if (!this.iconsDrawn) { this.drawMeterIcons(); this.iconsDrawn = true; }
     const face = faceFor(t);
     // portrait
     const pc = document.getElementById('portrait').getContext('2d');
@@ -55,11 +76,12 @@ export class Panel {
 
     const projects = projectsUpTo(ticks, i);
     const cur = [...projects].sort((a, b) => b.last - a.last)[0];
-    document.getElementById('feeling').textContent = `feeling ${FACE_WORDS[face]} · mood ${Math.round(t.mood ?? 0)}`;
+    document.getElementById('feeling').textContent = `${FACE_WORDS[face]} · mood ${Math.round(t.mood ?? 0)}`;
     let purse = `${t.coins} coins`;
     if (t.debt) purse += ` · ${t.debt} debt`;
-    if (cur && t.tick - cur.last < 24) purse += ` · ${KIND_WORD[cur.kind] || 'making'} ${cur.title}`;
     document.getElementById('purse').textContent = purse;
+    if (cur && t.tick - cur.last < 24) purse += ` · ${KIND_WORD[cur.kind] || 'making'} ${cur.title}`;
+    document.getElementById('purse-long').textContent = purse;
 
     // bars, drawn from Art's ui atlas: icon, frame, fill = round(56 * value / 100)
     for (const s of STATS) {
@@ -76,6 +98,9 @@ export class Panel {
       const name = this.atlas.json.ui.meta.stats[s].label;
       label.textContent = `${name} ${val}`;
       li.title = `${name} ${val} of 100`;
+      const m = this.meters[s];
+      m.firstChild.style.height = `${val}%`;
+      m.title = `${name} ${val}`;
     }
 
     const sp = splitForDay(ticks, i);

@@ -24,19 +24,6 @@
     <div id="world" aria-hidden="true"></div>
     <div class="hud" id="hud"><span id="hud-time">DAY 1 · 00:00</span> · <span id="hud-mode">REPLAY</span><i class="dot"></i></div>
 
-    <div class="ui-panel stats" id="stats" aria-label="How he is">
-      <div class="who">
-        <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
-        <div>
-          <h1>Mortimer</h1>
-          <p class="feeling" id="feeling"></p>
-          <p class="purse" id="purse"></p>
-        </div>
-      </div>
-      <ul class="bars" id="bars"></ul>
-      <p class="split" id="split"></p>
-    </div>
-
     <div id="pops" class="pops" aria-hidden="true"></div>
     <div id="bubble" class="bubble" hidden aria-live="polite"><p id="bubble-text"></p></div>
     <div id="you" class="you-tag" hidden aria-hidden="true">you</div>
@@ -44,6 +31,17 @@
 
   <!-- one slim bar: playback and the doors to everything else -->
   <nav class="dock" aria-label="Playback and sections">
+    <button class="mini" id="mini" aria-expanded="false" aria-controls="stats-pop" title="How he is">
+      <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
+      <span class="mini-text"><b id="feeling"></b><span id="purse"></span></span>
+      <span class="meters" id="meters" aria-hidden="true"></span>
+    </button>
+    <div class="ui-panel stats-pop" id="stats-pop" hidden aria-label="How he is">
+      <h1>Mortimer</h1>
+      <p class="purse-long" id="purse-long"></p>
+      <ul class="bars" id="bars"></ul>
+      <p class="split" id="split"></p>
+    </div>
     <div class="play" role="group" aria-label="Playback">
       <button class="ui-button btn" id="btn-play" aria-pressed="true">Pause</button>
       <button class="ui-button btn small" id="btn-speed" title="Speed">1×</button>

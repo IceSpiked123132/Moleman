@@ -1,11 +1,11 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
-import { runConfig, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION } from './data.js';
+import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION } from './data.js';
 import { makeGame } from './world.js';
 import { Panel, clock } from './panel.js';
 
 const $ = (id) => document.getElementById(id);
-const cfg = runConfig();
-const src = new RunSource(cfg.base);
+let cfg = runConfig();
+let src = new RunSource(cfg.base);
 const SPR = '../design/sprites/';
 
 let ticks = [];
@@ -58,12 +58,22 @@ const phone = matchMedia('(max-width: 760px)');
 function fitWorld() {
   const wrap = $('world-wrap');
   const canvas = $('world').querySelector('canvas');
-  if (!canvas) return;
+  if (!canvas || !scene) return;
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
   const w = wrap.clientWidth;
-  const h = phone.matches ? window.innerHeight * 0.5 : wrap.clientHeight;
+  if (phone.matches) {
+    // whole-number pixels: scale 2 (3 on big phones), show as much width as fits, the camera pans with him
+    const s = Math.max(2, Math.min(3, Math.floor((window.innerHeight * 0.55) / 180)));
+    const viewW = Math.min(320, Math.ceil(w / s));
+    if (scene.scale.width !== viewW) scene.scale.resize(viewW, 180);
+    canvas.style.width = `${viewW * s}px`;
+    canvas.style.height = `${180 * s}px`;
+    return;
+  }
+  if (scene.scale.width !== 320) scene.scale.resize(320, 180);
+  const h = wrap.clientHeight;
   let s = Math.min(w / 320, h / 180);
-  if (s >= 3) s = Math.floor(s);
+  if (s >= 2) s = Math.floor(s);
   canvas.style.width = `${Math.floor(320 * s)}px`;
   canvas.style.height = `${Math.floor(180 * s)}px`;
 }
@@ -73,7 +83,8 @@ function toScreen(x, y) {
   const c = $('world').querySelector('canvas');
   const cr = c.getBoundingClientRect();
   const wr = $('world-wrap').getBoundingClientRect();
-  return { x: cr.left - wr.left + (x / 320) * cr.width, y: cr.top - wr.top + (y / 180) * cr.height, k: cr.width / 320 };
+  const vw = scene ? scene.scale.width : 320;
+  return { x: cr.left - wr.left + (x / vw) * cr.width, y: cr.top - wr.top + (y / 180) * cr.height, k: cr.width / vw };
 }
 
 function pop(x, y, text, cls) {
@@ -96,11 +107,8 @@ const TAGS = {
 function sayThought(i) {
   const t = ticks[i];
   const b = $('bubble');
-  if (!isHighlight(ticks, i)) {
-    if (i > bubbleAt + 1 || i < bubbleAt) b.classList.add('fade');
-    if (i < bubbleAt || i > bubbleAt + 3) b.hidden = true;
-    return;
-  }
+  // a bubble belongs to its tick: the next action clears it
+  if (!isHighlight(ticks, i)) { b.hidden = true; bubbleAt = -1; return; }
   bubbleAt = i;
   const p = $('bubble-text');
   p.textContent = '';
@@ -108,7 +116,6 @@ function sayThought(i) {
   if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
   p.append(t.thought);
   b.hidden = false;
-  b.classList.remove('fade');
 }
 
 function track() {
@@ -116,7 +123,7 @@ function track() {
     const b = $('bubble');
     const cx = scene.camX();
     const mp = scene.molePos();
-    const away = mp.x - cx < -10 || mp.x - cx > 330;
+    const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10;
     b.style.visibility = away && !phone.matches ? 'hidden' : '';
     if (!b.hidden && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
@@ -215,6 +222,11 @@ function wire() {
   scene.reduced = rm.checked;
   rm.onchange = () => { scene.reduced = rm.checked; };
   $('btn-more').onclick = () => { $('more').hidden = !$('more').hidden; };
+  $('mini').onclick = () => {
+    const pop = $('stats-pop');
+    pop.hidden = !pop.hidden;
+    $('mini').setAttribute('aria-expanded', String(!pop.hidden));
+  };
 
   // drawers: diary or ledger, one at a time
   const drawer = $('drawer');
@@ -245,7 +257,7 @@ function wire() {
   $('world').addEventListener('pointerdown', (e) => {
     if (!scene.walk) return;
     const c = $('world').querySelector('canvas').getBoundingClientRect();
-    scene.visitorTo(((e.clientX - c.left) / c.width) * 320, ((e.clientY - c.top) / c.height) * 180);
+    scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * 180);
   });
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
   document.addEventListener('keydown', (e) => {
@@ -290,6 +302,8 @@ function wire() {
 
 async function main() {
   loadingMole();
+  cfg = await resolveLatest(cfg);
+  src = new RunSource(cfg.base);
   try {
     await src.load();
   } catch (e) {
