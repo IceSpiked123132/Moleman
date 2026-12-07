@@ -279,6 +279,24 @@ class Provider(unittest.TestCase):
         with self.assertRaises(StopIteration):
             b.decide(v)
 
+    def test_online_defaults_are_cheap_and_claude_has_room_to_think(self):
+        v = view_of(W.new_state(1))
+        good = {"thought": "Thirty coins and no chair. Layer two owes me a crystal.", "choice": "d2"}
+        sent = {}
+
+        def claude(url, headers, body):
+            sent.update(body)
+            return {"stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(good)}]}
+        self.assertEqual(HTTPBrain("claude", None, 5, 0, None, transport=claude).decide(v), good)
+        self.assertEqual(sent["model"], "claude-haiku-5-5")
+        self.assertGreaterEqual(sent["max_tokens"], 2000)
+        self.assertEqual(sent["output_config"], {"effort": "low"})
+        self.assertEqual(HTTPBrain.DEFAULTS["gemini"][0], "gemini-2.5-flash-lite")
+        cut = HTTPBrain("claude", None, 5, 0, None,
+                        transport=lambda *a: {"stop_reason": "max_tokens", "content": [{"type": "text", "text": '{"thou'}]})
+        with self.assertRaises(BrainFailed):
+            cut.decide(v)
+
     def test_same_prompt_for_every_provider(self):
         v = view_of(W.new_state(1))
         good = {"thought": "Thirty coins and no chair. Layer two owes me a crystal.", "choice": "d2"}
