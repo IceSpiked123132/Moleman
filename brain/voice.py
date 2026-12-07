@@ -73,6 +73,19 @@ EXAMPLES = {
     "crafted": [
         "Two pebbles and a crystal became a jewel. I am, it turns out, an artisan.",
     ],
+    "hungry": [
+        "Fullness at 22. My stomach has begun reading the rent notices aloud.",
+        "I have not eaten since the morning. Pip's worms are starting to look like a reasonable price, which is how I know it is serious.",
+    ],
+    "rattled": [
+        "My whiskers will not stop twitching. Bram has that effect, and so does arithmetic.",
+    ],
+    "flat": [
+        "Nothing has surprised me in two days. I have started counting pebbles for the thrill of it.",
+    ],
+    "joyful": [
+        "A good day. I tried to hide it from Madame Vole and I believe I succeeded, apart from the humming.",
+    ],
     "plain": [
         "Seven worms in the pocket and not one of them grateful.",
         "Bram wants 6 for a pebble and I am the one with calluses. Fine, I will dig my own.",
@@ -111,6 +124,16 @@ def situations(state):
         found.append("milestone")
     if "crafted" in last:
         found.append("crafted")
+    fullness = state.get("fullness")
+    if fullness is not None and fullness < 30:
+        found.append("hungry")
+    feel = state.get("feelings") or {}
+    if feel.get("calm", 50) < 30:
+        found.append("rattled")
+    if feel.get("wonder", 50) < 20:
+        found.append("flat")
+    if feel.get("joy", 50) >= 70:
+        found.append("joyful")
     if state.get("energy", 100) < 20:
         found.append("tired")
     if "rested" in last:
@@ -121,6 +144,36 @@ def situations(state):
     if state.get("projects"):
         found.append("workshop")
     return found
+
+
+# Feelings in words, never numbers (planner/PROPOSAL_NEEDS_AND_FEELINGS.md). Bands are (upper bound, word).
+FEELING_WORDS = {
+    "fullness": [(15, "starving"), (30, "hungry"), (60, "peckish"), (85, "comfortably fed"), (101, "stuffed")],
+    "joy": [(20, "miserable"), (40, "sour"), (60, "content enough"), (80, "pleased with yourself"), (101, "smug beyond words")],
+    "calm": [(20, "rattled to the whiskers"), (40, "twitchy"), (60, "steady"), (80, "at ease"), (101, "serene")],
+    "wonder": [(20, "dull as a wet Tuesday"), (40, "unsurprised"), (60, "curious"), (80, "intrigued"), (101, "full of wonder")],
+}
+
+
+def band(value, bands):
+    for top, word in bands:
+        if value < top:
+            return word
+    return bands[-1][1]
+
+
+def feelings_line(state):
+    """One line in words, or None when the state has no fullness or feelings fields yet."""
+    parts = []
+    if state.get("fullness") is not None:
+        parts.append(band(state["fullness"], FEELING_WORDS["fullness"]))
+    feel = state.get("feelings") or {}
+    for k in ("joy", "calm", "wonder"):
+        if feel.get(k) is not None:
+            parts.append(band(feel[k], FEELING_WORDS[k]))
+    if not parts:
+        return None
+    return "Inside, you are: " + ", ".join(parts) + "."
 
 
 def pick_examples(state, n=6):

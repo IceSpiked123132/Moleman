@@ -46,6 +46,16 @@ def score(lines):
     m["market_share"] = kinds.count("market") / (len(kinds) or 1)
     m["workshop_share"] = kinds.count("workshop") / (len(kinds) or 1)
     m["fallback"] = sum(1 for x in lines if x["brain"] == "fallback") / n
+    # Needs gate (planner/PROPOSAL_NEEDS_AND_FEELINGS.md): he eats at least once every game day,
+    # and rest is not his only energy source. Only full days count.
+    days = {}
+    for x in lines:
+        days.setdefault(x["day"], []).append(x)
+    full = [d for d, xs in days.items() if len(xs) >= 24]
+    m["days_with_meal"] = (sum(1 for d in full if any(x["event"] == "ate" for x in days[d])) / len(full)) if full else None
+    ate = sum(1 for x in lines if x["event"] == "ate")
+    rested = sum(1 for x in lines if x["event"] == "rested")
+    m["meals"], m["rests"] = ate, rested
     return m
 
 
@@ -56,10 +66,14 @@ TARGETS = [  # (metric, label, test, target text)
     ("banned_opener", "Thoughts with a banned opener", lambda v: v < 0.05, "under 5%"),
     ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
     ("specific", "Thoughts naming a trader or number", lambda v: v >= 0.6, "60%+"),
+    ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
+    ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
 ]
 
 
 def fmt(v):
+    if v is None:
+        return "n/a"
     return f"{v * 100:.0f}%" if isinstance(v, float) else str(v)
 
 
