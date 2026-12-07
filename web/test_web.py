@@ -35,7 +35,7 @@ class Files(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(ROOT, "design", "ui", ref)), ref)
 
     def test_assets(self):
-        for f in ["vendor/phaser.min.js", "assets/scene-bg.png", "demo/ledger.jsonl", "demo/state.json"]:
+        for f in ["vendor/phaser.min.js", "demo/ledger.jsonl", "demo/state.json"]:
             self.assertTrue(os.path.exists(os.path.join(WEB, f)), f)
 
 
@@ -69,6 +69,14 @@ class Sprites(unittest.TestCase):
         for g in ["worm", "root", "pebble", "crystal", "fossil", "trinket", "jewel"]:
             self.assertIn(g, goods)
         self.assertIn("crack", self.sheet("tiles")["frames"])
+
+    def test_scene_background(self):
+        board = os.path.join(ROOT, "design", "style-board")
+        meta = json.loads(read(board, "scene-bg.json"))
+        self.assertTrue(os.path.exists(os.path.join(board, meta["background"])))
+        for k in [f"gallery-{i}" for i in (1, 2, 3)] + [f"book-{i}" for i in range(1, 6)]:
+            self.assertIn(k, meta["overlays"])
+            self.assertTrue(os.path.exists(os.path.join(board, f"{k}.png")), k)
 
 
 class Contract(unittest.TestCase):

@@ -37,7 +37,7 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 - `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig spot or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing.
 - `js/panel.js`: portrait, bars (drawn from `ui.png`), ledger, diary, gallery. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
 - `js/main.js`: playback, controls, dialogs, the waking-up screen.
-- `assets/scene-bg.png`: stopgap background, made by `tools/make_scene_bg.py` from Art's style-board scene with Mortimer left out.
+- Background and overlays come from `design/style-board/scene-bg-320x180.png` and `scene-bg.json`: a drawing appears on the wall per finished drawing (up to 3), a book on the shelf per finished chapter (up to 5).
 - `demo/`: a 240-tick rule-brain run with one creator letter, made by `tools/make_demo.py`.
 - `serve.py`: local live server. `test_web.py`: checks.
 - `vendor/phaser.min.js` (Phaser 3.90.0, MIT), `fonts/` (Atkinson Hyperlegible and Pixelify Sans, OFL; licences next to them).
@@ -50,7 +50,7 @@ py web/test_web.py
 
 ## Change requests (not done here)
 
-1. **Art**, `design/`: export the world background without Mortimer (`scene-bg-320x180.png`) from `make_style_board.py`, ideally with the gallery frames and books as separate overlays so the viewer can add them as he finishes drawings and chapters. Then `web/assets/scene-bg.png` goes away.
-2. **Art**, `design/tools/__pycache__/`: `.pyc` files are committed; running the tools changes them. Remove them from git (`.gitignore` already lists them).
-3. **Ops or Planner**, `.gitignore`: `runs/` is ignored, so no real run can reach the site. Either allow one published run (`!runs/first/`) or add an Ops step that copies a run to a public place. Until then the site plays `web/demo/`.
-4. **Ops**, repo root: add an empty `.nojekyll` so Pages serves files as they are without running Jekyll.
+Art's two requests (background without Mortimer, committed `__pycache__`) are done in PR 7.
+
+1. **Ops or Planner**, `.gitignore`: `runs/` is ignored, so no real run can reach the site. Either allow one published run (`!runs/first/`) or add an Ops step that copies a run to a public place. Until then the site plays `web/demo/`.
+2. **Ops**, repo root: add an empty `.nojekyll` so Pages serves files as they are without running Jekyll.
