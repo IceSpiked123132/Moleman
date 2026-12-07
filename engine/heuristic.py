@@ -1,0 +1,82 @@
+"""
+The rule brain. No model, no keys. The engine uses it for the smoke test and as the fallback
+when a model brain fails. It follows the same interface as any brain (see CONTRACTS.md):
+decide(view) -> action dict, where view = {"state", "observation", "options"}.
+"""
+import world as W
+
+TITLES = {"write": "Memoirs of a Misunderstood Mole", "draw": "Portrait of Pip, Unflattering",
+          "build_page": "mortimer.html"}
+LINES = {"write": "Chapter {n}, in which I am proved right about {thing}.",
+         "draw": "Added {thing} in charcoal, with more dignity than it deserves.",
+         "build_page": "Added a section about {thing}, with a blinking border."}
+NOUN = {"write": "my memoirs", "draw": "the portrait", "build_page": "my web page"}
+THINGS = ["worms", "Pip", "the soil", "rent", "my chair", "Bram's manners", "pebbles", "Madame Vole"]
+
+
+class HeuristicBrain:
+    name = "heuristic"
+
+    def decide(self, view):
+        st = view["state"]
+        inv = st["inv"]
+        until_rent = W.RENT_EVERY - (st["tick"] % W.RENT_EVERY)
+        if st["energy"] < 30:
+            if inv["worm"] > 0:
+                return {"action": "eat", "thought": "Running low. A worm, then dignity."}
+            return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
+        rent_soon = until_rent <= 4 and st["coins"] < W.RENT + st["debt"]
+        if st["boredom"]["market"] >= 50 and not rent_soon:
+            work = self._workshop(st)
+            if work:
+                return work
+        if inv["crystal"] >= 1 and inv["pebble"] >= 2:
+            return {"action": "craft", "recipe": "jewel", "thought": "A polished jewel beats a raw crystal."}
+        if inv["pebble"] >= 4 and inv["root"] >= 2:
+            return {"action": "craft", "recipe": "trinket", "thought": "Pebbles and roots become trinkets."}
+        sell = self._best_sale(st)
+        if sell and (sell[0] >= 14 or rent_soon):
+            _, tid, g, n = sell
+            return {"action": "sell", "trader": tid, "good": g, "qty": n, "price_pct": 1.0,
+                    "thought": f"{g} sells best to {tid} right now."}
+        layer = 3 if st["energy"] >= 60 else 2 if st["energy"] >= 40 else 1
+        return {"action": "dig", "layer": layer, "thought": f"Back to digging layer {layer}."}
+
+    @staticmethod
+    def _best_sale(st):
+        inv, best = st["inv"], None
+        for g, n in inv.items():
+            keep = 2 if g == "worm" else (2 if g == "pebble" and inv["crystal"] else 0)
+            if n - keep < 1:
+                continue
+            for tid, cfg in W.TRADERS.items():
+                if g in cfg["buys"] and st["traders"][tid]["mood"] >= 0.5:
+                    value = W.unit_bid(st, tid, g) * (n - keep)
+                    if best is None or value > best[0]:
+                        best = (value, tid, g, n - keep)
+        return best
+
+    @staticmethod
+    def _workshop(st):
+        b = st["boredom"]
+        tired_and_fresh = st["energy"] < 35 and b["read"] < 20
+        if tired_and_fresh or min(b[k] for k in ("write", "draw", "build_page")) >= 50:
+            return {"action": "read", "title": "A Treatise on Soil",
+                    "thought": "Bored of everything. Reading about soil, ironically."}
+        last_used = {k: max((i for i, r in enumerate(st["recent"]) if r == k), default=-1)
+                     for k in ("write", "draw", "build_page")}
+        kind = min(last_used, key=lambda k: (last_used[k], b[k]))  # the one he has neglected longest
+        if st["energy"] < W.WORKSHOP[kind]["energy"]:
+            return None
+        mine = [p for p in st["projects"] if p["kind"] == kind]
+        n = sum(p["steps"] for p in st["projects"])
+        line = LINES[kind].format(n=n + 1, thing=THINGS[n % len(THINGS)])
+        a = {"action": kind, "content": line, "thought": f"Bored of the market. Back to {NOUN[kind]}."}
+        if mine:
+            a["project"] = mine[-1]["id"]
+        else:
+            a["new_title"] = TITLES[kind]
+        if not st["interests"] and any(p["steps"] >= 3 for p in st["projects"]):
+            fav = max(st["projects"], key=lambda p: p["steps"])
+            a["interest"] = {"write": "writing", "draw": "drawing", "build_page": "web pages"}[fav["kind"]]
+        return a
