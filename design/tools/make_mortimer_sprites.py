@@ -65,6 +65,8 @@ def mole(body=(0, 0), body_ry=7.0, head=(0, 0), ear="up", eye="open", brow="flat
         put([(22, 20), (23, 20)], "ink", hx, hy); put([(21, 19), (22, 19), (23, 19)], "fur dark", hx, hy)
     elif eye == "closed":
         put([(21, 20), (22, 20), (23, 20)], "ink", hx, hy); put([(21, 19), (22, 19), (23, 19)], "fur", hx, hy)
+    elif eye == "happy":  # ^ shape, eyes squeezed shut with joy
+        put([(21, 20), (22, 19), (23, 20)], "ink", hx, hy); put([(22, 20)], "fur light", hx, hy)
     elif eye == "down":
         put([(22, 21)], "ink", hx, hy)
     brows = {"flat": [(21, 16), (22, 16), (23, 16)], "up": [(21, 15), (22, 15), (23, 16)],
@@ -207,19 +209,49 @@ def build():
     return out
 
 
+def coin(cx, cy, shine=False):
+    """A big 6x6 coin, lit from the upper left, with an ink outline."""
+    pts = {"gold": [], "lamp": [], "topsoil": []}
+    for y in range(6):
+        for x in range(6):
+            if (x + 0.5 - 3) ** 2 + (y + 0.5 - 3) ** 2 < 9:
+                k = "lamp" if x + y < 3 else ("topsoil" if x + y > 7 else "gold")
+                pts[k].append((cx + x, cy + y))
+    pts["topsoil"] += [(cx + 3, cy + 2), (cx + 3, cy + 3)]  # the stamp
+    g = prop(pts)
+    if shine:
+        g = over(g, flat({"lamp": [(cx - 2, cy - 1), (cx - 3, cy - 1), (cx - 2, cy - 2), (cx - 2, cy),
+                                   (cx + 8, cy + 1), (cx + 8, cy + 2), (cx + 7, cy + 2), (cx + 9, cy + 2),
+                                   (cx + 8, cy + 3)]}))
+    return g
+
+
 def celebrate():
+    """Crouch, leap with the coin held high, hang at the top, land. Reads as 'I got paid'."""
     out = []
-    for i, lift in enumerate([0, -3, -5, -2]):
-        claws = None
-        if i:
-            claws = [(16, 16 + lift), (16, 15 + lift), (17, 15 + lift), (25, 16 + lift), (25, 15 + lift), (24, 15 + lift)]
-        g = mole(body=(0, lift), head=(0, lift), ear="perk", eye="wide", brow="up", mouth="open",
-                 claws=claws, foot=(0, lift))
-        coins = {"gold": [], "lamp": []}
-        for cx, cy in [(4, 10 - 2 * i), (9, 5 - i), (29, 6 - i)][:i]:
-            coins["gold"] += rect(cx, cy, cx + 2, cy + 2)
-            coins["lamp"] += [(cx, cy)]
-        out.append(over(g, flat(coins)))
+    poses = [  # lift, squash, body_ry, coin raised?
+        (0, 1.0, 6.0, False),
+        (-3, -0.5, 7.6, True),
+        (-5, -0.5, 7.6, True),
+        (-1, 0.5, 6.8, True),
+    ]
+    for i, (lift, sq, ry, raised) in enumerate(poses):
+        if raised:
+            cy = 7 + lift
+            claws = [(17, cy + 5), (18, cy + 5), (17, cy + 4), (24, cy + 5), (25, cy + 5), (25, cy + 4)]
+        else:
+            cy = 22
+            claws = [(22, 27), (23, 27), (24, 27), (23, 26)]
+        g = mole(body=(0, lift + (1 if i == 0 else 0)), body_ry=ry, head=(0, lift + (2 if i == 0 else 0)),
+                 ear="perk", eye="happy", brow="up", mouth="open", claws=claws, foot=(0, min(0, lift + 1)), squash=sq)
+        if raised:
+            g = over(g, coin(18, cy, shine=(i == 2)))
+            g = over(g, flat({"nose pink": claws}))
+        else:
+            g = over(g, coin(25, 24))
+        if i == 0:  # anticipation dust
+            g = over(g, flat({"sand": [(3, 30), (5, 29), (27, 30)]}))
+        out.append(g)
     return out
 
 
@@ -237,10 +269,38 @@ def sulk():
     return out
 
 
+def _eat(food):
+    out = []
+    for i in range(3):  # lift it, chomp, chew happily
+        claws = [(25, 25), (26, 25), (26, 24)] if i == 0 else [(26, 24), (27, 24), (27, 23)]
+        g = mole(head=(0, 1 if i == 1 else 0), eye="happy" if i == 2 else "open", brow="up",
+                 mouth="open" if i == 1 else ("smile" if i == 2 else "o"), claws=claws)
+        if food == "worm":
+            pts = [(26, 22), (27, 21), (28, 22), (29, 23), (30, 22)] if i == 0 else ([(27, 23), (28, 22), (29, 23)] if i == 1 else [])
+            g = over(g, prop({"nose pink": pts, "berry": pts[-1:]}) if pts else g)
+        else:
+            pts = [(26, 22), (27, 21), (28, 20), (29, 19), (30, 18)] if i == 0 else ([(27, 22), (28, 21)] if i == 1 else [])
+            if pts:
+                g = over(g, prop({"topsoil": pts, "leaf": [(31, 17)] if i == 0 else [], "sand": pts[:1]}))
+        if i == 2:  # crumbs and a satisfied beat
+            g = over(g, flat({"nose pink" if food == "worm" else "topsoil": [(29, 26), (30, 28)]}))
+        out.append(g)
+    return out
+
+
+def eat():
+    return _eat("worm")
+
+
+def eat_root():
+    return _eat("root")
+
+
 STATES = [  # name, frames, frame rate, loop
     ("idle", idle, 2, True), ("walk", walk, 8, True), ("dig", dig, 10, True), ("carry", carry, 4, True),
     ("sleep", sleep, 1, True), ("write", write, 3, True), ("draw", draw, 3, True), ("build", build, 4, True),
     ("celebrate", celebrate, 8, False), ("sulk", sulk, 2, True),
+    ("eat", eat, 4, False), ("eat_root", eat_root, 4, False),
 ]
 
 
@@ -257,7 +317,7 @@ def build_all():
 
 def check(states):
     names = [s[0] for s in states]
-    assert len(names) == 10 and len(set(names)) == 10
+    assert len(names) >= 10 and len(set(names)) == len(names)
     allowed = set(HEX)
     for name, frames, _, _ in states:
         assert 2 <= len(frames) <= 4, name
@@ -314,7 +374,7 @@ def export(states, out):
     frames_out = []
     ticks = 24
     for t in range(ticks):
-        im = Image.new("RGB", (per_row * cell_w, 2 * cell_h), C["paper"])
+        im = Image.new("RGB", (per_row * cell_w, -(-len(states) // per_row) * cell_h), C["paper"])
         d = ImageDraw.Draw(im)
         for i, (name, frames, fps, loop) in enumerate(states):
             k = int(t * 0.1 * fps)
@@ -337,7 +397,7 @@ def main():
     check(states)
     export(states, a.out)
     n = sum(len(f) for _, f, _, _ in states)
-    print(f"OK: 10 states, {n} frames, all on palette. Wrote {os.path.abspath(a.out)}")
+    print(f"OK: {len(states)} states, {n} frames, all on palette. Wrote {os.path.abspath(a.out)}")
 
 
 if __name__ == "__main__":
