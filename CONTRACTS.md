@@ -69,6 +69,7 @@ Rules that hold across all shapes:
   "recent": ["dig", "eat", "write"],   // last 24 accepted action names
   "thoughts": [], "memory": [], "last": [],   // last 20 thoughts, his notes, last results (strings)
   "plan": null,                 // pending short plan or null: {"brain", "thought", "step", "of", "steps": [...left]}
+  "soul": {"v": 1, "day": 3, "entries": [...], "faded": [...], "nights": [...]},  // Brain-owned (brain/soul.py), see "The soul"
   "hist": {"pip:worm": [2.2]}, "sold_at": {"worm": 230}, "last_sig": "...", "blank": 0
 }
 ```
@@ -146,6 +147,20 @@ A reply that picks an option may add `then`: a list of follow-up steps, each `{"
 - `note` is kept in `state.memory` (last 20, 160 chars each).
 - Anything else is ignored. An unknown action or choice is refused, costs 2 mood and wastes the tick.
 
+#### The soul (CR-17, stage 3)
+
+`state.soul` belongs to the Brain (shape in `brain/soul.py`). The engine only stores it and runs the night.
+
+- Reply field `because` (optional): the id of a soul entry the choice acts on. The ledger keeps it only when it names an entry with `stage` 2 or more, else `null`. Follow-ups and fallback ticks log `null`.
+- **Night:** before the first tick of each new day (`tick > 0`, `tick % 24 == 0`, `soul.day < tick // 24`), the engine builds `view = {"state": deepcopy, "day": tick // 24, "lines": that day's ledger lines}` and calls `brain.reflect(view)` when the brain has it, else `brain.soul.rule_reflect(view)`.
+  - Any exception but `StopIteration` falls back to `rule_reflect`. If that fails too, or the Brain package has no soul, the night is skipped and nothing changes.
+  - `StopIteration` stops the run before the tick, so the next run reflects first.
+- The result is `{"soul", "changes", "night"}`. The engine stores `soul` after light checks, or keeps the old one if they fail:
+  - a dict with at most 16 entries
+  - entry and faded `text` clipped to 160 characters, `nights[].line` to 240
+  - under 16 KB as JSON
+- `{"day", "changes", "night"}` goes on that tick's ledger line as `soul`, and the diary gets `- Day N, night: ...` before the tick's own line.
+
 ## 3. Ledger line (`ledger.jsonl`, one JSON object per tick)
 
 ```jsonc
@@ -156,6 +171,8 @@ A reply that picks an option may add `then`: a list of follow-up steps, each `{"
   "step": 1,                         // 1 = a model call (or rule brain); 2..3 = follow-up steps of its plan
   "plan": false,                     // true on follow-ups. They repeat the plan's thought and made no model call
   "plan_stopped": null,              // why a plan ended early: on a refused step, or on the model call that replaced a step no longer offered
+  "because": "m3",                   // the soul entry (stage 2+) this model call said it acts on, else null. Null on follow-ups
+  "soul": null,                      // on the first line of a new day: {"day", "changes": [...], "night": "diary line or null"}
   "choice": "p1",                    // the option id, or null if he composed an action
   "action": {"action": "write", "project": 1, "content": "..."},   // the action the world executed
   "thought": "...",
@@ -239,3 +256,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 addition (2026-12-07, rent retune): state `rent` (next rent due). Rent starts at 40 and rises 10 every 2 days to 90, debt interest 10% -> 5%, layer-1 digs find 1-3 worms and 1-2 roots, jewel value 70 -> 50, selling lowers a trader's demand faster. The landlord's raise arrives as `event` news. Rules changed, no field renamed or removed.
 - v1 addition (2026-12-11, Viewer CR): optional ledger `ts`, the real UTC time (ISO 8601, Z) the line was written. Lines without it stay valid.
 - v1 addition (2026-12-11, Brain CR-16): short plans. Brain reply `then`, runner `--steps N` (default 1, max 3), ledger `step`, `plan`, `plan_stopped`, state `plan`. With `--steps 1` nothing changes.
+- v1 addition (2026-12-11, Brain CR-17): the soul. State `soul` (Brain-owned), reply `because`, ledger `because` and `soul`, the nightly `brain.reflect(view)` with the rule night as fallback, and a diary night line. No meaning changed.

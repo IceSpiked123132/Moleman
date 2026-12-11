@@ -69,11 +69,102 @@ MAX_STEPS = 3   # --steps cap: the model call plus at most 2 follow-ups (CR-16)
 # Follow-ups may use only ids that mean the same thing every tick. Sell/buy ids shift, so they stop the plan.
 STABLE_ID = re.compile(r"^(d[1-3]|e[12]|r1|k1|p\d+|w0|a0|g0|ct|cj)$")
 FOLLOW_KEYS = ("choice", "content", "new_title", "title", "strokes", "block")
+
+# ---------------------------------------------------------------- the soul (CR-17): Brain-owned, the engine stores it
+SOUL_ENTRIES, SOUL_TEXT, SOUL_NIGHT, SOUL_BYTES = 16, 160, 240, 16 * 1024
+STAGE_NAMES = {0: "gone", 1: "a lingering thought", 2: "a notion", 3: "an idea", 4: "a belief"}
+
+
+def rule_reflect():
+    """brain.soul.rule_reflect, or None while the Brain package has no soul yet."""
+    try:
+        from brain import soul
+        return soul.rule_reflect
+    except ImportError:
+        return None
+
+
+def check_soul(soul):
+    """Light checks on what a reflection returns. Returns the cleaned soul, or None to keep the old one."""
+    if not isinstance(soul, dict) or not isinstance(soul.get("entries", []), list):
+        return None
+    soul = copy.deepcopy(soul)
+    if len(soul.get("entries", [])) > SOUL_ENTRIES:
+        return None
+    for group in ("entries", "faded"):
+        for e in soul.get(group, []) or []:
+            if isinstance(e, dict) and "text" in e:
+                e["text"] = W.clean_text(str(e["text"]), SOUL_TEXT)
+    for n in soul.get("nights", []) or []:
+        if isinstance(n, dict) and "line" in n:
+            n["line"] = W.clean_text(str(n["line"]), SOUL_NIGHT)
+    try:
+        if len(json.dumps(soul)) >= SOUL_BYTES:
+            return None
+    except (TypeError, ValueError):
+        return None
+    return soul
+
+
+def held_ids(st):
+    """Ids of soul entries at stage 2 or more (notion, idea, belief): the ones a choice may say it acts on."""
+    soul = st.get("soul") if isinstance(st.get("soul"), dict) else {}
+    return {e.get("id") for e in soul.get("entries", []) or [] if isinstance(e, dict) and (e.get("stage") or 0) >= 2}
 class Runner:
     def __init__(self, st, brain, brain_name, run_dir=None, steps=1):
         self.st, self.brain, self.brain_name, self.dir = st, brain, brain_name, run_dir
         self.steps = max(1, min(MAX_STEPS, int(steps)))
         self.fallback = HeuristicBrain()
+        self.today = []          # this day's ledger lines, for the night's reflection
+
+    def _day_lines(self, day):
+        mine = [x for x in self.today if x["day"] == day]
+        if mine or not self.dir:
+            return mine
+        try:
+            with open(os.path.join(self.dir, "ledger.jsonl"), encoding="utf8") as f:
+                return [x for x in map(json.loads, filter(str.strip, f)) if x.get("day") == day]
+        except (OSError, ValueError):
+            return []
+
+    def night(self):
+        """Before the first tick of a new day, the brain reflects on the day that ended (CR-17).
+        Returns {"day", "changes", "night"} for the ledger line, or None."""
+        st = self.st
+        day = st["tick"] // W.TICKS_PER_DAY
+        soul = st.get("soul") if isinstance(st.get("soul"), dict) else {}
+        if st["tick"] == 0 or st["tick"] % W.TICKS_PER_DAY or (soul.get("day") or 0) >= day:
+            return None
+        fallback = rule_reflect()
+        own = getattr(self.brain, "reflect", None)
+        fn = own or fallback
+        if fn is None:
+            return None
+        view = {"state": copy.deepcopy(st), "day": day, "lines": self._day_lines(day)}
+        try:
+            r = fn(view)
+        except StopIteration:
+            raise
+        except Exception as e:   # a broken night must not stop his life: the rule night runs instead
+            if fallback is None or fn is fallback:
+                print(f"night for day {day} failed ({type(e).__name__}), skipped", file=sys.stderr)
+                return None
+            print(f"reflect failed ({type(e).__name__}), rule night for day {day}", file=sys.stderr)
+            try:
+                r = fallback(view)
+            except StopIteration:
+                raise
+            except Exception as e2:
+                print(f"rule night for day {day} failed too ({type(e2).__name__}), skipped", file=sys.stderr)
+                return None
+        new = check_soul(r.get("soul")) if isinstance(r, dict) else None
+        if new is None:
+            print(f"night for day {day} returned a soul that failed the checks, kept the old one", file=sys.stderr)
+            return None
+        st["soul"] = new
+        changes = r.get("changes") if isinstance(r.get("changes"), list) else []
+        night = r.get("night")
+        return {"day": day, "changes": changes, "night": W.clean_text(night, SOUL_NIGHT) if night else None}
 
     def _next_step(self):
         """The next follow-up step of the current plan, if it is still offered. Else drop the plan.
@@ -100,7 +191,9 @@ class Runner:
         """Run one tick. Returns the ledger line (CONTRACTS.md v1). Raises StopIteration to stop."""
         st = self.st
         rng = random.Random(st["seed"] * 100000 + st["tick"])
+        night = self.night()
         letters = []
+        because = None
         step, stopped = self._next_step()
         if step is not None:          # a follow-up step of his plan: no model call, no new letters
             plan = st["plan"]
@@ -132,6 +225,8 @@ class Runner:
                 th = "(no thought given)"
                 st["blank"] += 1
             step_no = 1
+            if used != "fallback" and isinstance(a.get("because"), str) and a["because"] in held_ids(st):
+                because = a["because"]
             then = a.get("then") if isinstance(a.get("then"), list) else []
             then = [x for x in then if isinstance(x, dict)][:self.steps - 1]
             st["plan"] = {"brain": used, "thought": th, "step": 1, "of": 1 + len(then),
@@ -148,6 +243,7 @@ class Runner:
         line = {
             "v": W.CONTRACT_VERSION, "tick": t, "day": t // W.TICKS_PER_DAY + 1, "brain": used,
             "step": step_no, "plan": step_no > 1, "plan_stopped": stopped,
+            "because": because, "soul": night,
             "choice": a.get("choice"), "action": out["action"], "thought": th,
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
             "project": out["project"], "interest": out["interest"], "letters": letters,
@@ -158,6 +254,7 @@ class Runner:
             "deltas": out["deltas"], "net_worth": W.net_worth(st),
         }
         line["world"] = W.step_world(st, rng)
+        self.today = [x for x in self.today if x["day"] == line["day"]] + [line]
         if self.dir and out["project"]:
             if out["project"]["content"]:
                 self._save_project_line(out["project"], t)
@@ -190,7 +287,33 @@ class Runner:
             f.write(f"- t{t}: {p['content']}\n")
 
 
+def night_line(n):
+    """The diary line for a night: what he made of the day, and what moved on his mind."""
+    bits = []
+    for c in n.get("changes") or []:
+        if not isinstance(c, dict):
+            continue
+        a, b, text = c.get("from", 0), c.get("to", 0), W.clean_text(str(c.get("text") or c.get("was") or ""), SOUL_TEXT)
+        if a == 0:
+            bits.append(f'new on his mind: "{text}"')
+        elif b == 0:
+            bits.append(f'let go of "{text}"' + (f" ({c['why']})" if c.get("why") else ""))
+        elif b > a:
+            bits.append(f'{STAGE_NAMES.get(a, "a thought")} became {STAGE_NAMES.get(b, "more")}: "{text}"')
+        else:
+            bits.append(f'"{text}" is only {STAGE_NAMES.get(b, "a thought")} again'
+                        + (f" ({c['why']})" if c.get("why") else ""))
+    said = n.get("night") or "(a quiet night)"
+    return f"- Day {n['day']}, night: {said}" + (f" [{'; '.join(bits)}]" if bits else "") + "\n"
+
+
 def diary_line(line):
+    if line.get("soul"):
+        return night_line(line["soul"]) + _tick_line(line)
+    return _tick_line(line)
+
+
+def _tick_line(line):
     mark = "" if line["accepted"] else " (refused)"
     extra = ""
     if line["letters"]:
