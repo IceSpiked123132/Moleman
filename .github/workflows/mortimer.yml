@@ -1,13 +1,18 @@
 # Mortimer lives here (Ops). Every 20 minutes he takes 4 ticks with Claude Haiku 5.5 (12 an hour; with --steps 2
 # one model call plans 2 ticks, so about 6 calls an hour), his run is saved on the
 # mortimer-data branch (one commit, no history), and the site is rebuilt with his live run.
+#
+# Timing: GitHub's own schedule can be hours late or skip runs, so each run starts the next one itself
+# (job "next": wait about 18 minutes, then dispatch this workflow with chain=1). The hourly cron is only a
+# backup that restarts him if the chain breaks. A chained or cron run whose last save is under 15 minutes old
+# stands down and starts nothing, so there is never more than one chain.
 # A push to main only rebuilds the site. If something needs a look, the run fails and an issue is opened.
 # Setup and costs: ops/README.md and ops/RUNNING_247.md.
 name: Mortimer
 
 on:
   schedule:
-    - cron: "7,27,47 * * * *"     # every 20 minutes (GitHub may start it a few minutes late)
+    - cron: "41 * * * *"          # backup only: restarts the chain if it ever stops
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,21 +25,27 @@ on:
         description: "How many ticks to run now (1 to 24)"
         required: false
         default: "4"
+      chain:
+        description: "Leave empty. (Set by the previous run when it starts the next one.)"
+        required: false
+        default: ""
 
 permissions:
   contents: write        # push his run to the mortimer-data branch (never to main)
   pages: write
   id-token: write
   issues: write          # open an issue when he needs a look
-
-concurrency:
-  group: mortimer        # one Mortimer at a time; a new run waits for the last
-  cancel-in-progress: false
+  actions: write         # start the next run
 
 jobs:
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 20  # the watchdog: a stuck run is stopped and reported
+    concurrency:
+      group: mortimer-${{ github.event_name == 'push' && 'site' || 'live' }}   # one Mortimer at a time
+      cancel-in-progress: false
+    outputs:
+      due: ${{ steps.go.outputs.due }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -50,8 +61,18 @@ jobs:
       - name: Load his run
         run: python ops/live.py load
 
+      - name: Is it his turn?
+        id: go
+        env:
+          EVENT: ${{ github.event_name }}
+          CHAIN: ${{ github.event.inputs.chain }}
+        run: |
+          if [ "$EVENT" = "push" ]; then echo "due=false" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "schedule" ] || [ -n "$CHAIN" ]; then python ops/live.py due --min-gap 15
+          else echo "due=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Let him live a few ticks
-        if: github.event_name != 'push'
+        if: steps.go.outputs.due == 'true'
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -60,21 +81,25 @@ jobs:
         run: python ops/live.py run --ticks "$TICKS" --max-calls 8 --brain claude --model claude-haiku-5-5 --steps 2
 
       - name: Save his run
-        if: github.event_name != 'push'
+        if: steps.go.outputs.due == 'true'
         run: python ops/live.py save
 
       - name: Build the site
+        if: github.event_name == 'push' || steps.go.outputs.due == 'true'
         run: python ops/live.py site _site
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' || steps.go.outputs.due == 'true'
         with:
           path: _site
 
       - id: deploy
+        if: github.event_name == 'push' || steps.go.outputs.due == 'true'
+        continue-on-error: true   # a deploy that clashes with another is redone by the next run
         uses: actions/deploy-pages@v4
 
       - name: Health check
-        if: github.event_name != 'push'
+        if: steps.go.outputs.due == 'true'
         run: python ops/live.py health
 
       - name: Open or update an issue
@@ -86,11 +111,31 @@ jobs:
           title="Mortimer needs a look"
           body="$(cat "$RUNNER_TEMP/mortimer-issue.md" 2>/dev/null || echo 'The hourly run failed before the health check.')"
           body="$body"$'\n\n'"Run log: $RUN_URL"
-          num=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
-                --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
-          if [ -n "$num" ]; then
-            gh api "repos/${{ github.repository }}/issues/$num/comments" -f body="$body" > /dev/null
+          found=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+                --jq ".[] | select(.title == \"$title\") | \"\(.number) \(.updated_at)\"" | head -n1)
+          num=${found%% *}
+          if [ -n "$found" ]; then
+            # comment at most every 6 hours, so a lasting problem does not email you every 20 minutes
+            age=$(( $(date +%s) - $(date -d "${found#* }" +%s) ))
+            if [ "$age" -gt 21600 ]; then
+              gh api "repos/${{ github.repository }}/issues/$num/comments" -f body="$body" > /dev/null
+            fi
           else
             gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$body" \
                -f "assignees[]=${{ github.repository_owner }}" > /dev/null
           fi
+
+  next:
+    # Starts the next run about 20 minutes after this one, even when this one needed a look, so he keeps going.
+    needs: live
+    if: always() && needs.live.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Wait, then start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 1080
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/mortimer.yml/dispatches" \
+            -f ref="${{ github.ref_name }}" -f "inputs[chain]=1"

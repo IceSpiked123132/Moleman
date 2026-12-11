@@ -79,6 +79,22 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(L.engine_has("--max-calls"), True)
         self.assertEqual(L.engine_has("--no-such-flag"), False)
 
+    def test_due_spacing_keeps_one_chain(self):
+        L.load()                                   # no data branch yet: always his turn
+        self.assertTrue(L.due(15))
+        self.burst(1)
+        L.load()                                   # just saved: a second chain stands down
+        self.assertFalse(L.due(15))
+        import time
+        self.assertTrue(L.due(15, now=time.time() + 16 * 60))   # 16 minutes later it is his turn again
+        out = os.path.join(self.tmp, "gh_out")
+        os.environ["GITHUB_OUTPUT"] = out
+        try:
+            L.due(15)
+        finally:
+            os.environ.pop("GITHUB_OUTPUT")
+        self.assertEqual(open(out).read(), "due=false\n")
+
     def test_letter_reaches_him(self):
         os.environ["LETTER"] = "Have you ever seen a train?"
         self.burst(1)
