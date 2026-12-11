@@ -21,6 +21,7 @@ function worldClock(t) { return `Day ${t.day}, ${String(hourOf(t)).padStart(2, '
 // the real time of a ledger line, in the visitor's own time zone: "20:41" today, "10 Dec 20:41"
 // before. ts is ISO 8601 (or seconds since 1970); lines without it show his world clock.
 export function realTime(t) {
+  if (t.at != null) return new Date(t.at);   // live pacing: when the page let this tick out
   if (t.ts == null || t.ts === '') return null;
   const d = new Date(typeof t.ts === 'number' ? t.ts * 1000 : t.ts);
   return Number.isNaN(d.getTime()) ? null : d;
