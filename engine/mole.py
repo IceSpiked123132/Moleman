@@ -99,7 +99,7 @@ class Runner:
         if a.get("note"):
             st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-20:]
         st["last"] = (st["last"] + [out["result"]])[-6:]
-        st["thoughts"] = (st["thoughts"] + [th[:200]])[-6:]
+        st["thoughts"] = (st["thoughts"] + [th[:200]])[-20:]
         t = st["tick"]
         line = {
             "v": W.CONTRACT_VERSION, "tick": t, "day": t // W.TICKS_PER_DAY + 1, "brain": used,
