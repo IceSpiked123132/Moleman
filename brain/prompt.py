@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import memory, voice, workshop
+from . import checks, memory, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -84,7 +84,7 @@ def fresh_examples(state, n=4):
     return out
 
 
-def user_message(view, grudges=None, nudge=None):
+def user_message(view, grudges=None, nudge=None, past=None):
     """The engine's observation, re-cut: facts he remembers instead of his own last lines, a nudge off the topic
     he is stuck on, and options grouped. Letters and visitor text only appear inside the observation as news."""
     state = view["state"]
@@ -98,6 +98,9 @@ def user_message(view, grudges=None, nudge=None):
     for hint in (voice.hunger_hint(state, view["options"]), lift_hint(state), memory.focus_hint(state)):
         if hint:
             extra.append(hint)
+    worn = checks.worn_phrases(checks.history_of(view, past))
+    if worn:
+        extra.append("Phrases you have worn out lately (do not use them): " + "; ".join(f'"{w}"' for w in worn) + ".")
     examples = fresh_examples(state)
     if examples:
         extra.append("Lines in your voice, for tone only (never copy them):")

@@ -271,3 +271,12 @@ Fixes (brain only):
 CR-15 (Engine, engine/mole.py): keep the last 20 thoughts in state instead of 6. Why: with hourly
 bursts of about 6 ticks each burst is a new process, so the brain's own longer history is lost and the
 opener and pet-phrase checks only see 6 lines.
+
+## 12. Round 6: gate3 (Haiku, 120 ticks)
+
+All targets pass except machinery or stats at 3% (under 2%). Pet phrases stayed heavy: "a mole of my
+standing" x12, "so I shall" x11. The third-use retry was too late (about one use per ten thoughts).
+Fixes: the message lists his worn-out phrases (3-word runs in 2+ recent thoughts) before he writes;
+the pet-phrase retry fires on the second use within 8 thoughts; the voice rules name the two tics;
+ordinals ("twentieth stroke") count as stats; clean_thought drops a sentence that still names
+machinery or stats when another sentence is left, and turns "tick" into "hour".
