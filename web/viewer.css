@@ -48,35 +48,53 @@ button { font: inherit; cursor: pointer; }
 .split b { font-weight: 700; }
 .split .m { color: var(--kind-market); } .split .w { color: var(--kind-workshop); } .split .c { color: var(--kind-care); }
 
-/* the logbook: his few best thoughts lately, pinned in the corner of the world */
+/* the logbook: a live feed of what he says, newest first, pinned in the corner of the world */
 .logbook { position: absolute; top: 12px; right: 12px; z-index: 3; width: min(340px, 34vw); background: rgba(27, 20, 35, 0.82); border: 2px solid var(--c-stone); color: var(--c-paper); }
 .log-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; background: none; border: 0; color: var(--c-paper); font-family: var(--font-pixel); font-size: 15px; letter-spacing: 1px; padding: 6px 10px; min-height: 32px; }
 .log-toggle::after { content: '–'; }
 .log-toggle[aria-expanded="false"]::after { content: '+'; }
 .log-toggle:focus-visible, .log-entry:focus-visible { outline: 3px solid var(--c-lamp); }
-.log-rows { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; max-height: 46vh; overflow-y: auto; }
+.log-rows { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; max-height: 36vh; overflow-y: auto; }
 .log-entry { display: grid; gap: 1px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); color: inherit; padding: 5px 4px; font-size: 14px; line-height: 1.3; }
 .log-entry:hover { background: rgba(255, 255, 255, 0.06); }
+/* the thoughts worth a bubble get a gold edge */
+.log-entry.hot { border-left: 3px solid var(--c-gold); padding-left: 6px; }
 .log-entry .when { font-family: var(--font-pixel); font-size: 11px; color: var(--c-gold); letter-spacing: 1px; }
 .log-entry .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .log-entry:hover .what, .log-entry:focus .what { -webkit-line-clamp: unset; }
 
 .minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: auto; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: grab; image-rendering: pixelated; touch-action: none; }
 .minimap.dragging { cursor: grabbing; }
+/* see-through while your rabbit or Mortimer is behind it; back as soon as you point at it */
+.logbook, .minimap { transition: opacity 0.2s; }
+.logbook.see-through, .minimap.see-through { opacity: 0.22; }
+.logbook.see-through:hover, .minimap.see-through:hover, .logbook:focus-within { opacity: 1; }
+.secrets { position: absolute; left: 12px; bottom: 157px; z-index: 3; font-family: var(--font-pixel); font-size: 14px; line-height: 1; background: var(--c-ink); color: var(--c-fog); padding: 4px 7px; border: 2px solid var(--c-stone); pointer-events: none; }
+.secrets.all { color: var(--c-gold); }
+/* a pad for touch screens: run, climb, jump */
+.pad { display: none; }
+@media (pointer: coarse) {
+  .pad { display: flex; position: fixed; right: 10px; bottom: calc(var(--dock-h, 60px) + 10px); left: 10px; z-index: 4; gap: 8px; pointer-events: none; align-items: flex-end; }
+  .pad button { pointer-events: auto; width: 56px; height: 56px; font-size: 22px; border: 2px solid var(--c-stone); background: rgba(27, 20, 35, 0.5); color: var(--c-paper); font-family: var(--font-pixel); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad button:active { background: var(--c-stone); }
+  .pad .pad-gap { flex: 1; }
+  .pad .pad-jump { width: 76px; font-size: 15px; color: var(--c-gold); }
+}
 
 /* a dialog covers the world: nothing from the world shows through it */
 body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[open]) .you-tag { visibility: hidden; }
 
 /* his thought, said out loud in the world */
-.bubble { position: absolute; z-index: 4; max-width: min(380px, 60vw); background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); padding: 10px 14px; transform: translate(-50%, calc(-100% - 18px)); pointer-events: none; transition: opacity 0.25s; }
+.bubble { position: absolute; z-index: 4; width: max-content; max-width: min(380px, 60vw); background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); padding: 10px 14px; pointer-events: none; transition: opacity 0.25s; }
 .bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -14px; width: 14px; height: 14px; background: var(--c-paper); border-right: 3px solid var(--c-ink); border-bottom: 3px solid var(--c-ink); transform: translateX(-50%) rotate(45deg) skew(10deg, 10deg); }
 .bubble p { margin: 0; font-size: clamp(15px, 1.25vw, 20px); line-height: 1.35; }
-.bubble .where { display: block; font-family: var(--font-pixel); font-size: 12px; color: var(--c-stone); letter-spacing: 1px; }
-.bubble .where:empty { display: none; }
-.bubble.away::after { display: none; }
+/* flipped under him when there is no room above: the tail points up */
+.bubble.below::after { bottom: auto; top: -14px; transform: translateX(-50%) rotate(225deg) skew(10deg, 10deg); }
+/* off screen, his thought is in the logbook only */
+.bubble.offstage { visibility: hidden; }
 .bubble .tag { display: block; font-size: 12px; color: var(--c-berry); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
 
-.you-tag { position: absolute; z-index: 3; transform: translate(-50%, -100%); font-family: var(--font-pixel); font-size: 13px; line-height: 1; background: var(--c-gold); color: var(--c-ink); padding: 2px 5px; pointer-events: none; }
+.you-tag { position: absolute; z-index: 3; width: max-content; font-family: var(--font-pixel); font-size: 13px; line-height: 1; background: var(--c-gold); color: var(--c-ink); padding: 2px 5px; pointer-events: none; }
 
 .pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
 .pop { position: absolute; transform: translate(-50%, -100%); font-family: var(--font-pixel); font-size: clamp(12px, 1.3vw, 20px); line-height: 1; color: var(--c-paper); background: var(--c-ink); padding: 3px 6px; border: 2px solid var(--c-stone); white-space: nowrap; animation: rise 1.1s ease-out forwards; }
@@ -97,7 +115,15 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 
 /* ---------- the drawer: diary and ledger, closed until asked for ---------- */
 .drawer { position: absolute; top: 0; right: 0; bottom: var(--dock-h, 60px); width: min(460px, 92vw); z-index: 6; background: var(--c-night); border-left: 3px solid var(--c-deep-slate); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: -8px 0 0 rgba(27, 20, 35, 0.4); }
-.drawer .close { align-self: flex-end; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -12px; background: var(--c-night); padding: 4px 0; z-index: 1; }
+.drawer .close { align-self: center; }
+/* the journal's tabs, and the workshop's filters: the same pixel chips */
+.tabs, .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab, .chip { font-family: var(--font-pixel); font-size: 15px; letter-spacing: 1px; min-height: 36px; padding: 4px 12px; border: 2px solid var(--c-stone); background: var(--c-ink); color: var(--c-fog); cursor: pointer; }
+.tab[aria-selected="true"], .chip[aria-pressed="true"] { background: var(--c-paper); color: var(--c-ink); border-color: var(--c-ink); }
+.tab:focus-visible, .chip:focus-visible { outline: 3px solid var(--c-lamp); }
+.filters { margin: 0 0 12px; }
+.filters .chip { font-size: 13px; width: auto; height: auto; flex: none; white-space: nowrap; line-height: 1.2; }
 .diary { --ui-scale: 2; padding-left: 6px; }
 .diary h2 { font-size: var(--fs-title); line-height: 1.6; }
 .diary .every { display: flex; gap: 6px; align-items: center; font-size: var(--fs-small); color: var(--muted-on-paper); line-height: 1.4; margin-bottom: 8px; }
@@ -144,7 +170,7 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .loading code { font-family: monospace; font-size: 16px; color: var(--c-lime); }
 
 /* ---------- phone: world on top, his card and thought under it ---------- */
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px) {
   body { overflow: auto; }
   .app { position: static; min-height: 100%; }
   .world-wrap { flex: none; display: flex; flex-direction: column; }
@@ -152,11 +178,14 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   #world { display: flex; justify-content: center; }
   .logbook { position: static; width: auto; margin: 6px 12px 0; }
   .minimap { position: static; display: block; margin: 6px auto 0; width: min(300px, calc(100vw - 24px)); height: auto; }
+  .secrets { position: static; display: block; width: fit-content; margin: 6px auto 0; order: 2; }
+  .pad { position: absolute; top: calc(var(--world-h, 300px) - 64px); bottom: auto; }
+  .pad button { width: 48px; height: 48px; }
   .log-rows { max-height: none; }
   .world-wrap { background: var(--c-ink); }
   .stats-pop { left: 8px; right: 8px; width: auto; }
   .meters { display: none; }
-  .bubble { position: static; transform: none; max-width: none; margin: 0 8px 8px; box-shadow: none; transition: none; }
+  .bubble { position: static; transform: none; width: auto; max-width: none; margin: 0 8px 8px; box-shadow: none; transition: none; }
   .bubble::after { display: none; }
   .hud { top: 6px; left: 6px; font-size: 12px; }
   .dock { position: sticky; bottom: 0; }
@@ -231,3 +260,22 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .mb-marquee.st-rainbow span { background: linear-gradient(90deg, var(--c-brick), var(--c-gold), var(--c-lime), var(--c-ice), var(--c-nose-pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mb-list.st-border { padding-left: 2em; }
 .you-tag.caption { font-family: var(--font-text); font-size: 15px; line-height: 1.3; background: var(--c-paper); border: 2px solid var(--c-ink); padding: 4px 8px; max-width: 260px; white-space: normal; text-align: center; box-shadow: 3px 3px 0 rgba(27, 20, 35, 0.5); }
+
+/* ---------- a phone on its side: the world gets the height, the dock one slim row ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dock { flex-wrap: nowrap; gap: 6px; padding: 3px 8px; }
+  .mini-text { display: none; }
+  .meters { display: none; }
+  .btn { --ui-scale: 1; min-height: 36px; padding: 0 8px; font-size: 14px; }
+  .btn.small { min-width: 36px; }
+  .play { flex: 1 1 auto; min-width: 0; }
+  .play input[type=range] { min-width: 60px; }
+  #btn-now { display: none; }
+  .minimap { width: 150px; left: 6px; bottom: 6px; }
+  .secrets { display: none; }
+  .logbook { top: 6px; right: 6px; width: min(260px, 32vw); }
+  .log-rows { max-height: 50vh; }
+  .hud { top: 6px; left: 6px; font-size: 12px; }
+  .pad { left: 170px; right: 10px; bottom: calc(var(--dock-h, 44px) + 6px); }
+  .drawer { width: min(420px, 70vw); }
+}

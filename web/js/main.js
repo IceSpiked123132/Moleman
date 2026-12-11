@@ -54,7 +54,8 @@ function fail(msg, hint) {
 }
 
 // ---------- world size: as big as the screen allows, whole-number scale when it is large ----------
-const phone = matchMedia('(max-width: 760px)');
+const phone = matchMedia('(max-width: 760px) and (min-height: 501px)');   // a phone on its side gets the wide layout, compact
+const VIEW_ROWS = 180;   // world rows on screen on a desktop: close enough to see your rabbit's ears
 function fitWorld() {
   const wrap = $('world-wrap');
   const canvas = $('world').querySelector('canvas');
@@ -62,19 +63,19 @@ function fitWorld() {
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
   const w = wrap.clientWidth;
   if (phone.matches) {
-    // whole-number pixels: scale 2 (3 on big phones), show as much width as fits, the camera pans with him
-    const s = Math.max(2, Math.min(3, Math.floor((window.innerHeight * 0.55) / 180)));
-    const viewW = Math.min(320, Math.ceil(w / s));
-    size(canvas, viewW, 180, s);
+    // whole-number pixels, close up: about 150 rows tall, as much width as fits; the camera follows your rabbit
+    const s = Math.max(2, Math.min(4, Math.floor((window.innerHeight * 0.55) / 150)));
+    const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
+    size(canvas, viewW, Math.ceil((window.innerHeight * 0.55) / s), s);
+    document.documentElement.style.setProperty('--world-h', `${canvas.offsetHeight}px`);
     return;
   }
-  // desktop: the world fills the whole box. Whole-number scale; the view grows wider (more town)
-  // and taller (more sky and bedrock) to cover the screen instead of leaving dark bars.
+  // desktop: the world fills the whole box at a whole-number scale, close enough that your rabbit
+  // and Mortimer read clearly: about 180 rows of the world on screen (a 1080p screen is 6x)
   const h = wrap.clientHeight;
-  // in the big world show more around your rabbit: about 270 rows rather than 180
-  const rows = scene.mode === 'world' ? 270 : 180;
-  const s = h >= 360 ? Math.max(2, Math.round(h / rows)) : h / 180;
-  const viewH = Math.max(180, Math.ceil(h / s));
+  // (a phone on its side: about 130 rows, so the rabbit stays big)
+  const s = h >= 360 ? Math.max(2, Math.round(h / VIEW_ROWS)) : h / 130;
+  const viewH = Math.ceil(h / s);
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
 }
@@ -104,9 +105,11 @@ function pop(x, y, text, cls) {
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
   const p = toScreen(x - (scene ? scene.camX() : 0), y);
-  d.style.left = `${p.x}px`;
   d.style.top = `${p.y}px`;
   $('pops').append(d);
+  // short words rise from his head; near an edge they slide in rather than get cut off
+  const half = d.offsetWidth / 2, W = $('pops').clientWidth;
+  d.style.left = `${Math.max(half + 6, Math.min(W - half - 6, p.x))}px`;
   setTimeout(() => d.remove(), 1200 / Math.max(1, speed / 2));
 }
 
@@ -137,37 +140,94 @@ function sayThought(i) {
   bubbleSince = performance.now();
 }
 
+// ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
+// the bubble and the caption never squeeze against an edge (they keep their own width) and never
+// sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud'];
+function panelRects(wr) {
+  const out = [];
+  for (const id of PANELS) {
+    const e = $(id);
+    if (!e || e.offsetParent === null) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width && r.height) out.push({ l: r.left - wr.left - 6, t: r.top - wr.top - 6, r: r.right - wr.left + 6, b: r.bottom - wr.top + 6 });
+  }
+  return out;
+}
+// (ax, ay) is the point above which the box wants to sit, gap the room for a tail; by is where it
+// goes when it must flip below. Returns the box's top-left and whether it flipped.
+function placeBox(el, ax, ay, gap, by, wr, rects) {
+  const w = el.offsetWidth, h = el.offsetHeight, m = 8;
+  const cx = (x) => Math.max(m, Math.min(wr.width - w - m, x));
+  const cy = (y) => Math.max(m, Math.min(wr.height - h - m, y));
+  const hits = (p) => rects.some((o) => p.x < o.r && p.x + w > o.l && p.y < o.b && p.y + h > o.t);
+  const want = { x: ax - w / 2, y: ay - gap - h };
+  const tries = [];
+  for (const y0 of [ay - gap - h, by + gap]) {
+    const y = cy(y0), x = cx(ax - w / 2);
+    tries.push({ x, y });
+    for (const o of rects) {
+      tries.push({ x: cx(o.l - w), y }, { x: cx(o.r), y }, { x, y: cy(o.b) }, { x, y: cy(o.t - h) });
+    }
+  }
+  let best = null, bestCost = Infinity;
+  for (const p of tries) {
+    if (hits(p)) continue;
+    const cost = Math.abs(p.x - want.x) + Math.abs(p.y - want.y) * 1.5;
+    if (cost < bestCost) { best = p; bestCost = cost; }
+  }
+  best = best || tries[0];
+  return { x: Math.round(best.x), y: Math.round(best.y), below: best.y > ay - h / 2 };
+}
+
 function track() {
   if (scene) {
     const b = $('bubble');
     const cx = scene.camX();
     const mp = scene.molePos();
     const cy = scene.camY();
-    const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10 || mp.y - cy < -10 || mp.y - cy > scene.scale.height + 10;
-    // off screen (you are walking elsewhere), his thought waits at the edge nearest him
-    b.classList.toggle('away', away);
-    const where = $('bubble-where');
-    const wtext = !away ? '' : `Mortimer, ${mp.y - cy > scene.scale.height ? 'below' : mp.y - cy < 0 ? 'above' : mp.x - cx < 0 ? 'to the left' : 'to the right'}`;
-    if (where.textContent !== wtext) where.textContent = wtext;
-    if (!b.hidden && !phone.matches) {
+    // his thought shows by his head while he is on screen; when you are off exploring, it is
+    // in the logbook only (no box pinned to the edge of the screen)
+    const away = mp.x - cx < 0 || mp.x - cx > scene.scale.width || mp.y - cy < 0 || mp.y - cy > scene.scale.height;
+    b.classList.toggle('offstage', away);
+    const wr = $('world-wrap').getBoundingClientRect();
+    const rects = panelRects(wr);
+    if (!b.hidden && !away && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
-      const wr = $('world-wrap').getBoundingClientRect();
-      const half = b.offsetWidth / 2;
-      const x = Math.max(half + 8, Math.min(wr.width - half - 8, m.x));
-      const top = Math.min(wr.height - 12, Math.max(b.offsetHeight + 26, m.y));
-      b.style.left = `${x}px`;
-      b.style.top = `${top}px`;
-      b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, half + (m.x - x)))}px`);
+      const f = toScreen(mp.x - cx, scene.moleFeet().y);
+      const p = placeBox(b, m.x, m.y, 18, f.y, wr, rects);
+      b.style.left = `${p.x}px`;
+      b.style.top = `${p.y}px`;
+      b.classList.toggle('below', p.below);
+      b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, m.x - p.x))}px`);
     }
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     const you = $('you');
     {
-      const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
-      you.style.left = `${v.x}px`;
-      you.style.top = `${v.y}px`;
       const near = scene.nearPlace();
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
+      const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
+      const feet = toScreen(0, scene.visitorPos().y + 26).y;
+      // and never under his thought
+      const near2 = [...rects];
+      if (!b.hidden && !away && !phone.matches) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
+      const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
+      you.style.left = `${p.x}px`;
+      you.style.top = `${p.y}px`;
+      // the logbook and the map fade while your rabbit (or Mortimer) is behind them
+      for (const id of ['logbook', 'minimap']) {
+        const e = $(id);
+        if (!e || e.offsetParent === null || phone.matches) continue;
+        const r = e.getBoundingClientRect();
+        // anywhere in its column, a little past its edge: a jump up into it or a bounce under it
+        const l = r.left - wr.left - 40, rr = r.right - wr.left + 40;
+        const under = id === 'logbook'
+          ? (q) => q.x > l && q.x < rr && q.y < r.bottom - wr.top + 140
+          : (q) => q.x > l && q.x < rr && q.y > r.top - wr.top - 140;
+        const mq = toScreen(mp.x - cx, mp.y);
+        e.classList.toggle('see-through', under(v) || (!away && under(mq)));
+      }
     }
   }
   drawMinimap();
@@ -175,27 +235,21 @@ function track() {
 }
 
 // ---------- the minimap: the whole world small, a marker for him and one for you ----------
-// Art's big world has its own minimap (design/world/minimap.png, 1 px = 8 world px) and markers;
-// the wide town is drawn small instead.
-const mapImg = { town: new Image(), world: new Image(), markers: new Image() };
-mapImg.town.src = '../design/town/town-960x180.png';
-mapImg.world.src = '../design/world/minimap.png';
-mapImg.markers.src = '../design/world/minimap-markers.png';
+// drawn from the level itself (1 px per 8 world px; secrets stay soil until you find them),
+// with Art's markers (design/world/minimap-markers.png)
+const markers = new Image();
+markers.src = '../design/world/minimap-markers.png';
 const ok = (i) => i.complete && i.naturalWidth > 0;
 function drawMinimap() {
   const c = $('minimap');
   if (!scene || !scene.worldBounds || c.offsetParent === null) return;
   const b = scene.worldBounds;
-  const world = scene.mode === 'world' && ok(mapImg.world);
-  const H = world ? Math.round(240 * (b.h / b.w)) : 45;
-  if (c.height !== H) { c.height = H; c.style.aspectRatio = `240 / ${H}`; }
+  const H = Math.round(c.width * (b.h / b.w));
+  if (c.height !== H) { c.height = H; c.style.aspectRatio = `${c.width} / ${H}`; }
   const ctx = c.getContext('2d');
   const kx = c.width / b.w, ky = c.height / b.h;
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#1b1423';
-  ctx.fillRect(0, 0, c.width, c.height);
-  if (world) ctx.drawImage(mapImg.world, 0, 0, c.width, c.height);
-  else if (ok(mapImg.town) && b.w > 320) ctx.drawImage(mapImg.town, 0, 0, c.width, c.height);
+  ctx.drawImage(scene.minimap, 0, 0, c.width, c.height);
   // what the screen shows now
   ctx.strokeStyle = '#f4ecd6';
   ctx.lineWidth = 1;
@@ -204,15 +258,20 @@ function drawMinimap() {
   const FRAMES = { mortimer: 0, visitor: 5, home: 10 };
   const dot = (p, who, fill) => {
     const x = Math.round((p.x - b.x) * kx), y = Math.round(p.y * ky);
-    if (world && ok(mapImg.markers)) { ctx.drawImage(mapImg.markers, FRAMES[who], 0, 5, 5, x - 7, y - 7, 15, 15); return; }
+    if (ok(markers)) { ctx.drawImage(markers, FRAMES[who], 0, 5, 5, x - 7, y - 7, 15, 15); return; }
     ctx.fillStyle = '#1b1423'; ctx.fillRect(x - 3, y - 3, 6, 6);
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
-  if (scene.homeFeet) dot(scene.homeFeet(), 'home', '#8c5234');
+  dot(scene.homeFeet(), 'home', '#8c5234');
   dot(scene.visitorPos(), 'visitor', '#ffffff');
   dot(scene.molePos(), 'mortimer', '#f0b13b');
 }
 
+// the secrets your rabbit has found (remembered in this browser only)
+function showSecrets(found, of) {
+  $('secrets').textContent = `Secrets ${found}/${of}`;
+  $('secrets').classList.toggle('all', found === of);
+}
 
 // ---------- show one tick ----------
 function show(i, announce = false) {
@@ -301,24 +360,41 @@ function wire() {
     $('mini').setAttribute('aria-expanded', String(!pop.hidden));
   };
 
-  // drawers: diary or ledger, one at a time
+  // the journal: one drawer, the diary and the ledger as tabs (it remembers the last one)
   const drawer = $('drawer');
-  let open = null;
-  document.querySelectorAll('[data-drawer]').forEach((b) => {
-    b.onclick = () => {
-      const which = b.dataset.drawer;
-      open = open === which ? null : which;
-      drawer.hidden = !open;
-      $('diary').hidden = open !== 'diary';
-      $('ledger').hidden = open !== 'ledger';
-      document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.drawer === open)));
-      if (open) panel.render(ticks, idx, src.state);
+  let tab = 'diary';
+  try { tab = localStorage.getItem('moleman.journal') === 'ledger' ? 'ledger' : 'diary'; } catch { /* fine */ }
+  const showTab = (t) => {
+    tab = t;
+    try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
+    for (const k of ['diary', 'ledger']) {
+      $(k).hidden = k !== t;
+      $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
+      $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
+    }
+    if (!drawer.hidden) panel.render(ticks, idx, src.state);
+  };
+  const setDrawer = (open) => {
+    drawer.hidden = !open;
+    $('btn-journal').setAttribute('aria-expanded', String(open));
+    $('btn-journal').setAttribute('aria-pressed', String(open));
+    if (open) { showTab(tab); $(`tab-${tab}`).focus({ preventScroll: true }); }
+  };
+  $('btn-journal').onclick = () => setDrawer(drawer.hidden);
+  document.querySelectorAll('[data-tab]').forEach((t) => {
+    t.onclick = () => showTab(t.dataset.tab);
+    t.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); e.stopPropagation();
+      const next = tab === 'diary' ? 'ledger' : 'diary';
+      showTab(next); $(`tab-${next}`).focus();
     };
   });
-  $('drawer-close').onclick = () => { open = null; drawer.hidden = true; document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', 'false')); };
+  $('drawer-close').onclick = () => setDrawer(false);
   const logT = $('log-toggle');
   const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
-  setLog(true);
+  // on a short screen (a phone on its side) the logbook starts folded, so the world shows
+  setLog(!matchMedia('(max-height: 500px) and (orientation: landscape)').matches);
   logT.onclick = () => setLog($('log-rows').hidden);
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 
@@ -328,17 +404,40 @@ function wire() {
     const c = $('world').querySelector('canvas').getBoundingClientRect();
     scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
-  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
+  // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
+  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyZ: 'jump', KeyK: 'jump' };
+  const hold = (what, on) => {
+    const k = scene.vState.keys;
+    if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
+    k[what] = on;
+  };
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
-    if (e.code === 'Space') { e.preventDefault(); scene.jump(); return; }
-    if (KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
+    if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
     // the replay: P plays and pauses, [ and ] step a tick
+    if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
     if (e.code === 'KeyP') { setPlaying(!playing); }
     if (e.code === 'BracketRight') { busy = false; jump(idx + 1); }
     if (e.code === 'BracketLeft') { busy = false; jump(idx - 1); }
   });
-  document.addEventListener('keyup', (e) => { if (KEYS[e.code]) scene.vState.keys[KEYS[e.code]] = false; });
+  document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
+  window.addEventListener('blur', () => { for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false; });
+  // on a touch screen: a pad of big buttons
+  document.querySelectorAll('#pad [data-key]').forEach((btn) => {
+    const what = btn.dataset.key;
+    const on = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); hold(what, true); };
+    const off = (e) => { e.preventDefault(); hold(what, false); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  scene.onSecret = (s, found, of) => {
+    showSecrets(found, of);
+    const v = scene.visitorPos();
+    pop(v.x, v.y - 8, `Secret found: ${s.name}!`, 'gold');
+  };
+  showSecrets(scene.secretCount().found, scene.secretCount().of);
 
   const openGallery = () => { panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
@@ -435,6 +534,7 @@ async function main() {
     makeGame('world', (sc) => { scene = sc; res(); });
   });
   scene.onPop = pop;
+  window.mortimerScene = scene;   // for poking at it from the browser console
   wire();
   fitWorld();
   requestAnimationFrame(track);

@@ -1,6 +1,6 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, interest } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight } from './data.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -15,6 +15,22 @@ function el(tag, cls, text) {
 
 export function clock(t) {
   return `DAY ${t.day} · ${String(hourOf(t)).padStart(2, '0')}:00`;
+}
+function worldClock(t) { return `Day ${t.day}, ${String(hourOf(t)).padStart(2, '0')}:00 in his world`; }
+
+// the real time of a ledger line, in the visitor's own time zone: "20:41" today, "10 Dec 20:41"
+// before. ts is ISO 8601 (or seconds since 1970); lines without it show his world clock.
+export function realTime(t) {
+  if (t.ts == null || t.ts === '') return null;
+  const d = new Date(typeof t.ts === 'number' ? t.ts * 1000 : t.ts);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+export function stamp(t, now = new Date()) {
+  const d = realTime(t);
+  if (!d) return clock(t);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return time;
+  return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`;
 }
 
 export class Panel {
@@ -134,36 +150,33 @@ export class Panel {
     }
   }
 
-  // the logbook in the corner of the world: his few best thoughts lately, newest first
+  // the logbook in the corner of the world: a live feed of what he says, newest first, stamped
+  // with the real time he said it (ledger field ts, when the engine writes one; else world time)
   renderLogbook(ticks, i) {
-    const picks = [];
+    const feed = [];
     const seen = new Set();
-    for (let k = i; k >= 0 && picks.length < 40; k--) {
-      if (!isHighlight(ticks, k) || /^refused|^found_nothing/.test(ticks[k].event || '')) continue;
+    for (let k = i; k >= 0 && feed.length < 30; k--) {
+      const th = (ticks[k].thought || '').trim();
+      if (!th) continue;
       // one of each: the same line twice is not worth a second entry
-      const gist = (ticks[k].thought || '').toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ');
+      const gist = th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ');
       if (seen.has(gist)) continue;
       seen.add(gist);
-      picks.push(k);
+      feed.push(k);
     }
-    // the best five of the last few days, by how interesting they are, then how recent
-    const recent = picks.filter((k) => ticks[i].tick - ticks[k].tick <= 72);
-    const pool = recent.length >= 5 ? recent : picks;
-    const best = pool.map((k) => ({ k, s: interest(ticks, k) + ((ticks[k].letters || []).length || ticks[k].interest ? 3 : 0) }))
-      .sort((a, b) => b.s - a.s || b.k - a.k).slice(0, 5).map((x) => x.k).sort((a, b) => b - a);
-    const key = best.join(',');
+    const key = feed.join(',');
     if (key === this.lastLogKey) return;
     this.lastLogKey = key;
     const ol = document.getElementById('log-rows');
     ol.textContent = '';
-    if (!best.length) { ol.append(el('li', 'muted', 'Nothing worth writing down yet.')); return; }
-    for (const k of best) {
+    if (!feed.length) { ol.append(el('li', 'muted', 'Nothing said yet.')); return; }
+    for (const k of feed) {
       const r = ticks[k];
       const li = el('li');
-      const b = el('button', 'log-entry');
+      const b = el('button', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
       b.type = 'button';
-      b.title = 'Go to this moment';
-      b.append(el('span', 'when', clock(r)), el('span', 'what', r.thought));
+      b.title = `${worldClock(r)}. Go to this moment`;
+      b.append(el('span', 'when', stamp(r)), el('span', 'what', r.thought));
       b.onclick = () => this.onJump?.(k);
       li.append(b);
       ol.append(li);
@@ -198,8 +211,25 @@ export class Panel {
     }
   }
 
+  // the workshop: everything at once, or one gallery: his books, his drawings, his web pages
   renderGallery(ticks, i) {
-    renderWorkshop(document.getElementById('gallery'), projectsUpTo(ticks, i), this.atlas);
+    const projects = projectsUpTo(ticks, i);
+    const bar = document.getElementById('gallery-filters');
+    const kinds = [['all', 'Everything'], ['write', 'Books'], ['draw', 'Drawings'], ['build_page', 'Web pages']]
+      .filter(([k]) => k === 'all' || projects.some((p) => p.kind === k));
+    if (!kinds.some(([k]) => k === this.galleryKind)) this.galleryKind = 'all';
+    bar.textContent = '';
+    bar.hidden = kinds.length <= 2;   // one kind only: nothing to choose between
+    for (const [k, label] of kinds) {
+      const n = k === 'all' ? projects.length : projects.filter((p) => p.kind === k).length;
+      const b = el('button', 'chip', `${label} (${n})`);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(k === this.galleryKind));
+      b.onclick = () => { this.galleryKind = k; this.renderGallery(ticks, i); };
+      bar.append(b);
+    }
+    const shown = this.galleryKind === 'all' ? projects : projects.filter((p) => p.kind === this.galleryKind);
+    renderWorkshop(document.getElementById('gallery'), shown, this.atlas);
   }
 }
 
