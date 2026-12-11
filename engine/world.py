@@ -154,7 +154,7 @@ def upgrade_state(st):
     for key, default in (("memory", []), ("thoughts", []), ("last", []), ("recent", []), ("last_sig", None),
                          ("projects", []), ("reading", []), ("interests", []), ("inbox", []),
                          ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
-                         ("blank", 0)):
+                         ("blank", 0), ("plan", None)):
         st.setdefault(key, default)
     for tr in st["traders"].values():
         tr.setdefault("refused_tick", None)
