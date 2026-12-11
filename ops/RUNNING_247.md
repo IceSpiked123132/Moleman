@@ -1,6 +1,6 @@
 # Running Mortimer 24/7 on an online model (Ops recommendation)
 
-Ops, 7 Dec 2026. Status: **proposal, waiting for Jonathan**. Prices are rough, read on 7 Dec 2026, and change often. Fake money only: the only real money here is the hosting and model bill.
+Ops, 7 Dec 2026. Status: **decided by Jonathan on 11 Dec 2026**: GitHub Actions, Claude Haiku 5.5, hourly bursts of 6 ticks for now, every 10 minutes later. Built in `.github/workflows/mortimer.yml` and `ops/live.py`; setup in `ops/README.md`. Prices are rough, read on 7 Dec 2026, and change often. Fake money only: the only real money here is the hosting and model bill.
 
 ## Short answer
 
@@ -44,14 +44,14 @@ None of these runs a local model well, so all three use an online model. The lap
 
 **Why GitHub Actions first:** you already have the repo, Pages and git. A workflow runs `py engine/mole.py` for a few ticks every hour, then publishes, using the same `ops/publish.py` idea. There is nothing to buy, install or keep switched on, and if you go private later the free minutes still cover it.
 
-## What Ops builds next, if you pick GitHub Actions
+## What Ops built (11 Dec 2026)
 
-1. `.github/workflows/mortimer.yml`: hourly, 6 ticks per run (see the open choice below), `--max-calls 12`, a 20 minute timeout (the watchdog), and a daily call cap read from the ledger.
-2. State between runs kept on a separate `data` branch with no history, so the main branch does not grow by a commit every hour.
-3. The site reads the live run from that branch. A small Viewer change request (read `ops/published/index.json` or the data branch by default instead of the demo).
+1. `.github/workflows/mortimer.yml`: hourly, 6 ticks per run, `--max-calls 15`, a 20 minute timeout (the watchdog), so at most 360 calls a day (about 15 cents a day at Haiku prices, even if every call is used).
+2. State between runs kept on a separate `mortimer-data` branch with no history, so the main branch does not grow by a commit every hour.
+3. The workflow deploys the site itself (Pages source: GitHub Actions) with the live run at `ops/published/live/`. The viewer already opens the latest run from `ops/published/index.json`, so no Viewer change was needed.
 4. A health line: if no new tick lands for 3 hours, the workflow fails and GitHub emails you.
 
-Open choice for you: hourly bursts of 6 ticks (cheapest, page catches up once an hour) or a run every 10 minutes with 1 tick (smoother, but 144 runs a day and GitHub may skip some).
+Cadence: hourly bursts of 6 ticks for now. To go to every 10 minutes later, change the cron line to `*/10 * * * *` and the ticks to 1; GitHub may skip some of those runs when it is busy, so check a day of runs before relying on it.
 
 ## Change requests (not done here)
 

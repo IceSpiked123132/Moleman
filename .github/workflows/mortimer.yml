@@ -1,0 +1,95 @@
+# Mortimer lives here (Ops). Every hour he takes a few ticks with Claude Haiku 5.5, his run is saved on the
+# mortimer-data branch (one commit, no history), and the site is rebuilt with his live run.
+# A push to main only rebuilds the site. If something needs a look, the run fails and an issue is opened.
+# Setup and costs: ops/README.md and ops/RUNNING_247.md.
+name: Mortimer
+
+on:
+  schedule:
+    - cron: "17 * * * *"          # every hour at :17 (GitHub may start it a few minutes late)
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      letter:
+        description: "A letter to Mortimer (optional, max 200 characters). He reads it as news. It shows in this public log."
+        required: false
+        default: ""
+      ticks:
+        description: "How many ticks to run now (1 to 24)"
+        required: false
+        default: "6"
+
+permissions:
+  contents: write        # push his run to the mortimer-data branch (never to main)
+  pages: write
+  id-token: write
+  issues: write          # open an issue when he needs a look
+
+concurrency:
+  group: mortimer        # one Mortimer at a time; a new run waits for the last
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20  # the watchdog: a stuck run is stopped and reported
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Load his run
+        run: python ops/live.py load
+
+      - name: Let him live a few ticks
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LETTER: ${{ github.event.inputs.letter }}
+          TICKS: ${{ github.event.inputs.ticks || '6' }}
+        run: python ops/live.py run --ticks "$TICKS" --max-calls 15 --brain claude --model claude-haiku-5-5
+
+      - name: Save his run
+        if: github.event_name != 'push'
+        run: python ops/live.py save
+
+      - name: Build the site
+        run: python ops/live.py site _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Health check
+        if: github.event_name != 'push'
+        run: python ops/live.py health
+
+      - name: Open or update an issue
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Mortimer needs a look"
+          body="$(cat "$RUNNER_TEMP/mortimer-issue.md" 2>/dev/null || echo 'The hourly run failed before the health check.')"
+          body="$body"$'\n\n'"Run log: $RUN_URL"
+          num=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+                --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ -n "$num" ]; then
+            gh api "repos/${{ github.repository }}/issues/$num/comments" -f body="$body" > /dev/null
+          else
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$body" \
+               -f "assignees[]=${{ github.repository_owner }}" > /dev/null
+          fi

@@ -128,8 +128,9 @@ def snapshot(folder):
     return out
 
 
-def write_index(name, info):
+def write_index(name, info, out=None):
     """ops/published/index.json: every published run, newest first, so a page can list them."""
+    OUT = out or globals()["OUT"]
     path = os.path.join(OUT, "index.json")
     try:
         with open(path, encoding="utf8") as f:
