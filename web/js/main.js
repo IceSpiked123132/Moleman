@@ -54,7 +54,7 @@ function fail(msg, hint) {
 }
 
 // ---------- world size: as big as the screen allows, whole-number scale when it is large ----------
-const phone = matchMedia('(max-width: 760px)');
+const phone = matchMedia('(max-width: 760px) and (min-height: 501px)');   // a phone on its side gets the wide layout, compact
 const VIEW_ROWS = 180;   // world rows on screen on a desktop: close enough to see your rabbit's ears
 function fitWorld() {
   const wrap = $('world-wrap');
@@ -73,7 +73,8 @@ function fitWorld() {
   // desktop: the world fills the whole box at a whole-number scale, close enough that your rabbit
   // and Mortimer read clearly: about 180 rows of the world on screen (a 1080p screen is 6x)
   const h = wrap.clientHeight;
-  const s = h >= 360 ? Math.max(2, Math.round(h / VIEW_ROWS)) : h / 180;
+  // (a phone on its side: about 130 rows, so the rabbit stays big)
+  const s = h >= 360 ? Math.max(2, Math.round(h / VIEW_ROWS)) : h / 130;
   const viewH = Math.ceil(h / s);
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
@@ -392,7 +393,8 @@ function wire() {
   $('drawer-close').onclick = () => setDrawer(false);
   const logT = $('log-toggle');
   const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
-  setLog(true);
+  // on a short screen (a phone on its side) the logbook starts folded, so the world shows
+  setLog(!matchMedia('(max-height: 500px) and (orientation: landscape)').matches);
   logT.onclick = () => setLog($('log-rows').hidden);
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 
