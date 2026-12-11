@@ -45,7 +45,6 @@
     <button class="mini" id="mini" aria-expanded="false" aria-controls="stats-pop" title="How he is">
       <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
       <span class="mini-text"><b id="feeling"></b><span id="purse"></span></span>
-      <span class="meters" id="meters" aria-hidden="true"></span>
     </button>
     <div class="ui-panel stats-pop" id="stats-pop" hidden aria-label="How he is">
       <h1>Mortimer</h1>
@@ -53,12 +52,8 @@
       <ul class="bars" id="bars"></ul>
       <p class="split" id="split"></p>
     </div>
-    <div class="play" role="group" aria-label="Playback">
-      <button class="ui-button btn" id="btn-play" aria-pressed="true">Pause</button>
-      <button class="ui-button btn small" id="btn-speed" title="Speed">1×</button>
-      <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Tick">
-      <button class="ui-button btn" id="btn-now">Now</button>
-    </div>
+    <ul class="stats" id="stats" aria-label="How he is doing"></ul>
+    <button class="ui-button btn" id="btn-live" hidden title="You are looking at an older moment. Back to what he is doing now.">Back to live</button>
     <div class="doors">
       <button class="ui-button btn" id="btn-journal" aria-expanded="false" aria-controls="drawer" title="His diary and his ledger">Journal</button>
       <button class="ui-button btn" id="btn-gallery">Workshop</button>

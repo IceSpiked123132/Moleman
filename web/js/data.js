@@ -13,7 +13,10 @@ export function runConfig(search = location.search) {
   if (!base) base = run === 'demo' ? 'demo/' : `../runs/${run}/`;
   if (!base.endsWith('/')) base += '/';
   const poll = Math.max(2, Number(p.get('poll')) || 10);
-  return { run, base, poll, start: p.get('t'), auto };
+  // ?spread=<seconds> between the ticks of a burst (default 600, 0 = play a burst at once)
+  const sp = Number(p.get('spread'));
+  const spread = Number.isFinite(sp) && p.get('spread') !== null ? Math.max(0, sp) : 600;
+  return { run, base, poll, start: p.get('t'), auto, spread };
 }
 
 // With no ?run or ?src, open the newest run Ops has published (ops/published/index.json),
@@ -92,6 +95,34 @@ export class RunSource {
   }
 
   onChange(f) { this.listeners.push(f); }
+}
+
+// ---- live pacing: the engine writes a burst of ticks at once (say 6 an hour). The page lets them
+// out one at a time, spread over the gap to the next burst, so he lives through the hour instead
+// of doing six things in a minute and then lying still. t.at = when this page plays the tick (ms).
+// Lines without ts (older runs) play as soon as they are reached. spreadMs 0 turns it off.
+export function pace(ticks, spreadMs) {
+  const tsOf = (t) => { const d = t.ts == null ? NaN : new Date(typeof t.ts === 'number' ? t.ts * 1000 : t.ts).getTime(); return d; };
+  let b = 0;
+  while (b < ticks.length) {
+    const t0 = tsOf(ticks[b]);
+    let e = b + 1;
+    while (e < ticks.length && Number.isFinite(t0) && Math.abs(tsOf(ticks[e]) - tsOf(ticks[e - 1])) < 120000) e++;
+    const next = e < ticks.length ? tsOf(ticks[e]) : NaN;
+    const n = e - b;
+    const gap = !spreadMs || !Number.isFinite(t0) ? 0
+      : Math.min(spreadMs, Number.isFinite(next) ? Math.max(0, next - t0) / n : spreadMs);
+    for (let k = b; k < e; k++) ticks[k].at = Number.isFinite(t0) ? t0 + (k - b) * gap : null;
+    b = e;
+  }
+  return ticks;
+}
+
+// the last tick this page may play now
+export function released(ticks, now = Date.now()) {
+  let i = ticks.length - 1;
+  while (i > 0 && ticks[i].at != null && ticks[i].at > now) i--;
+  return i;
 }
 
 // ---- derived views, all computed from ledger lines up to index i ----
