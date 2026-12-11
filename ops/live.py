@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ops import publish  # noqa: E402
@@ -86,6 +87,8 @@ def load():
     os.makedirs(d)
     if git("fetch", "-q", "--depth", "1", "origin", f"refs/heads/{BRANCH}", check=False).returncode:
         print(f"No {BRANCH} branch yet: Mortimer starts a fresh life.")
+        with open(last_save_file(), "w") as f:
+            f.write("0")
         return
     tar = git("archive", "--format=tar", "FETCH_HEAD").stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
@@ -93,7 +96,34 @@ def load():
             if m.name.startswith(("/", "..")) or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
                 continue
             t.extract(m, d)
+    when = git("log", "-1", "--format=%ct", "FETCH_HEAD", check=False).stdout.decode().strip()
+    with open(last_save_file(), "w") as f:
+        f.write(when or "0")
     print(f"Loaded his run from {BRANCH}: tick {current_tick()}.")
+
+
+def last_save_file():
+    return os.path.join(os.path.dirname(health_file()), "mortimer-last-save.txt")
+
+
+def due(min_gap_minutes, now=None):
+    """True when his last save is at least min_gap_minutes old (or there is none).
+    Every run starts the next one (see the workflow), and the hourly cron restarts the chain if it breaks.
+    A run that finds a save younger than the gap stands down and starts nothing, so two chains never run side by side."""
+    import time
+    try:
+        with open(last_save_file()) as f:
+            last = int(f.read().strip() or 0)
+    except (OSError, ValueError):
+        last = 0
+    age = (now or time.time()) - last
+    ok = last == 0 or age >= min_gap_minutes * 60
+    print(f"Last save {int(age // 60)} minutes ago: {'his turn' if ok else 'too soon, another run already has him'}.")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write(f"due={'true' if ok else 'false'}\n")
+    return ok
 
 
 def save():
@@ -238,6 +268,8 @@ def main(argv=None):
     s = sub.add_parser("site")
     s.add_argument("dest")
     sub.add_parser("health")
+    g = sub.add_parser("due")
+    g.add_argument("--min-gap", type=float, default=15, help="minutes since his last save before he may go again")
     a = p.parse_args(argv)
     if a.cmd == "load":
         load()
@@ -249,6 +281,8 @@ def main(argv=None):
         site(a.dest)
     elif a.cmd == "health":
         return health()
+    elif a.cmd == "due":
+        due(a.min_gap)
     return 0
 
 
