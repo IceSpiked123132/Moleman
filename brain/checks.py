@@ -42,7 +42,11 @@ NUM = (r"(?:\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-\w+
        r"eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundred)")
 STAT_WORDS = r"(?:fullness|energy|boredom|mood|calm|joy|wonder)"
 # Gate2: "at twenty-five fullness", "Energy at fifty", "Forty-two steps of my notes", "Fifteen strokes into the chair".
-STAT = re.compile(rf"\b{STAT_WORDS}\s+(?:at|of|is|now|down to|up to)?\s*{NUM}\b|\b{NUM}\s+(?:{STAT_WORDS}|steps|strokes)\b", re.I)
+ORD = (r"(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|"
+       r"\w+teenth|(?:twenty|thirty|forty|fifty)(?:-\w+)?|twentieth|thirtieth|fortieth|fiftieth)")
+# Gate3 adds "twentieth stroke".
+STAT = re.compile(rf"\b{STAT_WORDS}\s+(?:at|of|is|now|down to|up to)?\s*{NUM}\b|\b{NUM}\s+(?:{STAT_WORDS}|steps|strokes)\b|"
+                  rf"\b{ORD}\s+(?:step|stroke)\b", re.I)
 STOP = {"the", "and", "that", "this", "with", "from", "have", "been", "than", "they", "them", "what", "which",
         "will", "into", "onto", "only", "more", "most", "just", "were", "when", "then", "there", "their", "about"}
 THINGS = {"chair", "chairs", "worm", "worms", "root", "roots", "rent", "chapter", "drawing", "page", "burrow",
@@ -56,16 +60,33 @@ def stat_talk(thought):
     return m.group(0) if m else None
 
 
-def pet_phrase(thought, history, times=2):
+def _grams(t):
+    w = words(t)
+    return {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
+
+
+def _content(g):
+    return any(len(x) >= 4 and x not in STOP and x not in THINGS for x in g)
+
+
+def worn_phrases(history, n=6):
+    """Three-word runs he has used in 2+ of his recent thoughts, most used first. Shown to him as worn out."""
+    counts = {}
+    for t in history:
+        for g in _grams(t):
+            if _content(g):
+                counts[g] = counts.get(g, 0) + 1
+    worn = sorted((g for g, c in counts.items() if c >= 2), key=lambda g: -counts[g])
+    return [" ".join(g) for g in worn[:n]]
+
+
+def pet_phrase(thought, history, times=1):
     """A three-word run he already used in `times` of his recent thoughts ("a mole of my standing").
     Runs made only of short words, or about the thing in his paws (chair, worm), do not count."""
-    def grams(t):
-        w = words(t)
-        return {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
-    for g in grams(thought):
-        if not any(len(x) >= 4 and x not in STOP and x not in THINGS for x in g):
+    for g in _grams(thought):
+        if not _content(g):
             continue
-        if sum(1 for old in history if g in grams(old)) >= times:
+        if sum(1 for old in history if g in _grams(old)) >= times:
             return " ".join(g)
     return None
 
@@ -112,7 +133,7 @@ def problems(reply, view, past=None):
         stat = stat_talk(thought)
         if stat:
             out.append(f'you quoted a number from your stats ("{stat}"). Say how it feels instead, in words.')
-        pet = pet_phrase(thought, hist[-10:])
+        pet = pet_phrase(thought, hist[-8:])
         if pet:
             out.append(f'you keep saying "{pet}". Find a fresh way to put it.')
         if len(thought) > MAX_THOUGHT:
@@ -191,6 +212,12 @@ def clean_thought(thought, state, max_sentences=2):
         keep.append(sent)
     if not keep:
         keep = [thought]
+    # Gate3: a few machinery words survived the retry. Drop that sentence when another one is left,
+    # and a mole has hours, not ticks.
+    clean = [x for x in keep if not (meta_word(x) or stat_talk(x))]
+    if clean:
+        keep = clean
+    keep = [re.sub(r"\btick(s?)\b", r"hour\1", x) for x in keep]
     out = " ".join(keep[:max_sentences])
     if len(out) > MAX_THOUGHT:  # rather one whole sentence than two cut mid-word by the engine
         out = keep[0]
