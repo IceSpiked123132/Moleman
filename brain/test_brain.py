@@ -287,6 +287,19 @@ class Run3(unittest.TestCase):
         self.assertEqual(m["haggles_refused"], 1)
         self.assertEqual(m["wasted_list"], ["t1 refused_invalid: Write what?"])
 
+    def test_eval_counts_chairs_as_concrete_and_caps_market_talk(self):
+        base = {"brain": "claude", "kind": "workshop", "day": 1, "event": "worked", "result": "",
+                "project": {"title": "Chairs from below"}}
+        lines = [dict(base, tick=0, thought="From below, a chair looks like a rumour with legs."),
+                 dict(base, tick=1, thought="Pip has never once asked me what I think of his prices."),
+                 dict(base, tick=2, thought="The light reaches me down here only as a rumour, sadly.")]
+        m = eval_diary.score(lines)
+        self.assertAlmostEqual(m["specific"], 2 / 3)
+        self.assertAlmostEqual(m["market_talk"], 1 / 3)
+        ok = {k: t for k, _, t, _ in eval_diary.TARGETS}
+        self.assertTrue(ok["market_talk"](0.17))
+        self.assertFalse(ok["market_talk"](0.5))
+
 
 class Provider(unittest.TestCase):
     def test_ollama_gets_schema_with_current_ids(self):
