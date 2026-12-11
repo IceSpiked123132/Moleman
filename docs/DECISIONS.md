@@ -13,6 +13,8 @@ Settled decisions, with a date, so they are not reopened by accident. Proposed o
 - 2026-12-07: Boredom rises with repetition, falls with variety, costs mood when high, and never makes the world refuse an action. (Jonathan agreed.)
 - 2026-12-07: Mood moves with trades, refused haggles, project progress, rent and creator messages. In stage 2 it changes nothing mechanical. (Jonathan agreed.)
 - 2026-12-07: Stage 2 adds fullness as a second core need and joy, calm and wonder as feelings; mood becomes their average. Supersedes "mood changes nothing mechanical": feelings now modify rest, workshop cost, boredom and haggles. Details in `docs/PROPOSAL_NEEDS_AND_FEELINGS.md`. Scope's stage 2 driver list to be updated to match. (Jonathan.)
+- 2026-12-07: Economy difficulty: harder than now, "make him work a little harder". Rent must bite. Engine tunes rent so that in the 10-day heuristic run net worth ends between 150 and 500, rent is short at least once, and debt never spirals (Review CR-E2). (Jonathan.)
+- 2026-12-07: The four-stage soul (lingering thought, notion, idea, belief) is the first stage 3 delivery, built once the stage 2 gate passes. Brain may draft the nightly reflection prompt early. See `docs/PROPOSAL_SOUL.md`. (Jonathan.)
 
 ## Proposed, waiting for Jonathan
 

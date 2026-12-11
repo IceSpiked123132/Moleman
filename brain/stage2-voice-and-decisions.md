@@ -231,3 +231,21 @@ Brain changes (`brain/workshop.py`, prompt, checks, schema):
 
 - **CR-12 Store drawings and pages.** What: accept optional `strokes` on `draw` and `block` on `build_page` (same rules as `brain/workshop.py`, enforced by the world too), copy them through `resolve_choice` like `content`, and keep them on the project: `canvas` (shapes of the drawing in progress), `drawings` (finished canvases, one per milestone), `blocks` (blocks of the page in progress), `pages` (finished pages). Put the step's `strokes` / `block` on the ledger `project` object and in `projects/<id>-<slug>.md`. Why: the viewer can then draw them, and the Brain can show him the picture so far. Files: `engine/world.py`, `engine/mole.py`, `CONTRACTS.md` (new fields, so v1).
 - **CR-13 Less templated rule-brain content.** What: the rule brain's workshop lines in `engine/heuristic.py` cycle one template per kind; give it a few templates and sample shapes or blocks so smoke runs and demo screenshots look less repetitive. Why: Jonathan's screenshots came from those templates. File: `engine/heuristic.py`.
+
+## 10. Round 4: third Ollama run (7 Dec)
+
+Much better: varied topics, workshop 55%, 5 meals, no loss round trips. Missed: wasted ticks 21%, ate on 1 of 2 days, distinct openers 79%, "trader or number" 10% (now expected, since we steer him off traders).
+
+The ledger wasn't available here, so I replayed the code with a deliberately sloppy fake model (300 ticks, random legal ids, titles sometimes missing or reused). Two causes accounted for every wasted tick:
+1. **Haggles.** "Push for 10% more" is offered whenever a trader is cheerful or neutral, but Bram's tolerance is so low that a 10% push is refused unless his mood is exactly 1.0, and Pip refuses about 60% of the time. Each refusal was counted as wasted.
+2. **New projects refused.** Choosing w0/a0/g0 without `new_title` ("Write what?"), with the title in `title` instead, or reusing the title of a project of another kind ("is a draw project, not write").
+
+Fixes (Brain):
+- A new-project choice gets its title from `new_title`, then `title`, then the first words of his content. A title that clashes with a project of the same kind continues that project; a clash with another kind gets "(writing)", "(drawing)" or "(page)" added. In the replay, invalid refusals went from 11 to 0.
+- No haggling while calm is under 40 (the world makes nervous haggles fail more): retried.
+- An opener used in the last 6 thoughts is retried. Food is mentioned from fullness 50 ("peckish"), not only once he is hungry.
+- Eval: "wasted" now means illegal or impossible, as section 4 defined it. A single refused haggle is a fair gamble and is counted on its own line. Wasted ticks are listed by tick so we can see them. "Trader or number" became "concrete detail" (trader, number, good, his burrow, chair, soil, a project title).
+
+### Change request for Engine (round 4)
+
+- **CR-14 Honest haggle options.** What: offer the "push for 10% more" variant only when the world would accept it at least about 40% of the time, and put the odds in the preview ("about 2 in 5"). Why: Bram's tolerance (0.06 times mood) makes a 10% push fail unless his mood is 1.0, so the option is a trap; most haggles in run 3 were refused. File: `engine/world.py` `options()`.

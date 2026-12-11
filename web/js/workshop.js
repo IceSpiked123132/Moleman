@@ -226,7 +226,9 @@ function gallery(p, pieces, atlas) {
     const n = pieces.length - ri;
     const fig = el('figure', `frame${piece.done ? '' : ' wip'}`);
     const c = el('canvas', 'pixel');
-    const shapes = piece.lines.flatMap((l) => l.shapes || []);
+    // a finished drawing: the engine's saved canvas; one in progress: the strokes so far
+    const final = piece.lines.find((l) => l.final)?.final;
+    const shapes = final || piece.lines.flatMap((l) => l.shapes || []);
     let subjects = [true];
     if (shapes.length) { paintShapes(c, shapes, piece.done); fig.classList.add('square'); }
     else subjects = paintDrawing(c, atlas, piece, hash(`${p.id}:${n}`), medium);
@@ -238,9 +240,8 @@ function gallery(p, pieces, atlas) {
     const notes = el('details');
     notes.append(el('summary', '', 'His notes'));
     const ol = el('ol');
-    for (const ln of piece.lines) ol.append(el('li', '', ln.text));
-    notes.append(ol);
-    cap.append(notes);
+    for (const ln of piece.lines) if (ln.text) ol.append(el('li', '', ln.text));
+    if (ol.children.length) { notes.append(ol); cap.append(notes); }
     fig.append(c, cap);
     wall.append(fig);
   });
@@ -257,7 +258,7 @@ function book(p, pieces) {
     const piece = pieces[at];
     page.append(el('h4', '', `${p.title}`));
     page.append(el('p', 'chapter', piece.done ? `Chapter ${at + 1}` : `Chapter ${at + 1} (still being written)`));
-    for (const ln of piece.lines) page.append(el('p', '', ln.text));
+    for (const ln of piece.lines) if (ln.text) page.append(el('p', '', ln.text));
     prev.disabled = at === 0; next.disabled = at === pieces.length - 1;
     count.textContent = `${at + 1} of ${pieces.length}`;
   };
@@ -320,7 +321,7 @@ function browser(p, pieces) {
     pg.style.background = BG[hash(`${p.id}:${at}`) % BG.length];
     pg.append(el('h4', 'mpage-title', `Welcome to ${p.title}${pieces.length > 1 ? `, page ${at + 1}` : ''}`));
     if (!piece.done) pg.append(el('p', 'construction', 'UNDER CONSTRUCTION'));
-    const blocks = piece.lines.flatMap((l) => l.blocks || []);
+    const blocks = piece.lines.find((l) => l.finalBlocks)?.finalBlocks || piece.lines.flatMap((l) => l.blocks || []);
     if (blocks.length) {
       for (const b of blocks.slice(0, 200)) pg.append(blockEl(b));
     } else piece.lines.forEach((ln, k) => {
