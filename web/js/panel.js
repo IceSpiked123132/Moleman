@@ -1,6 +1,6 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, interest } from './data.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -130,6 +130,42 @@ export class Panel {
       const dc = r.deltas?.coins ?? 0;
       if (dc) what.append(' ', el('span', dc > 0 ? 'gain' : 'loss', `${dc > 0 ? '+' : ''}${dc}c`));
       li.append(chip, el('span', 'tk', String(r.tick)), what, el('span', 'why', r.thought ? `“${r.thought}”` : ''));
+      ol.append(li);
+    }
+  }
+
+  // the logbook in the corner of the world: his few best thoughts lately, newest first
+  renderLogbook(ticks, i) {
+    const picks = [];
+    const seen = new Set();
+    for (let k = i; k >= 0 && picks.length < 40; k--) {
+      if (!isHighlight(ticks, k) || /^refused|^found_nothing/.test(ticks[k].event || '')) continue;
+      // one of each: the same line twice is not worth a second entry
+      const gist = (ticks[k].thought || '').toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ');
+      if (seen.has(gist)) continue;
+      seen.add(gist);
+      picks.push(k);
+    }
+    // the best five of the last few days, by how interesting they are, then how recent
+    const recent = picks.filter((k) => ticks[i].tick - ticks[k].tick <= 72);
+    const pool = recent.length >= 5 ? recent : picks;
+    const best = pool.map((k) => ({ k, s: interest(ticks, k) + ((ticks[k].letters || []).length || ticks[k].interest ? 3 : 0) }))
+      .sort((a, b) => b.s - a.s || b.k - a.k).slice(0, 5).map((x) => x.k).sort((a, b) => b - a);
+    const key = best.join(',');
+    if (key === this.lastLogKey) return;
+    this.lastLogKey = key;
+    const ol = document.getElementById('log-rows');
+    ol.textContent = '';
+    if (!best.length) { ol.append(el('li', 'muted', 'Nothing worth writing down yet.')); return; }
+    for (const k of best) {
+      const r = ticks[k];
+      const li = el('li');
+      const b = el('button', 'log-entry');
+      b.type = 'button';
+      b.title = 'Go to this moment';
+      b.append(el('span', 'when', clock(r)), el('span', 'what', r.thought));
+      b.onclick = () => this.onJump?.(k);
+      li.append(b);
       ol.append(li);
     }
   }
