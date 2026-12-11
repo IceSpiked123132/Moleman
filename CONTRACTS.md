@@ -67,7 +67,7 @@ Rules that hold across all shapes:
   },
   "attention": {"market": 98, "workshop": 96, "care": 46, "refused": 0},   // accepted ticks per kind, plus refusals
   "recent": ["dig", "eat", "write"],   // last 24 accepted action names
-  "thoughts": [], "memory": [], "last": [],   // last thoughts, his notes, last results (strings)
+  "thoughts": [], "memory": [], "last": [],   // last 20 thoughts, his notes, last results (strings)
   "hist": {"pip:worm": [2.2]}, "sold_at": {"worm": 230}, "last_sig": "...", "blank": 0
 }
 ```
