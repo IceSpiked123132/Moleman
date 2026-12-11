@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, memory, workshop
+from . import checks, memory, plan, workshop
 from .prompt import system_prompt, user_message
 
 
@@ -22,6 +22,18 @@ class BrainFailed(Exception):
 
 def reply_schema(option_ids):
     """JSON schema for the reply. The enum stops a small model from inventing an option id."""
+    strokes = {"type": "array", "maxItems": workshop.MAX_STROKES, "items": {
+        "type": "object",
+        "properties": {"shape": {"type": "string", "enum": list(workshop.SHAPES)},
+                       "color": {"type": "string", "enum": list(workshop.COLORS)},
+                       **{k: {"type": "integer", "minimum": 0, "maximum": workshop.CANVAS - 1}
+                          for k in ("x", "y", "r", "w", "h", "x2", "y2")}},
+        "required": ["shape", "x", "y", "color"]}}
+    block = {"type": "object", "properties": {
+        "type": {"type": "string", "enum": list(workshop.BLOCK_TYPES)},
+        "text": {"type": "string"},
+        "style": {"type": "string", "enum": list(workshop.BLOCK_STYLES)}},
+        "required": ["type", "text"]}
     return {
         "type": "object",
         "properties": {
@@ -31,18 +43,14 @@ def reply_schema(option_ids):
             "new_title": {"type": "string"},
             "note": {"type": "string"},
             "interest": {"type": "string"},
-            "strokes": {"type": "array", "maxItems": workshop.MAX_STROKES, "items": {
+            "strokes": strokes,
+            "block": block,
+            # Short plans (CR-16). Optional; plan.tidy drops it when the run has --steps 1.
+            "then": {"type": "array", "maxItems": 2, "items": {
                 "type": "object",
-                "properties": {"shape": {"type": "string", "enum": list(workshop.SHAPES)},
-                               "color": {"type": "string", "enum": list(workshop.COLORS)},
-                               **{k: {"type": "integer", "minimum": 0, "maximum": workshop.CANVAS - 1}
-                                  for k in ("x", "y", "r", "w", "h", "x2", "y2")}},
-                "required": ["shape", "x", "y", "color"]}},
-            "block": {"type": "object", "properties": {
-                "type": {"type": "string", "enum": list(workshop.BLOCK_TYPES)},
-                "text": {"type": "string"},
-                "style": {"type": "string", "enum": list(workshop.BLOCK_STYLES)}},
-                "required": ["type", "text"]},
+                "properties": {"choice": {"type": "string"}, "content": {"type": "string"},
+                               "new_title": {"type": "string"}, "strokes": strokes, "block": block},
+                "required": ["choice"]}},
         },
         "required": ["thought", "choice"],
     }
@@ -98,7 +106,8 @@ class HTTPBrain:
     TEMPERATURE = 0.7  # Ollama only; creativity should come from the prompt, not noise in the choice
     RETRIES = 1
 
-    def __init__(self, provider, model, max_calls, delay, base_url, transport=None):
+    def __init__(self, provider, model, max_calls, delay, base_url, transport=None, steps=1):
+        self.steps = max(1, min(3, int(steps or 1)))
         dmodel, dbase, envkey, ddelay = self.DEFAULTS[provider]
         self.provider = provider
         self.model = model or dmodel
@@ -199,14 +208,14 @@ class HTTPBrain:
         checks.update_grudges(self.grudges, view["state"])
         system = system_prompt()
         ids = [o["id"] for o in view["options"]]
-        a = self._call(system, user_message(view, self.grudges, past=self.past), ids)
+        a = self._call(system, user_message(view, self.grudges, past=self.past, steps=self.steps), ids)
         issues = checks.problems(a, view, self.past)
         tries = 0
         while issues and tries < self.RETRIES and self.calls < self.max_calls:
             tries += 1
             self.stats["retries"] += 1
             try:
-                b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues), past=self.past), ids)
+                b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues), past=self.past, steps=self.steps), ids)
             except BrainFailed:
                 break
             b_issues = checks.problems(b, view, self.past)
@@ -223,6 +232,7 @@ class HTTPBrain:
         if isinstance(a.get("thought"), str):
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
             self.past = (self.past + [a["thought"]])[-20:]
+        a = plan.tidy(a, self.steps)
         if not a.get("note"):
             note = memory.auto_note(view["state"])
             if note:

@@ -280,3 +280,14 @@ Fixes: the message lists his worn-out phrases (3-word runs in 2+ recent thoughts
 the pet-phrase retry fires on the second use within 8 thoughts; the voice rules name the two tics;
 ordinals ("twentieth stroke") count as stats; clean_thought drops a sentence that still names
 machinery or stats when another sentence is left, and turns "tick" into "hour".
+
+## 13. Short plans (CR-16, Engine PR 35)
+
+Jonathan wants him to do more between spread-out live runs without paying for more calls. With
+`--steps N` (default 1, test with 2, max 3) one model call may add `"then"`: up to N-1 follow-ups.
+Brain side: `brain/plan.py` adds a one-line hint to the message only when N > 1, listing the stable ids
+on offer; `plan.tidy` keeps only follow-ups the engine can run (stable id, a title for a new project,
+sanitized strokes/block) and cuts the plan at the first one it can't. The reply schema has an optional
+`then`. The "thought contradicts choice" check accepts an action that is planned as a follow-up.
+The eval scores voice on model-call lines only (follow-ups repeat the thought) and reports follow-ups
+run and plans stopped early. `make_brain(..., steps=1)` takes the run's N.
