@@ -68,6 +68,7 @@ Rules that hold across all shapes:
   "attention": {"market": 98, "workshop": 96, "care": 46, "refused": 0},   // accepted ticks per kind, plus refusals
   "recent": ["dig", "eat", "write"],   // last 24 accepted action names
   "thoughts": [], "memory": [], "last": [],   // last 20 thoughts, his notes, last results (strings)
+  "plan": null,                 // pending short plan or null: {"brain", "thought", "step", "of", "steps": [...left]}
   "hist": {"pip:worm": [2.2]}, "sold_at": {"worm": 230}, "last_sig": "...", "blank": 0
 }
 ```
@@ -128,6 +129,20 @@ or compose an action directly (same fields as `options[].action`):
 - `thought` is required. Under 12 characters, the engine records `(no thought given)` and counts it.
 - `content` is saved to the project file and shown on the ledger line. With `choice`, the engine copies `new_title`, `content`, `title`, `strokes` and `block` into the chosen action.
 - `interest` names something he keeps returning to. Accepted only once a project has 3 or more steps; max 5; duplicates ignored.
+
+#### Short plans (`then`, CR-16)
+
+A reply that picks an option may add `then`: a list of follow-up steps, each `{"choice", and optionally "content", "new_title", "title", "strokes", "block"}`. The `thought` covers the whole plan.
+
+```json
+{"thought": "Two quick digs, then a lie-down to admire them.", "choice": "d1", "then": [{"choice": "d1"}, {"choice": "r1"}]}
+```
+
+- The run's `--steps N` (default 1, max 3) caps the plan at the model call plus N-1 follow-ups. Extra steps are ignored, and with `--steps 1` `then` is ignored.
+- Each follow-up is its own tick: the world advances as usual, options are rebuilt, and the step runs only if its id is a stable id that is still offered. Stable ids: `d1`-`d3`, `e1`/`e2`, `r1`, `k1`, `p<id>`, `w0`/`a0`/`g0`, `ct`/`cj`. Sell and buy ids shift between ticks, so they stop the plan.
+- A step that is not offered stops the plan quietly. That tick goes to a fresh model call, so no tick is wasted. A refused step also ends the plan.
+- Follow-ups make no model call, so `--max-calls` is unchanged. Letters and visitor text are only read on a model call.
+- A pending plan lives in state `plan` and survives a restart between bursts.
 - `note` is kept in `state.memory` (last 20, 160 chars each).
 - Anything else is ignored. An unknown action or choice is refused, costs 2 mood and wastes the tick.
 
@@ -138,6 +153,9 @@ or compose an action directly (same fields as `options[].action`):
   "v": 1, "tick": 25, "day": 2,
   "ts": "2026-12-11T20:41:07Z",      // real time (UTC) the line was written. Optional: older lines lack it
   "brain": "ollama",                 // heuristic | gemini | ollama | claude | fallback
+  "step": 1,                         // 1 = a model call (or rule brain); 2..3 = follow-up steps of its plan
+  "plan": false,                     // true on follow-ups. They repeat the plan's thought and made no model call
+  "plan_stopped": null,              // why a plan ended early: on a refused step, or on the model call that replaced a step no longer offered
   "choice": "p1",                    // the option id, or null if he composed an action
   "action": {"action": "write", "project": 1, "content": "..."},   // the action the world executed
   "thought": "...",
@@ -220,3 +238,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.
 - v1 addition (2026-12-07, rent retune): state `rent` (next rent due). Rent starts at 40 and rises 10 every 2 days to 90, debt interest 10% -> 5%, layer-1 digs find 1-3 worms and 1-2 roots, jewel value 70 -> 50, selling lowers a trader's demand faster. The landlord's raise arrives as `event` news. Rules changed, no field renamed or removed.
 - v1 addition (2026-12-11, Viewer CR): optional ledger `ts`, the real UTC time (ISO 8601, Z) the line was written. Lines without it stay valid.
+- v1 addition (2026-12-11, Brain CR-16): short plans. Brain reply `then`, runner `--steps N` (default 1, max 3), ledger `step`, `plan`, `plan_stopped`, state `plan`. With `--steps 1` nothing changes.
