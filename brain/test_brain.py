@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "engine"))
 sys.path.insert(1, ROOT)
 import world as W  # noqa: E402
 import mole  # noqa: E402
-from brain import checks, memory, prompt, voice, workshop, eval_diary  # noqa: E402
+from brain import checks, memory, plan, prompt, voice, workshop, eval_diary  # noqa: E402
 from brain.prompt import system_prompt, user_message  # noqa: E402
 from brain.providers import HTTPBrain, BrainFailed, reply_schema, claude_schema, parse_reply  # noqa: E402
 
@@ -457,6 +457,55 @@ class Provider(unittest.TestCase):
         for name, t in (("claude", claude), ("gemini", gemini)):
             self.assertEqual(HTTPBrain(name, None, 5, 0, None, transport=t).decide(v), good)
         self.assertEqual(seen["claude"], seen["gemini"])
+
+
+class Plans(unittest.TestCase):
+    def test_tidy_keeps_only_runnable_follow_ups(self):
+        r = {"thought": "x" * 30, "choice": "d1", "then": [{"choice": "r1"}]}
+        self.assertNotIn("then", plan.tidy(dict(r), 1))
+        self.assertEqual(plan.tidy(dict(r), 2)["then"], [{"choice": "r1"}])
+        cut = plan.tidy({"choice": "d1", "then": [{"choice": "k1"}, {"choice": "s1"}, {"choice": "r1"}]}, 3)
+        self.assertEqual(cut["then"], [{"choice": "k1"}])
+        self.assertNotIn("then", plan.tidy({"choice": "d1", "then": [{"choice": "w0"}]}, 2))
+        ok = plan.tidy({"choice": "d1", "then": [{"choice": "a0", "new_title": "Lamp", "strokes": "junk"}]}, 2)
+        self.assertEqual(ok["then"][0]["strokes"], [])
+        self.assertEqual(len(plan.tidy({"choice": "d1", "then": [{"choice": "d1"}] * 5}, 3)["then"]), 2)
+
+    def test_planned_step_is_not_a_contradiction(self):
+        v = view_of(W.new_state(1))
+        r = {"thought": "Down to layer one, and then I will rest like a retired admiral.", "choice": "d1"}
+        self.assertTrue(any("you chose" in p for p in checks.problems(r, v)))
+        r["then"] = [{"choice": "r1"}]
+        self.assertFalse(any("you chose" in p for p in checks.problems(r, v)))
+
+    def test_hint_only_when_plans_are_on(self):
+        v = view_of(W.new_state(1))
+        self.assertIsNone(plan.hint(1, v["options"]))
+        h = plan.hint(2, v["options"])
+        self.assertIn('"then"', h)
+        self.assertIn("r1", h)
+        self.assertNotIn("then", user_message(v))
+        self.assertIn('"then"', user_message(v, steps=2))
+        self.assertIn("then", json.dumps(reply_schema(["d1"])))
+        self.assertIs(claude_schema()["properties"]["then"]["items"]["additionalProperties"], False)
+
+    def test_two_step_plans_through_the_engine(self):
+        def planner(body):
+            ids = body["format"]["properties"]["choice"]["enum"]
+            first = "d1" if "d1" in ids else ids[0]
+            return {"thought": "The soil looks generous, and a nap after digging is only fair.",
+                    "choice": first, "then": [{"choice": "r1"}]}
+        with tempfile.TemporaryDirectory() as d:
+            b = HTTPBrain("ollama", None, 100, 0, None, transport=FakeOllama([planner] * 100), steps=2)
+            run = mole.Runner(W.new_state(1), b, "ollama", d, steps=2)
+            with open(os.path.join(d, "ledger.jsonl"), "w") as f:
+                for _ in range(20):
+                    f.write(json.dumps(run.tick()) + "\n")
+            lines = eval_diary.load(d)
+            m = eval_diary.score(lines)
+        self.assertGreater(m["plan_steps"], 0)
+        self.assertLess(b.calls, 20 + b.stats["retries"])
+        self.assertEqual(m["ticks"] + m["plan_steps"], 20)
 
 
 class EndToEnd(unittest.TestCase):
