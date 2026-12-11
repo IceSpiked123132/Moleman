@@ -28,6 +28,7 @@ import random
 import re
 import shutil
 import sys
+import time
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(ENGINE)
@@ -98,7 +99,7 @@ class Runner:
         if a.get("note"):
             st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-20:]
         st["last"] = (st["last"] + [out["result"]])[-6:]
-        st["thoughts"] = (st["thoughts"] + [th[:200]])[-6:]
+        st["thoughts"] = (st["thoughts"] + [th[:200]])[-20:]
         t = st["tick"]
         line = {
             "v": W.CONTRACT_VERSION, "tick": t, "day": t // W.TICKS_PER_DAY + 1, "brain": used,
@@ -199,6 +200,7 @@ def main(argv=None):
             except StopIteration as e:
                 print("Stopped:", e)
                 break
+            line["ts"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())   # real time the tick was written
             ledger.write(json.dumps(line) + "\n")
             diary.write(diary_line(line))
             tmp = sp + ".tmp"
