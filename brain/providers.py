@@ -48,8 +48,38 @@ def reply_schema(option_ids):
     }
 
 
+UNSUPPORTED = ("minLength", "maxLength", "minimum", "maximum", "maxItems", "minItems")
+
+
+def strict_schema(schema):
+    """The reply schema in the shape Claude's structured outputs accept: every object closed with
+    additionalProperties false, length and number limits dropped (our checks and sanitizers enforce
+    those anyway). The choice enum is dropped too, so the schema is the same every tick and the API
+    compiles it once instead of on every call; checks.problems still catches an invented id."""
+    if isinstance(schema, dict):
+        out = {k: strict_schema(v) for k, v in schema.items() if k not in UNSUPPORTED}
+        if out.get("type") == "object":
+            out["additionalProperties"] = False
+        return out
+    if isinstance(schema, list):
+        return [strict_schema(v) for v in schema]
+    return schema
+
+
+def claude_schema():
+    s = strict_schema(reply_schema([]))
+    s["properties"]["choice"] = {"type": "string"}
+    return s
+
+
 def parse_reply(text):
-    a = json.loads(text[text.index("{"): text.rindex("}") + 1])
+    """Pull the JSON object out of a reply. Tolerates code fences and chatter around it; when there
+    is no object at all, the error shows the start of what came back so a run log says why."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        shown = " ".join(text.split())[:120] or "(empty reply)"
+        raise ValueError(f"reply had no JSON object: {shown!r}")
+    a = json.loads(text[start: end + 1])
     if not isinstance(a, dict):
         raise ValueError("reply was not a JSON object")
     return a
@@ -98,7 +128,10 @@ class HTTPBrain:
                                {"model": self.model, "max_tokens": 2000, "system": system,
                                 # Haiku 5.5 thinks by default and thinking counts toward max_tokens (Ops CR-1):
                                 # low effort keeps it short, 2000 leaves room for the reply.
-                                "output_config": {"effort": "low"},
+                                # format: structured outputs, so the reply is always the JSON object
+                                # (run 4 had ticks where Haiku answered in plain prose).
+                                "output_config": {"effort": "low",
+                                                  "format": {"type": "json_schema", "schema": claude_schema()}},
                                 "messages": [{"role": "user", "content": msg}]})
             self._note_model(d.get("model"))
             if d.get("stop_reason") in ("max_tokens", "refusal"):
