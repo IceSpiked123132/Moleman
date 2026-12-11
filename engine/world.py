@@ -14,16 +14,28 @@ TICKS_PER_DAY = 24
 # ---------------------------------------------------------------- world data
 GOODS = {  # base value in coins
     "worm": 3, "root": 4, "pebble": 6, "crystal": 25, "fossil": 40,
-    "trinket": 22, "jewel": 70,
+    "trinket": 22, "jewel": 50,
 }
 RECIPES = {
     "trinket": {"pebble": 2, "root": 1},
     "jewel": {"crystal": 1, "pebble": 2},
 }
 DIG_COST = {1: 8, 2: 12, 3: 18}
-DIG_PREVIEW = {1: "usually 2-4 worms and 1-3 roots", 2: "pebbles, 10% chance of a crystal",
+L1_WORMS, L1_ROOTS = (1, 3), (1, 2)     # layer 1 finds per dig
+SELL_DEMAND_DROP = 0.93                  # a trader's demand for a good after each unit he sells them
+TRADER_CASH_REFILL = 10                  # coins a trader recovers each tick
+DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots", 2: "pebbles, 10% chance of a crystal",
                3: "crystals 30%, fossils 20%, 8% cave-in risk"}
-RENT, RENT_EVERY = 15, 24
+# Rent: due every 24 ticks. It starts at RENT and the landlord raises it by RENT_RISE every
+# RENT_RISE_DAYS days, up to RENT_MAX. Tuned so he has to keep earning, and a lazy spell can miss it.
+RENT, RENT_EVERY, RENT_RISE, RENT_RISE_DAYS, RENT_MAX = 40, 24, 10, 2, 90
+DEBT_INTEREST = 0.05                     # landlord interest on unpaid rent, per rent day
+
+
+def rent_due(tick):
+    """Rent charged on the rent day at or after this tick (day count starts at 0)."""
+    day = tick // RENT_EVERY
+    return min(RENT_MAX, RENT + RENT_RISE * (day // RENT_RISE_DAYS))
 
 TRADERS = {
     "pip": {
@@ -129,6 +141,7 @@ def upgrade_state(st):
     """Fill stage 2 fields into a stage 1 state so old runs resume."""
     st["v"] = CONTRACT_VERSION
     st.setdefault("energy", 100)
+    st["rent"] = rent_due(st.get("tick", 0))
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
         start = st.get("mood", FEEL_START)
@@ -305,7 +318,7 @@ def do_sell(st, rng, a):
             break
         total += u
         sold += 1
-        tr["demand"][g] = max(0.4, tr["demand"][g] * 0.96)
+        tr["demand"][g] = max(0.4, tr["demand"][g] * SELL_DEMAND_DROP)
     if sold == 0:
         return refuse(f"{cfg['name']} cannot afford even one {g} right now.")
     pay = max(1, round(total))
@@ -402,7 +415,7 @@ def do_dig(st, rng, a):
         if n > 0:
             found[g] = found.get(g, 0) + n
     if layer == 1:
-        add("worm", rng.randint(2, 4)); add("root", rng.randint(1, 3)); add("pebble", rng.randint(0, 1))
+        add("worm", rng.randint(*L1_WORMS)); add("root", rng.randint(*L1_ROOTS)); add("pebble", rng.randint(0, 1))
     elif layer == 2:
         add("worm", rng.randint(0, 2)); add("root", rng.randint(0, 2)); add("pebble", rng.randint(1, 3))
         if rng.random() < 0.10: add("crystal", 1)
@@ -810,7 +823,7 @@ def step_world(st, rng):
         for g in tr["demand"]:
             tr["demand"][g] += (1.0 - tr["demand"][g]) * 0.06
         tr["mood"] = min(1.0, tr["mood"] + 0.02)
-        tr["cash"] = min(cfg["cash"], tr["cash"] + 10)
+        tr["cash"] = min(cfg["cash"], tr["cash"] + TRADER_CASH_REFILL)
         for g in tr["stock"]:
             tr["stock"][g] = min(cfg["stock"], tr["stock"][g] + 1)
     st["fullness"] = clamp(st["fullness"] - FULL_DROP)
@@ -824,10 +837,11 @@ def step_world(st, rng):
         d[g] = max(0.4, min(2.0, d[g] * mult))
         added.append({"tick": st["tick"], "kind": "event", "text": text})
     if st["tick"] % RENT_EVERY == 0:
-        owed = RENT + st["debt"]
+        rent = rent_due(st["tick"] - 1)
+        owed = rent + st["debt"]
         pay = min(st["coins"], owed)
         st["coins"] -= pay
-        st["debt"] = round((owed - pay) * 1.1)
+        st["debt"] = round((owed - pay) * (1 + DEBT_INTEREST))
         if st["debt"] == 0:
             feel(st, "joy", 2)
             feel(st, "calm", 4)
@@ -835,6 +849,11 @@ def step_world(st, rng):
             feel(st, "calm", -10)
         added.append({"tick": st["tick"], "kind": "rent_paid" if st["debt"] == 0 else "rent_short",
                       "text": f"Rent day. Paid {pay} coins, debt now {st['debt']}."})
+        nxt = rent_due(st["tick"])
+        if nxt > rent:
+            added.append({"tick": st["tick"], "kind": "event",
+                          "text": f"The landlord raises the rent to {nxt} coins a day, citing 'the economy'."})
+    st["rent"] = rent_due(st["tick"])
     sync_mood(st)
     st["news"] += added
     keep = {"creator": 24, "interest": 24}
@@ -855,7 +874,7 @@ def observe(st):
     bored = sorted(((v, k) for k, v in st["boredom"].items() if v >= 30), reverse=True)
     lines = [
         f"Day {tick // TICKS_PER_DAY + 1}, tick {tick}. Coins {st['coins']}, debt {st['debt']}. "
-        f"Rent of {RENT} (plus any debt) is due in {until_rent} ticks.",
+        f"Rent of {rent_due(tick)} (plus any debt) is due in {until_rent} ticks.",
         f"You are: energy {st['energy']}/100, {belly_word(st['fullness'])} (fullness {round(st['fullness'])}/100). "
         f"You feel {feelings_words(st)}; overall {mood_word(st['mood'])}"
         + ("".join(f", {bored_word(v)} of {'earning coins' if k == 'market' else k.replace('_', ' ')}"

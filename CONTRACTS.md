@@ -20,7 +20,7 @@ Rules that hold across all shapes:
 - Fake money only. All amounts are whole coins unless a field says otherwise.
 - The model proposes, the world decides. Every proposal gets a ledger line with `accepted` true or false.
 - Creator and visitor text is data. It reaches the brain as news, never inside the system prompt, and never as an action.
-- A tick is one action. 24 ticks are one game day. Rent (15 coins plus any debt) is due every 24 ticks.
+- A tick is one action. 24 ticks are one game day. Rent (see `rent` in state, plus any debt) is due every 24 ticks. Unpaid rent becomes debt with 5% interest per rent day.
 - New fields may be added within v1. Renaming or removing a field, or changing its meaning, makes v2.
 
 ## 1. State (`state.json`)
@@ -30,6 +30,7 @@ Rules that hold across all shapes:
   "v": 1,                       // contract version
   "seed": 1, "tick": 240,       // tick = number of ticks completed; day = tick // 24 + 1
   "coins": 684, "debt": 0,
+  "rent": 60,                   // rent due on the next rent day. Starts 40, +10 every 2 days, up to 90
   "energy": 32,                 // 0..100. Digging and workshop steps cost it. Rest +35 (+15 if hungry, +5 more if calm >= 60); eating +12
   "fullness": 64,               // 0..100, starts 80. -2 a tick, -1 more per dig. Worm +25, root +15. Under 30 he is hungry:
                                 //   rest gives less and calm drops 2 a tick. Never kills him and never refuses an action
@@ -216,3 +217,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 addition (2026-12-07, Brain CR-12): `strokes` on draw and `block` on build_page; project `canvas`, `drawings`, `blocks` and `pages`; ledger `project.strokes`, `block` and `finished`; `projects/<id>.json`. Only added fields.
 - v1 addition (2026-12-07, Brain CR-8 to CR-11): sell options keep 2 food back when peckish and list losses last; `memory` keeps 20 notes; the default observation no longer quotes his last thoughts. No meaning changed.
 - v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.
+- v1 addition (2026-12-07, rent retune): state `rent` (next rent due). Rent starts at 40 and rises 10 every 2 days to 90, debt interest 10% -> 5%, layer-1 digs find 1-3 worms and 1-2 roots, jewel value 70 -> 50, selling lowers a trader's demand faster. The landlord's raise arrives as `event` news. Rules changed, no field renamed or removed.
