@@ -2,7 +2,7 @@
 // (design/world) it is the town over a deep underground; without it, the wide town or the home screen.
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
-import { buildGraph, nearest, steer, plan, follow as followPlan, pointOf } from './walk.js';
+import { buildGraph, nearest, steer, plan, follow as followPlan, pointOf, nearestWay } from './walk.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -49,7 +49,7 @@ const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside th
 // coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
 const TOWN = '../design/town/';
 const WORLD = '../design/world/';
-const JOIN = 14.5, ON_EDGE = 4;    // Art's nav: rooms and corridors meet within a few pixels
+const JOIN = 2, ON_EDGE = 2;       // Art's nav shares node ids; allow a pixel or two of rounding
 let HOME_X = 320;
 const WALK_LEVELS = { surface: { x0: 6 - 320, x1: 954 - 320 } };
 const WALK_PX_S = 70;
@@ -66,7 +66,7 @@ export class WorldScene extends Phaser.Scene {
     this.reduced = false;
     this.onPop = () => {};
     this.dug = { 1: 0, 2: 0, 3: 0 };
-    this.walk = null;   // the visitor, when someone is walking around
+    this.walk = false;  // true once your rabbit is in the world (always, after create)
     this.lookAt = null; // where the minimap sent the camera, for a while
   }
 
@@ -149,6 +149,11 @@ export class WorldScene extends Phaser.Scene {
     const start = this.wm ? this.centreOf('home') : HOME;
     this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
+    // your rabbit is always there, on the street by the burrow mouth, and the camera is on it
+    this.walk = true;
+    this.visitor.setVisible(true);
+    this.vState.pos = nearest(this.graph, { x: 120, y: GROUND - 1 });
+    this.placeVisitor();
     this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
     this.setView(this.scale.width, this.scale.height);
     if (this.readyCb) this.readyCb();
@@ -517,7 +522,9 @@ export class WorldScene extends Phaser.Scene {
     const here = this.vState.pos && this.graph ? pointOf(this.graph, this.vState.pos) : null;
     if (this.wm) {
       // Art's tunnels, the street, and his own digging past each dig face
-      const own = Object.entries(this.wm.faces).filter(([k]) => this.dug[k] > 0).map(([k, f]) => [f, { x: f.x - this.dug[k] + 5, y: f.y }]);
+      const pts = this.wm.lines.flat();
+      const join = (f) => pts.reduce((b, p) => (Math.hypot(p.x - f.x, p.y - f.y) < Math.hypot(b.x - f.x, b.y - f.y) ? p : b), pts[0]);
+      const own = Object.entries(this.wm.faces).filter(([k]) => this.dug[k] > 0).map(([k, f]) => [join(f), { x: f.x - this.dug[k] + 5, y: f.y }]);
       this.graph = buildGraph([[{ x: S.x0, y: this.wm.streetY }, { x: S.x1, y: this.wm.streetY }], ...this.wm.lines, ...own], JOIN, ON_EDGE);
     } else this.graph = buildGraph(lines);
     if (here) { this.vState.pos = nearest(this.graph, here); this.vState.path = null; }
@@ -542,17 +549,8 @@ export class WorldScene extends Phaser.Scene {
   // where the camera looks: at the visitor when walking, else at Mortimer's home
   camX() { return this.cameras.main.scrollX; }
 
-  setWalking(on) {
-    this.walk = on;
-    this.visitor.setVisible(on);
-    this.lookAt = null;
-    if (on) {
-      const v = this.vState;
-      v.path = null; v.to = null; v.hop = 0;
-      v.pos = nearest(this.graph, { x: Math.round(this.camX() + this.scale.width / 2 - 30), y: this.cameras.main.scrollY + this.scale.height / 2 });
-      this.placeVisitor();
-    }
-  }
+  // where his home is (feet), for the minimap
+  homeFeet() { return this.wm ? this.wm.spots.home : { x: HOME.x, y: HOME.y + 10 }; }
 
   placeVisitor() {
     const v = this.vState;
@@ -583,25 +581,42 @@ export class WorldScene extends Phaser.Scene {
     const to = nearest(this.graph, { x, y });
     const path = plan(this.graph, v.pos, to);
     if (!to || path === null) return;
-    v.to = to; v.path = path;
+    v.to = to; v.path = path; v.chase = false;
     this.lookAt = null;
   }
 
   // look somewhere else for a while (the minimap); the visitor moving brings the camera back
-  lookX() { return this.lookAt === 'mole' ? this.mole.x : this.lookAt.x ?? this.lookAt; }
-  lookY() { return this.lookAt === 'mole' ? this.mole.y : this.lookAt.y; }
-  look(x) { this.lookAt = x; this.lookUntil = this.game.loop.time + 8000; }
+  lookX() { return this.lookAt.x; }
+  lookY() { return this.lookAt.y; }
+  // look somewhere else while the minimap's window is dragged (world pixels); null snaps back
+  look(p) { this.lookAt = p; }
+
+  // send your rabbit somewhere (world pixels), e.g. to Mortimer
+  visitorGo(x, y) {
+    const v = this.vState;
+    const to = nearest(this.graph, { x, y });
+    const path = to && plan(this.graph, v.pos, to);
+    if (!to || path === null) return;
+    v.to = to; v.path = path;
+  }
+
+  // where Mortimer's feet are, for walking to him
+  moleFeet() { return { x: this.mole.x, y: this.mole.y + 10 }; }
+
+  // walk to Mortimer and keep after him if he moves on, until you are beside him
+  chaseMole() { this.vState.chase = true; this.vState.chaseAt = 0; }
 
   update(time, delta) {
-    if (this.lookAt !== null && !this.walk && time > this.lookUntil) this.lookAt = null;
-    if (!this.walk) {
-      if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY());
-      else if (this.wm) this.follow(this.mole.x, -Infinity, Infinity, delta, this.mole.y);
-      else this.follow(this.mole.x, 0, 320, delta);
-      return;
-    }
+    if (!this.walk) return;
     const v = this.vState, k = v.keys;
-    const step = (60 * delta) / 1000;
+    // walking pace; going somewhere you clicked (or after him) is a trot
+    const step = ((v.path && !(k.left || k.right || k.up || k.down) ? 130 : 80) * delta) / 1000;
+    if (v.chase) {
+      const m = this.moleFeet(), here = pointOf(this.graph, v.pos);
+      // beside him: stay there and tag along when he moves on, until you take the keys again
+      if (Math.hypot(m.x - here.x, m.y - here.y) < 16) v.path = null;
+      else if (time > v.chaseAt) { v.chaseAt = time + 400; this.visitorGo(m.x, m.y); }
+    }
     const before = pointOf(this.graph, v.pos);
     let moved = false;
     if (v.hop > 0) {
@@ -612,12 +627,24 @@ export class WorldScene extends Phaser.Scene {
     }
     const dir = { x: (k.right ? 1 : 0) - (k.left ? 1 : 0), y: (k.down ? 1 : 0) - (k.up ? 1 : 0) };
     if (dir.x || dir.y) {
-      v.path = null;
+      v.path = null; v.chase = false;
       const r = steer(this.graph, v.pos, dir, step);
       v.pos = r.pos;
       moved = r.moved;
-      // up where there is no way up is a hop
-      if (!r.moved && k.up) { this.jump(); k.up = false; }
+      if (r.moved) v.way = null;
+      else if (dir.y && !dir.x) {
+        // up or down where this tunnel has no way up or down: head for the nearest one
+        const key = dir.y;
+        if (!v.way || v.way.key !== key) {
+          const to = nearestWay(this.graph, v.pos, { x: 0, y: key });
+          v.way = to && { key, to, path: plan(this.graph, v.pos, to) };
+        }
+        if (v.way?.path) {
+          const f = followPlan(this.graph, v.pos, v.way.path, v.way.to, step);
+          v.pos = f.pos; moved = true;
+          if (f.arrived) v.way = null;
+        } else if (k.up) { this.jump(); k.up = false; }   // nowhere higher to go (the street): hop
+      }
     } else if (v.path) {
       const r = followPlan(this.graph, v.pos, v.path, v.to, step);
       v.pos = r.pos;
@@ -627,26 +654,25 @@ export class WorldScene extends Phaser.Scene {
     if (moved) {
       const after = pointOf(this.graph, v.pos);
       if (Math.abs(after.x - before.x) > 0.01) this.visitor.setFlipX(after.x < before.x);
-      this.lookAt = null;
     }
     if (moved !== v.moving) {
       v.moving = moved;
       if (this.anims.exists('visitor_walk')) this.visitor.play(moved ? 'visitor_walk' : 'visitor_idle', true);
     }
     if (moved) this.placeVisitor();
-    // the camera follows the visitor along the street, unless the minimap sent it elsewhere
-    if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY());
+    // the camera stays on your rabbit, unless you are dragging the minimap's window somewhere
+    if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY(), true);
     else this.follow(this.visitor.x, -Infinity, Infinity, delta, this.visitor.y - 10);
   }
 
   // keep x in view; when not walking, stay on his home screen (lo..hi). On a wide screen the home
   // screen fits exactly; on a phone the view is narrower and pans with him.
-  follow(x, lo, hi, delta, y) {
+  follow(x, lo, hi, delta, y, now = false) {
     const cam = this.cameras.main;
     const w = this.scale.width;
     let want = Math.round(x - w / 2);
     want = hi - lo <= w ? Math.round((lo + hi - w) / 2) : Math.max(lo, Math.min(hi - w, want));
-    const ease = (from, to) => (this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / 150));
+    const ease = (from, to) => (now || this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / 150));
     if (Math.abs(want - cam.scrollX) >= 0.5) cam.scrollX = ease(cam.scrollX, want);
     // up and down too, in the big world; keep a little more below him than above
     if (y !== undefined && this.wm) {
