@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 from brain import checks, memory, prompt, voice, workshop, eval_diary  # noqa: E402
 from brain.prompt import system_prompt, user_message  # noqa: E402
-from brain.providers import HTTPBrain, BrainFailed, reply_schema  # noqa: E402
+from brain.providers import HTTPBrain, BrainFailed, reply_schema, claude_schema, parse_reply  # noqa: E402
 
 
 def view_of(st):
@@ -58,7 +58,7 @@ class Prompt(unittest.TestCase):
         v = view_of(W.new_state(1))
         msg = user_message(v, {"Pip": ("refused your price", 0)}, nudge="too short.")
         self.assertIn("YOUR OPTIONS", msg)
-        self.assertIn("Fresh grudges: Pip (refused your price)", msg)
+        self.assertIn("Still sore about: Pip (refused your price)", msg)
         self.assertIn("for tone only", msg)
         self.assertTrue(msg.rstrip().endswith("Reply again with JSON only."))
         for o in v["options"]:
@@ -287,6 +287,28 @@ class Run3(unittest.TestCase):
         self.assertEqual(m["haggles_refused"], 1)
         self.assertEqual(m["wasted_list"], ["t1 refused_invalid: Write what?"])
 
+    def test_machinery_words_are_caught(self):
+        self.assertEqual(checks.meta_word("Option d2 looks wise this tick."), "Option")
+        self.assertEqual(checks.meta_word("I will pick d2 and rest."), "d2")
+        self.assertIsNone(checks.meta_word("A discourtesy I intend to remember until it becomes a grudge."))
+        self.assertIsNone(checks.meta_word("Three pebbles at 5.6 will cover the rent."))
+        v = view_of(W.new_state(1))
+        issues = checks.problems({"thought": "My instructions say the market is dull today, so I dig.", "choice": "d1"}, v)
+        self.assertTrue(any("machinery" in i for i in issues))
+
+    def test_eval_counts_chairs_as_concrete_and_caps_market_talk(self):
+        base = {"brain": "claude", "kind": "workshop", "day": 1, "event": "worked", "result": "",
+                "project": {"title": "Chairs from below"}}
+        lines = [dict(base, tick=0, thought="From below, a chair looks like a rumour with legs."),
+                 dict(base, tick=1, thought="Pip has never once asked me what I think of his prices."),
+                 dict(base, tick=2, thought="The light reaches me down here only as a rumour, sadly.")]
+        m = eval_diary.score(lines)
+        self.assertAlmostEqual(m["specific"], 2 / 3)
+        self.assertAlmostEqual(m["market_talk"], 1 / 3)
+        ok = {k: t for k, _, t, _ in eval_diary.TARGETS}
+        self.assertTrue(ok["market_talk"](0.17))
+        self.assertFalse(ok["market_talk"](0.5))
+
 
 class Provider(unittest.TestCase):
     def test_ollama_gets_schema_with_current_ids(self):
@@ -330,16 +352,51 @@ class Provider(unittest.TestCase):
 
         def claude(url, headers, body):
             sent.update(body)
-            return {"stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(good)}]}
-        self.assertEqual(HTTPBrain("claude", None, 5, 0, None, transport=claude).decide(v), good)
+            return {"model": "claude-haiku-5-5", "stop_reason": "end_turn",
+                    "content": [{"type": "text", "text": json.dumps(good)}]}
+        hb = HTTPBrain("claude", None, 5, 0, None, transport=claude)
+        self.assertEqual(hb.decide(v), good)
+        self.assertEqual(hb.models_seen, {"claude-haiku-5-5"})
         self.assertEqual(sent["model"], "claude-haiku-5-5")
         self.assertGreaterEqual(sent["max_tokens"], 2000)
-        self.assertEqual(sent["output_config"], {"effort": "low"})
+        self.assertEqual(sent["output_config"]["effort"], "low")
+        fmt = sent["output_config"]["format"]
+        self.assertEqual(fmt["type"], "json_schema")
+        self.assertEqual(fmt["schema"], claude_schema())
         self.assertEqual(HTTPBrain.DEFAULTS["gemini"][0], "gemini-2.5-flash-lite")
         cut = HTTPBrain("claude", None, 5, 0, None,
                         transport=lambda *a: {"stop_reason": "max_tokens", "content": [{"type": "text", "text": '{"thou'}]})
         with self.assertRaises(BrainFailed):
             cut.decide(v)
+
+    def test_claude_schema_fits_structured_outputs(self):
+        """Every object closed, no limits the API rejects, and the same schema every tick (cached)."""
+        def walk(node):
+            if isinstance(node, dict):
+                for bad in ("minLength", "maxLength", "minimum", "maximum", "maxItems", "minItems"):
+                    self.assertNotIn(bad, node)
+                if node.get("type") == "object":
+                    self.assertIs(node["additionalProperties"], False)
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+        s = claude_schema()
+        walk(s)
+        self.assertNotIn("enum", s["properties"]["choice"])
+        self.assertEqual(s, claude_schema())
+        self.assertIn("minLength", json.dumps(reply_schema(["d1"])))  # Ollama keeps the full schema
+
+    def test_parse_reply_tolerates_fences_and_explains_prose(self):
+        self.assertEqual(parse_reply('```json\n{"thought": "x", "choice": "d1"}\n```'),
+                         {"thought": "x", "choice": "d1"})
+        with self.assertRaises(ValueError) as e:
+            parse_reply("I think I will dig today.")
+        self.assertIn("I think I will dig", str(e.exception))
+        with self.assertRaises(ValueError) as e:
+            parse_reply("")
+        self.assertIn("empty reply", str(e.exception))
 
     def test_same_prompt_for_every_provider(self):
         v = view_of(W.new_state(1))
