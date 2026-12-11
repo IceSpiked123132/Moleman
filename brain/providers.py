@@ -113,6 +113,7 @@ class HTTPBrain:
         print(f"Brain: {self.provider}, model {self.model}", file=sys.stderr)
         self.grudges = {}
         self.stats = {"retries": 0, "still_flawed": 0}
+        self.past = []  # his thoughts this run; the engine only keeps 6, openers and pet phrases need more
 
     # ------------------------------------------------------------ transport
     def _post(self, url, headers, body):
@@ -199,7 +200,7 @@ class HTTPBrain:
         system = system_prompt()
         ids = [o["id"] for o in view["options"]]
         a = self._call(system, user_message(view, self.grudges), ids)
-        issues = checks.problems(a, view)
+        issues = checks.problems(a, view, self.past)
         tries = 0
         while issues and tries < self.RETRIES and self.calls < self.max_calls:
             tries += 1
@@ -208,7 +209,7 @@ class HTTPBrain:
                 b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues)), ids)
             except BrainFailed:
                 break
-            b_issues = checks.problems(b, view)
+            b_issues = checks.problems(b, view, self.past)
             if len(b_issues) <= len(issues):
                 a, issues = b, b_issues
         if issues:
@@ -221,6 +222,7 @@ class HTTPBrain:
             a["block"] = workshop.sanitize_block(a["block"])
         if isinstance(a.get("thought"), str):
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
+            self.past = (self.past + [a["thought"]])[-20:]
         if not a.get("note"):
             note = memory.auto_note(view["state"])
             if note:

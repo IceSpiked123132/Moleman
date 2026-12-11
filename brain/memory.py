@@ -112,7 +112,7 @@ def memory_block(state, grudges):
     if notes:
         lines.append("Things you remember: " + " ".join(n if n.endswith(".") else n + "." for n in notes))
     fresh = fresh_grudges(grudges, state.get("tick", 0))
-    if fresh and not focus_hint(state):  # no grudge reminders while we are steering him off the traders
+    if fresh and trader_streak(state) == 0:  # gate2: grudge reminders kept Pip in 40% of thoughts
         lines.append("Still sore about: " + "; ".join(f"{w} ({why})" for w, why in list(fresh.items())[-2:]) + ".")
     if state.get("reading"):
         lines.append(f'Last thing you read: "{state["reading"][-1]["title"]}".')
