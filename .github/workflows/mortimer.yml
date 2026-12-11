@@ -56,7 +56,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LETTER: ${{ github.event.inputs.letter }}
           TICKS: ${{ github.event.inputs.ticks || '6' }}
-        run: python ops/live.py run --ticks "$TICKS" --max-calls 15 --brain claude --model claude-haiku-5-5
+        run: python ops/live.py run --ticks "$TICKS" --max-calls 15 --brain claude --model claude-haiku-5-5 --steps 2
 
       - name: Save his run
         if: github.event_name != 'push'
