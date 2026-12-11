@@ -95,7 +95,7 @@ view = {
 
 A brain may render its own prompt from `state` and `options` instead of using `observation`.
 
-Errors: raise any exception for a failed call, and the engine's rule brain covers that tick (ledger `brain: "fallback"`). Raise `StopIteration` to stop the run (call budget, too many failures). The engine passes `--model`, `--max-calls`, `--delay` and `--base-url` through `brain.make_brain(provider, ...)` in `brain/__init__.py`.
+Errors: raise any exception for a failed call, and the engine's rule brain covers that tick (ledger `brain: "fallback"`). Raise `StopIteration` to stop the run (call budget, too many failures). The engine passes `--model`, `--max-calls`, `--delay`, `--base-url` and `--steps` through `brain.make_brain(provider, model=None, max_calls=100, delay=None, base_url=None, steps=1)` in `brain/__init__.py`. `steps` (1 to 3) tells the brain how many actions one reply may plan; it is passed only when above 1.
 
 Option ids: `d1..d3` dig, `s<n>` sell (a haggle variant is offered only when the trader is cheerful or neutral, the sale is not a loss, and it has at least 2 in 5 odds: a 10% push when that clears the bar, else the largest push they will surely take; the preview states "sure to work" or "about 2 in 5"; for worm and root a "keep 2 to eat" variant is offered when fullness is under 60; sells below what he paid say "a LOSS of N coins" and come last), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
 

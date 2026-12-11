@@ -44,8 +44,9 @@ def make_brain(args):
     if args.brain == "heuristic":
         return HeuristicBrain()
     import brain  # the Brain role's package, see CONTRACTS.md "Brain interface"
+    kw = {"steps": args.steps} if args.steps > 1 else {}   # 1 is the default; older brains lack the keyword
     return brain.make_brain(args.brain, model=args.model, max_calls=args.max_calls,
-                            delay=args.delay, base_url=args.base_url)
+                            delay=args.delay, base_url=args.base_url, **kw)
 
 
 # ---------------------------------------------------------------- inbox
