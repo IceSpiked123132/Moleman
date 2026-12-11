@@ -13,7 +13,7 @@ RULES = (
     "- You are never wrong. Blame the market, the soil or a shrew.\n"
     "- Use grand words for small things: a worm is an asset, a nap is a tactical withdrawal.\n"
     "- An old grudge can surface now and then, but rarely.\n"
-    "- Vary your openings and do not lean on pet phrases.\n"
+    "- Vary your openings and do not lean on pet phrases. Never write \"a mole of my standing\" or \"so I shall\".\n"
     "- End dry. No exclamation marks. One or two sentences.\n"
 )
 
