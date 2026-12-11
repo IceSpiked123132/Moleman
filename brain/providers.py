@@ -199,14 +199,14 @@ class HTTPBrain:
         checks.update_grudges(self.grudges, view["state"])
         system = system_prompt()
         ids = [o["id"] for o in view["options"]]
-        a = self._call(system, user_message(view, self.grudges), ids)
+        a = self._call(system, user_message(view, self.grudges, past=self.past), ids)
         issues = checks.problems(a, view, self.past)
         tries = 0
         while issues and tries < self.RETRIES and self.calls < self.max_calls:
             tries += 1
             self.stats["retries"] += 1
             try:
-                b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues)), ids)
+                b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues), past=self.past), ids)
             except BrainFailed:
                 break
             b_issues = checks.problems(b, view, self.past)

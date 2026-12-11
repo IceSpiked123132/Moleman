@@ -312,6 +312,25 @@ class Run3(unittest.TestCase):
         for ex in (e for v in voice.EXAMPLES.values() for e in v):
             self.assertIsNone(checks.stat_talk(ex), ex)
 
+    def test_gate3_worn_phrases_ordinals_and_ticks(self):
+        hist = ["The chair can wait, and a mole of my standing knows it.",
+                "Supper first, so I shall eat, as a mole of my standing does.",
+                "A quiet hour, so I shall read."]
+        worn = checks.worn_phrases(hist)
+        self.assertIn("mole of my", worn)
+        self.assertIn("so i shall", worn)
+        self.assertTrue(checks.pet_phrase("Pip slighted a mole of my standing.", hist[:1]))
+        self.assertTrue(checks.stat_talk("The lamp drawing wants its twentieth stroke."))
+        self.assertIsNone(checks.stat_talk("Layer two has been generous with pebbles."))
+        out = checks.clean_thought("I spent a single tick on it. The lamp glows like a small sun.", {"thoughts": []})
+        self.assertEqual(out, "The lamp glows like a small sun.")
+        self.assertEqual(checks.clean_thought("Not one tick of it was wasted on the lamp.", {"thoughts": []}),
+                         "Not one hour of it was wasted on the lamp.")
+        st = W.new_state(1)
+        msg = user_message(view_of(st), past=hist)
+        self.assertIn("worn out", msg)
+        self.assertIn('"mole of my"', msg)
+
     def test_opener_and_traders_checked_over_longer_history(self):
         v = view_of(W.new_state(1))
         past = ["The grey door counts at me today."] + [f"Line {i} about nothing much at all, really." for i in range(10)]
