@@ -18,6 +18,7 @@ def inv_value(st):
 
 class HeuristicBrain:
     name = "heuristic"
+    BORED_AT = 50  # market boredom at which he goes to the workshop
 
     def decide(self, view):
         st = view["state"]
@@ -31,8 +32,8 @@ class HeuristicBrain:
                 return {"action": "buy", "trader": "pip", "good": "worm", "qty": 2,
                         "thought": "Reduced to buying worms from Pip. History will not record this."}
             return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
-        rent_soon = until_rent <= 4 and st["coins"] < W.RENT + st["debt"]
-        if st["boredom"]["market"] >= 50 and not rent_soon:
+        rent_soon = until_rent <= 4 and st["coins"] < W.rent_due(st["tick"]) + st["debt"]
+        if st["boredom"]["market"] >= self.BORED_AT and not rent_soon:
             work = self._workshop(st)
             if work:
                 return work
