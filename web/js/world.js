@@ -277,6 +277,27 @@ export class WorldScene extends Phaser.Scene {
     this.mole.play('idle', true);
   }
 
+  // ---------- between ticks: live, a tick comes every few minutes. He keeps at what he was doing
+  // (writing, drawing, sleeping loop on their own); idle at home, he potters about his rooms.
+  // Only looks: nothing here is a ledger action, and the next tick starts from wherever he is.
+  async potter(t) {
+    const a = t?.action?.action;
+    if (t?.accepted && ['write', 'draw', 'build_page', 'rest'].includes(a)) return false;
+    const home = ['home', 'bed', 'shelf', 'desk'];
+    const gen = this.gen;
+    // out at a dig face or a stall with nothing left to do there: he heads home
+    const next = !home.includes(this.place) ? 'home'
+      : home.filter((p) => p !== this.place && p !== 'bed')[Math.floor(Math.random() * 2)] || 'home';
+    try {
+      await this.step(this.goTo(next, false), gen);
+      this.rest(t, next);
+      return true;
+    } catch (e) {
+      if (!(e instanceof Cancelled)) throw e;
+      return false;
+    }
+  }
+
   // ---------- one tick ----------
   async playTick(t) {
     const gen = this.gen;

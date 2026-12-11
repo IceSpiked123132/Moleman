@@ -1,5 +1,5 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
-import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION } from './data.js';
+import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
 import { Panel, clock } from './panel.js';
 
@@ -129,7 +129,8 @@ function sayThought(i) {
   const t = ticks[i];
   const b = $('bubble');
   // a bubble belongs to its tick: the next action clears it
-  if (!isHighlight(ticks, i)) { b.hidden = true; bubbleAt = -1; return; }
+  // a plan's follow-up steps repeat the first step's thought word for word: one bubble per plan
+  if (!isHighlight(ticks, i) || t.plan) { b.hidden = true; bubbleAt = -1; return; }
   bubbleAt = i;
   const p = $('bubble-text');
   p.textContent = '';
@@ -285,9 +286,7 @@ function show(i, announce = false) {
   }
   scene.setProgress(drawings, chapters, announce);
   $('hud-time').textContent = clock(t);
-  const live = i === ticks.length - 1;
-  $('hud-mode').textContent = live ? 'LIVE' : 'REPLAY';
-  $('hud').classList.toggle('live', live);
+  liveHud();
   sayThought(i);
   panel.renderLogbook(ticks, i);
   const digs = { 1: 0, 2: 0, 3: 0 };
@@ -297,22 +296,39 @@ function show(i, announce = false) {
   }
   scene.setDigs(digs);
   const s = $('scrub');
-  s.max = String(ticks.length - 1);
+  s.max = String(released(ticks));
   s.value = String(i);
   s.setAttribute('aria-valuetext', `${clock(t)}, tick ${t.tick}`);
 }
 
+// LIVE once you are at the newest tick the page has let out; the next one waits its turn
+function liveHud() {
+  const top = released(ticks);
+  const live = idx >= top;
+  const next = ticks[top + 1];
+  let txt = live ? 'LIVE' : 'REPLAY';
+  if (live && next?.at != null) {
+    const m = Math.max(1, Math.round((next.at - Date.now()) / 60000));
+    txt = `LIVE · next in ${m} min`;
+  }
+  if ($('hud-mode').textContent !== txt) $('hud-mode').textContent = txt;
+  const sc = $('scrub');
+  if (sc.max !== String(top)) sc.max = String(top);
+  $('hud').classList.toggle('live', live);
+}
+
 function jump(i) {
-  idx = Math.max(0, Math.min(ticks.length - 1, i));
+  idx = Math.max(0, Math.min(released(ticks), i));
   const t = ticks[idx];
   t.face = faceFor(t);
   scene.snapTo(t);
   show(idx);
 }
 
+let lastActed = performance.now();
 async function loop() {
   for (;;) {
-    if (playing && !busy && idx < ticks.length - 1) {
+    if (playing && !busy && idx < released(ticks)) {
       busy = true;
       idx += 1;
       const t = ticks[idx];
@@ -326,8 +342,18 @@ async function loop() {
         while (mine === idx && playing && performance.now() < until) await new Promise((r) => setTimeout(r, 100));
       }
       busy = false;
+      lastActed = performance.now();
       if (mine === idx) await new Promise((r) => setTimeout(r, 400 / speed));
     } else {
+      liveHud();
+      // live, waiting for the next tick: every half minute or so he potters about (looks only)
+      if (playing && !busy && idx >= 0 && idx >= released(ticks) && performance.now() - lastActed > 25000 + Math.random() * 20000) {
+        busy = true;
+        const mine = idx;
+        await scene.potter(ticks[idx]);
+        if (mine === idx) busy = false;
+        lastActed = performance.now();
+      }
       await new Promise((r) => setTimeout(r, 250));
     }
   }
@@ -348,7 +374,7 @@ function wire() {
     $('btn-speed').textContent = `${speed}×`;
   };
   $('scrub').oninput = (e) => { busy = false; jump(Number(e.target.value)); };
-  $('btn-now').onclick = () => { busy = false; jump(ticks.length - 1); setPlaying(true); };
+  $('btn-now').onclick = () => { busy = false; jump(released(ticks)); setPlaying(true); };
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.reduced = rm.checked;
@@ -520,7 +546,7 @@ async function main() {
   }
   if (!src.ticks.length) { fail(`The run at ${cfg.base} has no ticks yet. Waiting…`); }
   while (!src.ticks.length) { await new Promise((r) => setTimeout(r, cfg.poll * 1000)); await src.load().catch(() => {}); }
-  ticks = src.ticks;
+  ticks = pace(src.ticks, cfg.spread * 1000);
   if (ticks[0].v !== CONTRACT_VERSION) {
     const b = $('banner');
     b.hidden = false;
@@ -543,16 +569,16 @@ async function main() {
   let start;
   if (cfg.start != null) start = Math.max(0, ticks.findIndex((t) => t.tick >= Number(cfg.start)));
   else {
-    const lastDay = ticks[ticks.length - 1].day;
+    const lastDay = ticks[released(ticks)].day;
     start = ticks.findIndex((t) => t.day === lastDay);
   }
   jump(Math.max(0, start - 1));
   if (start === 0) { idx = -1; }
 
   src.onChange((added) => {
-    ticks = src.ticks;
+    ticks = pace(src.ticks, cfg.spread * 1000);
     if (added < 0) jump(0);
-    else $('scrub').max = String(ticks.length - 1);
+    else $('scrub').max = String(released(ticks));
   });
   setInterval(() => src.poll(), cfg.poll * 1000);
 
