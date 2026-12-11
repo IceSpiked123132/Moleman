@@ -330,8 +330,11 @@ class Provider(unittest.TestCase):
 
         def claude(url, headers, body):
             sent.update(body)
-            return {"stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(good)}]}
-        self.assertEqual(HTTPBrain("claude", None, 5, 0, None, transport=claude).decide(v), good)
+            return {"model": "claude-haiku-5-5", "stop_reason": "end_turn",
+                    "content": [{"type": "text", "text": json.dumps(good)}]}
+        hb = HTTPBrain("claude", None, 5, 0, None, transport=claude)
+        self.assertEqual(hb.decide(v), good)
+        self.assertEqual(hb.models_seen, {"claude-haiku-5-5"})
         self.assertEqual(sent["model"], "claude-haiku-5-5")
         self.assertGreaterEqual(sent["max_tokens"], 2000)
         self.assertEqual(sent["output_config"], {"effort": "low"})
