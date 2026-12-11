@@ -119,7 +119,7 @@ def save():
 
 
 # ------------------------------------------------------------------ one hourly burst
-def run(ticks, max_calls, brain, model):
+def run(ticks, max_calls, brain, model, steps=1):
     d = run_dir()
     os.makedirs(d, exist_ok=True)
     before = current_tick()
@@ -131,10 +131,23 @@ def run(ticks, max_calls, brain, model):
     cmd = py + ["--brain", brain, "--ticks", str(ticks), "--max-calls", str(max_calls)]
     if model:
         cmd += ["--model", model]
+    if steps > 1:
+        if engine_has("--steps"):
+            cmd += ["--steps", str(steps)]   # one model call plans up to `steps` ticks (Engine PR 35)
+        else:
+            print(f"This engine has no --steps yet, so each tick gets its own call (asked for --steps {steps}).")
     code = subprocess.run(cmd, cwd=ROOT).returncode
     with open(health_file(), "w") as f:
         json.dump({"before": before, "lines": lines_before, "exit": code, "brain": brain}, f)
     print(f"Engine exit code {code}; tick {before} -> {current_tick()}.")
+
+
+def engine_has(flag):
+    try:
+        with open(os.path.join(ROOT, "engine", "mole.py"), encoding="utf8") as f:
+            return f'"{flag}"' in f.read()
+    except OSError:
+        return False
 
 
 def health():
@@ -221,6 +234,7 @@ def main(argv=None):
     r.add_argument("--max-calls", type=int, default=15)
     r.add_argument("--brain", default="claude")
     r.add_argument("--model", default="claude-haiku-5-5")
+    r.add_argument("--steps", type=int, default=1, help="ticks one model call may plan (engine --steps, 1 to 3)")
     s = sub.add_parser("site")
     s.add_argument("dest")
     sub.add_parser("health")
@@ -230,7 +244,7 @@ def main(argv=None):
     elif a.cmd == "save":
         save()
     elif a.cmd == "run":
-        run(max(1, min(a.ticks, 24)), max(1, min(a.max_calls, 60)), a.brain, a.model or None)
+        run(max(1, min(a.ticks, 24)), max(1, min(a.max_calls, 60)), a.brain, a.model or None, max(1, min(a.steps, 3)))
     elif a.cmd == "site":
         site(a.dest)
     elif a.cmd == "health":
