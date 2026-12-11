@@ -10,7 +10,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from brain import voice  # noqa: E402
+from brain import soul, voice  # noqa: E402
 from brain.checks import STOP, THINGS, meta_word, stat_talk, words  # noqa: E402
 
 TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
@@ -81,7 +81,41 @@ def score(lines):
     ate = sum(1 for x in every if x["event"] == "ate")
     rested = sum(1 for x in every if x["event"] == "rested")
     m["meals"], m["rests"] = ate, rested
+    m.update(score_soul(every))
     return m
+
+
+def soul_arcs(every):
+    """Each soul entry's arc, rebuilt from the ledger's nightly "soul" changes: {id: [(day, stage, text)]}."""
+    arcs = {}
+    for x in every:
+        n = x.get("soul")
+        for c in (n or {}).get("changes", []):
+            arcs.setdefault(c["id"], []).append((n["day"], c["to"], c["text"]))
+    return arcs
+
+
+def score_soul(every):
+    """Stage 3 soul gate (docs/PROPOSAL_SOUL.md): a thought reaches idea, and his diary mentions it afterwards."""
+    if not any(x.get("soul") for x in every):
+        return {"soul_ideas": None, "soul_in_diary": None, "soul_arcs": {}, "soul_because": 0}
+    arcs = soul_arcs(every)
+    keys = {c["id"]: c.get("key") for x in every for c in (x.get("soul") or {}).get("changes", [])}
+    ideas, spoken = 0, 0
+    for eid, arc in arcs.items():
+        up = [d for d, stage, _ in arc if stage >= 3]
+        if not up:
+            continue
+        ideas += 1
+        texts = [t for _, stage, t in arc if stage >= 2]
+        later = [x for x in every if x["day"] > up[0] and not x.get("plan")]
+        idea_words = {soul.norm(w) for t in texts for w in words(t) if len(w) > 3 and w not in STOP and w not in soul.STOP}
+        # his own words: a later thought shares two words with its wording, or names its subject while acting on it
+        if any(len(idea_words & {soul.norm(w) for w in words(x["thought"])}) >= 2 or
+               (x.get("because") == eid and soul.mentions(keys.get(eid), x["thought"])) for x in later):
+            spoken += 1
+    return {"soul_ideas": ideas, "soul_in_diary": (spoken / ideas) if ideas else 0.0, "soul_arcs": arcs,
+            "soul_because": sum(1 for x in every if x.get("because"))}
 
 
 TARGETS = [  # (metric, label, test, target text)
@@ -95,6 +129,8 @@ TARGETS = [  # (metric, label, test, target text)
     ("meta", "Thoughts naming machinery or stats", lambda v: v < 0.02, "under 2%"),
     ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
     ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
+    ("soul_ideas", "Thoughts that grew into an idea (soul)", lambda v: v is None or v >= 1, "1+"),
+    ("soul_in_diary", "Ideas he later talks about in his diary", lambda v: v is None or v > 0, "some"),
 ]
 
 
@@ -130,6 +166,11 @@ def main(argv=None):
     if m["pet_phrases"]:
         print("Pet phrases (4+ thoughts): " + ", ".join(f'"{p}" x{n}' for n, p in m["pet_phrases"]))
     print(f"Time split: market {fmt(m['market_share'])}, workshop {fmt(m['workshop_share'])} (reported, no target)")
+    if m["soul_arcs"]:
+        names = {1: "lingering", 2: "notion", 3: "idea", 4: "belief", 0: "let go"}
+        print(f"\nHis soul ({m['soul_because']} choices said which conviction they acted on):")
+        for eid, arc in m["soul_arcs"].items():
+            print(f"  {eid}: " + "  ->  ".join(f'day {d} {names[st]}: "{t}"' for d, st, t in arc))
     sample = random.Random(0).sample([x for x in lines if not x.get("plan")], min(20, sum(1 for x in lines if not x.get("plan"))))
     print("\n20 random lines for the human read (does one in four make you smile?):")
     for x in sorted(sample, key=lambda x: x["tick"]):
