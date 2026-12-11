@@ -18,7 +18,7 @@ button { font: inherit; cursor: pointer; }
 .world-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--c-ink); }
 #world { line-height: 0; }
 #world canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-#world.walking canvas { cursor: crosshair; }
+#world canvas { cursor: crosshair; }
 
 .hud { position: absolute; top: 12px; left: 12px; line-height: 1; font-family: var(--font-pixel); font-size: clamp(13px, 1.4vw, 22px); letter-spacing: 1px; background: var(--c-ink); color: var(--c-paper); padding: 0.45em 0.7em; border: 2px solid var(--c-stone); display: flex; align-items: center; gap: 0.35em; z-index: 3; }
 .hud .dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--c-stone); display: inline-block; margin-left: 0.3em; }
@@ -61,7 +61,8 @@ button { font: inherit; cursor: pointer; }
 .log-entry .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .log-entry:hover .what, .log-entry:focus .what { -webkit-line-clamp: unset; }
 
-.minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: auto; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: pointer; image-rendering: pixelated; }
+.minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: auto; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: grab; image-rendering: pixelated; touch-action: none; }
+.minimap.dragging { cursor: grabbing; }
 
 /* a dialog covers the world: nothing from the world shows through it */
 body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[open]) .you-tag { visibility: hidden; }
@@ -70,6 +71,9 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .bubble { position: absolute; z-index: 4; max-width: min(380px, 60vw); background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); padding: 10px 14px; transform: translate(-50%, calc(-100% - 18px)); pointer-events: none; transition: opacity 0.25s; }
 .bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -14px; width: 14px; height: 14px; background: var(--c-paper); border-right: 3px solid var(--c-ink); border-bottom: 3px solid var(--c-ink); transform: translateX(-50%) rotate(45deg) skew(10deg, 10deg); }
 .bubble p { margin: 0; font-size: clamp(15px, 1.25vw, 20px); line-height: 1.35; }
+.bubble .where { display: block; font-family: var(--font-pixel); font-size: 12px; color: var(--c-stone); letter-spacing: 1px; }
+.bubble .where:empty { display: none; }
+.bubble.away::after { display: none; }
 .bubble .tag { display: block; font-size: 12px; color: var(--c-berry); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
 
 .you-tag { position: absolute; z-index: 3; transform: translate(-50%, -100%); font-family: var(--font-pixel); font-size: 13px; line-height: 1; background: var(--c-gold); color: var(--c-ink); padding: 2px 5px; pointer-events: none; }
@@ -143,10 +147,11 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 @media (max-width: 760px) {
   body { overflow: auto; }
   .app { position: static; min-height: 100%; }
-  .world-wrap { flex: none; display: block; }
+  .world-wrap { flex: none; display: flex; flex-direction: column; }
+  #world { order: 0; } .bubble { order: 1; } .minimap { order: 2; } .logbook { order: 3; }
   #world { display: flex; justify-content: center; }
   .logbook { position: static; width: auto; margin: 6px 12px 0; }
-  .minimap { position: static; display: block; margin: 6px auto 0; width: min(360px, calc(100vw - 24px)); height: auto; }
+  .minimap { position: static; display: block; margin: 6px auto 0; width: min(300px, calc(100vw - 24px)); height: auto; }
   .log-rows { max-height: none; }
   .world-wrap { background: var(--c-ink); }
   .stats-pop { left: 8px; right: 8px; width: auto; }
