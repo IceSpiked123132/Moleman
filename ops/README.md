@@ -37,7 +37,7 @@ If something is wrong it says so in one line and publishes nothing (not on `main
 
 Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5. Since 11 Dec evening: 12 ticks an hour, spread as 4 ticks every 20 minutes, with one model call planning 2 ticks (`--steps 2`, Engine PR 35), so about 6 calls an hour.
 
-`.github/workflows/mortimer.yml` runs every 20 minutes (:07, :27, :47). Each run:
+`.github/workflows/mortimer.yml` runs every 20 minutes. GitHub's own schedule turned out to be unreliable (on 11 Dec it did not fire once in two hours), so **each run starts the next one**: a small second job waits about 18 minutes and then starts the workflow again. An hourly cron at :41 is only a backup that restarts him if that chain ever breaks; a run whose last save is under 15 minutes old stands down, so there is never more than one chain. Each run:
 
 1. loads his run from the `mortimer-data` branch (`ops/live.py load`),
 2. lets him take 4 ticks with Claude Haiku 5.5, one call planning 2 ticks, at most 8 model calls (`ops/live.py run`),
@@ -61,7 +61,8 @@ A merge to main only rebuilds the site. A run is stopped after 20 minutes (the w
 - **Pause him:** Actions → Mortimer → **⋯** (top right) → **Disable workflow**. **Enable workflow** brings him back where he was.
 - **See how he is doing:** each run in the Actions tab shows his day, coins and last thoughts on its summary page.
 - **Start over:** delete the `mortimer-data` branch (Code → branches). The next run starts a fresh life.
-- GitHub turns off schedules in a public repo after 60 days with no activity on it. If the site stops moving, open Actions → Mortimer and click **Enable workflow**.
+- If the site stops moving, open Actions → Mortimer and click **Run workflow** once: that restarts the chain. (GitHub also turns off the backup schedule in a public repo after 60 days with no activity.)
+- The waiting job uses runner minutes while it waits. That is free on a public repo. On a private repo it would use up the 2,000 free minutes in a couple of days, so switch to plain cron before going private.
 
 Costs and the reasoning: `RUNNING_247.md` (about 2 to 3 dollars a month for the model, nothing for GitHub on a public repo).
 
