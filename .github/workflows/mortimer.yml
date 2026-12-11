@@ -1,4 +1,5 @@
-# Mortimer lives here (Ops). Every hour he takes a few ticks with Claude Haiku 5.5, his run is saved on the
+# Mortimer lives here (Ops). Every 20 minutes he takes 4 ticks with Claude Haiku 5.5 (12 an hour; with --steps 2
+# one model call plans 2 ticks, so about 6 calls an hour), his run is saved on the
 # mortimer-data branch (one commit, no history), and the site is rebuilt with his live run.
 # A push to main only rebuilds the site. If something needs a look, the run fails and an issue is opened.
 # Setup and costs: ops/README.md and ops/RUNNING_247.md.
@@ -6,7 +7,7 @@ name: Mortimer
 
 on:
   schedule:
-    - cron: "17 * * * *"          # every hour at :17 (GitHub may start it a few minutes late)
+    - cron: "7,27,47 * * * *"     # every 20 minutes (GitHub may start it a few minutes late)
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,7 +19,7 @@ on:
       ticks:
         description: "How many ticks to run now (1 to 24)"
         required: false
-        default: "6"
+        default: "4"
 
 permissions:
   contents: write        # push his run to the mortimer-data branch (never to main)
@@ -55,8 +56,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LETTER: ${{ github.event.inputs.letter }}
-          TICKS: ${{ github.event.inputs.ticks || '6' }}
-        run: python ops/live.py run --ticks "$TICKS" --max-calls 15 --brain claude --model claude-haiku-5-5
+          TICKS: ${{ github.event.inputs.ticks || '4' }}
+        run: python ops/live.py run --ticks "$TICKS" --max-calls 8 --brain claude --model claude-haiku-5-5 --steps 2
 
       - name: Save his run
         if: github.event_name != 'push'
