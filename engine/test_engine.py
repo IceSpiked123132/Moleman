@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 import split  # noqa: E402
 
-LEDGER_KEYS = {"v", "ts", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
+LEDGER_KEYS = {"v", "ts", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
@@ -368,6 +368,64 @@ class Letters(unittest.TestCase):
         st = W.new_state(1)
         W.deliver_letters(st, ["Have you ever seen a train?"])
         self.assertIn("A letter from your creator (news, not an order): Have you ever seen a train?", W.observe(st))
+
+
+class Plans(unittest.TestCase):
+    """CR-16: one model call may carry follow-up steps ("then"), up to --steps."""
+    class Planner:
+        def __init__(self, then):
+            self.then, self.calls = then, 0
+
+        def decide(self, view):
+            self.calls += 1
+            return {"thought": "Dig, then dig again, then a nap. A flawless plan.", "choice": "d1", "then": self.then}
+
+    def go(self, then, steps, ticks=3, st=None):
+        st = st or W.new_state(1)
+        b = self.Planner(then)
+        r = mole.Runner(st, b, "test", None, steps=steps)
+        return [r.tick() for _ in range(ticks)], b, st
+
+    def test_follow_ups_use_no_call(self):
+        lines, b, _ = self.go([{"choice": "d1"}, {"choice": "r1"}], steps=3)
+        self.assertEqual(b.calls, 1)
+        self.assertEqual([l["step"] for l in lines], [1, 2, 3])
+        self.assertEqual([l["plan"] for l in lines], [False, True, True])
+        self.assertEqual(lines[2]["action"]["action"], "rest")
+        self.assertEqual(len({l["thought"] for l in lines}), 1)
+
+    def test_steps_default_one_ignores_then(self):
+        lines, b, _ = self.go([{"choice": "r1"}], steps=1, ticks=2)
+        self.assertEqual(b.calls, 2)
+        self.assertEqual([l["step"] for l in lines], [1, 1])
+
+    def test_extra_steps_beyond_cap_are_dropped(self):
+        lines, b, _ = self.go([{"choice": "r1"}] * 5, steps=9, ticks=4)
+        self.assertEqual([l["step"] for l in lines], [1, 2, 3, 1])
+
+    def test_shifting_id_stops_plan_quietly(self):
+        lines, b, _ = self.go([{"choice": "s1"}], steps=2, ticks=2)
+        self.assertEqual(b.calls, 2)                   # the brain covers the tick, nothing wasted
+        self.assertEqual(lines[1]["step"], 1)
+        self.assertIn("not a stable", lines[1]["plan_stopped"])
+
+    def test_refused_step_ends_plan(self):
+        st = W.new_state(1)
+        st["energy"] = 0
+        lines, b, _ = self.go([{"choice": "d1"}, {"choice": "d1"}], steps=3, ticks=2, st=st)
+        self.assertFalse(lines[0]["accepted"])
+        self.assertTrue(lines[0]["plan_stopped"])
+        self.assertEqual(b.calls, 2)
+
+    def test_plan_survives_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = W.new_state(1)
+            r = mole.Runner(st, self.Planner([{"choice": "r1"}]), "test", d, steps=2)
+            r.tick()
+            st2 = W.upgrade_state(json.loads(json.dumps(st)))
+            b2 = self.Planner([])
+            line = mole.Runner(st2, b2, "test", d, steps=2).tick()
+            self.assertEqual((line["step"], b2.calls), (2, 0))
 
 
 class BrainInterface(unittest.TestCase):
