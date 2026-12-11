@@ -104,9 +104,11 @@ function pop(x, y, text, cls) {
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
   const p = toScreen(x - (scene ? scene.camX() : 0), y);
-  d.style.left = `${p.x}px`;
   d.style.top = `${p.y}px`;
   $('pops').append(d);
+  // short words rise from his head; near an edge they slide in rather than get cut off
+  const half = d.offsetWidth / 2, W = $('pops').clientWidth;
+  d.style.left = `${Math.max(half + 6, Math.min(W - half - 6, p.x))}px`;
   setTimeout(() => d.remove(), 1200 / Math.max(1, speed / 2));
 }
 
@@ -137,37 +139,94 @@ function sayThought(i) {
   bubbleSince = performance.now();
 }
 
+// ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
+// the bubble and the caption never squeeze against an edge (they keep their own width) and never
+// sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud'];
+function panelRects(wr) {
+  const out = [];
+  for (const id of PANELS) {
+    const e = $(id);
+    if (!e || e.offsetParent === null) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width && r.height) out.push({ l: r.left - wr.left - 6, t: r.top - wr.top - 6, r: r.right - wr.left + 6, b: r.bottom - wr.top + 6 });
+  }
+  return out;
+}
+// (ax, ay) is the point above which the box wants to sit, gap the room for a tail; by is where it
+// goes when it must flip below. Returns the box's top-left and whether it flipped.
+function placeBox(el, ax, ay, gap, by, wr, rects) {
+  const w = el.offsetWidth, h = el.offsetHeight, m = 8;
+  const cx = (x) => Math.max(m, Math.min(wr.width - w - m, x));
+  const cy = (y) => Math.max(m, Math.min(wr.height - h - m, y));
+  const hits = (p) => rects.some((o) => p.x < o.r && p.x + w > o.l && p.y < o.b && p.y + h > o.t);
+  const want = { x: ax - w / 2, y: ay - gap - h };
+  const tries = [];
+  for (const y0 of [ay - gap - h, by + gap]) {
+    const y = cy(y0), x = cx(ax - w / 2);
+    tries.push({ x, y });
+    for (const o of rects) {
+      tries.push({ x: cx(o.l - w), y }, { x: cx(o.r), y }, { x, y: cy(o.b) }, { x, y: cy(o.t - h) });
+    }
+  }
+  let best = null, bestCost = Infinity;
+  for (const p of tries) {
+    if (hits(p)) continue;
+    const cost = Math.abs(p.x - want.x) + Math.abs(p.y - want.y) * 1.5;
+    if (cost < bestCost) { best = p; bestCost = cost; }
+  }
+  best = best || tries[0];
+  return { x: Math.round(best.x), y: Math.round(best.y), below: best.y > ay - h / 2 };
+}
+
 function track() {
   if (scene) {
     const b = $('bubble');
     const cx = scene.camX();
     const mp = scene.molePos();
     const cy = scene.camY();
-    const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10 || mp.y - cy < -10 || mp.y - cy > scene.scale.height + 10;
-    // off screen (you are walking elsewhere), his thought waits at the edge nearest him
-    b.classList.toggle('away', away);
-    const where = $('bubble-where');
-    const wtext = !away ? '' : `Mortimer, ${mp.y - cy > scene.scale.height ? 'below' : mp.y - cy < 0 ? 'above' : mp.x - cx < 0 ? 'to the left' : 'to the right'}`;
-    if (where.textContent !== wtext) where.textContent = wtext;
-    if (!b.hidden && !phone.matches) {
+    // his thought shows by his head while he is on screen; when you are off exploring, it is
+    // in the logbook only (no box pinned to the edge of the screen)
+    const away = mp.x - cx < 0 || mp.x - cx > scene.scale.width || mp.y - cy < 0 || mp.y - cy > scene.scale.height;
+    b.classList.toggle('offstage', away);
+    const wr = $('world-wrap').getBoundingClientRect();
+    const rects = panelRects(wr);
+    if (!b.hidden && !away && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
-      const wr = $('world-wrap').getBoundingClientRect();
-      const half = b.offsetWidth / 2;
-      const x = Math.max(half + 8, Math.min(wr.width - half - 8, m.x));
-      const top = Math.min(wr.height - 12, Math.max(b.offsetHeight + 26, m.y));
-      b.style.left = `${x}px`;
-      b.style.top = `${top}px`;
-      b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, half + (m.x - x)))}px`);
+      const f = toScreen(mp.x - cx, scene.moleFeet().y);
+      const p = placeBox(b, m.x, m.y, 18, f.y, wr, rects);
+      b.style.left = `${p.x}px`;
+      b.style.top = `${p.y}px`;
+      b.classList.toggle('below', p.below);
+      b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, m.x - p.x))}px`);
     }
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     const you = $('you');
     {
-      const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
-      you.style.left = `${v.x}px`;
-      you.style.top = `${v.y}px`;
       const near = scene.nearPlace();
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
+      const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
+      const feet = toScreen(0, scene.visitorPos().y + 26).y;
+      // and never under his thought
+      const near2 = [...rects];
+      if (!b.hidden && !away && !phone.matches) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
+      const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
+      you.style.left = `${p.x}px`;
+      you.style.top = `${p.y}px`;
+      // the logbook and the map fade while your rabbit (or Mortimer) is behind them
+      for (const id of ['logbook', 'minimap']) {
+        const e = $(id);
+        if (!e || e.offsetParent === null || phone.matches) continue;
+        const r = e.getBoundingClientRect();
+        // anywhere in its column, a little past its edge: a jump up into it or a bounce under it
+        const l = r.left - wr.left - 40, rr = r.right - wr.left + 40;
+        const under = id === 'logbook'
+          ? (q) => q.x > l && q.x < rr && q.y < r.bottom - wr.top + 140
+          : (q) => q.x > l && q.x < rr && q.y > r.top - wr.top - 140;
+        const mq = toScreen(mp.x - cx, mp.y);
+        e.classList.toggle('see-through', under(v) || (!away && under(mq)));
+      }
     }
   }
   drawMinimap();
