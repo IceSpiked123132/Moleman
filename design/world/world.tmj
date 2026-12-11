@@ -1,0 +1,1138 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "width": 60,
+  "height": 34,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "infinite": false,
+  "nextlayerid": 3,
+  "nextobjectid": 54,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "world",
+      "type": "imagelayer",
+      "image": "world-960x540.png",
+      "x": 0,
+      "y": 0,
+      "offsetx": 0,
+      "offsety": 0,
+      "opacity": 1,
+      "visible": true,
+      "repeatx": false,
+      "repeaty": false
+    },
+    {
+      "id": 2,
+      "name": "nav_and_scenery",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "entrance",
+          "type": "nav",
+          "x": 471,
+          "y": 66,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 44,
+              "y": 30
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "entrance",
+          "type": "nav",
+          "x": 515,
+          "y": 96,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 16
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "entrance",
+          "type": "nav",
+          "x": 515,
+          "y": 112,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -45,
+              "y": 28
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "entrance",
+          "type": "nav",
+          "x": 470,
+          "y": 140,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -24,
+              "y": 32
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "l1_west",
+          "type": "nav",
+          "x": 385,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -85,
+              "y": 4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "l1_west",
+          "type": "nav",
+          "x": 300,
+          "y": 176,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -120,
+              "y": -6
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "name": "l1_west",
+          "type": "nav",
+          "x": 180,
+          "y": 170,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -90,
+              "y": 8
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "name": "l1_east",
+          "type": "nav",
+          "x": 575,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": -4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 9,
+          "name": "l1_east",
+          "type": "nav",
+          "x": 700,
+          "y": 168,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 10
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 10,
+          "name": "l1_east",
+          "type": "nav",
+          "x": 790,
+          "y": 178,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 52,
+              "y": 8
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "ramp_1_2_west",
+          "type": "nav",
+          "x": 180,
+          "y": 170,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 70,
+              "y": 44
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 12,
+          "name": "ramp_1_2_west",
+          "type": "nav",
+          "x": 250,
+          "y": 214,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 86
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 13,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 80,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 250,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 14,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 330,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 15,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 620,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 8
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 16,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 800,
+          "y": 308,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": -4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 17,
+          "name": "ramp_1_2_east",
+          "type": "nav",
+          "x": 700,
+          "y": 168,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 46
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 18,
+          "name": "ramp_1_2_east",
+          "type": "nav",
+          "x": 780,
+          "y": 214,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 60,
+              "y": 36
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 19,
+          "name": "ramp_1_2_east",
+          "type": "nav",
+          "x": 840,
+          "y": 250,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -40,
+              "y": 58
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 20,
+          "name": "ramp_2_3",
+          "type": "nav",
+          "x": 420,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 68
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 21,
+          "name": "ramp_2_3",
+          "type": "nav",
+          "x": 520,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 40,
+              "y": 52
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 22,
+          "name": "ramp_2_3",
+          "type": "nav",
+          "x": 560,
+          "y": 420,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -90,
+              "y": 60
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 23,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 470,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 230,
+              "y": 6
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 24,
+          "name": "site_l2",
+          "type": "nav",
+          "x": 508,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 104,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 25,
+          "name": "crystal_cave",
+          "type": "nav",
+          "x": 791,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 118,
+              "y": -4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 26,
+          "name": "home",
+          "type": "nav",
+          "x": 395,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 51,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 27,
+          "name": "home",
+          "type": "nav",
+          "x": 446,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 119,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 28,
+          "name": "rival_burrow",
+          "type": "nav",
+          "x": 802,
+          "y": 186,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 40,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 29,
+          "name": "rival_burrow",
+          "type": "nav",
+          "x": 842,
+          "y": 186,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 40,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 30,
+          "name": "site_l3",
+          "type": "nav",
+          "x": 191,
+          "y": 482,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 59,
+              "y": 2
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 31,
+          "name": "site_l3",
+          "type": "nav",
+          "x": 250,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 59,
+              "y": -1
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 32,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 420,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 88,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 33,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 508,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 104,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 34,
+          "name": "l2_hall",
+          "type": "nav",
+          "x": 612,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 8,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 35,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 60,
+          "y": 478,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 131,
+              "y": 4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 36,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 191,
+          "y": 482,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 59,
+              "y": 2
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 37,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 250,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 59,
+              "y": -1
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 38,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 309,
+          "y": 483,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 161,
+              "y": -3
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 39,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 700,
+          "y": 486,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 91,
+              "y": -2
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 40,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 791,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 118,
+              "y": -4
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 41,
+          "name": "l3_cavern",
+          "type": "nav",
+          "x": 909,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 11,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 42,
+          "name": "bridge",
+          "type": "nav",
+          "x": 385,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 10,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 43,
+          "name": "bridge",
+          "type": "nav",
+          "x": 575,
+          "y": 172,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -10,
+              "y": 0
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 44,
+          "name": "bridge",
+          "type": "nav",
+          "x": 790,
+          "y": 178,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 12,
+              "y": 8
+            }
+          ],
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 45,
+          "name": "drain_pipe",
+          "type": "scenery",
+          "x": 85,
+          "y": 105,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An old drain. Mortimer avoids it on principle."
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "lost_boot",
+          "type": "scenery",
+          "x": 220,
+          "y": 122,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A boot. Nobody has ever come back for it."
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "giant_fossil",
+          "type": "scenery",
+          "x": 128,
+          "y": 404,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "Something enormous died here. Madame Vole would pay a fortune."
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "stream",
+          "type": "scenery",
+          "x": 760,
+          "y": 510,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An underground stream. The deepest, coldest bath in town."
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "treasure",
+          "type": "scenery",
+          "x": 707,
+          "y": 496,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A chest, half buried. Not on any ledger. Yet."
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "rival_burrow",
+          "type": "scenery",
+          "x": 842,
+          "y": 170,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An abandoned burrow. KEEP OUT. Whose was it?"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "crystal_cave",
+          "type": "scenery",
+          "x": 850,
+          "y": 460,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "The crystal cave. Bram would weep."
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "site_l2",
+          "type": "scenery",
+          "x": 560,
+          "y": 285,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "An empty cavern. Someone could build something here. Later."
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "site_l3",
+          "type": "scenery",
+          "x": 250,
+          "y": 465,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "caption",
+              "type": "string",
+              "value": "A very empty cavern. Echoes. Later, a building."
+            }
+          ]
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true
+    }
+  ]
+}
