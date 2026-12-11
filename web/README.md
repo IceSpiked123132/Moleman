@@ -1,4 +1,4 @@
-# Viewer v0.2 (web/)
+# Viewer v0.3 (web/)
 
 Owner: Viewer. Reads `CONTRACTS.md` v1 (`ledger.jsonl`, `state.json`) and `design/` (sprites, UI kit). Nothing else.
 
@@ -11,8 +11,10 @@ A static page. The world is the page: Phaser draws the burrow and market at a wh
 - **Workshop in the world**: the wall has three frames and the shelf five books. Each new drawing or chapter hops into the next frame or book with a note, so new work always shows. A finished piece counts even when that step had no note.
 - **Tunnels** are wide enough for him, and he faces the way he goes (nose up a shaft, along a slope). Each tunnel grows a little with every dig on its layer. The engine only knows layers, not tunnel shapes, so the shape is the viewer's; the length follows his real digs.
 - **Workshop**: drawings hang as framed pictures painted from his strokes (32×32, CONTRACTS.md v1 section 4; his colour names mapped to Art's palette), books open chapter by chapter, and web pages render in a little browser from his blocks (heading, text, list, quote, marquee; blink, rainbow, border). Older runs without strokes or blocks fall back to pictures composed from his notes with Art's sprites. Nothing he writes is ever put on the page as HTML.
-- **Your rabbit**: Art's rabbit tourist is always in the world and the camera stays on it. Arrow keys or WASD walk it along the street and every tunnel; at a fork it takes the branch that goes most the way of the keys, and along a corridor it follows the bends. Up or down where the tunnel has no way up or down heads for the nearest one, so holding up always brings it back to the street. Click or tap anywhere and it finds the way there (`js/walk.js`, a small path graph). Space, or tapping the rabbit, hops. **Find Mortimer** walks it to him and keeps it with him until you take the keys again. Things in the soil show Art's captions when you pass them. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it.
-- **Minimap**: bottom left (under the world on phones): Art's map of the whole world with markers for Mortimer, you and his home, and a frame for what the screen shows. Drag the frame to look around; let go and it snaps back to your rabbit. Click a spot to walk there; click Mortimer's marker to walk to him. When he is off screen, his thought bubble waits at the screen edge nearest him and says where he is.
+- **Your rabbit**: Art's rabbit tourist is always in the world and the camera stays on it, a little ahead of where it faces. The underground is a platformer: arrow keys or WASD run, Space (or Up, or Z) jumps (hold it for a higher jump), Up and Down climb ladders and root ropes, Down drops through a plank. There are one-way planks and fossil bones to jump up through, a pool to swim in (tap Space to swim up), and a mushroom that throws you high. Click or tap anywhere and the rabbit makes its own way there. **Find Mortimer** walks it to him and keeps it with him until you take the keys again. On a touch screen a pad of buttons appears. Things you pass show a caption. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it.
+- **Secrets**: six of them, behind false walls (look for a hairline crack), up plank stairs and at the bottom of the pool. A secret's room is soil until your rabbit walks in; then it opens, says what it is, and the counter by the map goes up. Found secrets are remembered in your browser only.
+- **Scale**: the world is shown at a whole-number scale with about 180 rows of it on screen (6× on a 1080p screen, 4× on 720p), so the rabbit and Mortimer read clearly. Phones show about 150 rows.
+- **Minimap**: bottom left (under the world on phones): the whole level small, drawn from the same cells (a secret stays soil on it until found), with Art's markers for Mortimer, you and his home, and a frame for what the screen shows. Drag the frame to look around; let go and it snaps back to your rabbit. Click a spot to walk there; click Mortimer's marker to walk to him. When he is off screen, his thought bubble waits at the screen edge nearest him and says where he is.
 
 ## How "live" works
 
@@ -29,7 +31,7 @@ GitHub Pages (and Cloudflare Pages later) can only serve files, so the page neve
 - Hosted: `https://icespiked123132.github.io/Moleman/web/` once Pages is on (see below). With no `?run` or `?src` it opens the newest run Ops published (`ops/published/index.json` → `latest`), else `web/demo/`. `?run=demo` always shows the demo.
 - Locally, live: `py web/serve.py first` opens `http://localhost:8000/web/?run=first&poll=3`. In a second terminal: `py engine/mole.py --brain ollama --run first --ticks 48`.
 - URL options: `?run=<name>` reads `runs/<name>/`; `?src=<folder url>` reads any folder with the two files; `?t=<tick>` starts at a tick; `?poll=<seconds>` (default 10).
-- Controls: arrow keys/WASD walk, Space hops, P plays and pauses, [ and ] step a tick. Speed 1× to 8×, the slider scrubs to any tick, Now jumps to the latest tick. Under ⋯: Write to him, Raw data, Less motion (no shakes or dust; also follows the system setting).
+- Controls: arrow keys/WASD run and climb, Space jumps, Down drops through planks, P plays and pauses, [ and ] step a tick. Speed 1× to 8×, the slider scrubs to any tick, Now jumps to the latest tick. Under ⋯: Write to him, Raw data, Less motion (no shakes or dust; also follows the system setting).
 
 ## Turn on GitHub Pages (Jonathan, once)
 
@@ -43,14 +45,15 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 
 - `index.html`, `viewer.css`: the page. World fills the screen, a slim dock below, drawers on demand; on a phone the card and the thought sit under the world.
 - `js/data.js`: loads and polls the run, derives face, projects and the day's time split.
-- `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig spot or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing.
-- `js/walk.js`: where the visitor can walk (street, burrow mouth, chamber floor, dug tunnels) as a small graph: arrow-key steering, click routing. No Phaser; tested by `test_walk.mjs`.
+- `js/level.js`: **the underground level**, one character per 8×8 px cell (120×60), with a legend at the top: soil, open, planks, ladders, root ropes, false walls, bones, crystal blocks, the mushroom, water. Also Mortimer's places, his three dig faces, the secrets and the captions. Edit the map here; the tests replay it.
+- `js/platform.js`: the rabbit's physics (gravity, jump with a little grace at edges, one-way planks, ladders, swimming, the mushroom) and the routes through the cells that Mortimer walks (he climbs ladders and steps over narrow holes, never jumps) and that your rabbit takes when it walks itself. No Phaser.
+- `js/levelart.js`: paints the level the way Art paints the big world (`design/tools/make_underground.py`): Art's palette, soil bands with a 4×4 ordered dither, tunnels one or two steps darker than the soil, lit floors and shaded ceilings, lamps with dithered pools of light, his home's furniture, and the props. The street on top is Art's own pixels from `design/world/world-960x540.png`, and the drain pipe is cut from it too. Also the minimap.
+- `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig face or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing. Each dig on a layer pushes that layer's tunnel a pixel further west past its dig face; the rabbit can follow him in.
 - `js/workshop.js`: drawings, books and pages.
 - `js/panel.js`: portrait, bars (drawn from `ui.png`), ledger, diary. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
-- `js/main.js`: playback, controls, dialogs, the waking-up screen.
-- Background and overlays come from `design/style-board/scene-bg-320x180.png` and `scene-bg.json`: a drawing appears on the wall per finished drawing (up to 3), a book on the shelf per finished chapter (up to 5).
-- `demo/`: a 240-tick rule-brain run with one creator letter, made by `tools/make_demo.py` (needs Engine PR 12 for strokes and blocks).
-- `serve.py`: local live server. `test_web.py`: checks.
+- `js/main.js`: playback, controls, the touch pad, the minimap, dialogs, the waking-up screen.
+- `demo/`: a 240-tick rule-brain run with one creator letter, made by `tools/make_demo.py`.
+- `serve.py`: local live server. `test_web.py`: checks. `test_platform.mjs` and `test_physics_reach.mjs`: the level checks (below).
 - `vendor/phaser.min.js` (Phaser 3.90.0, MIT), `fonts/` (Atkinson Hyperlegible and Pixelify Sans, OFL; licences next to them).
 
 ## Test
@@ -68,12 +71,10 @@ Ops's publishing (`ops/published/`) and `.nojekyll` cover the earlier requests 1
 Art's visitor sprite and the wider town are done in PR 14.
 
 1. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
-Art's big underground (`design/world/`, 960×540, from Art PR 25) is used as soon as its files are on the site; until then the page falls back to the 960×180 town.
+2. **Art** (optional): tiles for the platformer in `design/` (ladder, root rope, plank, bone, crystal block, mushroom, false-wall crack, water surface; 8×8 or 16×16), so the level can be drawn from Art's own sprites instead of `js/levelart.js`'s painting. The level's cells (`js/level.js`) stay as they are.
 
-## The big world (`design/world/`)
+## The level and the tests
 
-- The map is drawn 320 px to the left like the town, so his street coordinates do not change; Art's coordinates are used minus 320 in x.
-- Mortimer and the visitor walk Art's `nav` graph (plus the street). Art's nav shares node ids; `js/walk.js` still joins nodes within 2 px and treats two lines over the same stretch as one. `test_walk.mjs` checks that every node can be reached from the street and back with the arrow keys alone, and that holding up from anywhere reaches the street.
-- His places: `home.spots` (rest, desk, shelf), the stalls on the street, and `dig_faces`. Each dig on a layer pushes that tunnel one pixel further west past its face, drawn in the tunnel's own colours, and both walkers can use it.
-- A long walk (to layer 3) is paced to take at most about 3.5 s at 1×.
-- The camera follows your rabbit left and right and up and down, at about 270 rows tall so you see the tunnels around you. Mortimer walks on whatever the ledger says; you can be anywhere.
+- The map is drawn 320 px to the left like the town, so his street coordinates do not change: Art's x is ours + 320.
+- `test_platform.mjs` (run by `test_web.py` when node is there): the map's shape and legend; from the street your rabbit can reach every place it can stand and get back to the street from each one; every secret and dig face can be reached; Mortimer can walk from his home to every place he uses (street, stalls, bed, shelf, desk, each dig face) and back, before and after a lot of digging; and the physics basics (a full jump is about 4 cells, a tap is a hop, ladders up and down, walls stop you, planks drop you, the mushroom bounces, water floats).
+- `test_physics_reach.mjs`: plays the level with the real physics, trying every simple move (walk, run-up jumps, short hops, climbing, dropping, swimming) from everywhere it gets to, and checks that every secret and dig face is reached and that the street can be reached again from everywhere. About a second.

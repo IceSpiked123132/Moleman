@@ -55,6 +55,7 @@ function fail(msg, hint) {
 
 // ---------- world size: as big as the screen allows, whole-number scale when it is large ----------
 const phone = matchMedia('(max-width: 760px)');
+const VIEW_ROWS = 180;   // world rows on screen on a desktop: close enough to see your rabbit's ears
 function fitWorld() {
   const wrap = $('world-wrap');
   const canvas = $('world').querySelector('canvas');
@@ -62,19 +63,18 @@ function fitWorld() {
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
   const w = wrap.clientWidth;
   if (phone.matches) {
-    // whole-number pixels: scale 2 (3 on big phones), show as much width as fits, the camera pans with him
-    const s = Math.max(2, Math.min(3, Math.floor((window.innerHeight * 0.55) / 180)));
-    const viewW = Math.min(320, Math.ceil(w / s));
-    size(canvas, viewW, 180, s);
+    // whole-number pixels, close up: about 150 rows tall, as much width as fits; the camera follows your rabbit
+    const s = Math.max(2, Math.min(4, Math.floor((window.innerHeight * 0.55) / 150)));
+    const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
+    size(canvas, viewW, Math.ceil((window.innerHeight * 0.55) / s), s);
+    document.documentElement.style.setProperty('--world-h', `${canvas.offsetHeight}px`);
     return;
   }
-  // desktop: the world fills the whole box. Whole-number scale; the view grows wider (more town)
-  // and taller (more sky and bedrock) to cover the screen instead of leaving dark bars.
+  // desktop: the world fills the whole box at a whole-number scale, close enough that your rabbit
+  // and Mortimer read clearly: about 180 rows of the world on screen (a 1080p screen is 6x)
   const h = wrap.clientHeight;
-  // in the big world show more around your rabbit: about 270 rows rather than 180
-  const rows = scene.mode === 'world' ? 270 : 180;
-  const s = h >= 360 ? Math.max(2, Math.round(h / rows)) : h / 180;
-  const viewH = Math.max(180, Math.ceil(h / s));
+  const s = h >= 360 ? Math.max(2, Math.round(h / VIEW_ROWS)) : h / 180;
+  const viewH = Math.ceil(h / s);
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
 }
@@ -175,27 +175,21 @@ function track() {
 }
 
 // ---------- the minimap: the whole world small, a marker for him and one for you ----------
-// Art's big world has its own minimap (design/world/minimap.png, 1 px = 8 world px) and markers;
-// the wide town is drawn small instead.
-const mapImg = { town: new Image(), world: new Image(), markers: new Image() };
-mapImg.town.src = '../design/town/town-960x180.png';
-mapImg.world.src = '../design/world/minimap.png';
-mapImg.markers.src = '../design/world/minimap-markers.png';
+// drawn from the level itself (1 px per 8 world px; secrets stay soil until you find them),
+// with Art's markers (design/world/minimap-markers.png)
+const markers = new Image();
+markers.src = '../design/world/minimap-markers.png';
 const ok = (i) => i.complete && i.naturalWidth > 0;
 function drawMinimap() {
   const c = $('minimap');
   if (!scene || !scene.worldBounds || c.offsetParent === null) return;
   const b = scene.worldBounds;
-  const world = scene.mode === 'world' && ok(mapImg.world);
-  const H = world ? Math.round(240 * (b.h / b.w)) : 45;
-  if (c.height !== H) { c.height = H; c.style.aspectRatio = `240 / ${H}`; }
+  const H = Math.round(c.width * (b.h / b.w));
+  if (c.height !== H) { c.height = H; c.style.aspectRatio = `${c.width} / ${H}`; }
   const ctx = c.getContext('2d');
   const kx = c.width / b.w, ky = c.height / b.h;
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#1b1423';
-  ctx.fillRect(0, 0, c.width, c.height);
-  if (world) ctx.drawImage(mapImg.world, 0, 0, c.width, c.height);
-  else if (ok(mapImg.town) && b.w > 320) ctx.drawImage(mapImg.town, 0, 0, c.width, c.height);
+  ctx.drawImage(scene.minimap, 0, 0, c.width, c.height);
   // what the screen shows now
   ctx.strokeStyle = '#f4ecd6';
   ctx.lineWidth = 1;
@@ -204,15 +198,20 @@ function drawMinimap() {
   const FRAMES = { mortimer: 0, visitor: 5, home: 10 };
   const dot = (p, who, fill) => {
     const x = Math.round((p.x - b.x) * kx), y = Math.round(p.y * ky);
-    if (world && ok(mapImg.markers)) { ctx.drawImage(mapImg.markers, FRAMES[who], 0, 5, 5, x - 7, y - 7, 15, 15); return; }
+    if (ok(markers)) { ctx.drawImage(markers, FRAMES[who], 0, 5, 5, x - 7, y - 7, 15, 15); return; }
     ctx.fillStyle = '#1b1423'; ctx.fillRect(x - 3, y - 3, 6, 6);
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
-  if (scene.homeFeet) dot(scene.homeFeet(), 'home', '#8c5234');
+  dot(scene.homeFeet(), 'home', '#8c5234');
   dot(scene.visitorPos(), 'visitor', '#ffffff');
   dot(scene.molePos(), 'mortimer', '#f0b13b');
 }
 
+// the secrets your rabbit has found (remembered in this browser only)
+function showSecrets(found, of) {
+  $('secrets').textContent = `Secrets ${found}/${of}`;
+  $('secrets').classList.toggle('all', found === of);
+}
 
 // ---------- show one tick ----------
 function show(i, announce = false) {
@@ -328,17 +327,39 @@ function wire() {
     const c = $('world').querySelector('canvas').getBoundingClientRect();
     scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
-  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
+  // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
+  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyZ: 'jump', KeyK: 'jump' };
+  const hold = (what, on) => {
+    const k = scene.vState.keys;
+    if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
+    k[what] = on;
+  };
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
-    if (e.code === 'Space') { e.preventDefault(); scene.jump(); return; }
-    if (KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
+    if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
     // the replay: P plays and pauses, [ and ] step a tick
     if (e.code === 'KeyP') { setPlaying(!playing); }
     if (e.code === 'BracketRight') { busy = false; jump(idx + 1); }
     if (e.code === 'BracketLeft') { busy = false; jump(idx - 1); }
   });
-  document.addEventListener('keyup', (e) => { if (KEYS[e.code]) scene.vState.keys[KEYS[e.code]] = false; });
+  document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
+  window.addEventListener('blur', () => { for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false; });
+  // on a touch screen: a pad of big buttons
+  document.querySelectorAll('#pad [data-key]').forEach((btn) => {
+    const what = btn.dataset.key;
+    const on = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); hold(what, true); };
+    const off = (e) => { e.preventDefault(); hold(what, false); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  scene.onSecret = (s, found, of) => {
+    showSecrets(found, of);
+    const v = scene.visitorPos();
+    pop(v.x, v.y - 8, `Secret found: ${s.name}!`, 'gold');
+  };
+  showSecrets(scene.secretCount().found, scene.secretCount().of);
 
   const openGallery = () => { panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
@@ -435,6 +456,7 @@ async function main() {
     makeGame('world', (sc) => { scene = sc; res(); });
   });
   scene.onPop = pop;
+  window.mortimerScene = scene;   // for poking at it from the browser console
   wire();
   fitWorld();
   requestAnimationFrame(track);

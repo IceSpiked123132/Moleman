@@ -1,58 +1,27 @@
-// The burrow and the market, drawn with Phaser and scaled by whole numbers. With Art's big world
-// (design/world) it is the town over a deep underground; without it, the wide town or the home screen.
+// The burrow and the market, drawn with Phaser and scaled by whole numbers: Art's street on top of
+// a platformer underground (js/level.js, painted by js/levelart.js, played by js/platform.js).
+// Mortimer walks it on whatever the ledger says; your rabbit runs, jumps and climbs it with the keys.
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
-import { buildGraph, nearest, steer, plan, follow as followPlan, pointOf, nearestWay } from './walk.js';
+import { MAP, LEVEL } from './level.js';
+import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
+import { paintLevel, paintMinimap } from './levelart.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
-const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
-// All positions are the centre of Mortimer's body (he is about 27 x 19 px). Feet are 10 px lower.
-const FLOOR = 117;          // chamber floor (Art's scene-bg.json)
-const GROUND = 67;          // the market street
-const HOME = { x: 166, y: FLOOR - 10 };
-const SURFACE = [HOME, { x: 151, y: FLOOR - 10 }, { x: 151, y: GROUND - 10 }];
-const TUNNEL_W = 21;        // wide enough for him, so he never clips through soil
-
-// Tunnels he digs, one per layer, as centre lines. Only the dug part is drawn and walked; it grows
-// with every dig on that layer (the engine keeps layers, not tunnel shapes: see web/README.md).
-// Each starts inside the chamber, so the opening is cut through the chamber wall; the chamber is
-// painted again on top (chamberLayer), so only the part outside the burrow shows.
-export const TUNNELS = {
-  1: [{ x: 114, y: FLOOR - 10 }, { x: 102, y: 102 }, { x: 88, y: 94 }, { x: 10, y: 88 }],
-  2: [{ x: 226, y: FLOOR - 10 }, { x: 238, y: 106 }, { x: 254, y: 120 }, { x: 312, y: 124 }],
-  3: [{ x: 140, y: FLOOR - 10 }, { x: 140, y: 126 }, { x: 140, y: 164 }, { x: 10, y: 164 }],
-};
-const TUNNEL_START = { 1: 53, 2: 52, 3: 89 };   // px dug before the first visible dig (from inside the chamber)
-const PER_DIG = 3;
-
-function length(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return l; }
-
-// the dug part of a tunnel: its points up to length L
-export function cut(pts, L) {
-  const out = [pts[0]];
-  let left = L;
-  for (let i = 1; i < pts.length; i++) {
-    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    if (left >= d) { out.push(pts[i]); left -= d; continue; }
-    const f = left / d;
-    out.push({ x: Math.round(pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f), y: Math.round(pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f) });
-    break;
-  }
-  return out;
-}
-
-const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: 1, dig3: -1 };
-const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
-const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
-// The town (design/town) is three screens wide; Mortimer's home is the middle one. We keep his
-// coordinates as they are and draw the town 320 px to the left, so the town runs x -320..640.
 const TOWN = '../design/town/';
 const WORLD = '../design/world/';
-const JOIN = 2, ON_EDGE = 2;       // Art's nav shares node ids; allow a pixel or two of rounding
+const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
+// Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
+const FEET = 10;
+const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
+const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
+const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
+// Art's world is 960 px wide and his home is its middle third: we keep his old coordinates and draw
+// the world 320 px to the left, so Art's x is ours + 320.
 let HOME_X = 320;
-const WALK_LEVELS = { surface: { x0: 6 - 320, x1: 954 - 320 } };
 const WALK_PX_S = 70;
+const SECRETS_KEY = 'moleman.secrets';
 
 class Cancelled extends Error {}
 
@@ -65,21 +34,18 @@ export class WorldScene extends Phaser.Scene {
     this.speed = 1;
     this.reduced = false;
     this.onPop = () => {};
-    this.dug = { 1: 0, 2: 0, 3: 0 };
-    this.walk = false;  // true once your rabbit is in the world (always, after create)
-    this.lookAt = null; // where the minimap sent the camera, for a while
+    this.onSecret = () => {};
+    this.walk = false;
+    this.lookAt = null;   // where the minimap's window is being dragged to
+    this.mode = 'world';
   }
 
   preload() {
-    this.load.image('bg', `${BOARD}scene-bg-320x180.png`);
-    this.load.image('town', `${TOWN}town-960x180.png`);
-    this.load.json('town_meta', `${TOWN}town.json`);
-    // Art's big world (design/world): the town plus a deep underground, with a walking graph
     this.load.image('world', `${WORLD}world-960x540.png`);
     this.load.json('world_meta', `${WORLD}world.json`);
+    this.load.json('town_meta', `${TOWN}town.json`);
     this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
     this.load.json('visitor_meta', `${SPR}visitor.json`);
-    this.load.json('bg_meta', `${BOARD}scene-bg.json`);
     for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
     for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
     for (const a of ['mortimer', 'feelings', 'traders', 'goods', 'tiles']) {
@@ -89,72 +55,71 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
-    // three maps, best first: Art's big world (deep underground), the wide town, the home screen
-    const town = this.cache.json.get('town_meta');
-    const world = this.cache.json.get('world_meta');
-    this.mode = world?.nav && town && this.textures.exists('world') ? 'world' : town && this.textures.exists('town') ? 'town' : 'home';
-    // a screen taller than the map shows more sky above and more bedrock below it
-    const mapH = this.mode === 'world' ? world.size?.h ?? 540 : 180;
-    if (this.mode !== 'world') this.dug = { 1: TUNNEL_START[1], 2: TUNNEL_START[2], 3: TUNNEL_START[3] };
+    const town = this.cache.json.get('town_meta') || {};
+    const world = this.cache.json.get('world_meta') || {};
+    HOME_X = town.home_x ?? 320;
+    const L = (this.L = new Level(MAP, LEVEL));
+    const W = L.w * T, H = L.top + L.h * T;
+    this.worldBounds = { x: -HOME_X, w: W, h: H };
     this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
-    this.add.rectangle(-2000, mapH, 4000, 400, 0x2a2338).setOrigin(0);
-    if (this.mode === 'world') {
-      HOME_X = town.home_x ?? 320;
-      this.add.image(-HOME_X, 0, 'world').setOrigin(0);
-      const W = world.size?.w ?? 960;
-      this.worldBounds = { x: -HOME_X, w: W, h: mapH };
-      this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
-      this.underground = (world.scenery || []).filter((p) => p.caption).map((p) => ({ ...p, x: p.x - HOME_X }));
-      this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
-      WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
-      WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
-      this.setupWorld(world);
-    } else if (this.mode === 'town') {
-      HOME_X = town.home_x ?? 320;
-      this.add.image(-HOME_X, 0, 'town').setOrigin(0);
-      const W = town.size?.w ?? 960;
-      this.worldBounds = { x: -HOME_X, w: W, h: 180 };
-      this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
-      this.underground = (town.underground || []).filter((p) => p.caption).map((p) => ({ ...p, x: p.x - HOME_X }));
-      this.blocked = (town.blocked || []).map((b) => ({ x0: b.x0 - HOME_X, x1: b.x1 - HOME_X }));
-      WALK_LEVELS.surface.x0 = (town.walk?.surface?.x0 ?? 6) - HOME_X;
-      WALK_LEVELS.surface.x1 = (town.walk?.surface?.x1 ?? W - 6) - HOME_X;
-    } else {
-      this.add.image(0, 0, 'bg').setOrigin(0);
-      this.worldBounds = { x: 0, w: 320, h: 180 };
-      WALK_LEVELS.surface.x0 = 6; WALK_LEVELS.surface.x1 = 314;
-      this.townPlaces = []; this.blocked = [];
-    }
-    // tunnels he has dug, under everything that moves; redrawn as they grow
-    this.tunnelG = this.add.graphics();
-    this.drawTunnels();
-    if (this.mode !== 'world') this.chamberLayer();
-    // his work lives in the world: a drawing on the wall per finished drawing, a book per chapter
-    const ov = this.cache.json.get('bg_meta').overlays;
-    const spot = (list, i, key) => (this.wm ? { x: list[i - 1].x - HOME_X, y: list[i - 1].y } : ov[key]);
-    this.gallery = [1, 2, 3].map((i) => { const p = spot(this.wm?.gallery, i, `gallery-${i}`); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
-    this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(this.wm?.books, i, `book-${i}`); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
+    this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
+    // the level, painted once from Art's palette; his digging repaints a strip
+    const art = (this.art = paintLevel(L, this.textures.get('world').getSourceImage()));
+    this.levelTex = this.textures.addCanvas('level', art.level);
+    this.add.image(-HOME_X, 0, 'level').setOrigin(0);
+    // the minimap: the same cells, 1 px per 8
+    this.found = new Set(JSON.parse(localStorage.getItem(SECRETS_KEY) || '[]').filter((id) => LEVEL.secrets.some((s) => s.id === id)));
+    this.minimap = document.createElement('canvas');
+    paintMinimap(L, this.minimap, this.found);
+
+    this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+    this.sights = LEVEL.sights.map((p) => ({ ...p, x: p.x - HOME_X }));
+    // his work lives in his home: a drawing on the wall per finished drawing, a book per chapter.
+    // Art's spots are for a floor 2 px lower than this level's.
+    const dy = L.rowTop(LEVEL.home.floor) - (world.home?.floor_y ?? 172);
+    const spot = (list, i) => ({ x: (list?.[i - 1]?.x ?? 400 + i * 16) - HOME_X, y: (list?.[i - 1]?.y ?? 120) + dy });
+    this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
+    this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
         this.anims.create({ key, frames: d.frames.map((f) => ({ key: a, frame: f })), frameRate: d.frameRate, repeat: d.repeat });
       }
     }
-    this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0);
+    this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0).setDepth(11);
 
     this.traders = {};
     for (const [id, p] of Object.entries(TRADER_AT)) {
-      this.traders[id] = this.add.sprite(p.x, 67, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
+      this.traders[id] = this.add.sprite(p.x, L.top, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
     }
-    const start = this.wm ? this.centreOf('home') : HOME;
+    const start = this.centreOf('home');
     this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
-    // your rabbit is always there, on the street by the burrow mouth, and the camera is on it
-    this.walk = true;
-    this.visitor.setVisible(true);
-    this.vState.pos = nearest(this.graph, { x: 120, y: GROUND - 1 });
-    this.placeVisitor();
+    // water goes over whoever is swimming in it; a secret is soil until your rabbit walks in
+    this.add.image(-HOME_X, 0, this.textures.addCanvas('water', art.water).key).setOrigin(0).setDepth(12).setAlpha(0.72);
+    this.covers = {};
+    for (const s of LEVEL.secrets) {
+      if (s.cover === false) continue;
+      // the secret and a cell round it, as the level looks with the secret filled in
+      const [c0, r0, c1, r1] = [s.area[0] - 1, s.area[1] - 1, s.area[2] + 1, s.area[3] + 1];
+      const x = c0 * T, y = L.rowTop(r0), w = (c1 - c0 + 1) * T, h = (r1 - r0 + 1) * T;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(art.hidden, x, y, w, h, 0, 0, w, h);
+      // a hairline crack in each false wall, for sharp eyes
+      ctx.fillStyle = 'rgba(27,20,35,0.5)';
+      for (let r = r0; r <= r1; r++) for (let k = c0; k <= c1; k++) {
+        if (MAP[r]?.[k] !== '?') continue;
+        const bx = (k - c0) * T, by = (r - r0) * T;
+        ctx.fillRect(bx + 3, by + 1, 1, 2); ctx.fillRect(bx + 4, by + 3, 1, 2); ctx.fillRect(bx + 3, by + 5, 1, 2);
+      }
+      const img = this.add.image(x - HOME_X, y, this.textures.addCanvas(`cover-${s.id}`, c).key).setOrigin(0).setDepth(13);
+      if (this.found.has(s.id)) img.setVisible(false);
+      this.covers[s.id] = img;
+    }
     this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
+    this.walk = true;
     this.setView(this.scale.width, this.scale.height);
     if (this.readyCb) this.readyCb();
   }
@@ -165,11 +130,14 @@ export class WorldScene extends Phaser.Scene {
     this.time.timeScale = s;
     this.tweens.timeScale = s;
     this.anims.globalTimeScale = s;
+    // your rabbit runs on real time, whatever the replay speed
+    this.visitor?.anims && (this.visitor.anims.timeScale = 1 / s);
   }
 
   cancel() {
     this.gen += 1;
-    this.tweens.killAll();
+    this.tweens.getTweensOf(this.mole).forEach((t) => t.stop());
+    for (const t of this.tweens.getTweens()) if (!t.persist && t.targets?.[0] !== this.visitor) t.stop();
     this.time.removeAllEvents();
     for (const r of this.pending) r();
     this.pending.clear();
@@ -194,151 +162,61 @@ export class WorldScene extends Phaser.Scene {
     if (gen !== this.gen) throw new Cancelled();
   }
 
-  // ---------- Art's big world: places are spots on its walking graph (feet level) ----------
-  setupWorld(world) {
-    const at = (p) => ({ x: p[0] - HOME_X, y: p[1] });
-    const sp = world.home?.spots || {};
-    const N = Object.fromEntries(world.nav.nodes.map((n) => [n.id, { x: n.x - HOME_X, y: n.y }]));
-    this.wm = {
-      lines: world.nav.edges.filter((e) => N[e.a] && N[e.b]).map((e) => [N[e.a], N[e.b]]),
-      streetY: N[0]?.y ?? GROUND,
-      spots: { home: at(sp.rest || sp.door), desk: at(sp.desk), shelf: at(sp.shelf), bed: at(sp.bed || sp.rest) },
-      faces: Object.fromEntries(Object.entries(world.dig_faces || {}).map(([k, f]) => [k, { x: f.x - HOME_X, y: f.y }])),
-      gallery: world.home?.gallery || [],
-      books: world.home?.books || [],
-    };
-    // the colours of Art's tunnels, so his own new digging looks the same
-    const img = this.textures.get('world').getSourceImage();
-    const c = document.createElement('canvas');
-    c.width = 1; c.height = 1;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    const pick = (x, y) => { ctx.clearRect(0, 0, 1, 1); ctx.drawImage(img, x + HOME_X, y, 1, 1, 0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return (d[0] << 16) | (d[1] << 8) | d[2]; };
-    this.wm.colours = Object.fromEntries(Object.entries(this.wm.faces).map(([k, f]) => [k, pick(f.x + 6, f.y - 12)]));
-  }
-
-  // where each place is (feet), in the big world
+  // ---------- places ----------
+  // where each of his places is (feet, our x)
   feetOf(place) {
-    const W = this.wm;
-    if (W.spots[place]) return W.spots[place];
-    if (STALL[place]) return { x: STALL[place], y: W.streetY };
+    const L = this.L;
+    const at = (c, r) => ({ x: L.mid(c) - HOME_X, y: L.rowTop(r) });
+    if (LEVEL.places[place]) return at(LEVEL.places[place].c, LEVEL.places[place].r);
+    if (STALL[place]) return { x: STALL[place], y: L.top };
     const m = /^dig(\d)$/.exec(place);
-    if (m && W.faces[m[1]]) { const f = W.faces[m[1]]; return { x: f.x - this.dug[m[1]] + 5, y: f.y }; }
-    return W.spots.home;
+    if (m && LEVEL.digs[m[1]]) { const d = LEVEL.digs[m[1]]; return { x: L.faceX(m[1]) + 5 - HOME_X, y: L.rowTop(d.r) }; }
+    return at(LEVEL.places.home.c, LEVEL.places.home.r);
   }
 
-  centreOf(place) { const f = this.feetOf(place); return { x: f.x, y: f.y - 10 }; }
+  centreOf(place) { const f = this.feetOf(place); return { x: f.x, y: f.y - FEET }; }
 
-  // his way there along Art's tunnels (centre points)
-  worldRoute(place) {
-    const g = this.graph;
-    const from = nearest(g, { x: this.mole.x, y: this.mole.y + 10 });
-    const to = nearest(g, this.feetOf(place));
-    const path = plan(g, from, to) || [];
-    const pts = [...path.map((n) => g.nodes[n]), pointOf(g, to)];
-    return pts.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) - 10 }));
+  nav(who) {
+    if (who === 'mole') return (this.moleNav ??= navGraph(this.L, MOLE));
+    return (this.rabbitNav ??= navGraph(this.L, RABBIT));
   }
 
-  // the burrow chamber from the background, alone, laid over the tunnels: a tunnel's rim stops at
-  // the chamber wall and its clay runs straight in, so every tunnel opens into the burrow
-  chamberLayer() {
-    if (!this.textures.exists('chamber')) {
-      const img = this.textures.get('bg').getSourceImage();
-      const c = document.createElement('canvas');
-      c.width = 320; c.height = 180;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0);
-      const px = ctx.getImageData(0, 0, 320, 180);
-      const d = px.data;
-      // per row, the chamber runs between its first and last wall-coloured pixel (Art's scene-bg)
-      const wall = (i) => (d[i] === 94 && d[i + 1] === 58 && d[i + 2] === 46) || (d[i] === 67 && d[i + 1] === 51 && d[i + 2] === 63);
-      const keep = new Uint8Array(320 * 180);
-      let span = null;
-      for (let y = 86; y <= 121; y++) {
-        let x0 = -1, x1 = -1;
-        for (let x = 95; x < 250; x++) if (wall((y * 320 + x) * 4)) { if (x0 < 0) x0 = x; x1 = x; }
-        if (x0 >= 0) span = [x0, x1];   // the floor line row has no wall colour: keep the row above's span
-        if (!span) continue;
-        for (let x = span[0]; x <= span[1]; x++) keep[y * 320 + x] = 1;
-      }
-      // the way down to layer 3 goes through the floor
-      const t3 = TUNNELS[3][0].x;
-      for (let y = FLOOR - 4; y <= 121; y++) for (let x = t3 - 9; x <= t3 + 9; x++) keep[y * 320 + x] = 0;
-      for (let k = 0; k < keep.length; k++) if (!keep[k]) d[k * 4 + 3] = 0;
-      ctx.putImageData(px, 0, 0);
-      this.textures.addCanvas('chamber', c);
-    }
-    this.add.image(0, 0, 'chamber').setOrigin(0);
-  }
-
-  // the view can be wider and taller than 320 x 180: centre the scene, sky above, bedrock below
+  // the view can be wider and taller than the map: sky above, bedrock below
   setView(w, h) {
     const b = this.worldBounds;
     const top = Math.max(0, Math.floor((h - b.h) / 2));
     const cam = this.cameras.main;
     cam.setBounds(b.x, -top, b.w, Math.max(b.h, h));
-    if (!this.wm || h >= b.h) cam.scrollY = -top;
     this.night?.setSize(w, h);
   }
   camY() { return this.cameras.main.scrollY; }
+  camX() { return this.cameras.main.scrollX; }
 
-  drawTunnels() {
-    const g = this.tunnelG;
-    g.clear();
-    if (this.wm) {
-      // his own digging: each dig pushes the tunnel past Art's dig face a pixel further west
-      for (const [k, f] of Object.entries(this.wm.faces)) {
-        const L = this.dug[k];
-        if (L < 1) continue;
-        const y = f.y - 13;
-        g.lineStyle(28, 0x43333f, 1).lineBetween(f.x, y, f.x - L, y).fillStyle(0x43333f, 1).fillCircle(f.x - L, y, 14);
-        g.lineStyle(25, this.wm.colours[k], 1).lineBetween(f.x + 2, y, f.x - L, y).fillStyle(this.wm.colours[k], 1).fillCircle(f.x - L, y, 12.5);
-      }
-      return;
-    }
-    const shaft = [{ x: 151, y: 92 }, { x: 151, y: GROUND - 4 }];
-    const all = [shaft, ...[1, 2, 3].map((k) => cut(TUNNELS[k], this.dug[k]))];
-    // a dark rim, then clay like the chamber walls; no cap where a tunnel meets the chamber
-    for (const [w, c] of [[TUNNEL_W + 2, 0x43333f], [TUNNEL_W - 2, 0x5e3a2e]]) {
-      g.lineStyle(w, c, 1).fillStyle(c, 1);
-      for (const pts of all) {
-        for (let i = 1; i < pts.length; i++) g.lineBetween(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
-        for (const p of pts.slice(1)) g.fillCircle(p.x, p.y, w / 2);
-      }
-    }
-    // the floor of each tunnel catches a little light, so it reads as a passage
-    g.lineStyle(1, 0x8c5234, 1);
-    for (const pts of all.slice(1)) for (let i = 1; i < pts.length; i++) {
-      if (Math.abs(pts[i].x - pts[i - 1].x) > Math.abs(pts[i].y - pts[i - 1].y)) g.lineBetween(pts[i - 1].x, pts[i - 1].y + TUNNEL_W / 2 - 1, pts[i].x, pts[i].y + TUNNEL_W / 2 - 1);
-    }
-  }
-
-  // digs per layer so far: each one lengthens that tunnel a little
+  // digs per layer so far: each one pushes that layer's tunnel a pixel further west
   setDigs(counts) {
     let changed = false;
     for (const k of [1, 2, 3]) {
-      const face = this.wm?.faces[k];
-      const L = face ? Math.min(Math.max(0, face.x - this.worldBounds.x - 16), (counts[k] || 0)) : Math.min(length(TUNNELS[k]), TUNNEL_START[k] + (counts[k] || 0) * PER_DIG);
-      if (L !== this.dug[k]) { this.dug[k] = L; changed = true; }
+      if (!this.L.setDug(k, counts[k] || 0)) continue;
+      changed = true;
+      const d = LEVEL.digs[k];
+      this.art.repaint(0, this.L.rowTop(d.r - d.rows - 1), d.c * T + 8, this.L.rowTop(d.r) + 2);
     }
-    if (changed) { this.drawTunnels(); this.buildPaths(); }
+    if (!changed) return;
+    this.levelTex.refresh();
+    this.moleNav = null;
+    this.rabbitNav = null;
+    // scrubbing back can fill in a tunnel your rabbit is standing in: pop it out to the nearest floor
+    const b = this.body;
+    if (b && this.overlapsSoil(b)) {
+      const k = nearestNode(this.nav('rabbit'), b.x, b.y);
+      if (k !== null) { const n = this.nav('rabbit').unkey(k); b.x = this.L.mid(n.c); b.y = this.L.rowTop(n.f); b.vx = b.vy = 0; }
+    }
   }
 
-  route(place) {
-    if (place === 'home') return [HOME];
-    if (place === 'desk') return [HOME, { x: 200, y: HOME.y }];
-    if (place === 'shelf') return [HOME, { x: 134, y: HOME.y }];
-    if (STALL[place]) return [...SURFACE, { x: STALL[place], y: GROUND - 10 }];
-    const m = /^dig(\d)$/.exec(place);
-    if (m) {
-      const pts = cut(TUNNELS[m[1]], this.dug[m[1]]);
-      const end = pts[pts.length - 1];
-      const prev = pts[pts.length - 2] || pts[0];
-      const d = Math.hypot(end.x - prev.x, end.y - prev.y) || 1;
-      // stop a body length short of the face, so his nose is at the soil
-      const stop = { x: Math.round(end.x - ((end.x - prev.x) / d) * 6), y: Math.round(end.y - ((end.y - prev.y) / d) * 6) };
-      return [HOME, ...pts.slice(0, -1), stop];
-    }
-    return [HOME];
+  overlapsSoil(b) {
+    const L = this.L;
+    for (let r = L.row(b.y - b.h + 0.5); r <= L.row(b.y - 0.5); r++) for (let c = L.col(b.x - b.w / 2 + 0.5); c <= L.col(b.x + b.w / 2 - 0.5); c++) if (L.solid(c, r)) return true;
+    return false;
   }
 
   // the wall has room for three drawings and the shelf for five books; a new one always shows:
@@ -367,14 +245,16 @@ export class WorldScene extends Phaser.Scene {
     let a = 0;
     if (hour >= 21 || hour <= 4) a = 0.45;
     else if (hour >= 19 || hour <= 5) a = 0.25;
-    if (animate && !this.reduced) this.tweens.add({ targets: this.night, alpha: a, duration: 800 });
-    else this.night.setAlpha(a);
+    // night falls on the street; underground the lamps are always lit, so it fades with depth (update)
+    this.dark ??= { a: 0 };
+    if (animate && !this.reduced) this.tweens.add({ targets: this.dark, a, duration: 800 });
+    else this.dark.a = a;
   }
 
   snapTo(t) {
     this.cancel();
     const place = placeFor(t);
-    const end = this.wm ? this.centreOf(place) : this.route(place).slice(-1)[0];
+    const end = this.centreOf(place);
     this.place = place;
     this.mole.setPosition(end.x, end.y).setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
@@ -492,222 +372,241 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  // ---------- the visitor: a tourist only you can see. It never touches the run. ----------
+  // ---------- your rabbit: a tourist only you can see. It never touches the run. ----------
   makeVisitor() {
-    // Art's rabbit tourist (design/sprites/visitor.png)
-    this.visitor = this.add.sprite(100, GROUND, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9).setVisible(false);
+    const s = LEVEL.spawn;
+    this.body = makeBody(s.x, s.y);
+    this.visitor = this.add.sprite(s.x - HOME_X, s.y, 'visitor', 'visitor_idle_0').setOrigin(0.5, 1).setDepth(9);
     if (this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle');
-    this.vState = { pos: null, path: null, to: null, keys: {}, moving: false, hop: 0, vy: 0 };
-    this.buildPaths();
+    this.vState = { keys: {}, pressed: {}, auto: null, chase: false, chaseAt: 0, anim: 'idle', squash: 0 };
   }
 
-  // the street, the burrow mouth, the chamber floor and every tunnel dug so far, at foot level
-  buildPaths() {
-    const S = WALK_LEVELS.surface;
-    const feet = (pts) => pts.map((p) => ({ x: p.x, y: p.y + 10 }));
-    const tunnels = [1, 2, 3].map((k) => {
-      const pts = feet(cut(TUNNELS[k], this.dug[k]));
-      // stop short of the soil face
-      const L = length(pts);
-      return L > 8 ? cut(pts, L - 5) : pts;
-    });
-    const doors = [1, 2, 3].map((k) => TUNNELS[k][0].x);
-    const lines = [
-      [{ x: S.x0, y: GROUND }, { x: S.x1, y: GROUND }],
-      [{ x: 151, y: GROUND }, { x: 151, y: FLOOR }],
-      [{ x: Math.min(...doors), y: FLOOR }, { x: Math.max(...doors), y: FLOOR }],
-      ...tunnels,
-    ];
-    if (this.wm) lines.length = 0;
-    const here = this.vState.pos && this.graph ? pointOf(this.graph, this.vState.pos) : null;
-    if (this.wm) {
-      // Art's tunnels, the street, and his own digging past each dig face
-      const pts = this.wm.lines.flat();
-      const join = (f) => pts.reduce((b, p) => (Math.hypot(p.x - f.x, p.y - f.y) < Math.hypot(b.x - f.x, b.y - f.y) ? p : b), pts[0]);
-      const own = Object.entries(this.wm.faces).filter(([k]) => this.dug[k] > 0).map(([k, f]) => [join(f), { x: f.x - this.dug[k] + 5, y: f.y }]);
-      this.graph = buildGraph([[{ x: S.x0, y: this.wm.streetY }, { x: S.x1, y: this.wm.streetY }], ...this.wm.lines, ...own], JOIN, ON_EDGE);
-    } else this.graph = buildGraph(lines);
-    if (here) { this.vState.pos = nearest(this.graph, here); this.vState.path = null; }
-  }
+  // a key that does something the moment it goes down (jump, grab a ladder)
+  press(what) { this.vState.pressed[what] = true; }
+  jump() { this.press('jump'); }
 
-  // what the visitor is standing next to: a place in town, or a thing in the soil, with Art's caption
+  // what the rabbit is standing next to: a place in town, a sight underground, a secret it is in
   nearPlace() {
-    if (!this.walk) return null;
-    const { x, y } = this.visitor;
+    const b = this.body;
+    const x = b.x - HOME_X, y = b.y;
     let best = null;
-    for (const p of this.townPlaces) {
-      const d = Math.abs(p.x - x);
-      if (y <= GROUND + 2 && d < 16 && (!best || d < best.d)) best = { ...p, d };
+    if (y <= this.L.top + 2) {
+      for (const p of this.townPlaces) {
+        const d = Math.abs(p.x - x);
+        if (d < 16 && (!best || d < best.d)) best = { ...p, d };
+      }
     }
-    for (const p of this.underground || []) {
-      const d = Math.hypot(p.x - x, p.y - (y - 8));
-      if (d < 18 && (!best || d < best.d)) best = { ...p, d };
+    for (const p of this.sights) {
+      const d = Math.hypot(p.x - x, (p.y - y) * 1.5);
+      if (d < 26 && (!best || d < best.d)) best = { ...p, d };
     }
+    const s = this.secretAt(b);
+    if (s && this.found.has(s.id)) best = { ...s, d: 0 };
     return best;
   }
 
-  // where the camera looks: at the visitor when walking, else at Mortimer's home
-  camX() { return this.cameras.main.scrollX; }
-
-  // where his home is (feet), for the minimap
-  homeFeet() { return this.wm ? this.wm.spots.home : { x: HOME.x, y: HOME.y + 10 }; }
-
-  placeVisitor() {
-    const v = this.vState;
-    const p = pointOf(this.graph, v.pos);
-    const x = Math.round(p.x);
-    // around the pond the path runs a little higher
-    const up = p.y <= GROUND && this.blocked.some((b) => x > b.x0 && x < b.x1) ? 5 : 0;
-    this.visitor.setPosition(x, Math.round(p.y) - up - Math.round(v.hop));
+  secretAt(b) {
+    const c = this.L.col(b.x), r = this.L.row(b.y - 4);
+    return LEVEL.secrets.find((s) => c >= s.area[0] && c <= s.area[2] && r >= s.area[1] && r <= s.area[3]);
   }
 
-  // a hop: high in the open air, a small one under a tunnel roof
-  jump() {
-    const v = this.vState;
-    if (!this.walk || v.hop > 0) return;
-    v.vy = pointOf(this.graph, v.pos).y <= GROUND ? 150 : 70;
-    v.hop = 0.01;
-  }
-
+  homeFeet() { return this.feetOf('home'); }
   visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
+  moleFeet() { return { x: this.mole.x, y: this.mole.y + FEET }; }
+  secretCount() { return { found: this.found.size, of: LEVEL.secrets.length }; }
 
-  // click or tap (world pixels): walk there along the street, down the burrow mouth and the tunnels
+  // click or tap (screen-relative x, world y): the rabbit makes its own way there
   visitorTo(x, y) {
-    if (!this.walk) return;
     x += this.camX();
-    // tap the visitor itself to hop
     if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
-    const v = this.vState;
-    const to = nearest(this.graph, { x, y });
-    const path = plan(this.graph, v.pos, to);
-    if (!to || path === null) return;
-    v.to = to; v.path = path; v.chase = false;
+    this.vState.chase = false;
+    this.visitorGo(x, y);
     this.lookAt = null;
   }
 
-  // look somewhere else for a while (the minimap); the visitor moving brings the camera back
-  lookX() { return this.lookAt.x; }
-  lookY() { return this.lookAt.y; }
-  // look somewhere else while the minimap's window is dragged (world pixels); null snaps back
-  look(p) { this.lookAt = p; }
-
-  // send your rabbit somewhere (world pixels), e.g. to Mortimer
+  // send your rabbit somewhere (world pixels, our x), e.g. to Mortimer
   visitorGo(x, y) {
-    const v = this.vState;
-    const to = nearest(this.graph, { x, y });
-    const path = to && plan(this.graph, v.pos, to);
-    if (!to || path === null) return;
-    v.to = to; v.path = path;
+    const G = this.nav('rabbit');
+    const b = this.body;
+    const from = nearestNode(G, b.x, b.y);
+    const to = nearestNode(G, x + HOME_X, y);
+    const steps = route(G, from, to);
+    if (!steps) return false;
+    this.vState.auto = { list: moves(G, { x: b.x, y: b.y }, steps), i: 0, t: 0 };
+    return true;
   }
 
-  // where Mortimer's feet are, for walking to him
-  moleFeet() { return { x: this.mole.x, y: this.mole.y + 10 }; }
-
-  // walk to Mortimer and keep after him if he moves on, until you are beside him
+  // walk to Mortimer and keep after him if he moves on, until you take the keys again
   chaseMole() { this.vState.chase = true; this.vState.chaseAt = 0; }
 
+  look(p) { this.lookAt = p; }
+
+  // one move of the rabbit's own walking: along, up a ladder, or a hop on an arc
+  autoStep(dt) {
+    const v = this.vState, b = this.body, L = this.L;
+    const a = v.auto;
+    const m = a.list[a.i];
+    if (!m) { v.auto = null; this.settle(); return; }
+    const dx = m.to.x - m.from.x, dy = m.to.y - m.from.y;
+    const dist = Math.hypot(dx, dy);
+    const arc = m.type === 'jump' || m.type === 'bounce' || m.type === 'fall' || m.type === 'step';
+    const dur = arc ? 0.22 + Math.abs(dx) / 260 + Math.sqrt(Math.abs(dy)) / 22 : dist / (m.type === 'climb' ? 66 : m.type === 'swim' ? 50 : 92);
+    a.t += dt;
+    const f = Math.min(1, dur ? a.t / dur : 1);
+    b.x = m.from.x + dx * f;
+    if (arc) {
+      const peak = Math.min(m.from.y, m.to.y) - (m.type === 'fall' ? 2 : m.type === 'bounce' ? 14 : 8);
+      const q = 1 - f;
+      b.y = q * q * m.from.y + 2 * q * f * peak + f * f * m.to.y;
+    } else b.y = m.from.y + dy * f;
+    if (Math.abs(dx) > 0.5) b.face = Math.sign(dx);
+    b.climbing = m.type === 'climb';
+    b.ground = !arc && !b.climbing;
+    b.wet = m.type === 'swim';
+    b.vx = arc || b.climbing ? 0 : Math.sign(dx) * 80;
+    if (f >= 1) {
+      a.i += 1; a.t = 0;
+      if (arc && m.type !== 'fall') v.squash = -0.18;
+      if (a.i >= a.list.length) { v.auto = null; this.settle(); }
+    }
+  }
+
+  // after walking itself somewhere: standing, hanging on a ladder or swimming, as the place says
+  settle() {
+    const b = this.body, L = this.L;
+    b.vx = 0; b.vy = 0;
+    const c = L.col(b.x), r = L.row(b.y);
+    b.wet = L.water(c, L.row(b.y - 3));
+    b.ground = L.support(c, r) && !b.wet;
+    b.climbing = !b.ground && !b.wet && (L.climb(c, L.row(b.y - 1)) || L.climb(c, r));
+  }
+
   update(time, delta) {
-    if (!this.walk) return;
-    const v = this.vState, k = v.keys;
-    // walking pace; going somewhere you clicked (or after him) is a trot
-    const step = ((v.path && !(k.left || k.right || k.up || k.down) ? 130 : 80) * delta) / 1000;
-    if (v.chase) {
-      const m = this.moleFeet(), here = pointOf(this.graph, v.pos);
-      // beside him: stay there and tag along when he moves on, until you take the keys again
-      if (Math.hypot(m.x - here.x, m.y - here.y) < 16) v.path = null;
-      else if (time > v.chaseAt) { v.chaseAt = time + 400; this.visitorGo(m.x, m.y); }
+    if (!this.body) return;
+    const v = this.vState, k = v.keys, b = this.body;
+    const dt = Math.min(delta, 50) / 1000;
+    const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
+    if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.settle(); }
+    if (v.chase && time > v.chaseAt) {
+      v.chaseAt = time + 700;
+      const m = this.moleFeet();
+      if (Math.hypot(m.x + HOME_X - b.x, m.y - b.y) > 20) this.visitorGo(m.x, m.y);
     }
-    const before = pointOf(this.graph, v.pos);
-    let moved = false;
-    if (v.hop > 0) {
-      const dt = Math.min(delta, 50) / 1000;
-      v.vy -= 520 * dt;
-      v.hop = Math.max(0, v.hop + v.vy * dt);
-      this.placeVisitor();
+    let ev = {};
+    const was = { x: b.x, y: b.y, ground: b.ground };
+    if (v.auto) this.autoStep(dt);
+    else ev = stepBody(this.L, b, { ...k, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
+    v.pressed = {};
+    // a little squash and stretch, dust when landing, a splash, a boing
+    if (ev.jumped) v.squash = 0.22;
+    if (ev.landed) { v.squash = -0.25; this.puff(b.x - HOME_X, b.y, [0xc07a42, 0xe6b876, 0x8c5234]); }
+    if (ev.bounced) { v.squash = 0.35; this.boing(); }
+    if (ev.splashed) this.puff(b.x - HOME_X, b.y - 6, [0x8fe0d4, 0xf4ecd6, 0x5c8fca], -1);
+    v.squash *= Math.pow(0.0005, dt);
+    const s = v.squash;
+    this.visitor.setScale(1 - s * 0.5, 1 + s);
+    this.visitor.setPosition(Math.round(b.x - HOME_X), Math.round(b.y));
+    this.visitor.setFlipX((b.face || 1) < 0);
+    // which pose: running, in the air, climbing, still
+    const movedY = Math.abs(b.y - was.y) > 0.05, movedX = Math.abs(b.x - was.x) > 0.05;
+    const pose = b.climbing ? (movedY ? 'walk' : 'hang') : (!b.ground && !b.wet) ? 'air' : (movedX ? 'walk' : 'idle');
+    if (pose !== v.anim) {
+      v.anim = pose;
+      if (pose === 'walk' && this.anims.exists('visitor_walk')) this.visitor.play('visitor_walk', true);
+      else if (pose === 'idle' && this.anims.exists('visitor_idle')) this.visitor.play('visitor_idle', true);
+      else { this.visitor.stop(); this.visitor.setFrame(pose === 'air' ? 'visitor_walk_1' : 'visitor_idle_0'); }
     }
-    const dir = { x: (k.right ? 1 : 0) - (k.left ? 1 : 0), y: (k.down ? 1 : 0) - (k.up ? 1 : 0) };
-    if (dir.x || dir.y) {
-      v.path = null; v.chase = false;
-      const r = steer(this.graph, v.pos, dir, step);
-      v.pos = r.pos;
-      moved = r.moved;
-      if (r.moved) v.way = null;
-      else if (dir.y && !dir.x) {
-        // up or down where this tunnel has no way up or down: head for the nearest one
-        const key = dir.y;
-        if (!v.way || v.way.key !== key) {
-          const to = nearestWay(this.graph, v.pos, { x: 0, y: key });
-          v.way = to && { key, to, path: plan(this.graph, v.pos, to) };
-        }
-        if (v.way?.path) {
-          const f = followPlan(this.graph, v.pos, v.way.path, v.way.to, step);
-          v.pos = f.pos; moved = true;
-          if (f.arrived) v.way = null;
-        } else if (k.up) { this.jump(); k.up = false; }   // nowhere higher to go (the street): hop
-      }
-    } else if (v.path) {
-      const r = followPlan(this.graph, v.pos, v.path, v.to, step);
-      v.pos = r.pos;
-      moved = true;
-      if (r.arrived) v.path = null;
-    }
-    if (moved) {
-      const after = pointOf(this.graph, v.pos);
-      if (Math.abs(after.x - before.x) > 0.01) this.visitor.setFlipX(after.x < before.x);
-    }
-    if (moved !== v.moving) {
-      v.moving = moved;
-      if (this.anims.exists('visitor_walk')) this.visitor.play(moved ? 'visitor_walk' : 'visitor_idle', true);
-    }
-    if (moved) this.placeVisitor();
-    // the camera stays on your rabbit, unless you are dragging the minimap's window somewhere
-    if (this.lookAt !== null) this.follow(this.lookX(), -Infinity, Infinity, delta, this.lookY(), true);
-    else this.follow(this.visitor.x, -Infinity, Infinity, delta, this.visitor.y - 10);
+    this.visitor.setAngle(b.wet && !b.ground ? Math.sin(time / 300) * 6 : 0);
+    // a secret: the soil in front of it melts away
+    const sec = this.secretAt(b);
+    if (sec && !this.found.has(sec.id)) this.discover(sec);
+    const depth = this.camY() + this.scale.height / 2 - this.L.top;
+    this.night.setAlpha((this.dark?.a ?? 0) * Math.max(0.15, Math.min(1, 1 - depth / 220)));
+    // the camera stays on your rabbit (a little ahead of it), unless you are dragging the minimap's window
+    if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
+    else this.follow(this.visitor.x + (b.face || 1) * 18, this.visitor.y - 10, delta);
   }
 
-  // keep x in view; when not walking, stay on his home screen (lo..hi). On a wide screen the home
-  // screen fits exactly; on a phone the view is narrower and pans with him.
-  follow(x, lo, hi, delta, y, now = false) {
+  discover(s) {
+    this.found.add(s.id);
+    try { localStorage.setItem(SECRETS_KEY, JSON.stringify([...this.found])); } catch { /* private mode: it is only remembered for now */ }
+    const cover = this.covers[s.id];
+    if (cover) this.tweens.add({ targets: cover, alpha: 0, duration: this.reduced ? 1 : 600, onComplete: () => cover.setVisible(false), persist: false });
+    paintMinimap(this.L, this.minimap, this.found);
+    this.onSecret(s, this.found.size, LEVEL.secrets.length);
+  }
+
+  puff(x, y, colours, up = 1) {
+    if (this.reduced) return;
+    for (let i = 0; i < 7; i++) {
+      const d = this.add.rectangle(x + (i - 3) * 1.5, y - 1, 1, 1, colours[i % colours.length]).setDepth(11);
+      this.tweens.add({
+        targets: d, x: d.x + (i - 3) * Phaser.Math.Between(2, 4), y: d.y - up * Phaser.Math.Between(2, 7), alpha: 0,
+        duration: 380 / this.speed, onComplete: () => d.destroy(),
+      });
+    }
+  }
+
+  boing() {
+    const b = this.body;
+    this.onPop(b.x - HOME_X, b.y - 20, 'boing!', 'pink');
+  }
+
+  // keep the camera on (x, y): smoothly, more room below than above
+  follow(x, y, delta, now = false) {
     const cam = this.cameras.main;
-    const w = this.scale.width;
-    let want = Math.round(x - w / 2);
-    want = hi - lo <= w ? Math.round((lo + hi - w) / 2) : Math.max(lo, Math.min(hi - w, want));
-    const ease = (from, to) => (now || this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / 150));
-    if (Math.abs(want - cam.scrollX) >= 0.5) cam.scrollX = ease(cam.scrollX, want);
-    // up and down too, in the big world; keep a little more below him than above
-    if (y !== undefined && this.wm) {
-      const b = cam.getBounds();
-      const wantY = Math.max(b.y, Math.min(b.y + b.height - this.scale.height, Math.round(y - this.scale.height * 0.45)));
-      if (Math.abs(wantY - cam.scrollY) >= 0.5) cam.scrollY = ease(cam.scrollY, wantY);
-    }
+    const w = this.scale.width, h = this.scale.height;
+    const b = cam.getBounds();
+    const wantX = Math.max(b.x, Math.min(b.x + b.width - w, Math.round(x - w / 2)));
+    const wantY = Math.max(b.y, Math.min(b.y + b.height - h, Math.round(y - h * 0.55)));
+    const ease = (from, to, k) => (now || this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / k));
+    cam.scrollX = Math.round(ease(cam.scrollX, wantX, 140));
+    cam.scrollY = Math.round(ease(cam.scrollY, wantY, 110));
   }
 
-  // ---------- helpers ----------
+  // ---------- Mortimer: his way through the level, by the same cells ----------
   async goTo(place, carrying) {
     if (place === this.place) return;
-    const pts = this.wm ? this.worldRoute(place) : [...[...this.route(this.place)].reverse(), ...this.route(place).slice(1)];
+    const G = this.nav('mole');
+    const here = { x: this.mole.x + HOME_X, y: this.mole.y + FEET };
+    const f = this.feetOf(place);
+    const goal = { x: f.x + HOME_X, y: f.y };
+    const steps = route(G, nearestNode(G, here.x, here.y), nearestNode(G, goal.x, goal.y)) || [];
+    const list = moves(G, here, steps);
+    const last = list.length ? list[list.length - 1].to : here;
+    if (Math.abs(last.x - goal.x) > 0.5 || last.y !== goal.y) list.push({ type: 'walk', from: last, to: goal });
     this.place = place;
-    // a long way (the deep layers) is walked briskly: at most about 3.5 s at 1x
+    // a long way (the deep layers) is walked briskly: at most about 4 s at 1x
     let total = 0;
-    for (let i = 0, q = this.mole; i < pts.length; q = pts[i++]) total += Math.hypot(pts[i].x - q.x, pts[i].y - q.y);
-    const pace = Math.max(WALK_PX_S, total / 3.5);
+    for (const m of list) total += Math.abs(m.to.x - m.from.x) + Math.abs(m.to.y - m.from.y);
+    const pace = Math.max(WALK_PX_S, total / 4);
     this.mole.play(carrying ? 'carry' : 'walk', true);
-    for (const p of pts) {
-      const dx = p.x - this.mole.x;
-      const dy = p.y - this.mole.y;
+    for (const m of list) {
+      const to = { x: m.to.x - HOME_X, y: m.to.y - FEET };
+      const dx = to.x - this.mole.x, dy = to.y - this.mole.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 1) continue;
-      // face the way he goes; nose up a shaft, nose along a slope
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        this.mole.setFlipX(dx < 0);
-        const tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(dy, Math.abs(dx))));
-        this.mole.setRotation(dx < 0 ? -tilt : tilt);
+      if (dist < 0.5) continue;
+      if (this.reduced) { this.mole.setPosition(to.x, to.y); continue; }
+      if (m.type === 'climb') {
+        // nose up (or down) the ladder
+        this.mole.setPosition(to.x, this.mole.y).setFlipX(false).setRotation(dy < 0 ? -Math.PI / 2 : Math.PI / 2);
+        await this.tween({ targets: this.mole, y: to.y, duration: (Math.abs(dy) / (pace * 0.8)) * 1000 });
+        this.mole.setRotation(0);
+      } else if (m.type === 'walk' || m.type === 'swim') {
+        this.mole.setRotation(0).setFlipX(dx < 0);
+        await this.tween({ targets: this.mole, x: to.x, y: to.y, duration: (dist / pace) * 1000 });
       } else {
-        this.mole.setFlipX(false);
-        this.mole.setRotation(dy < 0 ? -Math.PI / 2 : Math.PI / 2);
+        // a scramble up a step or a drop: a short hop
+        this.mole.setRotation(0).setFlipX(dx < 0);
+        const top = Math.min(this.mole.y, to.y) - (dy < 0 ? 5 : 2);
+        const x0 = this.mole.x, y0 = this.mole.y;
+        const o = { t: 0 };
+        await this.tween({
+          targets: o, t: 1, duration: 160 + Math.abs(dy) * 6,
+          onUpdate: () => { const q = 1 - o.t; this.mole.setPosition(x0 + dx * o.t, q * q * y0 + 2 * q * o.t * top + o.t * o.t * to.y); },
+        });
+        this.mole.setPosition(to.x, to.y);
       }
-      if (this.reduced) { this.mole.setPosition(p.x, p.y); continue; }
-      await this.tween({ targets: this.mole, x: p.x, y: p.y, duration: (dist / pace) * 1000 });
     }
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);

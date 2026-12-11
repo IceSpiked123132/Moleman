@@ -3,7 +3,8 @@
 1. Every file the page loads exists (scripts, styles, fonts, sprites, Art's UI kit).
 2. Every sprite frame and animation the viewer names exists in design/sprites.
 3. The demo run matches CONTRACTS.md v1 on every field the viewer reads.
-4. Run text never reaches the page as HTML (no innerHTML in the viewer code).
+4. The platformer level is playable (node): see test_platform.mjs and test_physics_reach.mjs.
+5. Run text never reaches the page as HTML (no innerHTML in the viewer code).
 """
 import json
 import os
@@ -128,16 +129,23 @@ class Contract(unittest.TestCase):
         self.assertEqual(st["v"], 1)
 
 
-class Walk(unittest.TestCase):
-    """The visitor's paths through the street, the burrow and the tunnels (needs node)."""
-    def test_walk_graph(self):
+class Platformer(unittest.TestCase):
+    """The underground level and your rabbit's physics (needs node): every secret and dig face can
+    be reached, you can get back to the street from everywhere, Mortimer can walk to all his places."""
+    def node(self, script):
         import shutil
         import subprocess
         node = shutil.which("node")
         if not node:
             self.skipTest("node is not installed")
-        out = subprocess.run([node, os.path.join(WEB, "test_walk.mjs")], capture_output=True, text=True)
-        self.assertEqual(out.returncode, 0, out.stderr)
+        out = subprocess.run([node, os.path.join(WEB, script)], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr + out.stdout)
+
+    def test_level_and_routes(self):
+        self.node("test_platform.mjs")
+
+    def test_played_with_real_physics(self):
+        self.node("test_physics_reach.mjs")
 
 
 class Safety(unittest.TestCase):
