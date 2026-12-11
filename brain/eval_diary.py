@@ -19,6 +19,8 @@ TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
 WASTED = {"refused_invalid", "refused_tired", "refused_no_worm", "refused_no_food", "refused_mood", "refused_grudge"}
 GOODS_WORDS = {"worm", "worms", "root", "roots", "pebble", "pebbles", "crystal", "fossil", "jewel", "trinket", "chair",
                "burrow", "rent", "soil", "chapter", "drawing", "page"}
+MARKET_WORDS = {"price", "prices", "coin", "coins", "sell", "sold", "buy", "bought", "haggle", "haggled",
+                "trader", "traders", "market", "stall", "stalls", "deal", "profit"}
 
 
 def load(run_dir):
@@ -49,6 +51,8 @@ def score(lines):
         if ws & (TRADER_WORDS | GOODS_WORDS | titles) or any(ch.isdigit() for ch in t):
             specific += 1
     m["specific"] = specific / (len(real) or 1)
+    # Jonathan wants less market talk (2026-12-11), so this one is a ceiling, not a goal.
+    m["market_talk"] = sum(1 for t in real if set(words(t)) & (TRADER_WORDS | MARKET_WORDS)) / (len(real) or 1)
     kinds = [x["kind"] for x in lines if x["kind"] in ("market", "workshop")]
     m["market_share"] = kinds.count("market") / (len(kinds) or 1)
     m["workshop_share"] = kinds.count("workshop") / (len(kinds) or 1)
@@ -73,6 +77,7 @@ TARGETS = [  # (metric, label, test, target text)
     ("banned_opener", "Thoughts with a banned opener", lambda v: v < 0.05, "under 5%"),
     ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
     ("specific", "Thoughts with a concrete detail", lambda v: v >= 0.6, "60%+"),
+    ("market_talk", "Thoughts about traders or prices", lambda v: v <= 0.3, "under 30%"),
     ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
     ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
 ]
