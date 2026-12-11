@@ -211,8 +211,25 @@ export class Panel {
     }
   }
 
+  // the workshop: everything at once, or one gallery: his books, his drawings, his web pages
   renderGallery(ticks, i) {
-    renderWorkshop(document.getElementById('gallery'), projectsUpTo(ticks, i), this.atlas);
+    const projects = projectsUpTo(ticks, i);
+    const bar = document.getElementById('gallery-filters');
+    const kinds = [['all', 'Everything'], ['write', 'Books'], ['draw', 'Drawings'], ['build_page', 'Web pages']]
+      .filter(([k]) => k === 'all' || projects.some((p) => p.kind === k));
+    if (!kinds.some(([k]) => k === this.galleryKind)) this.galleryKind = 'all';
+    bar.textContent = '';
+    bar.hidden = kinds.length <= 2;   // one kind only: nothing to choose between
+    for (const [k, label] of kinds) {
+      const n = k === 'all' ? projects.length : projects.filter((p) => p.kind === k).length;
+      const b = el('button', 'chip', `${label} (${n})`);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(k === this.galleryKind));
+      b.onclick = () => { this.galleryKind = k; this.renderGallery(ticks, i); };
+      bar.append(b);
+    }
+    const shown = this.galleryKind === 'all' ? projects : projects.filter((p) => p.kind === this.galleryKind);
+    renderWorkshop(document.getElementById('gallery'), shown, this.atlas);
   }
 }
 

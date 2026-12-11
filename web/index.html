@@ -60,8 +60,7 @@
       <button class="ui-button btn" id="btn-now">Now</button>
     </div>
     <div class="doors">
-      <button class="ui-button btn" data-drawer="diary">Diary</button>
-      <button class="ui-button btn" data-drawer="ledger">Ledger</button>
+      <button class="ui-button btn" id="btn-journal" aria-expanded="false" aria-controls="drawer" title="His diary and his ledger">Journal</button>
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
       <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
       <button class="ui-button btn small" id="btn-more" aria-haspopup="true" title="More">⋯</button>
@@ -74,13 +73,19 @@
   </nav>
 
   <aside class="drawer" id="drawer" hidden aria-label="Diary and ledger">
-    <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
-    <div class="ui-notebook diary" id="diary">
+    <div class="drawer-head">
+      <div class="tabs" role="tablist" aria-label="Journal">
+        <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
+        <button class="tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="ledger" aria-selected="false">Ledger</button>
+      </div>
+      <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
+    </div>
+    <div class="ui-notebook diary" id="diary" role="tabpanel" aria-labelledby="tab-diary">
       <h2>Mortimer's diary</h2>
       <label class="every"><input type="checkbox" id="every"> every tick, not just the good bits</label>
       <ol id="diary-rows"></ol>
     </div>
-    <div class="ui-chalkboard ledger" id="ledger">
+    <div class="ui-chalkboard ledger" id="ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
       <div class="ledger-head"><h2>LEDGER</h2><span id="ledger-sum"></span></div>
       <ol id="ledger-rows" class="ledger-rows"></ol>
     </div>
@@ -90,6 +95,7 @@
 <dialog id="dlg-gallery" class="ui-panel dlg">
   <h2>His workshop</h2>
   <p class="muted">Everything he has drawn, written and built, up to the tick you are watching.</p>
+  <div class="filters" id="gallery-filters" role="group" aria-label="Show"></div>
   <div id="gallery"></div>
   <form method="dialog"><button class="ui-button btn">Close</button></form>
 </dialog>

@@ -359,21 +359,37 @@ function wire() {
     $('mini').setAttribute('aria-expanded', String(!pop.hidden));
   };
 
-  // drawers: diary or ledger, one at a time
+  // the journal: one drawer, the diary and the ledger as tabs (it remembers the last one)
   const drawer = $('drawer');
-  let open = null;
-  document.querySelectorAll('[data-drawer]').forEach((b) => {
-    b.onclick = () => {
-      const which = b.dataset.drawer;
-      open = open === which ? null : which;
-      drawer.hidden = !open;
-      $('diary').hidden = open !== 'diary';
-      $('ledger').hidden = open !== 'ledger';
-      document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.drawer === open)));
-      if (open) panel.render(ticks, idx, src.state);
+  let tab = 'diary';
+  try { tab = localStorage.getItem('moleman.journal') === 'ledger' ? 'ledger' : 'diary'; } catch { /* fine */ }
+  const showTab = (t) => {
+    tab = t;
+    try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
+    for (const k of ['diary', 'ledger']) {
+      $(k).hidden = k !== t;
+      $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
+      $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
+    }
+    if (!drawer.hidden) panel.render(ticks, idx, src.state);
+  };
+  const setDrawer = (open) => {
+    drawer.hidden = !open;
+    $('btn-journal').setAttribute('aria-expanded', String(open));
+    $('btn-journal').setAttribute('aria-pressed', String(open));
+    if (open) { showTab(tab); $(`tab-${tab}`).focus({ preventScroll: true }); }
+  };
+  $('btn-journal').onclick = () => setDrawer(drawer.hidden);
+  document.querySelectorAll('[data-tab]').forEach((t) => {
+    t.onclick = () => showTab(t.dataset.tab);
+    t.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); e.stopPropagation();
+      const next = tab === 'diary' ? 'ledger' : 'diary';
+      showTab(next); $(`tab-${next}`).focus();
     };
   });
-  $('drawer-close').onclick = () => { open = null; drawer.hidden = true; document.querySelectorAll('[data-drawer]').forEach((x) => x.setAttribute('aria-pressed', 'false')); };
+  $('drawer-close').onclick = () => setDrawer(false);
   const logT = $('log-toggle');
   const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   setLog(true);
@@ -397,6 +413,7 @@ function wire() {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
     // the replay: P plays and pauses, [ and ] step a tick
+    if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
     if (e.code === 'KeyP') { setPlaying(!playing); }
     if (e.code === 'BracketRight') { busy = false; jump(idx + 1); }
     if (e.code === 'BracketLeft') { busy = false; jump(idx - 1); }
