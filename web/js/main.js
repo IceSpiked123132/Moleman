@@ -196,14 +196,17 @@ function track() {
     b.classList.toggle('offstage', away);
     const wr = $('world-wrap').getBoundingClientRect();
     const rects = panelRects(wr);
-    if (!b.hidden && !away && !phone.matches) {
+    if (!b.hidden && !away) {
       const m = toScreen(mp.x - cx, mp.y);
       const f = toScreen(mp.x - cx, scene.moleFeet().y);
       // never over your rabbit either
       const v0 = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
       const k = v0.k || 1;
       const rab = { l: v0.x - 8 * k, t: v0.y - 10 * k, r: v0.x + 8 * k, b: v0.y + 28 * k };
-      const p = placeBox(b, m.x, m.y, 18, f.y, wr, [...rects, rab]);
+      // on a phone the page goes on below the world: keep the bubble inside the picture
+      const cv = $('world').querySelector('canvas').getBoundingClientRect();
+      const box = phone.matches ? { width: wr.width, height: cv.bottom - wr.top } : wr;
+      const p = placeBox(b, m.x, m.y, 18, f.y, box, [...rects, rab]);
       b.style.left = `${p.x}px`;
       b.style.top = `${p.y}px`;
       b.classList.toggle('below', p.below);
@@ -219,7 +222,7 @@ function track() {
       const feet = toScreen(0, scene.visitorPos().y + 26).y;
       // and never under his thought
       const near2 = [...rects];
-      if (!b.hidden && !away && !phone.matches) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
+      if (!b.hidden && !away) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
       const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
       you.style.left = `${p.x}px`;
       you.style.top = `${p.y}px`;
@@ -233,8 +236,10 @@ function track() {
         const under = id === 'logbook'
           ? (q) => q.x > l && q.x < rr && q.y < r.bottom - wr.top + 140
           : (q) => q.x > l && q.x < rr && q.y > r.top - wr.top - 140;
-        // only your rabbit fades it (his bubble already keeps clear of the panels)
-        e.classList.toggle('see-through', under(v));
+        // your rabbit anywhere in its column; Mortimer only when he is really behind it
+        const mq = toScreen(mp.x - cx, mp.y);
+        const behind = !away && mq.x > r.left - wr.left && mq.x < r.right - wr.left && mq.y > r.top - wr.top && mq.y < r.bottom - wr.top + 30;
+        e.classList.toggle('see-through', under(v) || behind);
       }
     }
   }

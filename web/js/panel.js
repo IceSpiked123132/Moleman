@@ -248,7 +248,7 @@ export class Panel {
       const r = ticks[k];
       const li = el('li');
       const kind = r.accepted ? (r.kind || 'none') : 'none';
-      const chip = el('span', `chip ${kind}`);
+      const chip = el('span', `kind-dot ${kind}`);
       chip.title = r.accepted ? `${r.kind}` : 'refused';
       const what = el('span', r.accepted ? '' : 'refused', shortResult(r));
       const dc = r.deltas?.coins ?? 0;
@@ -323,7 +323,8 @@ export class Panel {
       if (!every && !hi) { addLetters(ol, r); continue; }
       const li = el('li');
       li.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`));
-      li.append(el('span', '', r.thought || '(no thought given)'));
+      // a plan's later steps carry no thought of their own (the engine writes a placeholder)
+      li.append(el('span', '', r.plan ? '(carrying on with his plan)' : r.thought || '(no thought given)'));
       li.append(el('span', 'res', r.project?.content ? `${shortResult(r)} “${r.project.content}”` : shortResult(r)));
       ol.append(li);
       addLetters(ol, r);
