@@ -20,7 +20,7 @@ const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside th
 // Art's world is 960 px wide and his home is its middle third: we keep his old coordinates and draw
 // the world 320 px to the left, so Art's x is ours + 320.
 let HOME_X = 320;
-const WALK_PX_S = 70;
+const WALK_PX_S = 56;   // a mole's walk: slower than your rabbit's run (84), so you can keep up and read him
 const SECRETS_KEY = 'moleman.secrets';
 
 class Cancelled extends Error {}
@@ -580,7 +580,8 @@ export class WorldScene extends Phaser.Scene {
     // a long way (the deep layers) is walked briskly: at most about 4 s at 1x
     let total = 0;
     for (const m of list) total += Math.abs(m.to.x - m.from.x) + Math.abs(m.to.y - m.from.y);
-    const pace = Math.max(WALK_PX_S, total / 4);
+    // a long way (down to layer 3) may hurry him a little, never past your rabbit's run
+    const pace = Math.min(80, Math.max(WALK_PX_S, total / 14));
     this.mole.play(carrying ? 'carry' : 'walk', true);
     for (const m of list) {
       const to = { x: m.to.x - HOME_X, y: m.to.y - FEET };
