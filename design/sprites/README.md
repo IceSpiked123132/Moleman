@@ -42,3 +42,15 @@ python design/tools/make_mortimer_sprites.py
 python design/tools/make_world_sprites.py
 python design/tools/make_feelings_ui.py
 ```
+
+## Mind stages (CR-19, stage 3 soul)
+- `mind.png` / `mind.json`: `mind_lingering` (wisp), `mind_notion` (cloud), `mind_idea` (lightbulb), `mind_belief` (carved stone). These are 9×9, the same size as the stat icons in `ui.png`. There is also a 16×16 thought bubble per stage, `bubble_<stage>`, for the world when a thought moves up. The lingering icon is faint on purpose: it is half a thought.
+
+## Underground platformer tileset
+- `underground.png` / `underground.json` (Phaser atlas) / `underground.tsj` (Tiled tileset), 16×16 tiles.
+- Per layer (`l1_`, `l2_`, `l3_`): `fill`, `top` (floor, air above), `bottom` (ceiling), `left` (air to the left, lit), `right` (shaded), outer corners `tl tr bl br`, inner corners `itl itr ibl ibr`, and `back` (the tunnel back wall, not solid).
+- Props: `plank` (one-way platform), `beam`, `beam_h`, `ladder`, `lamp`, `roots`, `crystal`.
+- Outer and inner corners have a few transparent pixels, so draw `l?_back` behind them.
+- `meta.solid`, `one_way`, `climb` and `layers_y` say which is which and where each layer sits in `design/world`.
+
+Regenerate: `python design/tools/make_mind_and_tiles.py`
