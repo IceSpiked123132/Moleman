@@ -89,9 +89,21 @@ export function stepBody(L, b, inp, dt) {
   return ev;
 }
 
-function canGrab(L, b) {
-  const c = L.col(b.x);
-  return L.climb(c, L.row(b.y - 1)) || L.climb(c, L.row(b.y - b.h / 2));
+// the columns under the body, the one under its middle first: a rope or ladder anywhere under
+// you counts, so you never have to stand pixel-exact over a one-cell shaft to use it
+function bodyCols(L, b) {
+  const m = L.col(b.x), a = L.col(b.x - b.w / 2 + 0.5), z = L.col(b.x + b.w / 2 - 0.5);
+  return [m, a, z].filter((k, i, all) => all.indexOf(k) === i);
+}
+function grabCol(L, b) {
+  for (const k of bodyCols(L, b)) if (L.climb(k, L.row(b.y - 1)) || L.climb(k, L.row(b.y - b.h / 2))) return k;
+  return null;
+}
+function canGrab(L, b) { return grabCol(L, b) !== null; }
+// standing on (or over) the top of a ladder or rope: the column to climb down
+function downCol(L, b) {
+  for (const k of bodyCols(L, b)) if (L.climb(k, L.row(b.y + 1))) return k;
+  return null;
 }
 
 function sub(L, b, inp, dt, ev, first) {
@@ -106,12 +118,13 @@ function sub(L, b, inp, dt, ev, first) {
 
   // grab a ladder or rope: Up when you are at one, Down when you stand on its top
   if (!b.climbing) {
-    if (inp.up && !inp.jumpPressed && canGrab(L, b) && b.buffer === 0) b.climbing = true;
-    else if (inp.down && b.ground && L.climb(c, L.row(b.y + 1)) && !L.climb(c, L.row(b.y - 1))) {
+    let k = null;
+    if (inp.up && !inp.jumpPressed && b.buffer === 0 && (k = grabCol(L, b)) !== null) b.climbing = true;
+    else if (inp.down && b.ground && (k = downCol(L, b)) !== null) {
       b.climbing = true;
       b.y += 1;
     }
-    if (b.climbing) { b.vx = 0; b.vy = 0; b.ground = false; b.bouncy = false; }
+    if (b.climbing) { b.x = L.mid(k); b.vx = 0; b.vy = 0; b.ground = false; b.bouncy = false; return; }
   }
 
   if (b.climbing) {

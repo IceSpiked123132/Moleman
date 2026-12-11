@@ -101,6 +101,31 @@ assert.ok(b.wet, 'in the pool');
 const deep = b.y;
 run(b, { jump: true, jumpPressed: true }, 1 / 60); run(b, {}, 0.15);
 assert.ok(b.y < deep, 'a stroke lifts you');
+// Down on the top of any ladder or rope takes you down it, even if you stand a little off its
+// middle (Jonathan, 11 Dec: "impossible to go down this branch" over the one-cell crystal shaft)
+for (let r = 0; r < L.h; r++) for (let c = 1; c < L.w - 1; c++) {
+  if (!L.climb(c, r) || L.climb(c, r - 1) || L.solid(c, r - 1)) continue;
+  for (let dx = -7; dx <= 7; dx++) {
+    const x = L.mid(c) + dx;
+    const room = [L.col(x - 3.5), L.col(x + 3.5)].every((k) => !L.solid(k, r - 1) && !L.solid(k, r - 2));
+    if (!room) continue;
+    b = run(makeBody(x, L.rowTop(r)), {}, 0.2);
+    if (!b.ground || b.y !== L.rowTop(r)) continue;   // does not stand there (falls in): fine
+    run(b, { down: true }, 0.6);
+    assert.ok(b.y >= L.rowTop(r) + 6, `Down at the top of the ladder or rope at col ${c} row ${r} (dx ${dx}): y ${b.y}`);
+  }
+}
+// the ice steps lead somewhere: from the top step, a jump to the right catches the crystal rope
+b = run(makeBody(L.mid(105), L.rowTop(51)), {}, 0.2);
+assert.ok(b.ground && b.y === L.rowTop(51), "stands on the top ice step");
+stepBody(L, b, { jump: true, jumpPressed: true, right: true }, 1 / 60);
+for (let i = 0; i < 60 && !b.climbing; i++) stepBody(L, b, { jump: true, right: true, up: i > 8 }, 1 / 60);
+assert.ok(b.climbing && L.col(b.x) === 108, 'top ice step to the crystal rope');
+// and from the cave floor the rope is out of reach (the steps or the mushroom it is)
+b = run(makeBody(L.mid(108), L.rowTop(56)), {}, 0.2);
+stepBody(L, b, { jump: true, jumpPressed: true }, 1 / 60);
+for (let i = 0; i < 60; i++) stepBody(L, b, { jump: true, up: true }, 1 / 60);
+assert.ok(!b.climbing, 'rope out of reach from the floor');
 // digging opens his tunnel for you too
 assert.ok(L.solid(9, 12));
 L.setDug(1, 30);

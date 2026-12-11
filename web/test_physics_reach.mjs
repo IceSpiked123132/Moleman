@@ -92,6 +92,22 @@ for (const k of [1, 2, 3]) {
   const hit = [...seen.values()].some((b) => L.col(b.x) === d.c && b.y === L.rowTop(d.r));
   if (!hit) fails.push(`dig face ${k} not reachable`);
 }
+// every platform (plank, bone, ice block; the mushroom only bounces) is something you can stand on: each run of them
+// must be stood on somewhere (Jonathan, 11 Dec: "impossible to get on the top ones")
+const tops = [];
+for (let r = 0; r < L.h; r++) {
+  for (let c = 0; c < L.w; c++) {
+    const ch = MAP[r][c];
+    if (!'=bc'.includes(ch) || (c > 0 && MAP[r][c - 1] === ch)) continue;
+    let e = c; while (MAP[r][e + 1] === ch) e++;
+    tops.push({ ch, r, c0: c, c1: e });
+  }
+}
+const stood = [...seen.values()].filter((b) => b.ground);
+for (const t of tops) {
+  const on = stood.some((b) => b.y === L.rowTop(t.r) && b.x + 3.5 > t.c0 * T && b.x - 3.5 < (t.c1 + 1) * T);
+  if (!on) fails.push(`platform '${t.ch}' at cols ${t.c0}-${t.c1} row ${t.r} can't be stood on`);
+}
 console.log(`physics: ${seen.size} places reached`);
 if (fails.length) { console.error(fails.join('\n')); process.exit(1); }
 console.log('physics reach ok');

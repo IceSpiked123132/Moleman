@@ -455,6 +455,17 @@ function treasures(p, L) {
     p.rect(chx, chy - 3, chx + 2, chy + 8, 'sand'); p.rect(chx + 6, chy - 1, chx + 9, chy + 2, 'gold');
     p.rect(chx - 1, chy + 7, chx + 16, chy + 8, 'ink');
   }
+  // tiny spectacles on a little cushion, in the nook over the hall
+  if (sec.specs) {
+    const f = floorOf(sec.specs), x0 = sec.specs.area[0] * 8 + 22;
+    p.rect(x0 - 4, f - 3, x0 + 18, f, 'berry'); p.rect(x0 - 3, f - 4, x0 + 17, f - 3, 'nose');
+    for (const dx of [0, 8]) {
+      p.rect(x0 + dx, f - 10, x0 + dx + 6, f - 4, 'gold');
+      p.rect(x0 + dx + 1, f - 9, x0 + dx + 5, f - 5, 'ice'); p.set(x0 + dx + 1, f - 9, 'paper');
+    }
+    p.rect(x0 + 6, f - 9, x0 + 8, f - 8, 'gold');
+    p.rect(x0 - 3, f - 9, x0, f - 8, 'gold'); p.rect(x0 + 14, f - 9, x0 + 17, f - 8, 'gold');
+  }
   // crystals in the grotto
   if (sec.grotto) {
     const f = floorOf(sec.grotto), x0 = sec.grotto.area[0] * 8;
