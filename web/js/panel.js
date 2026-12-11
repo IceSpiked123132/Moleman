@@ -170,13 +170,18 @@ export class Panel {
     const ol = document.getElementById('log-rows');
     ol.textContent = '';
     if (!feed.length) { ol.append(el('li', 'muted', 'Nothing said yet.')); return; }
+    // a burst of ticks lands at once: the time shows once for the lot, not on every line
+    let lastStamp = null;
     for (const k of feed) {
       const r = ticks[k];
+      const when = stamp(r);
+      const showWhen = when !== lastStamp;
+      lastStamp = when;
       const li = el('li');
       const b = el('button', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
       b.type = 'button';
       b.title = `${worldClock(r)}. Go to this moment`;
-      b.append(el('span', 'when', stamp(r)), el('span', 'what', r.thought));
+      b.append(el('span', 'when', showWhen ? when : ''), el('span', 'what', r.thought));
       b.onclick = () => this.onJump?.(k);
       li.append(b);
       ol.append(li);
