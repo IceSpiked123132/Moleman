@@ -33,9 +33,37 @@ If something is wrong it says so in one line and publishes nothing (not on `main
 
 `ops/published/index.json` lists every published run, newest first, with its day, tick and coins, and `latest` names the newest. The Viewer can use it later to open the newest run by default.
 
-## Running him 24/7
+## Running him 24/7 (GitHub Actions)
 
-See `RUNNING_247.md`: a recommendation (GitHub Actions on a schedule with Claude Haiku 5.5 or Gemini 2.5 Flash-Lite, about 2 to 3 dollars a month), the measured call volume and costs, and what Ops builds next.
+Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5, hourly bursts of 6 ticks for now (every 10 minutes later).
+
+`.github/workflows/mortimer.yml` runs every hour at :17. Each run:
+
+1. loads his run from the `mortimer-data` branch (`ops/live.py load`),
+2. lets him take 6 ticks with Claude Haiku 5.5, at most 15 model calls (`ops/live.py run`),
+3. saves the run back to `mortimer-data` as one commit that replaces the last, so nothing piles up (`ops/live.py save`),
+4. rebuilds the site from main plus his run and deploys it (`ops/live.py site`). The plain site link opens his live run,
+5. checks his health (`ops/live.py health`): if he took no tick, or the model missed half his ticks, the run fails and an issue called **Mortimer needs a look** is opened and assigned to you, so GitHub emails you.
+
+A merge to main only rebuilds the site. A run is stopped after 20 minutes (the watchdog). Main never gets a commit from the workflow.
+
+### Setup (Jonathan, once, in the browser, before merging)
+
+1. **Key:** in the [Anthropic Console](https://console.anthropic.com), create a new API key just for this (call it `mortimer-github`). Under **Limits**, set a monthly spend limit of 5 dollars.
+2. **Secret:** on GitHub open the repo, **Settings → Secrets and variables → Actions → New repository secret**. Name `ANTHROPIC_API_KEY`, paste the key, **Add secret**. Nobody can read it back, and it never shows in logs.
+3. **Pages:** **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site stays up; from now on the workflow publishes it.
+4. Merge the pull request. The site is rebuilt within a couple of minutes.
+5. **Start him:** **Actions** tab → **Mortimer** (left) → **Run workflow** → **Run workflow**. A minute later he is live at the site link, and from then on every hour.
+
+### Day to day
+
+- **Write him a letter:** Actions → Mortimer → Run workflow, type it in the letter box (200 characters). He reads it on his next tick. The log of a public repo is public, so the letter is too (it would be on the site once he reads it anyway).
+- **Pause him:** Actions → Mortimer → **⋯** (top right) → **Disable workflow**. **Enable workflow** brings him back where he was.
+- **See how he is doing:** each run in the Actions tab shows his day, coins and last thoughts on its summary page.
+- **Start over:** delete the `mortimer-data` branch (Code → branches). The next run starts a fresh life.
+- GitHub turns off schedules in a public repo after 60 days with no activity on it. If the site stops moving, open Actions → Mortimer and click **Enable workflow**.
+
+Costs and the reasoning: `RUNNING_247.md` (about 2 to 3 dollars a month for the model, nothing for GitHub on a public repo).
 
 ## Test
 
@@ -49,11 +77,12 @@ The tests build a throwaway repo in a temp folder; they never touch your clone o
 
 - `publish.py`: the publish command.
 - `test_ops.py`: its checks.
+- `live.py`: the hourly run (load, run, save, site, health), called by `.github/workflows/mortimer.yml`.
+- `test_live.py`: its checks (two hourly bursts on the rule brain against a throwaway repo).
 - `RUNNING_247.md`: 24/7 hosting and model recommendation.
 - `published/`: runs you have published (made by `publish.py`, never edited by hand).
 - Repo root `.nojekyll` (Viewer CR 2): GitHub Pages serves files as they are, without Jekyll.
 
 ## Change requests (not done here)
 
-1. **Viewer**, `web/js/data.js`: when there is no `?src` or `?run`, open `ops/published/index.json` → `latest` if it exists, else `web/demo/`. Then the plain site link always shows the newest published run.
-2. **Brain** and **Planner**: see `RUNNING_247.md`.
+None open. (Viewer's default to the latest published run is done in PR 20, Brain's model fixes in PR 19.)

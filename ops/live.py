@@ -1,0 +1,242 @@
+"""Mortimer's 24/7 run on GitHub Actions (Ops). The workflow .github/workflows/mortimer.yml calls this.
+
+    python ops/live.py load                 # fetch his saved run from the data branch into runs/live/
+    python ops/live.py run --ticks 6        # (optional letter in $LETTER) let him live a few ticks
+    python ops/live.py save                 # store runs/live/ on the data branch: one commit, no history
+    python ops/live.py site _site           # the whole site plus his live run, ready for GitHub Pages
+    python ops/live.py health               # fail (so GitHub opens an issue) if he did not move or the model is down
+
+Where things live:
+- Code: main, as always. The workflow never commits to main, so main does not grow every hour.
+- His run: the `mortimer-data` branch, holding only runs/live/ as one commit that is replaced every hour.
+  If the branch is lost he starts over, nothing else breaks.
+- The site: built from main plus his run, deployed by the workflow. The viewer opens ops/published/live/
+  by default through ops/published/index.json, exactly as with a run published by hand (ops/publish.py).
+
+Fake money only. Creator letters are data: they go in through the engine's --message, never into a prompt.
+"""
+import argparse
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ops import publish  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUN = "live"
+BRANCH = "mortimer-data"
+BOT = ("Mortimer's clock", "41898282+github-actions[bot]@users.noreply.github.com")
+FALLBACK_LIMIT = 0.5   # half or more of the ticks on the rule brain means the model is not answering
+
+
+def run_dir():
+    return os.path.join(ROOT, "runs", RUN)
+
+
+def health_file():
+    return os.path.join(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir(), "mortimer-health.json")
+
+
+def git(*args, env=None, inp=None, check=True):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, env=env, input=inp)
+    if check and r.returncode:
+        raise SystemExit(f"git {' '.join(args)} failed: {r.stderr.decode(errors='replace').strip()}")
+    return r
+
+
+def ledger(path=None):
+    path = path or os.path.join(run_dir(), "ledger.jsonl")
+    try:
+        with open(path, encoding="utf8") as f:
+            return parse_lines(f.read())
+    except OSError:
+        return []
+
+
+def parse_lines(text):
+    out = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    return out
+
+
+def current_tick():
+    try:
+        with open(os.path.join(run_dir(), "state.json"), encoding="utf8") as f:
+            return int(json.load(f).get("tick", 0))
+    except (OSError, ValueError):
+        return 0
+
+
+# ------------------------------------------------------------------ load and save (data branch)
+def load():
+    d = run_dir()
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    if git("fetch", "-q", "--depth", "1", "origin", f"refs/heads/{BRANCH}", check=False).returncode:
+        print(f"No {BRANCH} branch yet: Mortimer starts a fresh life.")
+        return
+    tar = git("archive", "--format=tar", "FETCH_HEAD").stdout
+    with tarfile.open(fileobj=io.BytesIO(tar)) as t:
+        for m in t.getmembers():
+            if m.name.startswith(("/", "..")) or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
+                continue
+            t.extract(m, d)
+    print(f"Loaded his run from {BRANCH}: tick {current_tick()}.")
+
+
+def save():
+    d = run_dir()
+    if not os.path.isfile(os.path.join(d, "state.json")):
+        print("Nothing to save yet (he has no state.json). The health check will say why.")
+        return
+    files = sorted(os.path.relpath(os.path.join(p, n), d) for p, _, ns in os.walk(d) for n in ns)
+    try:
+        publish.scan(d, files)   # the data branch is public too
+    except publish.Stop as e:
+        raise SystemExit(str(e))
+    env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(), "index"),
+               GIT_AUTHOR_NAME=BOT[0], GIT_AUTHOR_EMAIL=BOT[1], GIT_COMMITTER_NAME=BOT[0], GIT_COMMITTER_EMAIL=BOT[1])
+    # a private index and work tree, so main's checkout and index are never touched
+    git(f"--work-tree={d}", "add", "--all", "--force", ".", env=env)
+    tree = git("write-tree", env=env).stdout.decode().strip()
+    st = publish.summary(d)
+    msg = f"Mortimer, day {st['day']}, tick {st['tick']}, {st['coins']} coins"
+    sha = git("commit-tree", tree, "-m", msg, env=env).stdout.decode().strip()
+    git("push", "-q", "--force", "origin", f"{sha}:refs/heads/{BRANCH}")
+    print(f"Saved to {BRANCH}: {msg}")
+
+
+# ------------------------------------------------------------------ one hourly burst
+def run(ticks, max_calls, brain, model):
+    d = run_dir()
+    os.makedirs(d, exist_ok=True)
+    before = current_tick()
+    lines_before = len(ledger())
+    py = [sys.executable, os.path.join(ROOT, "engine", "mole.py"), "--run", RUN]
+    letter = (os.environ.get("LETTER") or "").strip()
+    if letter:
+        subprocess.run(py + ["--message", letter[:200]], cwd=ROOT, check=True)
+    cmd = py + ["--brain", brain, "--ticks", str(ticks), "--max-calls", str(max_calls)]
+    if model:
+        cmd += ["--model", model]
+    code = subprocess.run(cmd, cwd=ROOT).returncode
+    with open(health_file(), "w") as f:
+        json.dump({"before": before, "lines": lines_before, "exit": code, "brain": brain}, f)
+    print(f"Engine exit code {code}; tick {before} -> {current_tick()}.")
+
+
+def health():
+    """Exit 1 with a plain reason when something needs a look. The workflow then opens an issue."""
+    try:
+        with open(health_file()) as f:
+            h = json.load(f)
+    except (OSError, ValueError):
+        h = {"lines": None, "exit": None}
+    lines = ledger()
+    new = lines[h["lines"]:] if isinstance(h.get("lines"), int) else lines[-6:]
+    problems = []
+    if h.get("exit"):
+        problems.append(f"The engine stopped with exit code {h['exit']}. If the log says 'Set ANTHROPIC_API_KEY first', "
+                        "the repo secret is missing.")
+    if not new:
+        problems.append("He did not take a single tick this hour.")
+    elif h.get("brain") not in (None, "heuristic"):
+        fb = sum(1 for l in new if l.get("brain") == "fallback")
+        if fb / len(new) >= FALLBACK_LIMIT:
+            problems.append(f"The model did not answer for {fb} of {len(new)} ticks (the rule brain covered them). "
+                            "Usual causes: the API key is wrong or out of credit, or Anthropic is down.")
+    report(new, problems)
+    if problems:
+        print("NEEDS A LOOK: " + " ".join(problems))
+        return 1
+    print(f"Healthy: {len(new)} new ticks.")
+    return 0
+
+
+def report(new, problems):
+    """A short summary on the run's page in the Actions tab, plus the text for an issue."""
+    st = publish.summary(run_dir())
+    out = [f"### Mortimer: day {st['day']}, tick {st['tick']}, {st['coins']} coins", ""]
+    out += [f"- **Needs a look:** {p}" for p in problems]
+    for l in new[-6:]:
+        out.append(f"- tick {l.get('tick')} ({l.get('brain')}): {str(l.get('thought') or '')[:160]}")
+    text = "\n".join(out) + "\n"
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf8") as f:
+            f.write(text)
+    with open(os.path.join(os.path.dirname(health_file()), "mortimer-issue.md"), "w", encoding="utf8") as f:
+        f.write(text)
+
+
+# ------------------------------------------------------------------ the site
+def site(dest):
+    dest = os.path.abspath(dest)
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(dest)
+    for rel in git("ls-files", "-z").stdout.decode().split("\0"):
+        if not rel or rel.startswith(".github/"):
+            continue
+        src = os.path.join(ROOT, rel)
+        if os.path.isfile(src):
+            os.makedirs(os.path.dirname(os.path.join(dest, rel)), exist_ok=True)
+            shutil.copyfile(src, os.path.join(dest, rel))
+    d = run_dir()
+    out = os.path.join(dest, "ops", "published")
+    if os.path.isfile(os.path.join(d, "ledger.jsonl")):
+        rels = publish.files_to_publish(d)    # ledger, state, diary, projects; never inbox.txt
+        try:
+            publish.scan(d, rels)
+        except publish.Stop as e:
+            raise SystemExit(str(e))
+        for rel in rels:
+            os.makedirs(os.path.dirname(os.path.join(out, RUN, rel)), exist_ok=True)
+            shutil.copyfile(os.path.join(d, rel), os.path.join(out, RUN, rel))
+        os.makedirs(out, exist_ok=True)
+        publish.write_index(RUN, publish.summary(d), out=out)
+        print(f"Site built in {dest} with his live run at ops/published/{RUN}/.")
+    else:
+        print(f"Site built in {dest} (no live run yet).")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("load")
+    sub.add_parser("save")
+    r = sub.add_parser("run")
+    r.add_argument("--ticks", type=int, default=6)
+    r.add_argument("--max-calls", type=int, default=15)
+    r.add_argument("--brain", default="claude")
+    r.add_argument("--model", default="claude-haiku-5-5")
+    s = sub.add_parser("site")
+    s.add_argument("dest")
+    sub.add_parser("health")
+    a = p.parse_args(argv)
+    if a.cmd == "load":
+        load()
+    elif a.cmd == "save":
+        save()
+    elif a.cmd == "run":
+        run(max(1, min(a.ticks, 24)), max(1, min(a.max_calls, 60)), a.brain, a.model or None)
+    elif a.cmd == "site":
+        site(a.dest)
+    elif a.cmd == "health":
+        return health()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
