@@ -6,10 +6,14 @@ Interface the engine calls (CONTRACTS.md, "Brain interface"):
     make_brain(provider, model=None, max_calls=100, delay=None, base_url=None, steps=1) -> brain
     brain.decide(view) -> action dict
         view = {"state": <state.json dict>, "observation": <engine text view>, "options": [<option>, ...]}
+    brain.reflect(view) -> {"soul", "changes", "night"}   once a game day, at night (brain/soul.py, Engine CR-17)
+        view = {"state": <state.json dict>, "day": <day just ended>, "lines": [<that day's ledger lines>]}
+    soul.rule_reflect(view) is the same night for the rule brain (no model) and for a failed reflect.
     Raise BrainFailed when a call fails: the engine uses its rule brain for that tick.
     Raise StopIteration to stop the run (budget reached, too many failures).
 """
 from .providers import HTTPBrain, BrainFailed  # noqa: F401
+from .soul import rule_reflect  # noqa: F401
 
 PROVIDERS = ("gemini", "ollama", "claude")
 

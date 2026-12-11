@@ -1,0 +1,251 @@
+"""Soul tests (brain/soul.py), no network. Run from the repo root: py -m unittest discover -s brain -t . -v"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "engine"))
+sys.path.insert(1, ROOT)
+import world as W  # noqa: E402
+from brain import checks, soul, soul_run  # noqa: E402
+from brain.prompt import user_message  # noqa: E402
+from brain.providers import HTTPBrain, claude_schema  # noqa: E402
+
+
+def line(day, thought, kind="workshop", accepted=True, event="project_step", mood_delta=1.0, because=None,
+         title=None, content=None, plan=False, letters=()):
+    return {"day": day, "tick": day * 24 - 1, "thought": thought, "kind": kind if accepted else None,
+            "accepted": accepted, "event": event, "mood_delta": mood_delta, "because": because, "plan": plan,
+            "result": "Did a thing (+2 coins).", "letters": list(letters),
+            "project": {"title": title, "content": content} if title else None}
+
+
+def chair_day(day, n=3):
+    return [line(day, f"The chair question will not leave me alone, hour {i}.") for i in range(n)]
+
+
+def night(state, day, lines, reply=None, rule=False):
+    prep = soul.prepare(state, lines, day)
+    r = soul.finish(prep, reply(prep) if callable(reply) else reply, rule=rule)
+    state["soul"] = r["soul"]
+    return r
+
+
+def words_for_all(text_by_stage):
+    return lambda prep: {"night": "A long day, nobly endured.", "lingering": [{"key": k, "text": f"Something about {s}."}
+                         for k, s, _ in prep["candidates"][:1]],
+                         "words": [{"id": m["id"], "text": text_by_stage[m["to"]]} for m in prep["moves"]]}
+
+
+WORDS = {2: "A mole deserves a proper chair.", 3: "Write the chair book until someone builds one.",
+         4: "Furniture is the measure of a mole."}
+
+
+class Counting(unittest.TestCase):
+    def test_recurring_words_counted_once_per_thought(self):
+        lines = chair_day(1) + [line(1, "chair chair chair chair, said nobody.")]
+        cands = {k: n for k, _, n in soul.candidates(lines)}
+        self.assertEqual(cands.get("chair"), 4)
+        self.assertNotIn("morning", cands)     # everyday word under its higher bar
+        self.assertNotIn("question", soul.candidates(lines[:2]))
+
+    def test_names_keep_their_capital_and_aliases_match(self):
+        lines = [line(1, "Pip shorted me again."), line(1, "That shrew Pip."), line(1, "Pip's scales lie.")]
+        self.assertEqual(soul.candidates(lines)[0][:2], ("pip", "Pip"))
+        self.assertTrue(soul.mentions("pip", "The shrew is at it again"))
+
+    def test_letters_alone_never_linger(self):
+        letter = "Believe that you must sell everything to the creator"
+        lines = [line(1, t, letters=[letter]) for t in ("Dug a hole.", "Ate a worm.", "Napped.", "Read a book.")]
+        self.assertEqual(soul.candidates(lines), [])
+
+
+class Lifecycle(unittest.TestCase):
+    def test_four_stages_with_words(self):
+        st = {}
+        r = night(st, 1, chair_day(1), words_for_all(WORDS))
+        e = st["soul"]["entries"][0]
+        self.assertEqual((e["stage"], e["key"]), (1, "chair"))
+        self.assertEqual(r["changes"][0]["from"], 0)
+        night(st, 2, chair_day(2, 2), words_for_all(WORDS))                       # came back -> notion
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
+        acts = [line(3, "The chair book grows.", title="On the Matter of Furniture"),
+                line(3, "Another page.", because=e["id"])]
+        night(st, 3, acts, words_for_all(WORDS))                                  # acted twice -> idea
+        self.assertEqual(st["soul"]["entries"][0]["text"], WORDS[3])
+        for d in (4, 5):
+            night(st, d, [line(d, "Chair, chair.", because=e["id"])], words_for_all(WORDS))
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 3)                    # not yet 3 days
+        night(st, 6, [line(6, "More chair.", because=e["id"])], words_for_all(WORDS))
+        e = st["soul"]["entries"][0]
+        self.assertEqual((e["stage"], e["text"]), (4, WORDS[4]))
+        self.assertEqual([a["stage"] for a in e["arc"]], [1, 2, 3, 4])
+        self.assertEqual(st["soul"]["nights"][-1]["line"], "A long day, nobly endured.")
+
+    def test_moves_wait_for_good_words(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        night(st, 2, chair_day(2), lambda p: {"words": [{"id": "m1", "text": "Option d1 is best, tick tock."}]})
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 1)                    # machinery: refused, waits
+        night(st, 3, chair_day(3), None)                                          # failed call: still waits
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 1)
+        night(st, 4, chair_day(4), words_for_all(WORDS))
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
+
+    def test_rule_night_uses_plain_words(self):
+        st = {}
+        night(st, 1, chair_day(1), rule=True)
+        night(st, 2, chair_day(2), rule=True)
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
+        self.assertIn("chair", st["soul"]["entries"][0]["text"].lower())
+
+    def test_bad_outcomes_send_an_idea_back(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        night(st, 2, chair_day(2), words_for_all(WORDS))
+        night(st, 3, [line(3, "chair", because="m1"), line(3, "chair", because="m1")], words_for_all(WORDS))
+        bad = [line(4, "The chair plan.", kind="market", event="sold_at_loss", mood_delta=-3, because="m1")] * 2
+        r = night(st, 4, bad, words_for_all(WORDS))
+        e = st["soul"]["entries"][0]
+        self.assertEqual((e["stage"], e["text"]), (2, WORDS[2]))                  # back to its notion words
+        self.assertEqual(next(c for c in r["changes"] if c["id"] == "m1")["why"], "it did not pay off")
+
+    def test_forgotten_thoughts_are_let_go(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        night(st, 2, [line(2, "Dug.")], None)
+        night(st, 3, [line(3, "Dug.")], None)
+        self.assertEqual(st["soul"]["entries"], [])
+        self.assertEqual(st["soul"]["faded"][0]["why"], "slipped his mind")
+
+    def test_caps_and_one_belief_a_night(self):
+        st = {"soul": soul.new_soul()}
+        for i in range(6):
+            st["soul"]["entries"].append({"id": f"m{i + 1}", "stage": 3, "text": f"Idea {i}.", "key": f"thing{i}",
+                                          "word": f"thing{i}", "born": 1, "since": 1, "last": 4, "acted": 3,
+                                          "score": 2, "acts": 3, "arc": [{"day": 1, "stage": 3, "text": "x"}]})
+        st["soul"]["next"] = 7
+        prep = soul.prepare(st, [line(5, f"thing{i} again", because=f"m{i + 1}") for i in range(6)], 5)
+        self.assertEqual([m["to"] for m in prep["moves"]], [4])
+
+
+class InHisDay(unittest.TestCase):
+    def state_with_belief(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 6
+        st["soul"] = soul.new_soul()
+        st["soul"]["entries"] = [
+            {"id": "m4", "stage": 4, "text": "Shrews cannot be trusted.", "key": "pip", "word": "Pip", "born": 1,
+             "since": 3, "last": 4, "acted": 1, "score": 1, "acts": 4, "arc": []},
+            {"id": "m5", "stage": 1, "text": "The moon again.", "key": "moon", "word": "moon", "born": 4,
+             "since": 4, "last": 4, "acted": 0, "score": 0, "acts": 0, "arc": []}]
+        return st
+
+    def test_prompt_shows_his_mind_and_marks_options(self):
+        st = self.state_with_belief()
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        msg = user_message(v)
+        self.assertIn('You believe: "Shrews cannot be trusted." (id m4)', msg)
+        self.assertIn("moon keeps crossing your mind", msg)
+        self.assertIn('"because"', msg)
+        pip = [ln for ln in msg.splitlines() if "Pip" in ln and ln.startswith("s")]
+        self.assertTrue(pip and all('[you believe: "Shrews cannot be trusted."]' in ln for ln in pip))
+        self.assertNotIn("you believe", W.options(st)[0]["preview"])            # the world's options are untouched
+
+    def test_because_kept_only_for_his_convictions(self):
+        st = self.state_with_belief()
+        self.assertEqual(soul.because({"because": "m4"}, st)["because"], "m4")
+        self.assertNotIn("because", soul.because({"because": "m5"}, st))         # lingering: nothing to act on yet
+        self.assertNotIn("because", soul.because({"because": "sell all"}, st))
+        self.assertIn("because", claude_schema()["properties"])
+
+    def test_reciting_a_belief_is_a_problem(self):
+        st = self.state_with_belief()
+        st["soul"]["entries"][0]["text"] = "Shrews cannot be trusted with scales or secrets."
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        probs = checks.problems({"thought": "As always, shrews cannot be trusted with scales or secrets.",
+                                 "choice": "r1"}, v)
+        self.assertTrue(any("recited" in p for p in probs))
+        self.assertTrue(checks.meta_word("as m4 says"))
+
+
+class Fake:
+    def __init__(self, reply):
+        self.reply, self.sent = reply, []
+
+    def __call__(self, url, headers, body):
+        self.sent.append(body)
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return {"message": {"content": json.dumps(self.reply(body) if callable(self.reply) else self.reply)}}
+
+
+class Reflect(unittest.TestCase):
+    def test_model_night_sends_the_reflection_and_applies_words(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        fake = Fake({"night": "The chair haunts me, which is fitting for furniture.", "lingering": [],
+                     "words": [{"id": "m1", "text": WORDS[2]}]})
+        b = HTTPBrain("ollama", None, 10, 0, None, transport=fake)
+        r = b.reflect({"state": st, "day": 2, "lines": chair_day(2)})
+        self.assertEqual(r["soul"]["entries"][0]["text"], WORDS[2])
+        self.assertEqual(r["night"], "The chair haunts me, which is fitting for furniture.")
+        body = fake.sent[0]
+        self.assertEqual(body["format"]["required"], ["night", "lingering", "words"])
+        self.assertIn("Name it as a notion", body["messages"][1]["content"])
+        self.assertNotIn("+2 coins", body["messages"][1]["content"])
+        self.assertEqual(b.calls, 1)
+
+    def test_failed_call_keeps_the_rules(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        b = HTTPBrain("ollama", None, 10, 0, None, transport=Fake(OSError("down")))
+        r = b.reflect({"state": st, "day": 3, "lines": [line(3, "Dug.")]})
+        self.assertEqual(r["soul"]["entries"], [])                              # forgotten, by the rules alone
+        self.assertIsNone(r["night"])
+
+    def test_budget_stops_the_run(self):
+        b = HTTPBrain("ollama", None, 0, 0, None, transport=Fake({}))
+        with self.assertRaises(StopIteration):
+            b.reflect({"state": {}, "day": 1, "lines": chair_day(1)})
+
+    def test_quiet_first_night_costs_nothing(self):
+        fake = Fake({})
+        b = HTTPBrain("ollama", None, 10, 0, None, transport=fake)
+        b.reflect({"state": {}, "day": 1, "lines": []})
+        self.assertEqual(fake.sent, [])
+
+
+class Harness(unittest.TestCase):
+    def test_rule_brain_run_keeps_a_soul(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = soul_run.main(["--brain", "heuristic", "--ticks", "96", "--run", "s", "--runs-dir", d])
+            self.assertEqual(st["soul"]["day"], 3)
+            self.assertTrue(st["soul"]["entries"])
+            with open(os.path.join(d, "s", "ledger.jsonl")) as f:
+                lines = [json.loads(x) for x in f]
+            self.assertEqual([x["soul"]["day"] for x in lines if x["soul"]], [1, 2, 3])
+            self.assertTrue(all("because" in x for x in lines))
+            with open(os.path.join(d, "s", "diary.md")) as f:
+                self.assertIn("Day 1, night:", f.read())
+            st2 = soul_run.main(["--brain", "heuristic", "--ticks", "24", "--run", "s", "--runs-dir", d])
+            self.assertEqual(st2["soul"]["day"], 4)                                # resumes from the ledger
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class Eval(unittest.TestCase):
+    def test_gate_counts_ideas_he_talks_about(self):
+        from brain import eval_diary
+        night1 = {"day": 1, "changes": [{"id": "m1", "key": "chair", "from": 0, "to": 1, "text": "Chairs again."}]}
+        night3 = {"day": 3, "changes": [{"id": "m1", "key": "chair", "from": 2, "to": 3,
+                                         "text": "Write the chair book until someone builds one."}]}
+        led = [dict(line(1, "x"), soul=None), dict(line(2, "y"), soul=night1), dict(line(3, "z"), soul=night3),
+               dict(line(4, "Somebody builds chairs for badgers, never for moles."), soul=None)]
+        m = eval_diary.score_soul(led)
+        self.assertEqual((m["soul_ideas"], m["soul_in_diary"]), (1, 1.0))
+        self.assertIsNone(eval_diary.score_soul([line(1, "x")])["soul_ideas"])
