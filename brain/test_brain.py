@@ -58,7 +58,7 @@ class Prompt(unittest.TestCase):
         v = view_of(W.new_state(1))
         msg = user_message(v, {"Pip": ("refused your price", 0)}, nudge="too short.")
         self.assertIn("YOUR OPTIONS", msg)
-        self.assertIn("Fresh grudges: Pip (refused your price)", msg)
+        self.assertIn("Still sore about: Pip (refused your price)", msg)
         self.assertIn("for tone only", msg)
         self.assertTrue(msg.rstrip().endswith("Reply again with JSON only."))
         for o in v["options"]:
@@ -286,6 +286,15 @@ class Run3(unittest.TestCase):
         self.assertAlmostEqual(m["wasted"], 1 / 3)
         self.assertEqual(m["haggles_refused"], 1)
         self.assertEqual(m["wasted_list"], ["t1 refused_invalid: Write what?"])
+
+    def test_machinery_words_are_caught(self):
+        self.assertEqual(checks.meta_word("Option d2 looks wise this tick."), "Option")
+        self.assertEqual(checks.meta_word("I will pick d2 and rest."), "d2")
+        self.assertIsNone(checks.meta_word("A discourtesy I intend to remember until it becomes a grudge."))
+        self.assertIsNone(checks.meta_word("Three pebbles at 5.6 will cover the rent."))
+        v = view_of(W.new_state(1))
+        issues = checks.problems({"thought": "My instructions say the market is dull today, so I dig.", "choice": "d1"}, v)
+        self.assertTrue(any("machinery" in i for i in issues))
 
     def test_eval_counts_chairs_as_concrete_and_caps_market_talk(self):
         base = {"brain": "claude", "kind": "workshop", "day": 1, "event": "worked", "result": "",
