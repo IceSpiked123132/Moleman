@@ -128,15 +128,18 @@ const TAGS = {
 function sayThought(i) {
   const t = ticks[i];
   const b = $('bubble');
+  const p = $('bubble-text');
+  // a thought that grew overnight into an idea or a belief: that is the bubble this time
+  const grew = (t.soul?.changes || []).filter((c) => c.to >= 3 && c.to > (c.from ?? 0)).sort((x, y) => y.to - x.to)[0];
   // a bubble belongs to its tick: the next action clears it
   // a plan's follow-up steps repeat the first step's thought word for word: one bubble per plan
-  if (!isHighlight(ticks, i) || t.plan) { b.hidden = true; bubbleAt = -1; return; }
+  if (!grew && (!isHighlight(ticks, i) || t.plan)) { b.hidden = true; bubbleAt = -1; return; }
   bubbleAt = i;
-  const p = $('bubble-text');
   p.textContent = '';
-  const tag = (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
+  const tag = grew ? (grew.to === 4 ? 'New belief' : 'New idea')
+    : (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
   if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
-  p.append(t.thought);
+  p.append(grew ? grew.text || '' : t.thought);
   b.hidden = false;
   bubbleSince = performance.now();
 }
@@ -387,14 +390,15 @@ function wire() {
     $('mini').setAttribute('aria-expanded', String(!pop.hidden));
   };
 
-  // the journal: one drawer, the diary and the ledger as tabs (it remembers the last one)
+  // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  try { tab = localStorage.getItem('moleman.journal') === 'ledger' ? 'ledger' : 'diary'; } catch { /* fine */ }
+  const TABS = ['diary', 'ledger', 'mind'];
+  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
     try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
-    for (const k of ['diary', 'ledger']) {
+    for (const k of TABS) {
       $(k).hidden = k !== t;
       $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
       $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
@@ -413,7 +417,7 @@ function wire() {
     t.onkeydown = (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault(); e.stopPropagation();
-      const next = tab === 'diary' ? 'ledger' : 'diary';
+      const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
       showTab(next); $(`tab-${next}`).focus();
     };
   });

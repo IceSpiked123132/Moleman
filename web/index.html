@@ -72,6 +72,7 @@
       <div class="tabs" role="tablist" aria-label="Journal">
         <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
         <button class="tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="ledger" aria-selected="false">Ledger</button>
+        <button class="tab" role="tab" id="tab-mind" data-tab="mind" aria-controls="mind" aria-selected="false">Mind</button>
       </div>
       <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
     </div>
@@ -83,6 +84,10 @@
     <div class="ui-chalkboard ledger" id="ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
       <div class="ledger-head"><h2>LEDGER</h2><span id="ledger-sum"></span></div>
       <ol id="ledger-rows" class="ledger-rows"></ol>
+    </div>
+    <div class="ui-notebook mind" id="mind" role="tabpanel" aria-labelledby="tab-mind" hidden>
+      <h2>On his mind</h2>
+      <div id="mind-body"></div>
     </div>
   </aside>
 </main>

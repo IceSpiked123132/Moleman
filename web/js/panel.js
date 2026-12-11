@@ -155,6 +155,87 @@ export class Panel {
 
     this.renderLedger(ticks, i);
     this.renderDiary(ticks, i);
+    this.renderMind(state, ticks, i);
+  }
+
+  // his mind (stage 3, the soul; Brain CR-18): interests, then what he holds, from beliefs down to
+  // passing thoughts, each opening to how it grew; his last nights; what he let go.
+  // From state.json, so it is his mind now. Everything through textContent.
+  renderMind(state, ticks, i) {
+    const box = document.getElementById('mind-body');
+    if (!box) return;
+    const soul = state?.soul || {};
+    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded]);
+    if (key === this.lastMindKey) return;
+    this.lastMindKey = key;
+    box.textContent = '';
+    const section = (title, note) => {
+      const s = el('section', 'mind-sec');
+      s.append(el('h3', '', title));
+      if (note) s.append(el('p', 'mind-note', note));
+      box.append(s);
+      return s;
+    };
+    // interests, and the work that feeds each one
+    const ints = state?.interests || [];
+    const sI = section('Interests', ints.length ? null : 'None yet. They come when he keeps going back to the same kind of work.');
+    if (ints.length) {
+      const ul = el('ul', 'mind-list');
+      const projects = projectsUpTo(ticks, i);
+      const KIND = { writing: 'write', drawing: 'draw', building: 'build_page', 'web pages': 'build_page' };
+      for (const it of ints) {
+        const li = el('li');
+        li.append(el('b', '', it.name), el('span', 'since', ` since day ${Math.floor((it.tick ?? 0) / 24) + 1}`));
+        const feed = projects.filter((p) => p.kind === KIND[it.name] || (p.title || '').toLowerCase().includes(String(it.name).toLowerCase()));
+        if (feed.length) li.append(el('span', 'feeds', `: ${feed.map((p) => p.title).join(', ')}`));
+        ul.append(li);
+      }
+      sI.append(ul);
+    }
+    // what he holds, by stage
+    const entries = soul.entries || [];
+    const SHELVES = [[4, 'Beliefs', 'Part of who he is.'], [3, 'Ideas', 'Something he means to do about it.'],
+      [2, 'Notions', 'He has put it into words.'], [1, 'Lingering thoughts', 'It keeps coming back.']];
+    if (!entries.length && !(soul.nights || []).length) {
+      section('Thoughts', 'Nothing has stuck yet. A thought that keeps coming back day after day grows: a lingering thought, a notion, an idea, then a belief.');
+    }
+    for (const [stage, title, note] of SHELVES) {
+      const mine = entries.filter((e) => e.stage === stage);
+      if (!mine.length) continue;
+      const s = section(title, note);
+      const ul = el('ul', `mind-list shelf st${stage}`);
+      for (const e of mine) {
+        const li = el('li');
+        const d = el('details');
+        const sum = el('summary');
+        sum.append(el('span', 'txt', e.text || ''), el('span', 'since', ` since day ${e.since ?? e.born ?? '?'}`));
+        d.append(sum);
+        const arc = el('ol', 'arc');
+        for (const a of e.arc || []) {
+          const ai = el('li');
+          ai.append(el('span', 'since', `Day ${a.day}, ${STAGE_NAME[a.stage] || 'thought'}: `), el('span', '', a.text || ''));
+          arc.append(ai);
+        }
+        if (arc.children.length) d.append(arc);
+        li.append(d);
+        ul.append(li);
+      }
+      s.append(ul);
+    }
+    const nights = soul.nights || [];
+    if (nights.length) {
+      const s = section('Last nights', 'What he thought over before sleep.');
+      const ul = el('ul', 'mind-list');
+      for (const n of nights.slice().reverse()) { const li = el('li'); li.append(el('span', 'since', `Day ${n.day}: `), el('span', '', n.line || '')); ul.append(li); }
+      s.append(ul);
+    }
+    const faded = soul.faded || [];
+    if (faded.length) {
+      const s = section('Let go', null);
+      const ul = el('ul', 'mind-list faded');
+      for (const f of faded.slice().reverse()) { const li = el('li'); li.append(el('span', 'txt', f.text || ''), el('span', 'since', ` day ${f.day}, ${f.why || 'let go'}`)); ul.append(li); }
+      s.append(ul);
+    }
   }
 
   renderLedger(ticks, i) {
@@ -226,11 +307,17 @@ export class Panel {
     for (let k = i; k >= 0 && shown < 40; k--) {
       const r = ticks[k];
       const hi = isHighlight(ticks, k);
-      if (!every && !hi && !(r.world || []).length && !(r.letters || []).length) continue;
+      const night = r.soul?.night;
+      if (!every && !hi && !(r.world || []).length && !(r.letters || []).length && !night) continue;
       shown += 1;
       for (const w of r.world || []) {
         const li = el('li');
         li.append(el('span', 'when', `Day ${Math.floor(w.tick / 24) + 1}, tick ${w.tick}`), el('span', 'world', w.text));
+        ol.append(li);
+      }
+      if (night) {
+        const li = el('li', 'night');
+        li.append(el('span', 'when', `Day ${r.soul.day ?? r.day}, night`), el('span', 'nightline', night));
         ol.append(li);
       }
       if (!every && !hi) { addLetters(ol, r); continue; }
@@ -264,6 +351,8 @@ export class Panel {
     renderWorkshop(document.getElementById('gallery'), shown, this.atlas);
   }
 }
+
+const STAGE_NAME = { 1: 'a lingering thought', 2: 'a notion', 3: 'an idea', 4: 'a belief' };
 
 function addLetters(ol, r) {
   for (const l of r.letters || []) {
