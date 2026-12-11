@@ -323,10 +323,10 @@ def _tick_line(line):
     if line["interest"]:
         extra += f" New interest: {line['interest']}."
     who = " (fallback brain)" if line["brain"] == "fallback" else ""
-    said = f"(then, step {line['step']})" if line.get("plan") else line["thought"]
+    said = "" if line.get("plan") else line["thought"] + " "   # a follow-up step has no thought of its own
     if line.get("plan_stopped"):
         extra += f" Plan dropped: {line['plan_stopped']}."
-    return (f"- Day {line['day']}, t{line['tick']}{who}: {said} [{line['result']}{mark}] "
+    return (f"- Day {line['day']}, t{line['tick']}{who}: {said}[{line['result']}{mark}] "
             f"(energy {line['energy']}, full {round(line['fullness'])}, joy {round(line['feelings']['joy'])}, "
             f"calm {round(line['feelings']['calm'])}, wonder {round(line['feelings']['wonder'])}){extra}\n")
 
