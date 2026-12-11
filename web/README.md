@@ -2,14 +2,17 @@
 
 Owner: Viewer. Reads `CONTRACTS.md` v1 (`ledger.jsonl`, `state.json`) and `design/` (sprites, UI kit). Nothing else.
 
-A static page. The world is the page: Phaser draws the burrow and market at 320×180, as large as the screen allows. His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. A small card shows his face, coins and bars. The diary and the chalkboard ledger open in a drawer, and the Workshop opens his drawings, books and web pages. All from Art's sprites and UI kit.
+A static page. The world is the page: Phaser draws the burrow and market at a whole-number scale and fills the screen: a wider screen shows more of the town, a taller one more sky and bedrock (no dark bars). His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. A small card shows his face, coins and bars. The diary and the chalkboard ledger open in a drawer, and the Workshop opens his drawings, books and web pages. All from Art's sprites and UI kit.
 
 ## What you see
 
-- **Bubbles**: a thought gets one when something happened (a letter, a milestone, a refusal, a rare find, a cave-in, a sale at a loss, a new interest) or when the thought is fresh (new opening words, not "Back to…"). The diary drawer shows only those by default; tick "every tick" for all.
+- **Bubbles**: a thought gets one when something happened (a letter, a milestone, a refusal, a rare find, a cave-in, a sale at a loss, a new interest) or when the thought is fresh (new opening words, not "Back to…"). A bubble holds the replay until it can be read (about 3 words a second, at least 6 s at 1×; faster speeds shorten it by the square root). The diary drawer shows only those by default; tick "every tick" for all.
+- **Logbook**: a small panel in the corner of the world with his five best recent thoughts (no repeats, no refusals), newest first; click one to go to that moment. Under the world on phones.
+- **Workshop in the world**: the wall has three frames and the shelf five books. Each new drawing or chapter hops into the next frame or book with a note, so new work always shows. A finished piece counts even when that step had no note.
 - **Tunnels** are wide enough for him, and he faces the way he goes (nose up a shaft, along a slope). Each tunnel grows a little with every dig on its layer. The engine only knows layers, not tunnel shapes, so the shape is the viewer's; the length follows his real digs.
 - **Workshop**: drawings hang as framed pictures painted from his strokes (32×32, CONTRACTS.md v1 section 4; his colour names mapped to Art's palette), books open chapter by chapter, and web pages render in a little browser from his blocks (heading, text, list, quote, marquee; blink, rainbow, border). Older runs without strokes or blocks fall back to pictures composed from his notes with Art's sprites. Nothing he writes is ever put on the page as HTML.
-- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes in and out. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
+- **Walk**: switch it on and Art's rabbit tourist appears. Arrow keys or WASD, or click/tap where to go; up/down at the burrow mouth goes down into the burrow, along the chamber floor and into every tunnel he has dug so far (they grow with his digs). Click or tap anywhere and it finds the way there (`js/walk.js`, a small path graph). Space, up where there is no way up, or tapping your rabbit makes it hop. Things in the soil show Art's captions when you pass them.
+- **Minimap**: bottom left, the whole town small: a gold dot for Mortimer, a white one for you, and a frame for what the screen shows. Click it to look there for a while; click near the gold dot to follow him. Moving your rabbit brings the camera back. The camera follows it along the whole town (`design/town`, three screens wide: Old Town, Mortimer's street, the edge of town), and each place shows Art's caption when you stand next to it. It lives only on your screen: nothing is sent anywhere and Mortimer never sees it. With walking off, the camera stays on his home screen.
 
 ## How "live" works
 
@@ -41,6 +44,7 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 - `index.html`, `viewer.css`: the page. World fills the screen, a slim dock below, drawers on demand; on a phone the card and the thought sit under the world.
 - `js/data.js`: loads and polls the run, derives face, projects and the day's time split.
 - `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig spot or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing.
+- `js/walk.js`: where the visitor can walk (street, burrow mouth, chamber floor, dug tunnels) as a small graph: arrow-key steering, click routing. No Phaser; tested by `test_walk.mjs`.
 - `js/workshop.js`: drawings, books and pages.
 - `js/panel.js`: portrait, bars (drawn from `ui.png`), ledger, diary. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
 - `js/main.js`: playback, controls, dialogs, the waking-up screen.
@@ -64,3 +68,12 @@ Ops's publishing (`ops/published/`) and `.nojekyll` cover the earlier requests 1
 Art's visitor sprite and the wider town are done in PR 14.
 
 1. **Engine** (optional, later): persistent tunnel shapes (`state.tunnels`) if digging should ever decide where he digs. Today the viewer derives tunnel length from digs per layer, which is enough to watch.
+Art's big underground (`design/world/`, 960×540, from Art PR 25) is used as soon as its files are on the site; until then the page falls back to the 960×180 town.
+
+## The big world (`design/world/`)
+
+- The map is drawn 320 px to the left like the town, so his street coordinates do not change; Art's coordinates are used minus 320 in x.
+- Mortimer and the visitor walk Art's `nav` graph (plus the street). Art's rooms and corridors meet within a few pixels, so `js/walk.js` joins nodes closer than 14.5 px and splits an edge where a node lies within 4 px of it.
+- His places: `home.spots` (rest, desk, shelf), the stalls on the street, and `dig_faces`. Each dig on a layer pushes that tunnel one pixel further west past its face, drawn in the tunnel's own colours, and both walkers can use it.
+- A long walk (to layer 3) is paced to take at most about 3.5 s at 1×.
+- The camera follows him (or the visitor) left and right and up and down. The minimap uses Art's `minimap.png` and markers.
