@@ -196,7 +196,11 @@ function track() {
     if (!b.hidden && !away && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
       const f = toScreen(mp.x - cx, scene.moleFeet().y);
-      const p = placeBox(b, m.x, m.y, 18, f.y, wr, rects);
+      // never over your rabbit either
+      const v0 = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
+      const k = v0.k || 1;
+      const rab = { l: v0.x - 8 * k, t: v0.y - 10 * k, r: v0.x + 8 * k, b: v0.y + 28 * k };
+      const p = placeBox(b, m.x, m.y, 18, f.y, wr, [...rects, rab]);
       b.style.left = `${p.x}px`;
       b.style.top = `${p.y}px`;
       b.classList.toggle('below', p.below);
@@ -226,8 +230,8 @@ function track() {
         const under = id === 'logbook'
           ? (q) => q.x > l && q.x < rr && q.y < r.bottom - wr.top + 140
           : (q) => q.x > l && q.x < rr && q.y > r.top - wr.top - 140;
-        const mq = toScreen(mp.x - cx, mp.y);
-        e.classList.toggle('see-through', under(v) || (!away && under(mq)));
+        // only your rabbit fades it (his bubble already keeps clear of the panels)
+        e.classList.toggle('see-through', under(v));
       }
     }
   }
@@ -285,7 +289,7 @@ function show(i, announce = false) {
     if (p.kind === 'write') chapters += p.milestones;
   }
   scene.setProgress(drawings, chapters, announce);
-  $('hud-time').textContent = clock(t);
+  $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
   panel.renderLogbook(ticks, i);
@@ -295,6 +299,19 @@ function show(i, announce = false) {
     if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
   }
   scene.setDigs(digs);
+}
+
+// the HUD clock: Day N counts real days since his first ledger line; the time is real (now when
+// live, the moment's own time when you look back). Runs without ts keep his world clock.
+function hudClock(t) {
+  const first = ticks.find((x) => x.at != null);
+  if (t.at == null || !first) return clock(t);
+  const day0 = new Date(first.at); day0.setHours(0, 0, 0, 0);
+  const live = idx >= released(ticks);
+  const when = live ? new Date() : new Date(t.at);
+  const d = new Date(when); d.setHours(0, 0, 0, 0);
+  const n = Math.round((d - day0) / 86400000) + 1;
+  return `DAY ${n} · ${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 // LIVE once you are at the newest tick the page has let out; the next one waits its turn
@@ -308,6 +325,7 @@ function liveHud() {
     txt = `LIVE · next in ${m} min`;
   }
   if ($('hud-mode').textContent !== txt) $('hud-mode').textContent = txt;
+  if (ticks[idx]) { const c = hudClock(ticks[idx]); if ($('hud-time').textContent !== c) $('hud-time').textContent = c; }
   // looking back at an older moment (from the logbook): one button brings you back to now
   $('btn-live').hidden = live;
   $('hud').classList.toggle('live', live);
