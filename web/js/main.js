@@ -295,10 +295,6 @@ function show(i, announce = false) {
     if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
   }
   scene.setDigs(digs);
-  const s = $('scrub');
-  s.max = String(released(ticks));
-  s.value = String(i);
-  s.setAttribute('aria-valuetext', `${clock(t)}, tick ${t.tick}`);
 }
 
 // LIVE once you are at the newest tick the page has let out; the next one waits its turn
@@ -312,8 +308,8 @@ function liveHud() {
     txt = `LIVE · next in ${m} min`;
   }
   if ($('hud-mode').textContent !== txt) $('hud-mode').textContent = txt;
-  const sc = $('scrub');
-  if (sc.max !== String(top)) sc.max = String(top);
+  // looking back at an older moment (from the logbook): one button brings you back to now
+  $('btn-live').hidden = live;
   $('hud').classList.toggle('live', live);
 }
 
@@ -359,22 +355,9 @@ async function loop() {
   }
 }
 
-function setPlaying(p) {
-  playing = p;
-  $('btn-play').textContent = p ? 'Pause' : 'Play';
-  $('btn-play').setAttribute('aria-pressed', String(p));
-}
-
 function wire() {
-  $('btn-play').onclick = () => setPlaying(!playing);
-  const speeds = [1, 2, 4, 8];
-  $('btn-speed').onclick = () => {
-    speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
-    scene.setSpeed(speed);
-    $('btn-speed').textContent = `${speed}×`;
-  };
-  $('scrub').oninput = (e) => { busy = false; jump(Number(e.target.value)); };
-  $('btn-now').onclick = () => { busy = false; jump(released(ticks)); setPlaying(true); };
+  // live only: no play button or timeline; the logbook takes you back to a moment, this brings you home
+  $('btn-live').onclick = () => { busy = false; jump(released(ticks)); };
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.reduced = rm.checked;
@@ -440,11 +423,7 @@ function wire() {
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
-    // the replay: P plays and pauses, [ and ] step a tick
     if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
-    if (e.code === 'KeyP') { setPlaying(!playing); }
-    if (e.code === 'BracketRight') { busy = false; jump(idx + 1); }
-    if (e.code === 'BracketLeft') { busy = false; jump(idx - 1); }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
   window.addEventListener('blur', () => { for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false; });
@@ -565,20 +544,15 @@ async function main() {
   fitWorld();
   requestAnimationFrame(track);
 
-  // start: ?t=<tick>, else the start of the latest day, so there is always a day to watch
-  let start;
+  // start: ?t=<tick> to look back at a moment, else now (the page is live only)
+  let start = released(ticks);
   if (cfg.start != null) start = Math.max(0, ticks.findIndex((t) => t.tick >= Number(cfg.start)));
-  else {
-    const lastDay = ticks[released(ticks)].day;
-    start = ticks.findIndex((t) => t.day === lastDay);
-  }
-  jump(Math.max(0, start - 1));
-  if (start === 0) { idx = -1; }
+  jump(start);
+
 
   src.onChange((added) => {
     ticks = pace(src.ticks, cfg.spread * 1000);
     if (added < 0) jump(0);
-    else $('scrub').max = String(released(ticks));
   });
   setInterval(() => src.poll(), cfg.poll * 1000);
 

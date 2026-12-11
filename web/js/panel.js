@@ -34,6 +34,23 @@ export function stamp(t, now = new Date()) {
   return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`;
 }
 
+// a word for each stat, so you can read him at a glance (low to high)
+const STAT_WORDS = {
+  energy: ['Exhausted', 'Tired', 'Fine', 'Lively'],
+  fullness: ['Starving', 'Peckish', 'Fed', 'Stuffed'],
+  joy: ['Glum', 'Meh', 'Cheerful', 'Delighted'],
+  calm: ['Rattled', 'Uneasy', 'Settled', 'Serene'],
+  wonder: ['Bored', 'Idle', 'Curious', 'Amazed'],
+};
+const STAT_HELP = {
+  energy: 'Digging and making things use it; sleep brings it back.',
+  fullness: 'Eating worms and roots fills him; everything else slowly empties him.',
+  joy: 'Good deals and finished work lift it; losses sink it.',
+  calm: 'Rest, reading and a full belly settle him; refusals, cave-ins and hunger rattle him. Under 30 he haggles worse.',
+  wonder: 'Rare finds, reading and new projects spark it; boredom dulls it.',
+};
+function statWord(s, v) { return STAT_WORDS[s][Math.min(3, Math.floor(v / 25))]; }
+
 export class Panel {
   constructor(atlas) {
     this.atlas = atlas; // { img: {ui, feelings, mortimer}, json: {...} }
@@ -50,27 +67,33 @@ export class Panel {
       this.bars[s] = { c, label, li };
     }
     this.lastDiaryKey = null;
-    // five small meters in the dock, each with its colour and icon; the full bars open on click
-    this.meters = {};
-    const box = document.getElementById('meters');
+    // the five stats, big in the dock: icon, name, a word for how it is, and a bar
+    this.stats = {};
+    const box = document.getElementById('stats');
     for (const s of STATS) {
-      const m = el('span', `meter m-${s}`);
-      m.append(el('i'));
-      const ic = el('canvas', 'pixel');
-      ic.width = 9; ic.height = 9;
-      m.append(ic);
-      box.append(m);
-      this.meters[s] = m;
+      const li = el('li', `stat st-${s}`);
+      const c = el('canvas', 'pixel');
+      c.width = 9; c.height = 9;
+      c.setAttribute('aria-hidden', 'true');
+      const name = el('span', 'stat-name', s[0].toUpperCase() + s.slice(1));
+      const word = el('span', 'stat-word');
+      const bar = el('span', 'stat-bar');
+      const fill = el('i');
+      bar.append(fill);
+      li.append(c, name, word, bar);
+      box.append(li);
+      this.stats[s] = { li, c, word, fill };
     }
   }
 
   drawMeterIcons() {
     for (const s of STATS) {
-      const c = this.meters[s].querySelector('canvas').getContext('2d');
+      const c = this.stats[s].c.getContext('2d');
       c.imageSmoothingEnabled = false;
       this.drawFrame(c, 'ui', `icon_${s}`, 0, 0);
     }
   }
+
 
   frame(sheet, name) { return this.atlas.json[sheet].frames[name].frame; }
 
@@ -115,9 +138,12 @@ export class Panel {
       const name = this.atlas.json.ui.meta.stats[s].label;
       label.textContent = `${name} ${val}`;
       li.title = `${name} ${val} of 100`;
-      const m = this.meters[s];
-      m.firstChild.style.height = `${val}%`;
-      m.title = `${name} ${val}`;
+      const st = this.stats[s];
+      const w = statWord(s, val);
+      st.word.textContent = w;
+      st.fill.style.width = `${val}%`;
+      st.li.classList.toggle('low', val < 25);
+      st.li.title = `${name}: ${val} of 100 (${w}). ${STAT_HELP[s]}`;
     }
 
     const sp = splitForDay(ticks, i);
