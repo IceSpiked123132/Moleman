@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import checks, memory, voice, workshop
+from . import checks, memory, plan, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -84,7 +84,7 @@ def fresh_examples(state, n=4):
     return out
 
 
-def user_message(view, grudges=None, nudge=None, past=None):
+def user_message(view, grudges=None, nudge=None, past=None, steps=1):
     """The engine's observation, re-cut: facts he remembers instead of his own last lines, a nudge off the topic
     he is stuck on, and options grouped. Letters and visitor text only appear inside the observation as news."""
     state = view["state"]
@@ -106,6 +106,9 @@ def user_message(view, grudges=None, nudge=None, past=None):
         extra.append("Lines in your voice, for tone only (never copy them):")
         extra += [f'- "{line}"' for line in examples]
     msg = "\n".join(kept + extra) + "\n\n" + options_block(view["options"])
+    ahead = plan.hint(steps, view["options"])
+    if ahead:
+        msg += "\n\n" + ahead
     if nudge:
         msg += "\n\nYour last reply had a problem: " + nudge + " Reply again with JSON only."
     return msg
