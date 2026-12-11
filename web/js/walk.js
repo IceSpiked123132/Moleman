@@ -34,6 +34,12 @@ export function buildGraph(lines, join = 1, onEdge = 1) {
       }
     }
   }
+  // two lines over the same stretch (a room floor on a tunnel floor) are one way, not two
+  const seen = new Set();
+  for (let i = edges.length - 1; i >= 0; i--) {
+    const k = edges[i].a < edges[i].b ? `${edges[i].a},${edges[i].b}` : `${edges[i].b},${edges[i].a}`;
+    if (seen.has(k)) edges.splice(i, 1); else seen.add(k);
+  }
   const adj = nodes.map(() => []);
   edges.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
   return { nodes, edges, adj };
@@ -54,13 +60,6 @@ export function pointOf(g, pos) {
   return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
 }
 
-// the unit direction of an edge, leaving node n
-function dirFrom(g, i, n) {
-  const e = g.edges[i];
-  const from = g.nodes[n], to = g.nodes[e.a === n ? e.b : e.a];
-  return { x: (to.x - from.x) / e.len, y: (to.y - from.y) / e.len };
-}
-
 export function nearest(g, p) {
   let best = null;
   g.edges.forEach((e, i) => {
@@ -75,51 +74,108 @@ export function nearest(g, p) {
 
 const MIN_DOT = 0.35;
 const SNAP = 7;
-const dot2 = (g, i, n, dir) => { const d = dirFrom(g, i, n); return d.x * dir.x + d.y * dir.y; };
+const AHEAD = 40;
 
-// one step with the arrow keys: along the current edge if it goes that way, else onto the edge at
-// the next node that goes most that way. Returns the new position and whether it moved.
+// which way heading off from point p toward node n (then on along a corridor) really goes: look
+// ahead up to AHEAD px, so a short steep step inside a sloping tunnel does not hide where it leads
+function aim(g, p, n, edge) {
+  let node = n, from = edge, left = AHEAD, q = g.nodes[n];
+  left -= Math.hypot(q.x - p.x, q.y - p.y);
+  for (let k = 0; k < 8 && left > 0; k++) {
+    const next = g.adj[node].filter((i) => i !== from);
+    if (next.length !== 1) break;
+    const E = g.edges[next[0]];
+    const m = E.a === node ? E.b : E.a;
+    const A = g.nodes[node], B = g.nodes[m];
+    if (E.len >= left) { const f = left / E.len; q = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f }; break; }
+    left -= E.len; q = B; node = m; from = next[0];
+  }
+  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+  return { x: dx / d, y: dy / d };
+}
+const far = (g, i, n) => { const E = g.edges[i]; return E.a === n ? E.b : E.a; };
+const score = (v, dir) => v.x * dir.x + v.y * dir.y;
+
+// one step with the arrow keys. On an edge it goes the end whose way on matches the keys best;
+// along a corridor it keeps going round bends; at a fork it takes the branch that goes most the
+// way of the keys. Returns the new position and whether it moved.
 export function steer(g, pos, dir, dist) {
   let { e, t } = pos;
   let left = dist;
   let moved = false;
-  for (let guard = 0; guard < 8 && left > 0; guard++) {
+  let came = null;    // the edge we just arrived by, at a node
+  for (let guard = 0; guard < 12 && left > 0.0001; guard++) {
     const E = g.edges[e];
-    const u = dirFrom(g, e, E.a);
-    const dot = u.x * dir.x + u.y * dir.y;
     const atA = t <= 0.01, atB = t >= E.len - 0.01;
-    if (Math.abs(dot) >= MIN_DOT && !(dot < 0 && atA) && !(dot > 0 && atB)) {
-      const nt = Math.max(0, Math.min(E.len, t + Math.sign(dot) * left));
-      left -= Math.abs(nt - t);
-      t = nt;
-      moved = true;
+    if (atA || atB) {
+      const n = atA ? E.a : E.b;
+      // a corridor bend: keep going the way you came
+      const others = g.adj[n].filter((i) => i !== (came ?? -1));
+      let pick = null;
+      if (came !== null && g.adj[n].length === 2) pick = others[0];
+      else {
+        let best = MIN_DOT;
+        for (const i of g.adj[n]) {
+          if (i === came) continue;
+          const sc = score(aim(g, g.nodes[n], far(g, i, n), i), dir);
+          if (sc > best) { best = sc; pick = i; }
+        }
+      }
+      if (pick === null) break;
+      if (pick !== e) { e = pick; t = g.edges[e].a === n ? 0 : g.edges[e].len; continue; }
+      // the best way is the edge we are on: fall through and walk it
+    }
+    const here = pointOf(g, { e, t });
+    const ways = [];
+    if (t > 0.01) ways.push({ n: g.edges[e].a, to: 0 });
+    if (t < g.edges[e].len - 0.01) ways.push({ n: g.edges[e].b, to: g.edges[e].len });
+    let way = null, best = MIN_DOT;
+    for (const w of ways) { const sc = score(aim(g, here, w.n, e), dir); if (sc > best) { best = sc; way = w; } }
+    if (!way) {
+      // just past a turning (the burrow mouth, a ramp): step back onto it, so keys need not be exact
+      const near = ways.map((w) => ({ ...w, gap: Math.abs(w.to - t) })).filter((w) => w.gap <= SNAP)
+        .find((w) => g.adj[w.n].some((i) => i !== e && score(aim(g, g.nodes[w.n], far(g, i, w.n), i), dir) > MIN_DOT));
+      if (!near) break;
+      t = near.to; left -= near.gap; moved = true; came = e;
       continue;
     }
-    // at a node: take the edge that goes most the way of the keys. Just past a turning (up the
-    // burrow mouth, down a tunnel), step back onto it first, so the keys need not be pixel-exact.
-    let n = atA ? E.a : atB ? E.b : null;
-    if (n === null) {
-      if (Math.abs(dot) >= MIN_DOT) break;
-      const end = t < E.len - t ? E.a : E.b;
-      const gap = Math.min(t, E.len - t);
-      if (gap > SNAP || !g.adj[end].some((i) => i !== e && dot2(g, i, end, dir) > MIN_DOT)) break;
-      t = end === E.a ? 0 : E.len;
-      left -= gap;
-      moved = true;
-      n = end;
-    }
-    let pick = null, pickDot = MIN_DOT;
-    for (const i of g.adj[n]) {
-      if (i === e) continue;
-      const d = dirFrom(g, i, n);
-      const dd = d.x * dir.x + d.y * dir.y;
-      if (dd > pickDot) { pick = i; pickDot = dd; }
-    }
-    if (pick === null) break;
-    e = pick;
-    t = g.edges[pick].a === n ? 0 : g.edges[pick].len;
+    const step = Math.min(left, Math.abs(way.to - t));
+    t += Math.sign(way.to - t) * step;
+    left -= step;
+    moved = moved || step > 0;
+    came = e;
   }
   return { pos: { e, t }, moved };
+}
+
+// up or down where there is no way up or down: the nearest place (along the tunnels) where one starts
+export function nearestWay(g, pos, dir) {
+  const N = g.nodes.length;
+  const D = new Array(N).fill(Infinity);
+  const E0 = g.edges[pos.e];
+  D[E0.a] = pos.t; D[E0.b] = E0.len - pos.t;
+  const done = new Array(N).fill(false);
+  const here = pointOf(g, pos);
+  let best = null;
+  for (;;) {
+    let n = -1;
+    for (let k = 0; k < N; k++) if (!done[k] && D[k] < Infinity && (n < 0 || D[k] < D[n])) n = k;
+    if (n < 0) break;
+    done[n] = true;
+    if (!best || D[n] < best.d) {
+      for (const i of g.adj[n]) {
+        const m = far(g, i, n);
+        // a real way up or down: it climbs or drops at least 12 px over the next stretch
+        const v = aim(g, g.nodes[n], m, i);
+        const drop = (g.nodes[m].y - here.y) * dir.y;   // ends up higher (or lower) than you are now
+        if (score(v, dir) > 0.45 && drop > 12) { best = { d: D[n], n }; break; }
+      }
+    }
+    for (const i of g.adj[n]) { const m = far(g, i, n); D[m] = Math.min(D[m], D[n] + g.edges[i].len); }
+  }
+  if (!best) return null;
+  const i = g.adj[best.n][0];
+  return { e: i, t: g.edges[i].a === best.n ? 0 : g.edges[i].len };
 }
 
 // a click: the nodes to pass through, shortest first (Dijkstra), ending at the target position
