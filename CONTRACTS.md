@@ -136,6 +136,7 @@ or compose an action directly (same fields as `options[].action`):
 ```jsonc
 {
   "v": 1, "tick": 25, "day": 2,
+  "ts": "2026-12-11T20:41:07Z",      // real time (UTC) the line was written. Optional: older lines lack it
   "brain": "ollama",                 // heuristic | gemini | ollama | claude | fallback
   "choice": "p1",                    // the option id, or null if he composed an action
   "action": {"action": "write", "project": 1, "content": "..."},   // the action the world executed
@@ -218,3 +219,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 addition (2026-12-07, Brain CR-8 to CR-11): sell options keep 2 food back when peckish and list losses last; `memory` keeps 20 notes; the default observation no longer quotes his last thoughts. No meaning changed.
 - v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.
 - v1 addition (2026-12-07, rent retune): state `rent` (next rent due). Rent starts at 40 and rises 10 every 2 days to 90, debt interest 10% -> 5%, layer-1 digs find 1-3 worms and 1-2 roots, jewel value 70 -> 50, selling lowers a trader's demand faster. The landlord's raise arrives as `event` news. Rules changed, no field renamed or removed.
+- v1 addition (2026-12-11, Viewer CR): optional ledger `ts`, the real UTC time (ISO 8601, Z) the line was written. Lines without it stay valid.

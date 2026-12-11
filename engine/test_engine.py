@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 import split  # noqa: E402
 
-LEDGER_KEYS = {"v", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
+LEDGER_KEYS = {"v", "ts", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
@@ -34,6 +34,7 @@ class Smoke(unittest.TestCase):
             self.assertEqual(len(lines), 240)
             for line in lines:
                 self.assertEqual(set(line), LEDGER_KEYS)
+                self.assertRegex(line["ts"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
             with open(os.path.join(d, "t", "state.json")) as f:
                 self.assertTrue(STATE_KEYS <= set(json.load(f)))
             r = split.report(lines)
