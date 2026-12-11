@@ -170,6 +170,8 @@ class HTTPBrain:
                 a, issues = b, b_issues
         if issues:
             self.stats["still_flawed"] += 1
+        if view["options"] and "choice" in a:
+            a = checks.fix_new_project(a, view["state"])
         if "strokes" in a:
             a["strokes"] = workshop.sanitize_strokes(a["strokes"])
         if "block" in a:
