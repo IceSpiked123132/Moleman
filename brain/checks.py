@@ -38,14 +38,56 @@ META = re.compile(r"\b(ticks?|options?|prompt|instructions?|json|menu|grudge boo
                   r"memory block|focus hint|[dsbpe]\d+)\b", re.I)
 
 
+NUM = (r"(?:\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-\w+)?|one|two|three|four|five|six|seven|"
+       r"eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundred)")
+STAT_WORDS = r"(?:fullness|energy|boredom|mood|calm|joy|wonder)"
+# Gate2: "at twenty-five fullness", "Energy at fifty", "Forty-two steps of my notes", "Fifteen strokes into the chair".
+STAT = re.compile(rf"\b{STAT_WORDS}\s+(?:at|of|is|now|down to|up to)?\s*{NUM}\b|\b{NUM}\s+(?:{STAT_WORDS}|steps|strokes)\b", re.I)
+STOP = {"the", "and", "that", "this", "with", "from", "have", "been", "than", "they", "them", "what", "which",
+        "will", "into", "onto", "only", "more", "most", "just", "were", "when", "then", "there", "their", "about"}
+THINGS = {"chair", "chairs", "worm", "worms", "root", "roots", "rent", "chapter", "drawing", "page", "burrow",
+          "pebble", "pebbles", "crystal", "fossil", "soil", "book"}
+MARKET_ACTIONS = {"sell", "buy"}
+MAX_THOUGHT = 240  # the engine cuts thoughts at 240 characters (engine/mole.py)
+
+
+def stat_talk(thought):
+    m = STAT.search(thought)
+    return m.group(0) if m else None
+
+
+def pet_phrase(thought, history, times=2):
+    """A three-word run he already used in `times` of his recent thoughts ("a mole of my standing").
+    Runs made only of short words, or about the thing in his paws (chair, worm), do not count."""
+    def grams(t):
+        w = words(t)
+        return {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
+    for g in grams(thought):
+        if not any(len(x) >= 4 and x not in STOP and x not in THINGS for x in g):
+            continue
+        if sum(1 for old in history if g in grams(old)) >= times:
+            return " ".join(g)
+    return None
+
+
+def history_of(view, past=None):
+    """His recent thoughts: the engine keeps 6, the brain keeps more while it runs."""
+    seen = list(past or [])
+    for t in view["state"].get("thoughts", []):
+        if t not in seen and not any(t and p.startswith(t[:150]) for p in seen):
+            seen.append(t)
+    return seen[-20:]
+
+
 def meta_word(thought):
     m = META.search(thought)
     return m.group(0) if m else None
 
 
-def problems(reply, view):
-    """Return a list of short problem strings (empty = good)."""
+def problems(reply, view, past=None):
+    """Return a list of short problem strings (empty = good). `past`: the brain's own longer list of his thoughts."""
     out = []
+    hist = history_of(view, past)
     thought = str(reply.get("thought", "")).strip()
     opts = view["options"]
     ids = [o["id"] for o in opts]
@@ -62,11 +104,19 @@ def problems(reply, view):
         if "!" in thought:
             out.append("no exclamation marks; Mortimer is dry.")
         first = " ".join(words(thought)[:3])
-        if any(" ".join(words(old)[:3]) == first for old in view["state"].get("thoughts", [])[-6:]):
+        if any(" ".join(words(old)[:3]) == first for old in hist[-20:]):
             out.append(f'you started with "{first}" recently. Open differently.')
         copied = copied_from(thought, view["state"])
         if copied:
             out.append(f"you copied a line ({copied}). Write a new sentence of your own.")
+        stat = stat_talk(thought)
+        if stat:
+            out.append(f'you quoted a number from your stats ("{stat}"). Say how it feels instead, in words.')
+        pet = pet_phrase(thought, hist[-10:])
+        if pet:
+            out.append(f'you keep saying "{pet}". Find a fresh way to put it.')
+        if len(thought) > MAX_THOUGHT:
+            out.append(f"too long; keep the thought under {MAX_THOUGHT // 6} words.")
         meta = meta_word(thought)
         if meta:
             out.append(f'the thought mentioned "{meta}", which is our machinery, not his world. Stay in character.')
@@ -75,6 +125,9 @@ def problems(reply, view):
     action = chosen_action(reply, opts)
     if action is None and "action" not in reply:
         out.append(f"choice must be one of: {', '.join(ids)}.")
+    if action is not None and len(thought) >= 20 and action["action"] not in MARKET_ACTIONS \
+            and "traders" in memory.topics(thought) and any("traders" in memory.topics(t) for t in hist[-3:]):
+        out.append("you are not trading this time, so leave the traders out; think about what you are doing.")
     if action is not None:
         if action["action"] == "sell" and action.get("price_pct", 1) > 1 and \
                 view["state"].get("feelings", {}).get("calm", 50) < 40:
@@ -137,8 +190,15 @@ def clean_thought(thought, state, max_sentences=2):
             continue
         keep.append(sent)
     if not keep:
-        return thought
-    return " ".join(keep[:max_sentences])
+        keep = [thought]
+    out = " ".join(keep[:max_sentences])
+    if len(out) > MAX_THOUGHT:  # rather one whole sentence than two cut mid-word by the engine
+        out = keep[0]
+    if len(out) > MAX_THOUGHT:
+        cut = out[:MAX_THOUGHT - 1]
+        cut = cut[:max(cut.rfind(", "), cut.rfind("; "))] if max(cut.rfind(", "), cut.rfind("; ")) > 80 else cut.rsplit(" ", 1)[0]
+        out = cut.rstrip(",;: ") + "."
+    return out
 
 
 KIND_OF_NEW = {"w0": "write", "a0": "draw", "g0": "build_page"}

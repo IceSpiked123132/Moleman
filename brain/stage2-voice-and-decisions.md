@@ -249,3 +249,25 @@ Fixes (Brain):
 ### Change request for Engine (round 4)
 
 - **CR-14 Honest haggle options.** What: offer the "push for 10% more" variant only when the world would accept it at least about 40% of the time, and put the odds in the preview ("about 2 in 5"). Why: Bram's tolerance (0.06 times mood) makes a 10% push fail unless his mood is 1.0, so the option is a trap; most haggles in run 3 were refused. File: `engine/world.py` `options()`.
+
+## 11. Round 5: gate2 on Claude Haiku 5.5 (120 ticks)
+
+Result: 0% fallback, 0% wasted, ate every day, 82% concrete. Misses: distinct openers 72% (80%+),
+traders or prices 40% (under 30%). Also raw stats in the voice ("at twenty-five fullness",
+"Forty-two steps of my notes"), pet phrases ("a mole of my standing", the grey door counting),
+and thoughts cut mid-word by the engine's 240-character limit.
+
+Fixes (brain only):
+- Voice rules no longer ask for "a trader, a price or a number"; they ask for the thing in his paws,
+  a place or a neighbour, say never to quote stats, and keep traders for trading. Examples that quoted
+  stats are rewritten.
+- New checks (one retry): stat numbers, a 3-word pet phrase used in 2 of the last 10 thoughts, over 240
+  characters, trader talk on a non-trading tick right after trader talk. Opener repeats now look at the
+  last 20 thoughts the brain kept this run, not only the engine's 6.
+- Grudge reminders only show when none of his last 3 thoughts were about traders.
+- clean_thought keeps whole sentences under 240 characters.
+- Eval: machinery line also counts stat quotes; pet phrases used in 4+ thoughts are listed.
+
+CR-15 (Engine, engine/mole.py): keep the last 20 thoughts in state instead of 6. Why: with hourly
+bursts of about 6 ticks each burst is a new process, so the brain's own longer history is lost and the
+opener and pet-phrase checks only see 6 lines.

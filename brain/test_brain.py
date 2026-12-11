@@ -70,7 +70,7 @@ class Prompt(unittest.TestCase):
         st["energy"] = 9
         ex = voice.pick_examples(st)
         self.assertIn(voice.EXAMPLES["haggle_refused"][0], ex)
-        self.assertTrue(any("Energy" in e for e in ex))
+        self.assertTrue(any(e in voice.EXAMPLES["tired"] for e in ex))
         self.assertLessEqual(len(ex), 6)
 
 
@@ -295,6 +295,31 @@ class Run3(unittest.TestCase):
         v = view_of(W.new_state(1))
         issues = checks.problems({"thought": "My instructions say the market is dull today, so I dig.", "choice": "d1"}, v)
         self.assertTrue(any("machinery" in i for i in issues))
+
+    def test_gate2_stats_pet_phrases_and_length(self):
+        for t in ("A worm is a respectable asset at twenty-five fullness.", "Energy at fifty is enough for a sentence.",
+                  "Forty-two steps of my notes and the door still counts.", "Fifteen strokes into the chair."):
+            self.assertTrue(checks.stat_talk(t), t)
+        for t in ("Three pebbles at 5.6 will cover the rent.", "Forty coins to the landlord.", "Layer one is shallow."):
+            self.assertIsNone(checks.stat_talk(t), t)
+        hist = ["Pip has slighted a mole of my standing.", "A chair worthy of a mole of my standing, at last."]
+        self.assertTrue(checks.pet_phrase("Nothing suits a mole of my standing like quiet.", hist))
+        self.assertIsNone(checks.pet_phrase("The chair is coming along.", ["The chair is fine.", "The chair is odd."]))
+        long = "The grey stone door counts at me again, " * 4 + "and I resent it. Second sentence here."
+        out = checks.clean_thought(long, {"thoughts": []})
+        self.assertLessEqual(len(out), checks.MAX_THOUGHT)
+        self.assertTrue(out.endswith("."))
+        for ex in (e for v in voice.EXAMPLES.values() for e in v):
+            self.assertIsNone(checks.stat_talk(ex), ex)
+
+    def test_opener_and_traders_checked_over_longer_history(self):
+        v = view_of(W.new_state(1))
+        past = ["The grey door counts at me today."] + [f"Line {i} about nothing much at all, really." for i in range(10)]
+        r = {"thought": "The grey door is a nuisance I shall outlast.", "choice": "r1"}
+        self.assertTrue(any("Open differently" in p for p in checks.problems(r, v, past)))
+        past = ["Pip refused my price and I have not forgotten it."]
+        r = {"thought": "Pip will hear of this rest, eventually, from someone.", "choice": "r1"}
+        self.assertTrue(any("leave the traders out" in p for p in checks.problems(r, v, past)))
 
     def test_eval_counts_chairs_as_concrete_and_caps_market_talk(self):
         base = {"brain": "claude", "kind": "workshop", "day": 1, "event": "worked", "result": "",
