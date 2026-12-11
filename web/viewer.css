@@ -115,7 +115,15 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 
 /* ---------- the drawer: diary and ledger, closed until asked for ---------- */
 .drawer { position: absolute; top: 0; right: 0; bottom: var(--dock-h, 60px); width: min(460px, 92vw); z-index: 6; background: var(--c-night); border-left: 3px solid var(--c-deep-slate); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: -8px 0 0 rgba(27, 20, 35, 0.4); }
-.drawer .close { align-self: flex-end; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -12px; background: var(--c-night); padding: 4px 0; z-index: 1; }
+.drawer .close { align-self: center; }
+/* the journal's tabs, and the workshop's filters: the same pixel chips */
+.tabs, .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab, .chip { font-family: var(--font-pixel); font-size: 15px; letter-spacing: 1px; min-height: 36px; padding: 4px 12px; border: 2px solid var(--c-stone); background: var(--c-ink); color: var(--c-fog); cursor: pointer; }
+.tab[aria-selected="true"], .chip[aria-pressed="true"] { background: var(--c-paper); color: var(--c-ink); border-color: var(--c-ink); }
+.tab:focus-visible, .chip:focus-visible { outline: 3px solid var(--c-lamp); }
+.filters { margin: 0 0 12px; }
+.filters .chip { font-size: 13px; width: auto; height: auto; flex: none; white-space: nowrap; line-height: 1.2; }
 .diary { --ui-scale: 2; padding-left: 6px; }
 .diary h2 { font-size: var(--fs-title); line-height: 1.6; }
 .diary .every { display: flex; gap: 6px; align-items: center; font-size: var(--fs-small); color: var(--muted-on-paper); line-height: 1.4; margin-bottom: 8px; }
