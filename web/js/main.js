@@ -71,7 +71,9 @@ function fitWorld() {
   // desktop: the world fills the whole box. Whole-number scale; the view grows wider (more town)
   // and taller (more sky and bedrock) to cover the screen instead of leaving dark bars.
   const h = wrap.clientHeight;
-  const s = h >= 360 ? Math.floor(h / 180) : h / 180;
+  // in the big world show more around your rabbit: about 270 rows rather than 180
+  const rows = scene.mode === 'world' ? 270 : 180;
+  const s = h >= 360 ? Math.max(2, Math.round(h / rows)) : h / 180;
   const viewH = Math.max(180, Math.ceil(h / s));
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
@@ -142,19 +144,24 @@ function track() {
     const mp = scene.molePos();
     const cy = scene.camY();
     const away = mp.x - cx < -10 || mp.x - cx > scene.scale.width + 10 || mp.y - cy < -10 || mp.y - cy > scene.scale.height + 10;
-    b.style.visibility = away && !phone.matches ? 'hidden' : '';
+    // off screen (you are walking elsewhere), his thought waits at the edge nearest him
+    b.classList.toggle('away', away);
+    const where = $('bubble-where');
+    const wtext = !away ? '' : `Mortimer, ${mp.y - cy > scene.scale.height ? 'below' : mp.y - cy < 0 ? 'above' : mp.x - cx < 0 ? 'to the left' : 'to the right'}`;
+    if (where.textContent !== wtext) where.textContent = wtext;
     if (!b.hidden && !phone.matches) {
       const m = toScreen(mp.x - cx, mp.y);
       const wr = $('world-wrap').getBoundingClientRect();
       const half = b.offsetWidth / 2;
       const x = Math.max(half + 8, Math.min(wr.width - half - 8, m.x));
-      const top = Math.max(b.offsetHeight + 26, m.y);
+      const top = Math.min(wr.height - 12, Math.max(b.offsetHeight + 26, m.y));
       b.style.left = `${x}px`;
       b.style.top = `${top}px`;
       b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, half + (m.x - x)))}px`);
     }
+    $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     const you = $('you');
-    if (scene.walk) {
+    {
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
       you.style.left = `${v.x}px`;
       you.style.top = `${v.y}px`;
@@ -194,15 +201,16 @@ function drawMinimap() {
   ctx.lineWidth = 1;
   const vx = Math.round((scene.camX() - b.x) * kx), vy = Math.round(Math.max(0, scene.camY()) * ky);
   ctx.strokeRect(vx + 0.5, vy + 0.5, Math.round(scene.scale.width * kx) - 1, Math.min(c.height - vy, Math.round(scene.scale.height * ky)) - 1);
-  const FRAMES = { mortimer: 0, visitor: 5 };
+  const FRAMES = { mortimer: 0, visitor: 5, home: 10 };
   const dot = (p, who, fill) => {
     const x = Math.round((p.x - b.x) * kx), y = Math.round(p.y * ky);
-    if (world && ok(mapImg.markers)) { ctx.drawImage(mapImg.markers, FRAMES[who], 0, 5, 5, x - 5, y - 5, 10, 10); return; }
+    if (world && ok(mapImg.markers)) { ctx.drawImage(mapImg.markers, FRAMES[who], 0, 5, 5, x - 7, y - 7, 15, 15); return; }
     ctx.fillStyle = '#1b1423'; ctx.fillRect(x - 3, y - 3, 6, 6);
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
+  if (scene.homeFeet) dot(scene.homeFeet(), 'home', '#8c5234');
+  dot(scene.visitorPos(), 'visitor', '#ffffff');
   dot(scene.molePos(), 'mortimer', '#f0b13b');
-  if (scene.walk) dot(scene.visitorPos(), 'visitor', '#ffffff');
 }
 
 
@@ -314,28 +322,21 @@ function wire() {
   logT.onclick = () => setLog($('log-rows').hidden);
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 
-  // walk around: your own visitor, only on your screen. Mortimer never sees it.
-  const walkBtn = $('btn-walk');
-  walkBtn.onclick = () => {
-    const on = !scene.walk;
-    scene.setWalking(on);
-    walkBtn.setAttribute('aria-pressed', String(on));
-    $('you').hidden = !on;
-    $('world').classList.toggle('walking', on);
-  };
+  // your rabbit: only on your screen, Mortimer never sees it. This walks it over to him.
+  $('btn-find').onclick = () => scene.chaseMole();
   $('world').addEventListener('pointerdown', (e) => {
-    if (!scene.walk) return;
     const c = $('world').querySelector('canvas').getBoundingClientRect();
     scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
-    if (scene.walk && e.code === 'Space') { e.preventDefault(); scene.jump(); return; }
-    if (scene.walk && KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
-    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
-    if (e.code === 'ArrowRight') { busy = false; jump(idx + 1); }
-    if (e.code === 'ArrowLeft') { busy = false; jump(idx - 1); }
+    if (e.code === 'Space') { e.preventDefault(); scene.jump(); return; }
+    if (KEYS[e.code]) { e.preventDefault(); scene.vState.keys[KEYS[e.code]] = true; return; }
+    // the replay: P plays and pauses, [ and ] step a tick
+    if (e.code === 'KeyP') { setPlaying(!playing); }
+    if (e.code === 'BracketRight') { busy = false; jump(idx + 1); }
+    if (e.code === 'BracketLeft') { busy = false; jump(idx - 1); }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) scene.vState.keys[KEYS[e.code]] = false; });
 
@@ -366,15 +367,43 @@ function wire() {
     ul.append(li);
     $('dlg-raw').showModal();
   };
-  // click the map to look there for a while; click near him to find him
-  $('minimap').addEventListener('pointerdown', (e) => {
-    const c = $('minimap').getBoundingClientRect();
+  // the minimap: drag its window to look around (it snaps back to your rabbit when you let go);
+  // click a spot to walk there, or click Mortimer's marker to walk to him
+  const mm = $('minimap');
+  const mapAt = (e) => {
+    const c = mm.getBoundingClientRect();
     const b = scene.worldBounds;
-    const x = b.x + ((e.clientX - c.left) / c.width) * b.w;
-    const y = ((e.clientY - c.top) / c.height) * b.h;
-    const m = scene.molePos();
-    scene.look(Math.hypot(x - m.x, (y - m.y) * (b.h > 180 ? 1 : 0)) < 28 ? 'mole' : { x, y });
+    return { x: b.x + ((e.clientX - c.left) / c.width) * b.w, y: ((e.clientY - c.top) / c.height) * b.h };
+  };
+  let drag = null;
+  mm.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    mm.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, moved: false };
   });
+  mm.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+    drag.moved = true;
+    mm.classList.add('dragging');
+    scene.look(mapAt(e));
+  });
+  const release = (e, cancelled) => {
+    if (!drag) return;
+    const was = drag;
+    drag = null;
+    mm.classList.remove('dragging');
+    scene.look(null);
+    if (was.moved || cancelled) return;
+    const p = mapAt(e);
+    const m = scene.moleFeet();
+    const b = scene.worldBounds;
+    const k = mm.getBoundingClientRect().width / b.w;   // screen px per world px on the map
+    if (Math.hypot(p.x - m.x, p.y - m.y) * k < 12) scene.chaseMole();
+    else { scene.vState.chase = false; scene.visitorGo(p.x, p.y); }
+  };
+  mm.addEventListener('pointerup', (e) => release(e, false));
+  mm.addEventListener('pointercancel', (e) => release(e, true));
   window.addEventListener('resize', fitWorld);
   phone.addEventListener('change', fitWorld);
 }
