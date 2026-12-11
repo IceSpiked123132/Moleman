@@ -141,6 +141,9 @@ class Platformer(unittest.TestCase):
         out = subprocess.run([node, os.path.join(WEB, script)], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr + out.stdout)
 
+    def test_live_pacing(self):
+        self.node("test_pace.mjs")
+
     def test_level_and_routes(self):
         self.node("test_platform.mjs")
 
