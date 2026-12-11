@@ -79,6 +79,8 @@ class HTTPBrain:
         if envkey and not self.key and transport is None:
             sys.exit(f"Set {envkey} first (see the instructions).")
         self.transport = transport or self._post
+        self.models_seen = set()
+        print(f"Brain: {self.provider}, model {self.model}", file=sys.stderr)
         self.grudges = {}
         self.stats = {"retries": 0, "still_flawed": 0}
 
@@ -98,6 +100,7 @@ class HTTPBrain:
                                 # low effort keeps it short, 2000 leaves room for the reply.
                                 "output_config": {"effort": "low"},
                                 "messages": [{"role": "user", "content": msg}]})
+            self._note_model(d.get("model"))
             if d.get("stop_reason") in ("max_tokens", "refusal"):
                 raise ValueError(f"Claude stopped early ({d['stop_reason']})")
             return "".join(b.get("text", "") for b in d["content"] if b.get("type") == "text")
@@ -108,6 +111,7 @@ class HTTPBrain:
                                 "contents": [{"role": "user", "parts": [{"text": msg}]}],
                                 "generationConfig": {"maxOutputTokens": 2048,
                                                      "responseMimeType": "application/json"}})
+            self._note_model(d.get("modelVersion"))
             return d["candidates"][0]["content"]["parts"][0]["text"]
         d = self.transport(self.base + "/api/chat", {},
                            {"model": self.model, "stream": False, "format": reply_schema(option_ids),
@@ -115,6 +119,12 @@ class HTTPBrain:
                             "messages": [{"role": "system", "content": system},
                                          {"role": "user", "content": msg}]})
         return d["message"]["content"]
+
+    def _note_model(self, name):
+        """Print the model the API says answered, once per new name, so a run shows what really ran."""
+        if name and name not in self.models_seen:
+            self.models_seen.add(name)
+            print(f"Brain: answers come from {name}", file=sys.stderr)
 
     def _ask_with_retry(self, system, msg, option_ids):
         """Busy or rate limited servers (503, 429 and friends) are usually temporary, so wait and retry."""
