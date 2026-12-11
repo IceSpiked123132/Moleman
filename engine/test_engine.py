@@ -393,6 +393,9 @@ class Plans(unittest.TestCase):
         self.assertEqual([l["plan"] for l in lines], [False, True, True])
         self.assertEqual(lines[2]["action"]["action"], "rest")
         self.assertEqual(len({l["thought"] for l in lines}), 1)
+        self.assertNotIn("A flawless plan", mole.diary_line(lines[1]))      # follow-ups write no thought
+        self.assertNotIn("(then", mole.diary_line(lines[1]))
+        self.assertIn(f"t{lines[1]['tick']}: [", mole.diary_line(lines[1]))
 
     def test_steps_default_one_ignores_then(self):
         lines, b, _ = self.go([{"choice": "r1"}], steps=1, ticks=2)
