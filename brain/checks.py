@@ -170,8 +170,11 @@ def problems(reply, view, past=None):
         if reply.get("choice") in NEW_PROJECT_IDS and not str(reply.get("new_title", "")).strip():
             out.append('starting a project needs "new_title".')
         said = set(words(thought))
+        later = {str(x.get("choice")) for x in reply.get("then", []) if isinstance(x, dict)} \
+            if isinstance(reply.get("then"), list) else set()
+        planned = {o["action"]["action"] for o in opts if o["id"] in later}  # "dig, then I'll rest" is a plan
         for name, verbs in VERB_ACTION.items():
-            if name != action["action"] and ("i'll " + verbs[0] in thought.lower() or "i will " + verbs[0] in thought.lower()):
+            if name != action["action"] and name not in planned and ("i'll " + verbs[0] in thought.lower() or "i will " + verbs[0] in thought.lower()):
                 if not said & set(VERB_ACTION.get(action["action"], ())):
                     out.append(f"the thought says you will {verbs[0]} but you chose {action['action']}.")
                     break

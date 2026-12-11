@@ -3,7 +3,7 @@ Brain package (owned by the Brain role). Handed over by Engine on 2026-12-07; st
 eval added by Brain (see stage2-voice-and-decisions.md). Tests: py -m unittest discover -s brain -t .
 
 Interface the engine calls (CONTRACTS.md, "Brain interface"):
-    make_brain(provider, model=None, max_calls=100, delay=None, base_url=None) -> brain
+    make_brain(provider, model=None, max_calls=100, delay=None, base_url=None, steps=1) -> brain
     brain.decide(view) -> action dict
         view = {"state": <state.json dict>, "observation": <engine text view>, "options": [<option>, ...]}
     Raise BrainFailed when a call fails: the engine uses its rule brain for that tick.
@@ -14,7 +14,7 @@ from .providers import HTTPBrain, BrainFailed  # noqa: F401
 PROVIDERS = ("gemini", "ollama", "claude")
 
 
-def make_brain(provider, model=None, max_calls=100, delay=None, base_url=None):
+def make_brain(provider, model=None, max_calls=100, delay=None, base_url=None, steps=1):
     if provider not in PROVIDERS:
         raise ValueError(f"unknown provider {provider!r}")
-    return HTTPBrain(provider, model, max_calls, delay, base_url)
+    return HTTPBrain(provider, model, max_calls, delay, base_url, steps=steps)

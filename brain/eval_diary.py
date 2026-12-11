@@ -29,6 +29,10 @@ def load(run_dir):
 
 
 def score(lines):
+    every = lines
+    # Short plans (CR-16): follow-up lines repeat the plan's thought and made no call, so the voice
+    # metrics only look at step 1. Waste, meals and the time split still count every line.
+    lines = [x for x in every if not x.get("plan")]
     n = len(lines) or 1
     model = [x for x in lines if x["brain"] not in ("heuristic", "fallback")]
     thoughts = [x["thought"] for x in lines]
@@ -37,10 +41,12 @@ def score(lines):
     m["ticks"] = len(lines)
     m["model_ticks"] = len(model)
     m["real_thought"] = len(real) / n
-    m["wasted"] = sum(1 for x in lines if x["event"] in WASTED) / n
-    m["wasted_list"] = [f"t{x['tick']} {x['event']}: {x['result']}" for x in lines if x["event"] in WASTED]
-    m["haggles_refused"] = sum(1 for x in lines if x["event"] == "haggle_refused")
-    m["loss_round_trips"] = sum(1 for x in lines if x["event"] == "sold_at_loss")
+    m["wasted"] = sum(1 for x in every if x["event"] in WASTED) / (len(every) or 1)
+    m["plan_steps"] = sum(1 for x in every if x.get("plan"))
+    m["plans_stopped"] = sum(1 for x in every if x.get("plan_stopped"))
+    m["wasted_list"] = [f"t{x['tick']} {x['event']}: {x['result']}" for x in every if x["event"] in WASTED]
+    m["haggles_refused"] = sum(1 for x in every if x["event"] == "haggle_refused")
+    m["loss_round_trips"] = sum(1 for x in every if x["event"] == "sold_at_loss")
     m["banned_opener"] = sum(1 for t in real if voice.banned_opener(t)) / (len(real) or 1)
     openers = [" ".join(words(t)[:3]) for t in real]
     m["distinct_openers"] = len(set(openers)) / (len(openers) or 1)
@@ -61,19 +67,19 @@ def score(lines):
     m["pet_phrases"] = sorted(((n, " ".join(g)) for g, n in runs.items() if n >= 4), reverse=True)[:5]
     # Jonathan wants less market talk (2026-12-11), so this one is a ceiling, not a goal.
     m["market_talk"] = sum(1 for t in real if set(words(t)) & (TRADER_WORDS | MARKET_WORDS)) / (len(real) or 1)
-    kinds = [x["kind"] for x in lines if x["kind"] in ("market", "workshop")]
+    kinds = [x["kind"] for x in every if x["kind"] in ("market", "workshop")]
     m["market_share"] = kinds.count("market") / (len(kinds) or 1)
     m["workshop_share"] = kinds.count("workshop") / (len(kinds) or 1)
     m["fallback"] = sum(1 for x in lines if x["brain"] == "fallback") / n
     # Needs gate (planner/PROPOSAL_NEEDS_AND_FEELINGS.md): he eats at least once every game day,
     # and rest is not his only energy source. Only full days count.
     days = {}
-    for x in lines:
+    for x in every:
         days.setdefault(x["day"], []).append(x)
     full = [d for d, xs in days.items() if len(xs) >= 24]
     m["days_with_meal"] = (sum(1 for d in full if any(x["event"] == "ate" for x in days[d])) / len(full)) if full else None
-    ate = sum(1 for x in lines if x["event"] == "ate")
-    rested = sum(1 for x in lines if x["event"] == "rested")
+    ate = sum(1 for x in every if x["event"] == "ate")
+    rested = sum(1 for x in every if x["event"] == "rested")
     m["meals"], m["rests"] = ate, rested
     return m
 
@@ -107,13 +113,15 @@ def main(argv=None):
         return 2
     lines = load(args[0])
     m = score(lines)
-    print(f"{m['ticks']} ticks, {m['model_ticks']} by the model, fallback {fmt(m['fallback'])}")
+    print(f"{m['ticks'] + m['plan_steps']} ticks ({m['plan_steps']} plan follow-ups), {m['model_ticks']} by the model, fallback {fmt(m['fallback'])}")
     print(f"{'Metric':40} {'Value':>7}  {'Target':>9}  OK")
     missed = 0
     for key, label, ok, target in TARGETS:
         good = ok(m[key])
         missed += not good
         print(f"{label:40} {fmt(m[key]):>7}  {target:>9}  {'yes' if good else 'NO'}")
+    if m["plan_steps"] or m["plans_stopped"]:
+        print(f"Plan follow-ups run: {m['plan_steps']}, plans stopped early: {m['plans_stopped']} (reported, no target)")
     print(f"Haggles refused: {m['haggles_refused']} (a fair gamble, not counted as wasted)")
     if m["wasted_list"]:
         print("Wasted ticks:")
@@ -122,7 +130,7 @@ def main(argv=None):
     if m["pet_phrases"]:
         print("Pet phrases (4+ thoughts): " + ", ".join(f'"{p}" x{n}' for n, p in m["pet_phrases"]))
     print(f"Time split: market {fmt(m['market_share'])}, workshop {fmt(m['workshop_share'])} (reported, no target)")
-    sample = random.Random(0).sample(lines, min(20, len(lines)))
+    sample = random.Random(0).sample([x for x in lines if not x.get("plan")], min(20, sum(1 for x in lines if not x.get("plan"))))
     print("\n20 random lines for the human read (does one in four make you smile?):")
     for x in sorted(sample, key=lambda x: x["tick"]):
         print(f"- t{x['tick']}: {x['thought']}")
