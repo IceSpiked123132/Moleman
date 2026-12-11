@@ -35,12 +35,12 @@ If something is wrong it says so in one line and publishes nothing (not on `main
 
 ## Running him 24/7 (GitHub Actions)
 
-Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5, hourly bursts of 6 ticks for now (every 10 minutes later).
+Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5. Since 11 Dec evening: 12 ticks an hour, spread as 4 ticks every 20 minutes, with one model call planning 2 ticks (`--steps 2`, Engine PR 35), so about 6 calls an hour.
 
-`.github/workflows/mortimer.yml` runs every hour at :17. Each run:
+`.github/workflows/mortimer.yml` runs every 20 minutes (:07, :27, :47). Each run:
 
 1. loads his run from the `mortimer-data` branch (`ops/live.py load`),
-2. lets him take 6 ticks with Claude Haiku 5.5, at most 15 model calls (`ops/live.py run`),
+2. lets him take 4 ticks with Claude Haiku 5.5, one call planning 2 ticks, at most 8 model calls (`ops/live.py run`),
 3. saves the run back to `mortimer-data` as one commit that replaces the last, so nothing piles up (`ops/live.py save`),
 4. rebuilds the site from main plus his run and deploys it (`ops/live.py site`). The plain site link opens his live run,
 5. checks his health (`ops/live.py health`): if he took no tick, or the model missed half his ticks, the run fails and an issue called **Mortimer needs a look** is opened and assigned to you, so GitHub emails you.
@@ -53,7 +53,7 @@ A merge to main only rebuilds the site. A run is stopped after 20 minutes (the w
 2. **Secret:** on GitHub open the repo, **Settings → Secrets and variables → Actions → New repository secret**. Name `ANTHROPIC_API_KEY`, paste the key, **Add secret**. Nobody can read it back, and it never shows in logs.
 3. **Pages:** **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site stays up; from now on the workflow publishes it.
 4. Merge the pull request. The site is rebuilt within a couple of minutes.
-5. **Start him:** **Actions** tab → **Mortimer** (left) → **Run workflow** → **Run workflow**. A minute later he is live at the site link, and from then on every hour.
+5. **Start him:** **Actions** tab → **Mortimer** (left) → **Run workflow** → **Run workflow**. A minute later he is live at the site link, and from then on every 20 minutes.
 
 ### Day to day
 
@@ -77,7 +77,7 @@ The tests build a throwaway repo in a temp folder; they never touch your clone o
 
 - `publish.py`: the publish command.
 - `test_ops.py`: its checks.
-- `live.py`: the hourly run (load, run, save, site, health), called by `.github/workflows/mortimer.yml`.
+- `live.py`: the scheduled run (load, run, save, site, health), called by `.github/workflows/mortimer.yml`.
 - `test_live.py`: its checks (two hourly bursts on the rule brain against a throwaway repo).
 - `RUNNING_247.md`: 24/7 hosting and model recommendation.
 - `published/`: runs you have published (made by `publish.py`, never edited by hand).

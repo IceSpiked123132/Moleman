@@ -1,6 +1,6 @@
 # Running Mortimer 24/7 on an online model (Ops recommendation)
 
-Ops, 7 Dec 2026. Status: **decided by Jonathan on 11 Dec 2026**: GitHub Actions, Claude Haiku 5.5, hourly bursts of 6 ticks for now, every 10 minutes later. Built in `.github/workflows/mortimer.yml` and `ops/live.py`; setup in `ops/README.md`. Prices are rough, read on 7 Dec 2026, and change often. Fake money only: the only real money here is the hosting and model bill.
+Ops, 7 Dec 2026. Status: **decided by Jonathan on 11 Dec 2026**: GitHub Actions, Claude Haiku 5.5, 12 ticks an hour as 4 ticks every 20 minutes with `--steps 2` (since 11 Dec evening). Built in `.github/workflows/mortimer.yml` and `ops/live.py`; setup in `ops/README.md`. Prices are rough, read on 7 Dec 2026, and change often. Fake money only: the only real money here is the hosting and model bill.
 
 ## Short answer
 
@@ -46,12 +46,12 @@ None of these runs a local model well, so all three use an online model. The lap
 
 ## What Ops built (11 Dec 2026)
 
-1. `.github/workflows/mortimer.yml`: hourly, 6 ticks per run, `--max-calls 15`, a 20 minute timeout (the watchdog), so at most 360 calls a day (about 15 cents a day at Haiku prices, even if every call is used).
+1. `.github/workflows/mortimer.yml`: every 20 minutes, 4 ticks per run with `--steps 2`, `--max-calls 8`, a 20 minute timeout (the watchdog), so at most 576 calls a day (about 25 cents a day at Haiku prices, even if every call is used; normally about 6 calls an hour).
 2. State between runs kept on a separate `mortimer-data` branch with no history, so the main branch does not grow by a commit every hour.
 3. The workflow deploys the site itself (Pages source: GitHub Actions) with the live run at `ops/published/live/`. The viewer already opens the latest run from `ops/published/index.json`, so no Viewer change was needed.
 4. A health line: if no new tick lands for 3 hours, the workflow fails and GitHub emails you.
 
-Cadence: hourly bursts of 6 ticks for now. To go to every 10 minutes later, change the cron line to `*/10 * * * *` and the ticks to 1; GitHub may skip some of those runs when it is busy, so check a day of runs before relying on it.
+Cadence: 4 ticks every 20 minutes. To go to every 10 minutes later, change the cron line to `*/10 * * * *` and the ticks to 2; GitHub may skip some of those runs when it is busy, so check a day of runs before relying on it.
 
 ## Change requests (not done here)
 

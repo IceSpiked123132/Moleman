@@ -72,6 +72,13 @@ class LiveTest(unittest.TestCase):
         self.assertIn("ledger.jsonl", files)
         self.assertIn("day 1, tick 6", sh(self.origin, "git", "log", "-1", "--format=%s", L.BRANCH))
 
+    def test_steps_only_passed_when_engine_has_it(self):
+        L.load()
+        L.run(2, 10, "heuristic", None, steps=2)   # this engine copy may or may not know --steps; either way he moves
+        self.assertEqual(L.current_tick(), 2)
+        self.assertEqual(L.engine_has("--max-calls"), True)
+        self.assertEqual(L.engine_has("--no-such-flag"), False)
+
     def test_letter_reaches_him(self):
         os.environ["LETTER"] = "Have you ever seen a train?"
         self.burst(1)
