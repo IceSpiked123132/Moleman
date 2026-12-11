@@ -101,6 +101,37 @@ class Market(unittest.TestCase):
         self.assertEqual(out["event"], "refused_grudge")
 
 
+class HonestHaggles(unittest.TestCase):
+    def test_offered_haggles_have_stated_odds(self):
+        for seed in range(30):
+            st = W.new_state(seed)
+            st["inv"].update({"worm": 3, "pebble": 3, "crystal": 1})
+            r = random.Random(seed)
+            for tid in W.TRADERS:
+                st["traders"][tid]["mood"] = r.uniform(0.3, 1.0)
+            st["feelings"]["calm"] = r.choice([20, 60])
+            for o in W.options(st):
+                a = o["action"]
+                if a["action"] == "sell" and a["price_pct"] > 1:
+                    odds = W.haggle_odds(st, a["trader"], a["price_pct"] - 1)
+                    self.assertGreaterEqual(odds, 0.4, o)
+                    self.assertIn("sure to work" if odds == 1 else "about 2 in 5", o["preview"])
+
+    def test_bram_never_offered_a_hopeless_ten_percent(self):
+        st = W.new_state(1)
+        st["inv"]["pebble"] = 3
+        st["traders"]["bram"]["mood"] = 0.8
+        pushes = [o for o in W.options(st) if o["action"].get("trader") == "bram" and o["action"]["price_pct"] > 1]
+        self.assertTrue(all(o["action"]["price_pct"] < 1.1 for o in pushes))
+
+    def test_sure_haggle_is_accepted(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 3
+        for o in W.options(st):
+            if o["action"]["action"] == "sell" and "sure to work" in o["preview"]:
+                self.assertTrue(W.execute(copy.deepcopy(st), rng(), o["action"])["accepted"])
+
+
 class Options(unittest.TestCase):
     def test_every_option_is_accepted(self):
         st = W.new_state(1)

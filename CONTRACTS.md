@@ -96,7 +96,7 @@ A brain may render its own prompt from `state` and `options` instead of using `o
 
 Errors: raise any exception for a failed call, and the engine's rule brain covers that tick (ledger `brain: "fallback"`). Raise `StopIteration` to stop the run (call budget, too many failures). The engine passes `--model`, `--max-calls`, `--delay` and `--base-url` through `brain.make_brain(provider, ...)` in `brain/__init__.py`.
 
-Option ids: `d1..d3` dig, `s<n>` sell (a `price_pct` 1.1 variant is offered only when the trader is cheerful or neutral and the sale is not a loss; for worm and root a "keep 2 to eat" variant is offered when fullness is under 60; sells below what he paid say "a LOSS of N coins" and come last), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
+Option ids: `d1..d3` dig, `s<n>` sell (a haggle variant is offered only when the trader is cheerful or neutral, the sale is not a loss, and it has at least 2 in 5 odds: a 10% push when that clears the bar, else the largest push they will surely take; the preview states "sure to work" or "about 2 in 5"; for worm and root a "keep 2 to eat" variant is offered when fullness is under 60; sells below what he paid say "a LOSS of N coins" and come last), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
 
 ### Action (what `decide` returns)
 
@@ -213,6 +213,7 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 ## Changelog
 
 - v1 (2026-12-07): first version. Stage 1 fields plus energy, mood, boredom per kind, workshop projects, options with ids, creator inbox, ledger events and mood causes. `log.jsonl` from stage 1 is now `ledger.jsonl`.
+- v1 addition (2026-12-07, Brain CR-14): haggle options only with 2 in 5 odds or better, odds in the preview. No fields changed.
 - v1 addition (2026-12-07, Brain CR-12): `strokes` on draw and `block` on build_page; project `canvas`, `drawings`, `blocks` and `pages`; ledger `project.strokes`, `block` and `finished`; `projects/<id>.json`. Only added fields.
 - v1 addition (2026-12-07, Brain CR-8 to CR-11): sell options keep 2 food back when peckish and list losses last; `memory` keeps 20 notes; the default observation no longer quotes his last thoughts. No meaning changed.
 - v1 amendment (2026-12-07, before merge): fullness, feelings (joy, calm, wonder) and `stat` on each mood cause; mood becomes their average; rest and eat change effect; eat takes `good`; `refused_no_worm` became `refused_no_food`. Kept as v1 because nothing had been built against v1 yet. From the merge on, a change like this makes v2.

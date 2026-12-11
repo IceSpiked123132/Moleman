@@ -122,9 +122,13 @@ export function projectsUpTo(ticks, i) {
     // strokes (a drawing step) and block (a page step): CONTRACTS.md v1, section 4
     const strokes = Array.isArray(p.strokes) && p.strokes.length ? p.strokes : null;
     const block = p.block && typeof p.block === 'object' ? [p.block] : null;
-    if (p.content || strokes || block) {
-      cur.lines.push({ tick: ticks[k].tick, text: p.content || '', milestone: ticks[k].event === 'project_milestone' || !!p.finished,
-        shapes: strokes, blocks: block });
+    const milestone = ticks[k].event === 'project_milestone' || !!p.finished;
+    // a finished piece always counts, even on a step with no note, strokes or block
+    if (p.content || strokes || block || milestone) {
+      const fin = p.finished && typeof p.finished === 'object' ? p.finished : null;
+      cur.lines.push({ tick: ticks[k].tick, text: p.content || '', milestone, shapes: strokes, blocks: block,
+        final: fin && Array.isArray(fin.strokes) && fin.strokes.length ? fin.strokes : null,
+        finalBlocks: fin && Array.isArray(fin.blocks) && fin.blocks.length ? fin.blocks : null });
     }
     if (ticks[k].event === 'project_milestone') cur.milestones += 1;
     map.set(p.id, cur);
