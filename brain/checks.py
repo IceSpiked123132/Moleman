@@ -33,6 +33,16 @@ def chosen_action(reply, options):
     return None
 
 
+# Words from our machinery, not from his world. A mole has no ticks, menus or prompts.
+META = re.compile(r"\b(ticks?|options?|prompt|instructions?|json|menu|grudge book|fresh grudges?|my notes say|"
+                  r"memory block|focus hint|[dsbpe]\d+)\b", re.I)
+
+
+def meta_word(thought):
+    m = META.search(thought)
+    return m.group(0) if m else None
+
+
 def problems(reply, view):
     """Return a list of short problem strings (empty = good)."""
     out = []
@@ -57,6 +67,9 @@ def problems(reply, view):
         copied = copied_from(thought, view["state"])
         if copied:
             out.append(f"you copied a line ({copied}). Write a new sentence of your own.")
+        meta = meta_word(thought)
+        if meta:
+            out.append(f'the thought mentioned "{meta}", which is our machinery, not his world. Stay in character.')
         if memory.focus_hint(view["state"]) and "traders" in memory.topics(thought):
             out.append("you were asked to think about something other than the traders and coins this time.")
     action = chosen_action(reply, opts)

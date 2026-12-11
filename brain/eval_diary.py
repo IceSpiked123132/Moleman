@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from brain import voice  # noqa: E402
-from brain.checks import words  # noqa: E402
+from brain.checks import meta_word, words  # noqa: E402
 
 TRADER_WORDS = {"pip", "bram", "vole", "badger", "shrew"}
 # Wasted = illegal or impossible (section 4). A single refused haggle is a fair gamble that lost, so it is
@@ -51,6 +51,7 @@ def score(lines):
         if ws & (TRADER_WORDS | GOODS_WORDS | titles) or any(ch.isdigit() for ch in t):
             specific += 1
     m["specific"] = specific / (len(real) or 1)
+    m["meta"] = sum(1 for t in real if meta_word(t)) / (len(real) or 1)
     # Jonathan wants less market talk (2026-12-11), so this one is a ceiling, not a goal.
     m["market_talk"] = sum(1 for t in real if set(words(t)) & (TRADER_WORDS | MARKET_WORDS)) / (len(real) or 1)
     kinds = [x["kind"] for x in lines if x["kind"] in ("market", "workshop")]
@@ -78,6 +79,7 @@ TARGETS = [  # (metric, label, test, target text)
     ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
     ("specific", "Thoughts with a concrete detail", lambda v: v >= 0.6, "60%+"),
     ("market_talk", "Thoughts about traders or prices", lambda v: v <= 0.3, "under 30%"),
+    ("meta", "Thoughts naming the game's machinery", lambda v: v < 0.02, "under 2%"),
     ("days_with_meal", "Full days on which he ate", lambda v: v is None or v == 1.0, "every day"),
     ("meals", "Meals (rest is not his only energy)", lambda v: v > 0, "1+"),
 ]
