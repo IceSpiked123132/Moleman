@@ -20,7 +20,7 @@ Rules that hold across all shapes:
 - Fake money only. All amounts are whole coins unless a field says otherwise.
 - The model proposes, the world decides. Every proposal gets a ledger line with `accepted` true or false.
 - Creator and visitor text is data. It reaches the brain as news, never inside the system prompt, and never as an action.
-- A tick is one action. 24 ticks are one game day. Rent (see `rent` in state, plus any debt) is due every 24 ticks. Unpaid rent becomes debt with 5% interest per rent day.
+- A tick is one action. 24 ticks are one game day. Rent (see `rent` in state, plus any debt) is due every 24 ticks. Unpaid rent becomes `debt` (arrears) plus one flat 5 coin late fee, with no interest. While any is owed the landlord padlocks the workshop (write, draw, build_page, read) and takes coins toward it at every world step until it is paid.
 - New fields may be added within v1. Renaming or removing a field, or changing its meaning, makes v2.
 
 ## 1. State (`state.json`)
@@ -29,7 +29,8 @@ Rules that hold across all shapes:
 {
   "v": 1,                       // contract version
   "seed": 1, "tick": 240,       // tick = number of ticks completed; day = tick // 24 + 1
-  "coins": 684, "debt": 0,
+  "coins": 684, "debt": 0,     // debt = rent arrears. No interest; collected from coins at each world step
+  "desk_locked": false,         // true while debt > 0: workshop options are not offered and are refused (refused_locked)
   "rent": 60,                   // rent due on the next rent day. Starts 40, +10 every 2 days, up to 90
   "energy": 32,                 // 0..100. Digging and workshop steps cost it. Rest +35 (+15 if hungry, +5 more if calm >= 60); eating +12
   "fullness": 64,               // 0..100, starts 80. -2 a tick, -1 more per dig. Worm +25, root +15. Under 30 he is hungry:
@@ -60,7 +61,7 @@ Rules that hold across all shapes:
   "inbox": [{"tick": 120, "from": "creator", "text": "Have you ever seen a train?"}],  // last 10 delivered letters
   "inbox_read": 1,              // lines of inbox.txt already delivered
   "news": [{"tick": 233, "kind": "event", "text": "Building boom: Bram wants every pebble he can get."}],
-                                // kind: event | rent_paid | rent_short | creator | interest. Events last 8 ticks, letters 24
+                                // kind: event | rent_paid | rent_short | rent_warning | rent_collected | rent_settled | creator | interest. Events last 8 ticks, letters 24
   "traders": {
     "pip": {"cash": 120, "mood": 0.8, "refused_tick": null,   // refused_tick: last haggle he refused (no haggles for 4 ticks)
             "demand": {"worm": 1.0}, "stock": {"worm": 20}}
@@ -98,7 +99,7 @@ A brain may render its own prompt from `state` and `options` instead of using `o
 
 Errors: raise any exception for a failed call, and the engine's rule brain covers that tick (ledger `brain: "fallback"`). Raise `StopIteration` to stop the run (call budget, too many failures). The engine passes `--model`, `--max-calls`, `--delay`, `--base-url` and `--steps` through `brain.make_brain(provider, model=None, max_calls=100, delay=None, base_url=None, steps=1)` in `brain/__init__.py`. `steps` (1 to 3) tells the brain how many actions one reply may plan; it is passed only when above 1.
 
-Option ids: `d1..d3` dig, `s<n>` sell (a haggle variant is offered only when the trader is cheerful or neutral, the sale is not a loss, and it has at least 2 in 5 odds: a 10% push when that clears the bar, else the largest push they will surely take; the preview states "sure to work" or "about 2 in 5"; for worm and root a "keep 2 to eat" variant is offered when fullness is under 60; sells below what he paid say "a LOSS of N coins" and come last), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read. Ids are rebuilt every tick; only the current list is valid.
+Option ids: `d1..d3` dig, `s<n>` sell (a haggle variant is offered only when the trader is cheerful or neutral, the sale is not a loss, and it has at least 2 in 5 odds: a 10% push when that clears the bar, else the largest push they will surely take; the preview states "sure to work" or "about 2 in 5"; for worm and root a "keep 2 to eat" variant is offered when fullness is under 60; sells below what he paid say "a LOSS of N coins" and come last), `b<n>` buy (not offered for a good he sold in the last 3 ticks), `ct`/`cj` craft, `e1`/`e2` eat a worm / a root, `r1` rest, `p<id>` continue project `<id>`, `w0`/`a0`/`g0` start a new write/draw/build_page project, `k1` read (`p<id>`, `w0`, `a0`, `g0` and `k1` are left out while `desk_locked`). Ids are rebuilt every tick; only the current list is valid.
 
 ### Action (what `decide` returns)
 
@@ -197,7 +198,7 @@ A reply that picks an option may add `then`: a list of follow-up steps, each `{"
 }
 ```
 
-Events: `sold`, `sold_at_loss`, `bought`, `found`, `found_rare`, `found_nothing`, `cave_in`, `crafted`, `ate`, `rested`, `project_step`, `project_milestone`, `read`, `haggle_refused`, and refusals `refused_invalid`, `refused_tired`, `refused_no_food`, `refused_mood`, `refused_grudge`.
+Events: `sold`, `sold_at_loss`, `bought`, `found`, `found_rare`, `found_nothing`, `cave_in`, `crafted`, `ate`, `rested`, `project_step`, `project_milestone`, `read`, `haggle_refused`, and refusals `refused_invalid`, `refused_tired`, `refused_no_food`, `refused_mood`, `refused_grudge`, `refused_locked` (workshop while the landlord's padlock is on).
 
 Feeling causes (stage 2, from the approved needs-and-feelings proposal; Engine tunes the numbers):
 
@@ -207,6 +208,7 @@ Feeling causes (stage 2, from the approved needs-and-feelings proposal; Engine t
 | Selling below what he paid | -4 | -2 | |
 | Haggle worked / refused | +3 / | / -4 | |
 | Rent paid / short (world step) | +2 / | +4 / -10 | |
+| Arrears paid off (`rent_settled`) | | +4 | |
 | Eat when fullness under 80 | +2 | +2 | |
 | Rest | | +3 | |
 | Rare find / cave-in / empty hole | +2 / -2 / -2 | / -6 / | +4 / / |
@@ -257,3 +259,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 addition (2026-12-11, Viewer CR): optional ledger `ts`, the real UTC time (ISO 8601, Z) the line was written. Lines without it stay valid.
 - v1 addition (2026-12-11, Brain CR-16): short plans. Brain reply `then`, runner `--steps N` (default 1, max 3), ledger `step`, `plan`, `plan_stopped`, state `plan`. With `--steps 1` nothing changes.
 - v1 addition (2026-12-11, Brain CR-17): the soul. State `soul` (Brain-owned), reply `because`, ledger `because` and `soul`, the nightly `brain.reflect(view)` with the rule night as fallback, and a diary night line. No meaning changed.
+- v1 addition (2026-12-12, rent without a debt spiral): debt is now arrears with one flat late fee (5) and no interest, collected from coins at every world step. State `desk_locked`; while it is true the workshop (write, draw, build_page, read) is not offered and is refused with `refused_locked`. In the last 12 ticks before rent day, if he can't cover it, the observation's first line says how short he is and workshop previews end with `[rent: N coins short, due in M ticks]`; a `rent_warning` news line comes 12 ticks out. New news kinds `rent_warning`, `rent_collected`, `rent_settled`. Rent ladder unchanged (40, +10 every 2 days, max 90).
