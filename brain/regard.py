@@ -14,7 +14,8 @@ Each night every score drifts a tenth of the way back to 0: he forgets, slowly.
 How it shows: options to trade with someone he feels strongly about are marked (e.g. [you distrust Pip]); the
 night's reflection sees it, so his diary and his beliefs can lean on it; the viewer shows it in the Mind tab.
 Shape: {"pip": {"name": "Pip", "score": -4.2, "word": "distrust", "label": "distrusts", "why": "refused my haggle",
-               "day": 3, "deals": 5}}   (day: the last day anything happened between them)
+               "day": 3, "deals": 5, "hist": [[1, 0.5], [2, -2.6], [3, -4.2]]}}
+(day: the last day anything happened between them; hist: his score after each night, the last 30 nights)
 """
 CAST = {
     "pip": {"name": "Pip", "match": ("Pip the shrew", "Pip")},
@@ -24,7 +25,7 @@ CAST = {
     "creator": {"name": "your creator", "match": ()},
 }
 TRADERS = ("pip", "bram", "vole")
-LIMIT, DRIFT = 10.0, 0.9
+LIMIT, DRIFT, HIST = 10.0, 0.9, 30
 WORDS = [(-6, "cannot stand", "can't stand"), (-3, "distrust", "distrusts"), (-1.5, "are wary of", "wary"),
          (1.5, "have no strong view of", "neutral"), (6, "rather like", "likes"), (LIMIT + 1, "are fond of", "fond")]
 
@@ -98,6 +99,8 @@ def night(regard, lines, day):
         if why:
             reasons.setdefault(who, []).append((delta, why))
     for who, r in out.items():
+        # one point a night for the Mind tab's graph (Viewer CR-23): [day, score], the last 30 nights
+        r["hist"] = ([h for h in r.get("hist", []) if isinstance(h, list) and h and h[0] != day] + [[day, r["score"]]])[-HIST:]
         # the reason he gives is the day's biggest one that agrees with how he feels now
         agree = [(d, w) for d, w in reasons.get(who, []) if (d > 0) == (r["score"] > 0)]
         if agree:
