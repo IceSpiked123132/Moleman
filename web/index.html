@@ -57,6 +57,7 @@
     <div class="doors">
       <button class="ui-button btn" id="btn-journal" aria-expanded="false" aria-controls="drawer" title="His diary and his ledger">Journal</button>
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
+      <button class="ui-button btn" id="btn-market" title="The Mole Street Exchange: what the traders pay for worms, pebbles and the rest, as graphs">Market</button>
       <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
       <button class="ui-button btn small" id="btn-more" aria-haspopup="true" title="More">⋯</button>
       <div class="more" id="more" hidden>
@@ -97,6 +98,27 @@
   <p class="muted">Everything he has drawn, written and built, up to the tick you are watching.</p>
   <div class="filters" id="gallery-filters" role="group" aria-label="Show"></div>
   <div id="gallery"></div>
+  <form method="dialog"><button class="ui-button btn">Close</button></form>
+</dialog>
+
+<dialog id="dlg-market" class="ui-chalkboard dlg market" aria-labelledby="mk-h">
+  <div class="mk-head"><h2 id="mk-h">MOLE STREET EXCHANGE</h2><span class="mk-when" id="mk-when"></span></div>
+  <div class="mk-tape" aria-hidden="true"><span id="mk-tape-text"></span></div>
+  <div class="mk-body">
+    <ol class="mk-rows" id="mk-rows" aria-label="Goods: best price now and the change over a day"></ol>
+    <figure class="mk-chart">
+      <figcaption id="mk-title"></figcaption>
+      <div class="mk-plot">
+        <span class="mk-y hi" id="mk-hi"></span><span class="mk-y lo" id="mk-lo"></span>
+        <canvas id="mk-chart" class="pixel" width="160" height="72" role="img" aria-label="Price chart"></canvas>
+        <span class="mk-x0" id="mk-x0"></span><span class="mk-x1">now</span>
+      </div>
+      <ul class="mk-legend" id="mk-legend"></ul>
+      <p class="mk-quip" id="mk-quip"></p>
+    </figure>
+  </div>
+  <p class="mk-sack" id="mk-sack"></p>
+  <p class="mk-small">Prices are what each trader pays him for one, a tick apart, over the last two days. Fake coins. Not financial advice, least of all for moles.</p>
   <form method="dialog"><button class="ui-button btn">Close</button></form>
 </dialog>
 

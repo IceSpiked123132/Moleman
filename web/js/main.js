@@ -2,6 +2,7 @@
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
 import { Panel, clock } from './panel.js';
+import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
 
 const $ = (id) => document.getElementById(id);
 let cfg = runConfig();
@@ -14,6 +15,7 @@ let playing = true;
 let speed = 1;
 let scene = null;
 let panel = null;
+let market = null;
 let busy = false;
 
 function loadImage(url) {
@@ -310,12 +312,22 @@ function show(i, announce = false) {
   liveHud();
   sayThought(i);
   panel.renderLogbook(ticks, i);
+  showMarket(i);
   const digs = { 1: 0, 2: 0, 3: 0 };
   for (let k = 0; k <= i; k++) {
     const a = ticks[k].action;
     if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
   }
   scene.setDigs(digs);
+}
+
+// the market: the big screen in town always, the dialog when it is open
+function showMarket(i) {
+  const t = ticks[i];
+  if (!t) return;
+  const rows = board(seriesAt(src.state, t.tick));
+  scene.setMarket?.(rows, headlines(rows, tradesUpTo(ticks, i), src.state?.news, t.tick));
+  if ($('dlg-market').open) market.render(ticks, i, src.state);
 }
 
 // the HUD clock: Day N counts real days since his first ledger line; the time is real (now when
@@ -397,7 +409,8 @@ function wire() {
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.reduced = rm.checked;
-  rm.onchange = () => { scene.reduced = rm.checked; };
+  document.body.classList.toggle('reduced', rm.checked);
+  rm.onchange = () => { scene.reduced = rm.checked; document.body.classList.toggle('reduced', rm.checked); };
   $('btn-more').onclick = () => { $('more').hidden = !$('more').hidden; };
   $('mini').onclick = () => {
     const pop = $('stats-pop');
@@ -448,6 +461,8 @@ function wire() {
   $('btn-find').onclick = () => scene.chaseMole();
   $('world').addEventListener('pointerdown', (e) => {
     const c = $('world').querySelector('canvas').getBoundingClientRect();
+    // the big screen in town opens the market
+    if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { openMarket(); return; }
     scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
   // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
@@ -483,6 +498,8 @@ function wire() {
 
   const openGallery = () => { panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
+  const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
+  $('btn-market').onclick = openMarket;
   const letterCmd = () => {
     const text = $('letter').value.replace(/["\\\n\r`$]/g, ' ').trim();
     $('letter-cmd').textContent = `py engine/mole.py --run ${cfg.run === 'demo' ? 'first' : cfg.run} --message "${text}"`;
@@ -570,6 +587,7 @@ async function main() {
   }
   const atlas = await loadAtlases();
   panel = new Panel(atlas);
+  market = new MarketView($('dlg-market'), (ctx, good) => panel.drawFrame(ctx, 'goods', good));
 
   await new Promise((res) => {
     makeGame('world', (sc) => { scene = sc; res(); });
