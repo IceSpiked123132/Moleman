@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import checks, memory, plan, voice, workshop
+from . import checks, memory, plan, soul, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -90,7 +90,7 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
     state = view["state"]
     head = view["observation"].partition("YOUR OPTIONS")[0]
     kept = [ln for ln in head.rstrip().splitlines() if not ln.startswith(DROP_PREFIXES)]
-    extra = memory.memory_block(state, grudges or {}) + workshop.work_so_far(state)
+    extra = memory.memory_block(state, grudges or {}) + soul.mind_block(state) + workshop.work_so_far(state)
     if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
         feelings = voice.feelings_line(state)
         if feelings:
@@ -105,7 +105,7 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
     if examples:
         extra.append("Lines in your voice, for tone only (never copy them):")
         extra += [f'- "{line}"' for line in examples]
-    msg = "\n".join(kept + extra) + "\n\n" + options_block(view["options"])
+    msg = "\n".join(kept + extra) + "\n\n" + options_block(soul.annotate(view["options"], state))
     ahead = plan.hint(steps, view["options"])
     if ahead:
         msg += "\n\n" + ahead

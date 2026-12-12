@@ -5,7 +5,7 @@ A failed check earns one retry with a nudge. If the retry still fails, the reply
 """
 import re
 
-from . import memory, voice, workshop
+from . import memory, soul, voice, workshop
 
 WORKSHOP_KINDS = ("write", "draw", "build_page")
 NEW_PROJECT_IDS = ("w0", "a0", "g0")
@@ -35,7 +35,7 @@ def chosen_action(reply, options):
 
 # Words from our machinery, not from his world. A mole has no ticks, menus or prompts.
 META = re.compile(r"\b(ticks?|options?|prompt|instructions?|json|menu|grudge book|fresh grudges?|my notes say|"
-                  r"memory block|focus hint|[dsbpe]\d+)\b", re.I)
+                  r"memory block|focus hint|[dsbpem]\d+)\b", re.I)
 
 
 NUM = (r"(?:\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-\w+)?|one|two|three|four|five|six|seven|"
@@ -141,6 +141,9 @@ def problems(reply, view, past=None):
         meta = meta_word(thought)
         if meta:
             out.append(f'the thought mentioned "{meta}", which is our machinery, not his world. Stay in character.')
+        said = soul.recited(thought, view["state"])
+        if said:
+            out.append(f'you recited your own conviction ("{said}") word for word. Let it show in what you do, or put it freshly.')
         if memory.focus_hint(view["state"]) and "traders" in memory.topics(thought):
             out.append("you were asked to think about something other than the traders and coins this time.")
     action = chosen_action(reply, opts)
@@ -207,7 +210,7 @@ def clean_thought(thought, state, max_sentences=2):
     """Last line of defence: drop sentences he already wrote or copied, keep at most two.
     Never invents words; if everything was a copy, the original stays (and the eval counts it)."""
     recent = state.get("thoughts", [])[-6:]
-    examples = [ex for lines in voice.EXAMPLES.values() for ex in lines]
+    examples = [ex for lines in voice.EXAMPLES.values() for ex in lines] + [e["text"] for e in soul.held(state, 2)]
     keep = []
     for sent in sentences(thought):
         if any(run_of_words(sent, old, 6) or overlap(sent, old) > 0.8 for old in recent + examples):
