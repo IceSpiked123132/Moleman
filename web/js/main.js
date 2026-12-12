@@ -1,7 +1,8 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
-import { Panel, clock } from './panel.js';
+import { Panel, clock, stamp } from './panel.js';
+import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +18,11 @@ let scene = null;
 let panel = null;
 let market = null;
 let busy = false;
+let atlas = null;
+// ?video=1: for screen recording. No rabbit, no panels, the camera stays on Mortimer, big bubble.
+// ?video=1&frame=9x16 also fits the world into a tall box for Shorts, Reels and TikTok.
+const VIDEO = new URLSearchParams(location.search).get('video') === '1';
+const TALL = VIDEO && new URLSearchParams(location.search).get('frame') === '9x16';
 
 function loadImage(url) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(url)); i.src = url; });
@@ -158,7 +164,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -365,7 +371,9 @@ function showMarket(i) {
 function hudClock(t) {
   const first = ticks.find((x) => x.at != null);
   if (t.at == null || !first) return clock(t);
-  const day0 = new Date(first.at); day0.setHours(0, 0, 0, 0);
+  // his first day online: from totals.json when Ops publishes only his last days, else the first line
+  const f0 = src.totals?.first_ts ? new Date(src.totals.first_ts).getTime() : NaN;
+  const day0 = new Date(Number.isFinite(f0) ? Math.min(f0, first.at) : first.at); day0.setHours(0, 0, 0, 0);
   const live = idx >= released(ticks);
   const when = live ? new Date() : new Date(t.at);
   const d = new Date(when); d.setHours(0, 0, 0, 0);
@@ -388,6 +396,18 @@ function liveHud() {
   // looking back at an older moment: one button brings you back to now
   $('btn-live').hidden = live;
   $('hud').classList.toggle('live', live);
+  napping(live);
+}
+
+// when no new line has come from his run for over an hour (the run chain stalled, or GitHub is slow),
+// say so instead of looking frozen
+const NAP_MS = 60 * 60 * 1000;
+function napping(live) {
+  const last = src.ticks[src.ticks.length - 1];
+  const ts = last?.ts == null ? NaN : new Date(typeof last.ts === 'number' ? last.ts * 1000 : last.ts).getTime();
+  const nap = live && Number.isFinite(ts) && Date.now() - ts > NAP_MS && released(ticks) >= ticks.length - 1;
+  if ($('nap').hidden === nap) $('nap').hidden = !nap;
+  if (nap && $('hud-mode').textContent !== 'NAPPING') $('hud-mode').textContent = 'NAPPING';
 }
 
 function jump(i) {
@@ -451,7 +471,7 @@ function wire() {
   // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  const TABS = ['diary', 'ledger', 'mind'];
+  const TABS = ['diary', 'ledger', 'mind', 'moments'];
   try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
@@ -462,6 +482,7 @@ function wire() {
       $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
     }
     if (!drawer.hidden) panel.render(ticks, idx, src.state);
+    if (!drawer.hidden && t === 'moments') renderMoments();
   };
   const setDrawer = (open) => {
     drawer.hidden = !open;
@@ -530,15 +551,9 @@ function wire() {
   $('btn-gallery').onclick = openGallery;
   const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
   $('btn-market').onclick = openMarket;
-  const letterCmd = () => {
-    const text = $('letter').value.replace(/["\\\n\r`$]/g, ' ').trim();
-    $('letter-cmd').textContent = `py engine/mole.py --run ${cfg.run === 'demo' ? 'first' : cfg.run} --message "${text}"`;
-  };
-  $('letter').oninput = letterCmd;
-  $('btn-write').onclick = () => { letterCmd(); $('dlg-write').showModal(); $('more').hidden = true; };
-  $('btn-copy').onclick = async () => {
-    try { await navigator.clipboard.writeText($('letter-cmd').textContent); $('btn-copy').textContent = 'Copied'; } catch { $('btn-copy').textContent = 'Select and copy it'; }
-  };
+  $('btn-write').onclick = () => { $('dlg-write').showModal(); $('more').hidden = true; };
+  wireWelcome();
+  wireCard();
   $('btn-raw').onclick = () => {
     $('more').hidden = true;
     const ul = $('raw-links');
@@ -596,6 +611,77 @@ function wire() {
   phone.addEventListener('change', fitWorld);
 }
 
+// ---------- Moments: the clip-worthy bits, each one a quote card to save ----------
+const site = () => {
+  // the address people can type: this page's own host and folder, without /web/ (works on a custom domain too)
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return SITE;
+  return `${location.host}${location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '')}`;
+};
+let shown = null;
+function renderMoments() {
+  const ol = $('moments-rows');
+  const all = findMoments(ticks, Math.max(0, idx)).reverse().slice(0, 60);
+  const key = `${all.length}:${all[0]?.tick}`;
+  if (ol.dataset.key === key) return;
+  ol.dataset.key = key;
+  ol.textContent = '';
+  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
+  for (const m of all) {
+    const li = document.createElement('li');
+    li.className = `moment k-${m.kind}`;
+    const head = document.createElement('span'); head.className = 'when';
+    const tag = document.createElement('b'); tag.textContent = m.tag;
+    head.append(tag, ` · ${stamp(ticks[m.i])}`);
+    const q = document.createElement('q'); q.textContent = m.quote;
+    li.append(head, q);
+    if (m.note) { const n = document.createElement('span'); n.className = 'res'; n.textContent = m.note; li.append(n); }
+    const b = document.createElement('button'); b.className = 'ui-button btn small share'; b.textContent = 'Share';
+    b.onclick = () => openCard(m);
+    li.append(b);
+    ol.append(li);
+  }
+}
+async function openCard(m) {
+  shown = m;
+  try { await Promise.all(['64px "Pixelify Sans"', '44px "Atkinson Hyperlegible"'].map((f) => document.fonts.load(f))); } catch { /* system fonts then */ }
+  const when = (() => { const d = new Date(ticks[m.i].at ?? ticks[m.i].ts); return Number.isNaN(d.getTime()) ? `Day ${m.day}` : d.toLocaleDateString([], { day: 'numeric', month: 'short' }); })();
+  const c = drawCard($('card-canvas'), m, atlas, when);
+  const a = $('card-save');
+  a.removeAttribute('href');
+  c.toBlob((blob) => { if (blob) { if (a.dataset.url) URL.revokeObjectURL(a.dataset.url); a.dataset.url = URL.createObjectURL(blob); a.href = a.dataset.url; } });
+  a.download = `mortimer-${m.kind}-${m.tick}.png`;
+  $('card-copy').textContent = 'Copy text';
+  if (!$('dlg-card').open) $('dlg-card').showModal();
+}
+function wireCard() {
+  $('card-copy').onclick = async () => {
+    if (!shown) return;
+    const text = `"${shown.quote}" (Mortimer the Mole, live at ${site()})`;
+    try { await navigator.clipboard.writeText(text); $('card-copy').textContent = 'Copied'; } catch { $('card-copy').textContent = 'Could not copy'; }
+  };
+}
+
+// ---------- first visit: what am I looking at? ----------
+function wireWelcome() {
+  const w = $('welcome');
+  let seen = false;
+  try { seen = localStorage.getItem('moleman.welcome') === '1'; } catch { /* private mode: show it */ }
+  const close = () => { w.hidden = true; try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
+  if (!seen && !VIDEO) w.hidden = false;
+  $('welcome-find').onclick = () => { close(); scene.chaseMole(); };
+  $('welcome-close').onclick = close;
+  $('welcome-how').onclick = () => { try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
+}
+
+// ---------- video mode ----------
+function videoMode() {
+  document.body.classList.add('video');
+  document.body.classList.toggle('tall', TALL);
+  $('video-mark').hidden = false;
+  scene.camOnMole = true;
+  scene.visitor?.setVisible(false);
+}
+
 async function main() {
   loadingMole();
   cfg = await resolveLatest(cfg);
@@ -615,7 +701,7 @@ async function main() {
     b.hidden = false;
     b.textContent = `This run uses contract v${ticks[0].v}; the viewer was built for v${CONTRACT_VERSION}. Some things may look wrong.`;
   }
-  const atlas = await loadAtlases();
+  atlas = await loadAtlases();
   panel = new Panel(atlas);
   market = new MarketView($('dlg-market'), (ctx, good) => panel.drawFrame(ctx, 'goods', good));
 
@@ -625,6 +711,7 @@ async function main() {
   scene.onPop = pop;
   window.mortimerScene = scene;   // for poking at it from the browser console
   wire();
+  if (VIDEO) videoMode();
   fitWorld();
   requestAnimationFrame(track);
 
@@ -632,12 +719,23 @@ async function main() {
   let start = released(ticks);
   if (cfg.start != null) start = Math.max(0, ticks.findIndex((t) => t.tick >= Number(cfg.start)));
   jump(start);
+  // your rabbit sets off to find him straight away, so you open on Mortimer, not an empty street
+  if (!VIDEO && cfg.start == null) scene.chaseMole();
 
 
-  src.onChange((added) => {
+  src.onChange((added, prepended = 0) => {
     ticks = pace(src.ticks, cfg.spread * 1000);
+    if (prepended) {
+      // older days arrived (the full ledger): everything we point at moves down by that many
+      idx += prepended;
+      if (bubbleAt >= 0) bubbleAt += prepended;
+      if (ticks[idx]) show(idx);
+      $('moments-rows').dataset.key = '';
+      return;
+    }
     if (added < 0) jump(0);
   });
+  setTimeout(() => src.backfill(), 3000);
   setInterval(() => src.poll(), cfg.poll * 1000);
 
   $('loading').classList.add('done');
