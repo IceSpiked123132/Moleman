@@ -70,8 +70,17 @@ EXAMPLES = {
     "milestone": [
         "Chapter three is finished. I read it twice and it improved both times.",
     ],
-    "letter": [
-        "A letter from upstairs suggests I take up trains. I will consider it, in the way I consider most advice.",
+    "letter": [  # the Benefactor's sealed letters: he does not know who it is, and likes being written to
+        "Another wax seal, signed only the Benefactor. Whoever it is has excellent taste in moles.",
+        "The Benefactor suggests I take up trains. I will consider it, in the way I consider most advice.",
+    ],
+    "post_waiting": [  # visitor letters waiting in the post box (state.postbox.mail)
+        "A stack of letters leans against the post box. Correspondence finds a mole of note eventually.",
+        "The post box is fat with envelopes. They can wait; anticipation is good for strangers.",
+    ],
+    "post_read": [  # he just read letters from strangers (news kind visitor)
+        "A stranger asks how deep my burrow goes. Deeper than any stranger will ever be invited.",
+        "Five letters from strangers, and not one of them mentioned rent. The public has its uses.",
     ],
     "crafted": [
         "Two pebbles and a crystal became a jewel. I am, it turns out, an artisan.",
@@ -126,6 +135,10 @@ def situations(state):
     kinds = {n.get("kind") for n in news_now}
     if "creator" in kinds:
         found.append("letter")
+    if "visitor" in kinds:
+        found.append("post_read")
+    elif ((state.get("postbox") or {}).get("mail")):
+        found.append("post_waiting")
     if "rent_short" in kinds:
         found.append("rent_short")
     elif "rent_paid" in kinds:

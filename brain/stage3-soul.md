@@ -1,6 +1,6 @@
 # Stage 3, first delivery: the soul (Brain)
 
-Spec: `docs/PROPOSAL_SOUL.md` (approved by Jonathan, 7 Dec 2026). Code: `brain/soul.py`. Tests: `brain/test_soul.py`.
+Spec: `docs/PROPOSAL_SOUL.md` (approved by the owner, 7 Dec 2026). Code: `brain/soul.py`. Tests: `brain/test_soul.py`.
 
 ## How a thought grows
 
@@ -28,7 +28,7 @@ Cost: one extra call a game day (12 a real day at the live pace), about 2.5k tok
 
 ## What he thinks of people (regard, 12 Dec)
 
-Jonathan asked for "a system of how much he likes each perceived character". `brain/regard.py` keeps one score per character, -10 to +10: Pip, Bram, Madame Vole, the landlord and his creator. It is worked out each night with the soul from the day's ledger, with no model call, and stored in `state.soul.regard`.
+The owner asked for "a system of how much he likes each perceived character". `brain/regard.py` keeps one score per character, -10 to +10: Pip, Bram, Madame Vole, the landlord and his creator. It is worked out each night with the soul from the day's ledger, with no model call, and stored in `state.soul.regard`.
 
 | What happened | Change |
 |---|---|
@@ -72,7 +72,7 @@ Why: the soul must survive the 20-minute restarts of the live run, so it lives i
 
 ### CR-18 to Viewer (`web/`): a "Mind" page in the Journal
 
-Jonathan asked for a page in one of the menus that tracks his interests (11 Dec). Proposal: a third Journal tab, **Mind**, next to Diary and Ledger:
+The owner asked for a page in one of the menus that tracks his interests (11 Dec). Proposal: a third Journal tab, **Mind**, next to Diary and Ledger:
 1. **Interests** (`state.interests`: name, since day `tick // 24 + 1`), with the projects that feed each one.
 2. **On his mind**: four shelves, belief, idea, notion, lingering (`state.soul.entries` by `stage`), each entry its `text` and "since day N"; tap to open its arc (`arc[]`: day, stage, words), so you see a thought grow.
 3. **Nights**: the last reflections (`state.soul.nights[]`: day, line).

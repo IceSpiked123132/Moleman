@@ -33,7 +33,7 @@ DROP_PREFIXES = ("Your notes:", "Your last thoughts")  # replaced by memory.memo
 GROUPS = [
     ("A commission you can fill", lambda a: a["action"] == "fill"),
     ("Stomach and bed", lambda a: a["action"] in ("eat", "rest")),
-    ("Workshop and reading", lambda a: a["action"] in ("write", "draw", "build_page", "read")),
+    ("Workshop, reading and post", lambda a: a["action"] in ("write", "draw", "build_page", "read", "post")),
     ("Market and digging", lambda a: True),
 ]
 

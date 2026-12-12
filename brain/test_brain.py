@@ -188,7 +188,7 @@ class Memory(unittest.TestCase):
 
 
 class Workshop(unittest.TestCase):
-    """Jonathan (7 Dec): drawings and pages should be pictures, and workshop lines should not repeat."""
+    """The owner (7 Dec): drawings and pages should be pictures, and workshop lines should not repeat."""
 
     def drawing_state(self):
         st = W.new_state(1)

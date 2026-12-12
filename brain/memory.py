@@ -46,7 +46,7 @@ def focus_hint(state):
         choices.append("something you might make: a piece of writing, a drawing or a little web page")
     letters = state.get("inbox", [])
     if letters:
-        choices.append(f'the letter from upstairs: "{letters[-1]["text"]}"')
+        choices.append(f'the sealed letter from the Benefactor: "{letters[-1]["text"]}"')
     if state.get("reading"):
         choices.append(f'what you read in "{state["reading"][-1]["title"]}"')
     if state.get("fullness", 100) < 50:
