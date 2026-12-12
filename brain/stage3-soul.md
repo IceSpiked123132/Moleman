@@ -26,6 +26,23 @@ Spec: `docs/PROPOSAL_SOUL.md` (approved by Jonathan, 7 Dec 2026). Code: `brain/s
 
 Cost: one extra call a game day (12 a real day at the live pace), about 2.5k tokens in and a few hundred out; tick prompts grow about 150 tokens. On Haiku 5.5 that is roughly $0.25 a month more.
 
+## What he thinks of people (regard, 12 Dec)
+
+Jonathan asked for "a system of how much he likes each perceived character". `brain/regard.py` keeps one score per character, -10 to +10: Pip, Bram, Madame Vole, the landlord and his creator. It is worked out each night with the soul from the day's ledger, with no model call, and stored in `state.soul.regard`.
+
+| What happened | Change |
+|---|---|
+| any deal with them | +0.5 (familiarity) |
+| above / below the usual price | +2 / -2 |
+| a haggle they took / refused | +2 / -3 |
+| sold to them at a loss | -1 |
+| rent paid / rent short / rent raised (landlord) | -0.5 / -3 / -2 |
+| a letter from his creator | +2 |
+
+Every night each score drifts a tenth of the way back to 0. Words: cannot stand (-6 or less), distrust, wary, no strong view, rather like, fond (over +6). A letter can warm him to his creator but never to anyone else: only deals move a trader.
+
+It shows in three places. Trades with someone he feels strongly about are marked, e.g. `[you distrust Pip]`. The night's reflection sees how he feels about everyone. The Mind tab can show it (CR-18, item 6).
+
 ## Try it now (before the engine carries it)
 
 `brain/soul_run.py` runs the engine's own loop unchanged and adds exactly what CR-17 asks of the engine:
@@ -61,6 +78,7 @@ Jonathan asked for a page in one of the menus that tracks his interests (11 Dec)
 3. **Nights**: the last reflections (`state.soul.nights[]`: day, line).
 4. **Let go**: `state.soul.faded[]` (text, day, why).
 5. In the world: when a ledger line's `soul.changes` has a move up to idea or belief, a bubble with that stage's icon and the text for a few seconds. Diary rows show the night line (ledger `soul.night`).
+6. **Neighbours** (added 12 Dec): `state.soul.regard`, one row per character: `name`, `label` (can't stand, distrusts, wary, neutral, likes, fond), `score` (-10 to 10, a bar from red to green), `why` ("refused my haggle") and `deals`. Next to it, if you like, what each trader thinks of him (`state.traders[id].mood`).
 All text through `textContent`, as now.
 
 ### CR-19 to Art (`design/`): four stage icons

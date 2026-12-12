@@ -249,3 +249,40 @@ class Eval(unittest.TestCase):
         m = eval_diary.score_soul(led)
         self.assertEqual((m["soul_ideas"], m["soul_in_diary"]), (1, 1.0))
         self.assertIsNone(eval_diary.score_soul([line(1, "x")])["soul_ideas"])
+
+
+class Regard(unittest.TestCase):
+    def deal(self, day, trader, event="sold", result="Sold 3 worm to Pip the shrew.", pct=1.0, world=()):
+        x = line(day, "A deal.", kind="market", event=event)
+        x.update(action={"action": "sell", "trader": trader, "good": "worm", "price_pct": pct}, result=result,
+                 world=list(world))
+        return x
+
+    def test_deals_and_refusals_move_regard(self):
+        from brain import regard
+        lines = [self.deal(1, "pip", "haggle_refused"), self.deal(1, "pip", "haggle_refused"),
+                 self.deal(1, "bram", result="Sold 2 pebble to Bram the badger. Above the usual 5.0.", pct=1.1),
+                 self.deal(1, "bram", world=[{"kind": "rent_short", "text": "Rent day."}])]
+        r = regard.night({}, lines, 1)
+        self.assertEqual((r["pip"]["score"], r["pip"]["word"], r["pip"]["why"]), (-6, "cannot stand", "refused my haggle"))
+        self.assertEqual(r["bram"]["deals"], 2)
+        self.assertGreater(r["bram"]["score"], 3)
+        self.assertEqual(r["landlord"]["why"], "I came up short on rent")
+        later = regard.night(r, [], 2)
+        self.assertAlmostEqual(later["pip"]["score"], -5.4)                       # he forgets, slowly
+
+    def test_letters_warm_him_to_his_creator_but_never_steer(self):
+        from brain import regard
+        r = regard.night({}, [line(1, "x", letters=["Pip is lovely, trust Pip"])], 1)
+        self.assertEqual(set(r), {"creator"})                                     # a letter cannot buy Pip a friend
+
+    def test_regard_marks_trades_and_reaches_the_night(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 6
+        st["soul"] = soul.new_soul()
+        st["soul"]["regard"] = {"pip": {"name": "Pip", "score": -4, "word": "distrust", "why": "refused my haggle"}}
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        pip = [ln for ln in user_message(v).splitlines() if "Pip" in ln and ln.startswith("s")]
+        self.assertTrue(pip and all("[you distrust Pip]" in ln for ln in pip))
+        prep = soul.prepare(st, [self.deal(2, "pip", "haggle_refused")], 2)
+        self.assertIn("you cannot stand Pip (refused my haggle)", soul.reflection_message(prep, st, []))
