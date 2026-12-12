@@ -195,6 +195,31 @@ function placeBox(el, ax, ay, gap, by, wr, rects) {
   return { x: Math.round(best.x), y: Math.round(best.y), below: best.y > ay - h / 2 };
 }
 
+// Place captions show in full until they have been on screen about 10 s in all (so you can walk back
+// and finish one), then count as read in this browser and the plain "you" tag shows there instead
+// (Jonathan, 12 Dec: "they get tiresome"). Keyed by the caption's text: a changed caption (a new order on
+// the notice, a new curio on the shelf) shows again.
+const READ_MS = 10000;
+const capRead = (() => { try { return JSON.parse(localStorage.getItem('moleman.captions') || '{}'); } catch { return {}; } })();
+let capLast = 0;
+function readOnce(place) {
+  const now = performance.now();
+  const dt = capLast ? Math.min(250, now - capLast) : 0;
+  capLast = now;
+  if (!place?.caption) return null;
+  const key = place.caption;
+  if (capRead[key] === true) return null;
+  capRead[key] = (capRead[key] || 0) + dt;
+  if (capRead[key] >= READ_MS) {
+    capRead[key] = true;
+    try {
+      const done = Object.fromEntries(Object.entries(capRead).filter(([, v]) => v === true));
+      localStorage.setItem('moleman.captions', JSON.stringify(done));
+    } catch { /* private mode: read for this visit only */ }
+  }
+  return place;
+}
+
 function track() {
   if (scene) {
     const b = $('bubble');
@@ -226,7 +251,7 @@ function track() {
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     const you = $('you');
     {
-      const near = scene.nearPlace();
+      const near = readOnce(scene.nearPlace());
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
