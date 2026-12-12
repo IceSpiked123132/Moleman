@@ -59,6 +59,13 @@ class Files(unittest.TestCase):
                      "GitHub", "Under 16", "hello@mortimerthemole.com", "Report this letter"]:
             self.assertIn(must, letters, "small print letters section must say: " + must)
         self.assertIn('href="legal.html#letters"', read(WEB, "index.html"))
+        # the visit counter: cookieless tally, no identifiers, honest about what it keeps
+        self.assertIn('id="counter"', html)
+        counter = html.split('id="counter"')[1].split("</section>")[0]
+        for must in ["No IP address", "no cookie", "90 days", "Do Not Track", "Cloudflare", "legitimate interest"]:
+            self.assertIn(must, counter, "small print counter section must say: " + must)
+        self.assertNotIn("localStorage", read(WEB, "js", "visits.js"))
+        self.assertNotIn("sessionStorage", read(WEB, "js", "visits.js"))
         keys = set(re.findall(r"'(moleman\.[a-z]+)'", js))
         self.assertTrue(keys)
         for k in keys:

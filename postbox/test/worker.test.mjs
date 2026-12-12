@@ -204,3 +204,36 @@ test("the desk page is served without the token and holds no letters", async () 
   assert.equal(r.status, 200);
   assert.match(await r.text(), /Benefactor's desk/);
 });
+
+const hit = (e, qs, ua, country = "NL") => handle(Object.assign(new Request("https://post.test/hit?" + qs, { method: "POST", headers: { origin: ORIGIN, "user-agent": ua, "cf-connecting-ip": "9.9.9.9" } }), { cf: { country } }), e, NOW);
+const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605 Mobile/15E148";
+
+test("the visit counter tallies loads without keeping any identifier", async () => {
+  const e = env();
+  assert.equal((await hit(e, "p=/&r=www.tiktok.com&s=bio", PHONE)).status, 204);
+  await hit(e, "p=/&r=tiktok.com&s=bio", PHONE);
+  await hit(e, "p=/how.html&r=&s=", PHONE + " musical_ly_30", "DE");
+  await hit(e, "p=/", "Googlebot/2.1");                       // bots are not counted
+  const rows = e.DB.raw.prepare("SELECT * FROM visits ORDER BY ref, src").all();
+  assert.equal(rows.length, 2);
+  for (const [r, name] of [["l.instagram.com", "Instagram"], ["m.youtube.com", "YouTube"], ["youtu.be", "YouTube"], ["t.co", "X"], ["twitter.com", "X"]]) {
+    const e2 = env(); await hit(e2, "p=/&r=" + r, PHONE);
+    assert.equal(e2.DB.raw.prepare("SELECT ref FROM visits").get().ref, name);
+  }
+  const e3 = env(); await hit(e3, "p=/", PHONE + " Instagram 300.0"); await hit(e3, "p=/", PHONE + " Twitter for iPhone");
+  assert.deepEqual(e3.DB.raw.prepare("SELECT ref FROM visits ORDER BY ref").all().map((r) => r.ref), ["Instagram", "X"]);
+  assert.deepEqual(rows.map((r) => [r.ref, r.src, r.country, r.device, r.n]), [["TikTok", "", "DE", "phone", 1], ["TikTok", "bio", "NL", "phone", 2]]);
+  assert.ok(!JSON.stringify(rows).includes("9.9.9.9") && !JSON.stringify(rows).includes("Mozilla"));
+  assert.equal((await call(e, "GET", "/runner/visits", { origin: null })).status, 401);
+  const rep = await call(e, "GET", "/runner/visits?limit=7", { token: TOKEN, origin: null });
+  assert.equal(rep.body.rows.reduce((a, r) => a + r.n, 0), 3);
+  assert.equal((await handle(new Request("https://post.test/stats"), e, NOW)).status, 200);
+  await cleanup(e, NOW + 91 * 86400);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM visits").get().n, 0);
+});
+
+test("a flood of made-up sources cannot grow the tally past its cap", async () => {
+  const e = env({ VISIT_ROWS_CAP: "5" });
+  for (let i = 0; i < 20; i++) await hit(e, "p=/&r=site" + i + ".com", PHONE);
+  assert.ok(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM visits").get().n <= 6);
+});

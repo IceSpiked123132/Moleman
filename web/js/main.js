@@ -4,6 +4,7 @@ import { makeGame } from './world.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { countVisit } from './visits.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
@@ -761,6 +762,7 @@ function wireCard() {
 
 // ---------- Write to him: the visitor letter form (post box, Option B) ----------
 let office = null;
+countVisit(() => (office = office || postOffice()));   // cookieless page-load tally (legal.html#counter)
 async function openWrite() {
   office = office || await postOffice();
   $('write-closed').hidden = office.open;

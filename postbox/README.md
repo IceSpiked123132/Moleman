@@ -40,6 +40,19 @@ If more than half of the last 20 graded letters are rejected the post box closes
    Send two letters, then run `py ops/postbox.py stats` with `LETTERS_URL` and `LETTERS_TOKEN` set in that terminal.
 10. Go live: add the variable `LETTERS` = `on`. The next run opens the post office.
 
+## The visit counter (private analytics)
+
+Each page load sends one request to the Worker's `/hit`; it adds 1 to a tally (day, page, referrer host, `?s=` tag, country,
+device class). Nothing else is kept: no IP, no user agent, no identifier, nothing stored in the visitor's browser, bots and
+Do Not Track / Global Privacy Control skipped. Tallies are deleted after 90 days. Small print: `web/legal.html#counter`.
+It uses the same URL as the post box, so it counts while `LETTERS` is `on`.
+
+**See it:** open `<LETTERS_URL>/stats` (a bookmark works), type your `LETTERS_TOKEN`, pick 7/30/90 days.
+**Tag your own links** so empty referrers (TikTok and Shorts often send none) are still told apart:
+`https://mortimerthemole.com/?s=tiktok-bio`, `?s=short1`, `?s=x`. Links from TikTok, Instagram, YouTube, X, Facebook and Reddit are each shown under their own name (t.co, l.instagram.com, youtu.be and so on are folded in), and their in-app browsers are recognised when no referrer is sent.
+**Not counted by design:** unique visitors, returning visitors, IP-based anything. Anyone can send fake hits, so treat small numbers as rough.
+After merging, run Actions > Deploy post box once so the new table and page go live.
+
 ## Off switches
 
 1. **Normal:** set the repo variable `LETTERS` to `off`. The next run stops collecting and the next site build closes the form.

@@ -2,6 +2,7 @@
 // Visitors POST a letter; it is cleaned, screened and stored as "new". The 20-minute run (ops/live.py) collects
 // new letters, has the postmaster grade them, and writes the approved ones into Mortimer's post box file.
 // Letters are data here: nothing in a letter is ever run, fetched or obeyed.
+import { visitKey, countVisit, visitReport } from "./visits.js";
 import { checkExtras,
   TAGS, VERDICTS, POW_MAX, checkLetter, makePow, verifyPow, hmacHex, timingSafeEqual, randomCode, dayOf,
 } from "./lib.js";
@@ -98,6 +99,7 @@ const SEL = "SELECT l.*, e.gift AS gift, e.art AS art FROM letters l LEFT JOIN e
 async function runner(req, env, url, now) {
   if (!(await authed(req, env))) return json({ ok: false }, 401);
   const path = url.pathname;
+  if (req.method === "GET" && path === "/runner/visits") return json(await visitReport(env, now, lim(url, 30, 90)));
   if (req.method === "GET" && path === "/runner/new") {
     const { results } = await env.DB.prepare(SEL + " WHERE l.status='new' ORDER BY l.created LIMIT ?").bind(lim(url, 20, 50)).all();
     return json({ letters: results.map(pub) });
@@ -211,6 +213,31 @@ body:JSON.stringify({text:document.getElementById("x").value,gift:document.getEl
 const j=await r.json().catch(()=>({}));if(r.status===401){s.textContent="That token is not right.";return}
 s.textContent=j.say||"Something went wrong.";if(j.ok)document.getElementById("x").value=""}catch(_){s.textContent="Could not reach the post office."}}</script></body></html>`;
 
+// The Benefactor's counter page: asks for the token, then reads /runner/visits. No third-party scripts, nothing stored.
+const STATS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>The Benefactor's counter</title>
+<style>body{font:16px/1.4 Georgia,serif;background:#1b1423;color:#f4ecd6;max-width:40rem;margin:0 auto;padding:1rem}
+input,select,button{font:inherit;box-sizing:border-box;padding:.6rem;border-radius:6px;border:1px solid #5a5672;background:#2a2338;color:#f4ecd6}
+button{background:#c07a42;border:0;color:#1b1423;font-weight:bold}small{color:#8d8aa3}h2{margin:1.4rem 0 .4rem;font-size:1.05rem}
+.row{display:flex;align-items:center;gap:.5rem;margin:.15rem 0}.row b{flex:0 0 9rem;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:.9rem;background:#c07a42;border-radius:3px;min-width:2px}.n{color:#8d8aa3;font-size:.9rem}#big{font-size:2.2rem}</style></head><body>
+<h1>The Benefactor's counter</h1><p><small>Page loads only. No visitor is identified or followed; there is no "unique visitors" number on purpose.</small></p>
+<form id="f"><input id="t" type="password" autocomplete="current-password" placeholder="Token" required> <select id="d"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select> <button>Show</button></form>
+<p id="say"></p><div id="out"></div>
+<script>
+const $=(i)=>document.getElementById(i),E=(s)=>String(s).replace(/[&<>"]/g,(c)=>"&#"+c.charCodeAt(0)+";");
+const NAMES=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(_){return null}})();
+function top(rows,key,label){const m={};rows.forEach((r)=>{const k=r[key]||"(none)";m[k]=(m[k]||0)+r.n});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12),mx=e.length?e[0][1]:1;
+return "<h2>"+label+"</h2>"+e.map(([k,v])=>'<div class="row"><b>'+E(label==="Countries"&&NAMES&&k!=="??"?NAMES.of(k)||k:k)+'</b><div class="bar" style="width:'+Math.round(v/mx*55)+'%"></div><span class="n">'+v+"</span></div>").join("")}
+$("f").onsubmit=async(e)=>{e.preventDefault();$("say").textContent="...";
+try{const r=await fetch("/runner/visits?limit="+$("d").value,{headers:{authorization:"Bearer "+$("t").value}});
+if(r.status===401){$("say").textContent="That token is not right.";return}const j=await r.json();$("say").textContent="";
+const rows=j.rows,tot=rows.reduce((a,r)=>a+r.n,0),by={};rows.forEach((r)=>by[r.day]=(by[r.day]||0)+r.n);
+const days=Object.keys(by).sort(),mx=Math.max(1,...Object.values(by));
+$("out").innerHTML='<div id="big">'+tot+'</div><small>page loads since '+E(j.from)+"</small><h2>Per day</h2>"+days.map((d)=>'<div class="row"><b>'+d+'</b><div class="bar" style="width:'+Math.round(by[d]/mx*55)+'%"></div><span class="n">'+by[d]+"</span></div>").join("")
++top(rows,"device","Device")+top(rows,"ref","Came from")+top(rows,"src","Tagged links (?s=...)")+top(rows,"country","Countries")+top(rows,"path","Pages")}
+catch(_){$("say").textContent="Could not reach the counter."}}</script></body></html>`;
+
 // ---------------------------------------------------------------- daily clean-up
 export async function cleanup(env, now) {
   const days = num(env.EXPIRE_DAYS, 7);
@@ -223,6 +250,7 @@ export async function cleanup(env, now) {
   await env.DB.prepare("DELETE FROM extras WHERE code NOT IN (SELECT code FROM letters)").run();
   await env.DB.prepare("DELETE FROM senders WHERE day < ?").bind(dayOf(now)).run();
   await env.DB.prepare("DELETE FROM daily WHERE day < ?").bind(dayOf(now - 30 * 86400)).run();
+  await env.DB.prepare("DELETE FROM visits WHERE day < ?").bind(dayOf(now - 90 * 86400)).run();   // tallies kept 90 days
   await env.DB.prepare("DELETE FROM pow_used WHERE at < ?").bind(now - 86400).run();
 }
 
@@ -233,6 +261,12 @@ export async function handle(req, env, now = Math.floor(Date.now() / 1000)) {
     if (url.pathname.startsWith("/runner/")) return await runner(req, env, url, now);
     if (req.method === "GET" && url.pathname === "/pow") return await powChallenge(req, env, now);
     if (req.method === "POST" && url.pathname === "/letter") return await postLetter(req, env, now);
+    if (url.pathname === "/hit" && (req.method === "POST" || req.method === "GET")) {
+      const key = visitKey(url, req);
+      if (key) await countVisit(env, key, dayOf(now));
+      return new Response(null, { status: 204, headers: cors(req, env) });
+    }
+    if (req.method === "GET" && url.pathname === "/stats") return new Response(STATS, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
     if (req.method === "GET" && url.pathname === "/desk") return new Response(DESK, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
     if (url.pathname === "/") return json({ ok: true, name: "Mortimer's post box" });
     return json({ ok: false }, 404);
