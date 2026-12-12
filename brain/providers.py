@@ -111,11 +111,11 @@ def _require_all(schema):
 def claude_schema():
     s = strict_schema(reply_schema([]))
     s["properties"]["choice"] = {"type": "string"}
-    # The nested strokes and block of a follow-up step would push the schema past the API's optional-field
-    # limit, so there every field is required (a few extra numbers per stroke; the sanitizers ignore them).
+    # A follow-up step carries only choice, content and new_title here: the nested strokes and block
+    # made the API answer "Schema is too complex" (HTTP 400). plan.tidy handles follow-ups without them.
     then = s["properties"]["then"]["items"]
     for k in ("strokes", "block"):
-        then["properties"][k] = _require_all(then["properties"][k])
+        then["properties"].pop(k, None)
     return s
 
 
