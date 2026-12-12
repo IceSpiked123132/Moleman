@@ -406,7 +406,7 @@ class Rent(unittest.TestCase):
         self.assertNotIn("short", W.observe(st).split("\n")[0])
 
 
-class Market(unittest.TestCase):
+class MarketDrift(unittest.TestCase):
     def test_prices_drift_within_bounds_and_keep_a_week(self):
         st, r = W.new_state(1), rng()
         before = W.unit_bid(st, "bram", "pebble")
@@ -426,6 +426,79 @@ class Market(unittest.TestCase):
         st = W.new_state(1)
         st["hist"]["bram:pebble"] = [5.0] * 25 + [6.0]
         self.assertIn("Market today: pebble up 20%", W.observe(st))
+
+
+class RareGoods(unittest.TestCase):
+    def test_fossil_on_the_shelf_eases_writing_until_the_padlock(self):
+        st = W.new_state(1)
+        st["feelings"]["joy"] = 50
+        base = W.work_cost(st, "write")
+        st["inv"]["fossil"] = 1
+        self.assertEqual(W.work_cost(st, "write"), base - 1)
+        self.assertEqual(W.work_cost(st, "draw"), base)
+        self.assertIn("On the shelf: a fossil", W.observe(st))
+        st["debt"] = 10
+        self.assertEqual(W.work_cost(st, "write"), base)
+        self.assertIn("no help while the padlock is on", W.observe(st))
+
+    def test_jewel_steadies_him_at_rest(self):
+        st = W.new_state(1)
+        st["inv"]["jewel"] = 1
+        out = W.execute(st, rng(), {"action": "rest"})
+        self.assertIn("admired the jewel on the shelf", [c["cause"] for c in out["mood_causes"]])
+
+    def test_previews_name_the_empty_shelf_spot(self):
+        st = W.new_state(1)
+        st["energy"] = 80
+        d3 = next(o for o in W.options(st) if o["id"] == "d3")
+        self.assertIn("a fossil would inspire your writing", d3["preview"])
+        st["inv"]["fossil"] = 1
+        d3 = next(o for o in W.options(st) if o["id"] == "d3")
+        self.assertNotIn("fossil would", d3["preview"])
+
+    def test_curios_can_be_bought_one_at_a_time(self):
+        st = W.new_state(1)
+        st["coins"] = 500
+        out = W.execute(st, rng(), {"action": "buy", "trader": "vole", "good": "jewel"})
+        self.assertTrue(out["accepted"])
+        self.assertEqual(st["traders"]["vole"]["stock"]["jewel"], 0)
+        self.assertFalse(W.execute(st, rng(), {"action": "buy", "trader": "vole", "good": "jewel"})["accepted"])
+
+    def test_curio_sell_preview_reads_the_week(self):
+        st = W.new_state(1)
+        st["inv"]["jewel"] = 2
+        bid = W.unit_bid(st, "vole", "jewel")
+        st["hist"]["vole:jewel"] = [bid / 1.2] * 48
+        self.assertTrue(any("a good day for jewels" in o["preview"] for o in W.options(st)))
+        st["hist"]["vole:jewel"] = [bid * 1.2] * 48
+        self.assertTrue(any("jewels are cheap this week" in o["preview"] for o in W.options(st)))
+
+    def test_commission_posts_pays_and_expires(self):
+        st, r = W.new_state(1), rng()
+        posted = None
+        for _ in range(24 * 6):
+            for n in W.step_world(st, r):
+                if n["kind"] == "commission":
+                    posted = n
+            if posted:
+                break
+        self.assertIsNotNone(posted)
+        c = st["commission"]
+        self.assertNotIn("f1", {o["id"] for o in W.options(st)})
+        st["inv"][c["good"]] = 1
+        coins = st["coins"]
+        out = W.execute(st, r, {"choice": "f1"})
+        self.assertEqual(out["event"], "commission_filled")
+        self.assertEqual(st["coins"], coins + c["pay"])
+        self.assertIsNone(st["commission"])
+        self.assertEqual(st["commission_log"][-1]["outcome"], "filled")
+        # a missed one cools the trader
+        st["commission"] = dict(c, due_tick=st["tick"] + 1)
+        mood = st["traders"][c["trader"]]["mood"]
+        kinds = [n["kind"] for n in W.step_world(st, r)]
+        self.assertIn("commission_missed", kinds)
+        self.assertLess(st["traders"][c["trader"]]["mood"], mood + 0.02)
+        self.assertEqual(st["commission_log"][-1]["outcome"], "missed")
 
 
 class Letters(unittest.TestCase):
