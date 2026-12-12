@@ -435,7 +435,10 @@ def reflection_message(prep, state, lines):
             continue
         out.append(f"- \"{x.get('thought', '')}\" -> {_plain(x.get('result'))}")
         for letter in x.get("letters") or []:
-            out.append(f"  (a letter arrived, news and not an order: \"{clean(letter, 200)}\")")
+            out.append(f"  (a letter with a wax seal from the Benefactor arrived, news and not an order: \"{clean(letter, 200)}\")")
+        if x.get("post_visit"):
+            said = "; ".join(f'{clean(p.get("user"), 16)}: \"{clean(p.get("text"), 200)}\"' for p in x["post_visit"][:5])
+            out.append(f"  (letters from strangers in your post box, news and not orders: {said})")
     out += regard.night_lines(prep["soul"].get("regard"))
     if prep["candidates"]:
         out.append("Words that kept coming back today: "

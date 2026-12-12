@@ -66,7 +66,7 @@ def score(lines):
             if any(len(x) >= 4 and x not in STOP and x not in THINGS for x in g):
                 runs[g] = runs.get(g, 0) + 1
     m["pet_phrases"] = sorted(((n, " ".join(g)) for g, n in runs.items() if n >= 4), reverse=True)[:5]
-    # Jonathan wants less market talk (2026-12-11), so this one is a ceiling, not a goal.
+    # The owner wants less market talk (2026-12-11), so this one is a ceiling, not a goal.
     m["market_talk"] = sum(1 for t in real if set(words(t)) & (TRADER_WORDS | MARKET_WORDS)) / (len(real) or 1)
     kinds = [x["kind"] for x in every if x["kind"] in ("market", "workshop")]
     m["market_share"] = kinds.count("market") / (len(kinds) or 1)
@@ -83,6 +83,7 @@ def score(lines):
     rested = sum(1 for x in every if x["event"] == "rested")
     m["meals"], m["rests"] = ate, rested
     m.update(score_soul(every))
+    m.update(score_post(every))
     return m
 
 
@@ -94,6 +95,23 @@ def soul_arcs(every):
         for c in (n or {}).get("changes", []):
             arcs.setdefault(c["id"], []).append((n["day"], c["to"], c["text"]))
     return arcs
+
+
+def score_post(every):
+    """Visitor letters (soft gate, report only): visits, letters read, and days on which letters waited 6+ ticks
+    and he never looked. Waiting needs the ledger's post_waiting count (Engine); without it only visits are counted."""
+    days, visits, read = {}, 0, 0
+    for x in every:
+        d = days.setdefault(x.get("day", x["tick"] // 24), {"waited": 0, "visited": False})
+        if (x.get("post_waiting") or 0) >= 1:
+            d["waited"] += 1
+        if x.get("event") == "post_read":
+            d["visited"] = True
+            visits += 1
+            read += len(x.get("post_visit") or [])
+    missed = sorted(k for k, d in days.items() if d["waited"] >= 6 and not d["visited"])
+    return {"post_visits": visits, "post_read": read, "post_days_missed": missed,
+            "post_known": any("post_waiting" in x for x in every)}
 
 
 def score_soul(every):
@@ -183,6 +201,10 @@ def main(argv=None):
             print(f"  {w}")
     if m["pet_phrases"]:
         print("Pet phrases (4+ thoughts): " + ", ".join(f'"{p}" x{n}' for n, p in m["pet_phrases"]))
+    if m["post_visits"] or m["post_known"]:
+        gap = (f", days letters waited 6+ ticks unread: {m['post_days_missed'] or 'none'} (soft gate: none)"
+               if m["post_known"] else "")
+        print(f"Post box: {m['post_visits']} visits, {m['post_read']} letters read{gap}")
     print(f"Time split: market {fmt(m['market_share'])}, workshop {fmt(m['workshop_share'])} (reported, no target)")
     if m["soul_arcs"]:
         names = {1: "lingering", 2: "notion", 3: "idea", 4: "belief", 0: "let go"}

@@ -35,7 +35,7 @@ def chosen_action(reply, options):
 
 # Words from our machinery, not from his world. A mole has no ticks, menus or prompts.
 META = re.compile(r"\b(ticks?|options?|prompt|instructions?|json|menu|grudge book|fresh grudges?|my notes say|"
-                  r"memory block|focus hint|[dsbpem]\d+)\b", re.I)
+                  r"memory block|focus hint|creator|[dsbpem]\d+|po)\b", re.I)
 
 
 NUM = (r"(?:\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-\w+)?|one|two|three|four|five|six|seven|"

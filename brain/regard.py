@@ -1,6 +1,7 @@
-"""What Mortimer thinks of the people in his life: Pip, Bram, Madame Vole, the landlord and his creator.
+"""What Mortimer thinks of the people in his life: Pip, Bram, Madame Vole, the landlord and the Benefactor
+(the stranger who writes under a wax seal; the key stays "creator" so the viewer and old history still match).
 
-Jonathan, 12 Dec: "a system of how much he likes each perceived character". One number per character, -10
+The owner, 12 Dec: "a system of how much he likes each perceived character". One number per character, -10
 (cannot stand them) to +10 (fond of them), moved only by what happened in the ledger, never by what anyone
 writes to him. It is worked out each night with the soul (no model call, so the bill does not move) and kept in
 state["soul"]["regard"], which the engine stores as Brain data (CR-17).
@@ -9,7 +10,7 @@ What moves it (one ledger day at a time):
     a deal at all +0.5  above the usual price +2   below the usual -2   a haggle they took +2
     a commission offered +1, filled +3, let lapse -1 (rare goods, CR-21)
     a haggle they refused -3   sold at a loss to them -1   rent paid to the landlord -0.5 (nobody loves a landlord)
-    rent short -3   the landlord raises the rent -2   a letter from his creator +2
+    rent short -3   the landlord raises the rent -2   a sealed letter from the Benefactor +2
 Each night every score drifts a tenth of the way back to 0: he forgets, slowly.
 
 How it shows: options to trade with someone he feels strongly about are marked (e.g. [you distrust Pip]); the
@@ -24,7 +25,7 @@ CAST = {
     "bram": {"name": "Bram", "match": ("Bram the badger", "Bram")},
     "vole": {"name": "Madame Vole", "match": ("Madame Vole",)},
     "landlord": {"name": "the landlord", "match": ()},
-    "creator": {"name": "your creator", "match": ()},
+    "creator": {"name": "the Benefactor", "match": ()},
 }
 TRADERS = ("pip", "bram", "vole")
 LIMIT, DRIFT, HIST = 10.0, 0.9, 30
@@ -98,7 +99,7 @@ def day_events(lines):
                 if k:
                     out.append((k, -1, "I let their commission lapse"))
         for _ in x.get("letters") or []:
-            out.append(("creator", 2, "wrote to me"))
+            out.append(("creator", 2, "sent me a sealed letter"))
     return out
 
 

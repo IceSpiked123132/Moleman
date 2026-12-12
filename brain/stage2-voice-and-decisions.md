@@ -1,6 +1,6 @@
 # Brain, stage 2: why the diary is bland and how to fix it
 
-Role: Brain. Status: implemented against CONTRACTS.md v1 in `brain/` (voice.py, prompt.py, checks.py, providers.py, eval_diary.py). Engine delivered CR-1 to CR-5 and CR-7 in contract v1; CR-6 waits on Jonathan.
+Role: Brain. Status: implemented against CONTRACTS.md v1 in `brain/` (voice.py, prompt.py, checks.py, providers.py, eval_diary.py). Engine delivered CR-1 to CR-5 and CR-7 in contract v1; CR-6 waits on the owner.
 Inputs: scope document, setup document, `mole.py` (stage 1), first run diary (48 ticks, local model, 7 Dec 2026).
 
 ## 1. What the first run shows
@@ -15,7 +15,7 @@ Inputs: scope document, setup document, `mole.py` (stage 1), first run diary (48
 | Never used | crafting, Bram, Madame Vole, the crystal found at `t4` | |
 | Generic voice | every thought that exists | "Time to dig another layer", "Might as well", "Maybe I'll get lucky" |
 
-Note: confirmed by Jonathan, the run used an older `mole.py`, on Ollama on a laptop. The current `mole.py` already requires a thought and adds voice examples. Fixes below assume the current file as the baseline. Worth rerunning once with it to get a fair before picture.
+Note: confirmed by the owner, the run used an older `mole.py`, on Ollama on a laptop. The current `mole.py` already requires a thought and adds voice examples. Fixes below assume the current file as the baseline. Worth rerunning once with it to get a fair before picture.
 
 ## 2. Why (root causes, most important first)
 
@@ -121,7 +121,7 @@ Cheap code checks in `brain/`, no extra model call in the normal case:
 
 - One call per tick, as now. A separate "rewrite in voice" call only if the eval in section 4 still fails after these changes.
 - Temperature about 0.7, `num_ctx` large enough for the prompt (about 4k).
-- Model: Ollama on a laptop for now; Jonathan plans to move to a stronger online model later. So the design must not depend on the local model.
+- Model: Ollama on a laptop for now; the owner plans to move to a stronger online model later. So the design must not depend on the local model.
 
 ### 3.6a Provider-agnostic by design
 
@@ -217,7 +217,7 @@ Results (`py brain/eval_diary.py runs/second`, llama3.1:8b): real thoughts 100%,
 
 ## 9. Round 3: workshop work he actually makes (7 Dec)
 
-Jonathan's feedback on the first viewer: workshop lines repeat ("Added X in charcoal, with more dignity than it deserves"), drawings and pages show as text, and thoughts still describe the market too much. The screenshots come from a rule-brain run (those templates live in `engine/heuristic.py`); a model run writes its own lines, but nothing yet made it draw or build.
+The owner's feedback on the first viewer: workshop lines repeat ("Added X in charcoal, with more dignity than it deserves"), drawings and pages show as text, and thoughts still describe the market too much. The screenshots come from a rule-brain run (those templates live in `engine/heuristic.py`); a model run writes its own lines, but nothing yet made it draw or build.
 
 Brain changes (`brain/workshop.py`, prompt, checks, schema):
 - **Drawings are shapes.** A draw step adds 1 to 3 shapes to a 32x32 canvas: `circle` (x,y,r), `rect` (x,y,w,h), `line` (x,y,x2,y2), `dot` (x,y), each with a colour from `ink, soil, clay, cream, moss, sky, gold, rose` (names the viewer maps to Art's palette). Ollama's schema enforces the shape list; the Brain also sanitises (unknown shapes dropped, numbers clamped to the canvas, unknown colours become ink).
@@ -230,7 +230,7 @@ Brain changes (`brain/workshop.py`, prompt, checks, schema):
 ### Change requests for Engine (round 3)
 
 - **CR-12 Store drawings and pages.** What: accept optional `strokes` on `draw` and `block` on `build_page` (same rules as `brain/workshop.py`, enforced by the world too), copy them through `resolve_choice` like `content`, and keep them on the project: `canvas` (shapes of the drawing in progress), `drawings` (finished canvases, one per milestone), `blocks` (blocks of the page in progress), `pages` (finished pages). Put the step's `strokes` / `block` on the ledger `project` object and in `projects/<id>-<slug>.md`. Why: the viewer can then draw them, and the Brain can show him the picture so far. Files: `engine/world.py`, `engine/mole.py`, `CONTRACTS.md` (new fields, so v1).
-- **CR-13 Less templated rule-brain content.** What: the rule brain's workshop lines in `engine/heuristic.py` cycle one template per kind; give it a few templates and sample shapes or blocks so smoke runs and demo screenshots look less repetitive. Why: Jonathan's screenshots came from those templates. File: `engine/heuristic.py`.
+- **CR-13 Less templated rule-brain content.** What: the rule brain's workshop lines in `engine/heuristic.py` cycle one template per kind; give it a few templates and sample shapes or blocks so smoke runs and demo screenshots look less repetitive. Why: the owner's screenshots came from those templates. File: `engine/heuristic.py`.
 
 ## 10. Round 4: third Ollama run (7 Dec)
 
@@ -283,7 +283,7 @@ machinery or stats when another sentence is left, and turns "tick" into "hour".
 
 ## 13. Short plans (CR-16, Engine PR 35)
 
-Jonathan wants him to do more between spread-out live runs without paying for more calls. With
+The owner wants him to do more between spread-out live runs without paying for more calls. With
 `--steps N` (default 1, test with 2, max 3) one model call may add `"then"`: up to N-1 follow-ups.
 Brain side: `brain/plan.py` adds a one-line hint to the message only when N > 1, listing the stable ids
 on offer; `plan.tidy` keeps only follow-ups the engine can run (stable id, a title for a new project,

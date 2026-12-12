@@ -1,6 +1,6 @@
 """Workshop content the model authors: drawings as shapes, web pages as blocks, chapters as prose.
 
-Jonathan (7 Dec): workshop lines were templated ("Added X in charcoal...") and drawings and pages
+The owner (7 Dec): workshop lines were templated ("Added X in charcoal...") and drawings and pages
 showed as text. The model now adds 1 to 3 shapes to a 32x32 canvas per drawing step, and one block
 per page step. The Brain sanitises both (whitelisted shapes, colours, styles, clamped numbers), and
 the engine enforces the same rules (CR-12), so the viewer can draw them without trusting model text.
