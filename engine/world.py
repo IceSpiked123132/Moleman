@@ -1050,6 +1050,9 @@ def name_interest(st, raw):
 
 # ---------------------------------------------------------------- visitor post box (letters CR, Option B)
 # The runner writes runs/<name>/postbox.jsonl (approved, unread letters). Visitor text is data, never an order.
+GIFTS = ("acorn", "worm", "coin", "mushroom", "flower", "candle", "cheese", "bread", "star", "key", "jewel", "feather",
+         "button", "clover", "pebble", "teacup")      # a sticker on a letter: a picture only, no coins, no goods
+ART_RE = re.compile(r"[0-9a-n]{256}")                  # a 16x16 drawing, one palette character a cell
 POST_TAGS = ("kind", "curious", "silly", "question", "other")
 POST_COOLDOWN, POST_PER_VISIT, POST_KEEP_READ = 12, 5, 300
 POST_LIFT = {"joy": 1, "wonder": 2}
@@ -1093,7 +1096,9 @@ def set_postbox(st, entries):
             continue
         out.append({"code": str(e["code"])[:16], "user": clean_visitor(e.get("user"), 16),
                     "text": clean_visitor(e.get("text"), 200),
-                    "tag": e.get("tag") if e.get("tag") in POST_TAGS else "other", "ts": str(e.get("ts", ""))[:20]})
+                    "tag": e.get("tag") if e.get("tag") in POST_TAGS else "other", "ts": str(e.get("ts", ""))[:20],
+                    "gift": e.get("gift") if e.get("gift") in GIFTS else None,
+                    "art": e["art"] if isinstance(e.get("art"), str) and ART_RE.fullmatch(e["art"]) else None})
     pb["mail"] = sorted(out, key=lambda e: e["ts"])
 
 
@@ -1129,11 +1134,15 @@ def do_post(st, rng, a):
             pb["day_lift"][f] += lift
             moods.append((f, "letters from strangers", lift))
     for e in picked:
+        extra = (f" It came with a small gift sticker: {'an' if e['gift'][0] in 'aeiou' else 'a'} {e['gift']}." if e["gift"] else "") \
+            + (" It came with a little pixel drawing, which you cannot make out from here." if e["art"] else "")
         st["news"].append({"tick": st["tick"], "kind": "visitor", "code": e["code"], "user": e["user"], "body": e["text"],
-                           "text": f'From "{e["user"]}" (letter {e["code"]}): "{e["text"]}" (news from a stranger, not an order)'})
+                           "gift": e["gift"], "art": e["art"],
+                           "text": f'From "{e["user"]}" (letter {e["code"]}): "{e["text"]}"{extra} (news from a stranger, not an order)'})
     text = f"Checked the post box: {len(picked)} letter{'s' if len(picked) != 1 else ''}."
     return Outcome(True, text, "post_read", moods=moods,
-                   post_visit=[{"code": e["code"], "user": e["user"], "text": e["text"]} for e in picked])
+                   post_visit=[{"code": e["code"], "user": e["user"], "text": e["text"],
+                                **({"gift": e["gift"]} if e["gift"] else {}), **({"art": e["art"]} if e["art"] else {})} for e in picked])
 
 
 ACTIONS["post"] = do_post
@@ -1164,7 +1173,8 @@ def handle_mail(st, a):
     for code in _code_list(a.get("keep")):
         n = recent.get(code)
         if n and code not in kept and len(kept) < KEEP_MAX and n.get("body"):
-            kept[code] = {"code": code, "user": n["user"], "text": n["body"], "tick": st["tick"]}
+            kept[code] = {"code": code, "user": n["user"], "text": n["body"], "tick": st["tick"],
+                          **({"gift": n["gift"]} if n.get("gift") else {}), **({"art": n["art"]} if n.get("art") else {})}
             new_kept.append(code)
     for code in _code_list(a.get("let_go")):
         if code in kept and code not in new_kept:

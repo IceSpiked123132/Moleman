@@ -82,6 +82,8 @@ def screen(letter):
         return "reject", "phone number"
     if SEAL.search(norm):
         return "hold", "mentions the seal"
+    if letter.get("art"):    # a drawing cannot be screened by a text model: a person looks at it first
+        return "hold", "has a drawing"
     return None
 
 

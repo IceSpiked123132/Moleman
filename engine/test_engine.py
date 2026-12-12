@@ -543,6 +543,27 @@ class PostBox(unittest.TestCase):
         self.assertEqual(let["post_let_go"], [codes[1]])
         self.assertEqual(len(st["postbox"]["kept"]), 1)
 
+    def test_gift_and_drawing(self):
+        art = "0123456789abcdefghijklmn"[:16] * 16
+        mail = [{"code": "g1", "user": "Ann", "text": "A present", "gift": "acorn", "ts": "1"},
+                {"code": "g2", "user": "Bo", "text": "A drawing", "art": art, "gift": "dragon", "ts": "2"},
+                {"code": "g3", "user": "Cy", "text": "Bad drawing", "art": "zz", "ts": "3"}]
+        st = W.new_state(1)
+        st["tick"] = 30
+        W.set_postbox(st, mail)
+        out = W.execute(st, rng(), {"choice": "po"})
+        v = {p["user"]: p for p in out["post_visit"]}
+        self.assertEqual(v["Ann"]["gift"], "acorn")
+        self.assertEqual(v["Bo"]["art"], art)
+        self.assertNotIn("gift", v["Bo"])                    # an unknown sticker is dropped
+        self.assertNotIn("art", v["Cy"])                     # a malformed drawing is dropped
+        news = {n["code"]: n["text"] for n in st["news"]}
+        self.assertIn("gift sticker: an acorn", news["g1"])
+        self.assertIn("pixel drawing", news["g2"])
+        st["tick"] += 1
+        r = W.execute(st, rng(), {"choice": "r1", "keep": ["g2"]})
+        self.assertEqual(st["postbox"]["kept"][0]["art"], art)
+
     def test_keepsake_cap(self):
         st = self.ready()
         st["postbox"]["kept"] = [{"code": f"k{i}", "user": "u", "text": "t", "tick": 1} for i in range(W.KEEP_MAX)]

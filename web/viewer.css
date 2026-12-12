@@ -473,4 +473,16 @@ body.video.tall .bubble { max-width: 86%; }
 .write-form > .muted { margin: 0 0 4px; font-size: var(--fs-small); }
 .write-form .notice { margin: 6px 0 0; }
 .w-answer, .pc-reply { margin: 4px 0 0; padding-left: 8px; border-left: 3px solid var(--c-gold); font-size: 14px; }
+.w-extras { display: grid; gap: 4px; margin-top: 6px; } .w-extras .lbl { font-weight: 700; }
+.w-gifts { display: flex; flex-wrap: wrap; gap: 4px; }
+.w-gifts button { font-size: 20px; line-height: 1; width: 36px; height: 36px; padding: 0; background: var(--c-paper); border: 2px solid var(--c-ink); cursor: pointer; }
+.w-gifts button[aria-pressed="true"] { background: var(--c-gold); outline: 2px solid var(--c-lamp); }
+.w-draw { display: grid; gap: 6px; justify-items: start; }
+#w-canvas { width: 192px; height: 192px; image-rendering: pixelated; border: 2px solid var(--c-ink); background: var(--c-paper); touch-action: none; cursor: crosshair; }
+.w-pal { display: grid; grid-template-columns: repeat(12, 22px); gap: 2px; }
+.w-pal button { width: 22px; height: 22px; padding: 0; border: 2px solid var(--c-ink); cursor: pointer; }
+.w-pal button[aria-pressed="true"] { outline: 2px solid var(--c-lamp); outline-offset: 1px; }
+.pc-extras { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.pc-gift { font-size: 22px; line-height: 1; }
+.pc-art { width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--c-ink); }
 .keepsakes { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }

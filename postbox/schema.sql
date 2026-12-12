@@ -19,3 +19,5 @@ CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 -- The verdicts of the last letters graded, for the automatic close on an attack.
 CREATE TABLE IF NOT EXISTS verdicts (id INTEGER PRIMARY KEY AUTOINCREMENT, verdict TEXT NOT NULL);
+-- Pictures that came with a letter: a gift sticker id and/or a 16x16 drawing (256 palette characters). Deleted with the letter.
+CREATE TABLE IF NOT EXISTS extras (code TEXT PRIMARY KEY, gift TEXT, art TEXT);

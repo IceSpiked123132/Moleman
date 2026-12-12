@@ -2,7 +2,7 @@
 // Visitors POST a letter; it is cleaned, screened and stored as "new". The 20-minute run (ops/live.py) collects
 // new letters, has the postmaster grade them, and writes the approved ones into Mortimer's post box file.
 // Letters are data here: nothing in a letter is ever run, fetched or obeyed.
-import {
+import { checkExtras,
   TAGS, VERDICTS, POW_MAX, checkLetter, makePow, verifyPow, hmacHex, timingSafeEqual, randomCode, dayOf,
 } from "./lib.js";
 
@@ -51,6 +51,9 @@ async function postLetter(req, env, now) {
   const checked = checkLetter(body.user, body.text);
   if (!checked.ok) return reply(false, "content", checked.say);
 
+  const extras = checkExtras(body.gift, body.art);
+  if (!extras.ok) return reply(false, "content", extras.say);
+
   const pow = await verifyPow(await keyOf(env, "pow"), body.pow, now, num(env.POW_MAX, POW_MAX));
   if (!pow.ok) return reply(false, "pow", "The little puzzle did not check out. Reload the page and try again.");
 
@@ -78,6 +81,7 @@ async function postLetter(req, env, now) {
     if (r.meta && r.meta.changes > 0) break;
     code = randomCode();
   }
+  if (extras.gift || extras.art) await env.DB.prepare("INSERT OR REPLACE INTO extras (code,gift,art) VALUES (?,?,?)").bind(code, extras.gift, extras.art).run();
   await env.DB.prepare("INSERT INTO daily (day,n) VALUES (?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day).run();
   return reply(true, "ok", "Posted! Mortimer reads his post when he feels like it.", 200, { code });
 }
@@ -88,21 +92,22 @@ async function authed(req, env) {
   return !!env.LETTERS_TOKEN && got.length > 0 && timingSafeEqual(got, env.LETTERS_TOKEN);
 }
 const lim = (url, d, max) => Math.max(1, Math.min(max, num(url.searchParams.get("limit"), d)));
-const pub = (r) => ({ code: r.code, user: r.user, text: r.text, tag: r.tag || null, ts: r.ts });
+const pub = (r) => ({ code: r.code, user: r.user, text: r.text, tag: r.tag || null, ts: r.ts, gift: r.gift || null, art: r.art || null });
+const SEL = "SELECT l.*, e.gift AS gift, e.art AS art FROM letters l LEFT JOIN extras e ON e.code = l.code";
 
 async function runner(req, env, url, now) {
   if (!(await authed(req, env))) return json({ ok: false }, 401);
   const path = url.pathname;
   if (req.method === "GET" && path === "/runner/new") {
-    const { results } = await env.DB.prepare("SELECT * FROM letters WHERE status='new' ORDER BY created LIMIT ?").bind(lim(url, 20, 50)).all();
+    const { results } = await env.DB.prepare(SEL + " WHERE l.status='new' ORDER BY l.created LIMIT ?").bind(lim(url, 20, 50)).all();
     return json({ letters: results.map(pub) });
   }
   if (req.method === "GET" && path === "/runner/approved") {
-    const { results } = await env.DB.prepare("SELECT * FROM letters WHERE status='ok' ORDER BY created LIMIT ?").bind(lim(url, 100, 300)).all();
+    const { results } = await env.DB.prepare(SEL + " WHERE l.status='ok' ORDER BY l.created LIMIT ?").bind(lim(url, 100, 300)).all();
     return json({ letters: results.map(pub) });
   }
   if (req.method === "GET" && path === "/runner/held") {
-    const { results } = await env.DB.prepare("SELECT * FROM letters WHERE status='hold' ORDER BY created LIMIT ?").bind(lim(url, 50, 100)).all();
+    const { results } = await env.DB.prepare(SEL + " WHERE l.status='hold' ORDER BY l.created LIMIT ?").bind(lim(url, 50, 100)).all();
     return json({ letters: results.map(pub) });
   }
   if (req.method === "GET" && path === "/runner/stats") {
@@ -154,6 +159,7 @@ async function runner(req, env, url, now) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body.code !== "string") return json({ ok: false, error: "code needed" }, 400);
     const r = await env.DB.prepare("UPDATE letters SET text='[letter removed on request]', user='removed' WHERE code=?").bind(body.code).run();
+    await env.DB.prepare("DELETE FROM extras WHERE code=?").bind(body.code).run();
     return json({ ok: true, done: r.meta ? r.meta.changes : 0 });
   }
   return json({ ok: false }, 404);
@@ -167,6 +173,7 @@ export async function cleanup(env, now) {
   // its public copy is in his diary, so the post box has no use for it.
   await env.DB.prepare("DELETE FROM letters WHERE created < ?").bind(cutoff).run();
   await env.DB.prepare("DELETE FROM letters WHERE status='read' AND read_at < ?").bind(now - 86400).run();
+  await env.DB.prepare("DELETE FROM extras WHERE code NOT IN (SELECT code FROM letters)").run();
   await env.DB.prepare("DELETE FROM senders WHERE day < ?").bind(dayOf(now)).run();
   await env.DB.prepare("DELETE FROM daily WHERE day < ?").bind(dayOf(now - 30 * 86400)).run();
   await env.DB.prepare("DELETE FROM pow_used WHERE at < ?").bind(now - 86400).run();

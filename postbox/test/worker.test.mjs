@@ -160,3 +160,22 @@ test("responses never echo the IP address and letters are returned as plain data
   const dump = JSON.stringify(e.DB.raw.prepare("SELECT * FROM senders").all()) + JSON.stringify(e.DB.raw.prepare("SELECT * FROM letters").all());
   assert.ok(!dump.includes("203.0.113.9"));
 });
+
+test("a gift sticker and a 16x16 drawing travel with the letter, and are wiped on removal", async () => {
+  const e = env();
+  const art = "0123456789abcdef".repeat(16).replace(/[a-f]/g, (c) => "ghijkl"[c.charCodeAt(0) % 6]);
+  const ok = await send(e, "Ann", "With presents", { ip: "1.1.1.1", fields: { gift: "acorn", art } });
+  assert.equal(ok.body.ok, true);
+  const bad = await send(e, "Bob", "Bad art", { ip: "2.2.2.2", fields: { art: "<script>" } });
+  assert.equal(bad.body.ok, false);
+  const blank = await send(e, "Cyd", "Blank art", { ip: "3.3.3.3", fields: { art: "0".repeat(256) } });
+  assert.equal(blank.body.ok, false);
+  const odd = await send(e, "Dee", "Odd gift", { ip: "4.4.4.4", fields: { gift: "bomb" } });
+  assert.equal(odd.body.ok, true);                                   // an unknown sticker is just dropped
+  const n = (await call(e, "GET", "/runner/new", { token: TOKEN, origin: null })).body.letters;
+  assert.equal(n.find((l) => l.user === "Ann").gift, "acorn");
+  assert.equal(n.find((l) => l.user === "Ann").art, art);
+  assert.equal(n.find((l) => l.user === "Dee").gift, null);
+  await call(e, "POST", "/runner/redact", { token: TOKEN, origin: null, body: { code: ok.body.code } });
+  assert.equal(e.DB.raw.prepare("SELECT 1 FROM extras WHERE code=?").get(ok.body.code), undefined);
+});

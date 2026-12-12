@@ -25,6 +25,44 @@ export function checkText(s) {
   return null;
 }
 
+// ---------- pictures: a gift sticker (one of a fixed list) and a 16x16 drawing in Mortimer's palette ----------
+// The drawing is 256 characters, one palette index (0-9, a-n) a cell. It is data, drawn onto a canvas, never a file.
+export const GIFTS = { acorn: '🌰', worm: '🪱', coin: '🪙', mushroom: '🍄', flower: '🌼', candle: '🕯️', cheese: '🧀', bread: '🍞', star: '⭐', key: '🗝️', jewel: '💎', feather: '🪶', button: '🔘', clover: '🍀', pebble: '🪨', teacup: '🍵' };
+export const PALETTE = '1b1423 2a2338 3b3552 5a5672 8d8aa3 f4ecd6 5e3a2e 8c5234 c07a42 e6b876 43333f 6e5662 a3878f ea8f9b a8384a d9533b f0b13b ffe48f 3e6a3e 74a84e c2dc72 2f4f86 5c8fca 8fe0d4'.split(' ');
+export const ART_CHARS = '0123456789abcdefghijklmn';
+export const ART_RE = /^[0-9a-n]{256}$/;
+export const BLANK_ART = ART_CHARS[5].repeat(256);   // paper colour
+export const giftLabel = (id) => (GIFTS[id] ? `${GIFTS[id]} ${id}` : '');
+export function artInk(art) {   // enough on the page to count as a drawing: 8+ cells differ from the commonest colour
+  if (!ART_RE.test(art || '')) return false;
+  const n = {};
+  for (const c of art) n[c] = (n[c] || 0) + 1;
+  return art.length - Math.max(...Object.values(n)) >= 8;
+}
+export function drawArt(canvas, art, px = 8) {
+  canvas.width = canvas.height = 16 * px;
+  const g = canvas.getContext('2d');
+  if (!ART_RE.test(art || '')) return canvas;
+  for (let i = 0; i < 256; i++) { g.fillStyle = `#${PALETTE[ART_CHARS.indexOf(art[i])]}`; g.fillRect((i % 16) * px, Math.floor(i / 16) * px, px, px); }
+  return canvas;
+}
+export function artCanvas(art) {
+  const c = document.createElement('canvas');
+  c.className = 'pc-art';
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', 'A little pixel drawing that came with the letter');
+  return drawArt(c, art, 6);
+}
+// gift + drawing as a small block, for postcards, keepsakes and your own letters
+export function extrasNode(p) {
+  if (!p || (!p.gift && !p.art)) return null;
+  const d = document.createElement('div');
+  d.className = 'pc-extras';
+  if (GIFTS[p.gift]) { const g = document.createElement('span'); g.className = 'pc-gift'; g.textContent = GIFTS[p.gift]; g.title = `A gift: ${p.gift}`; g.setAttribute('role', 'img'); g.setAttribute('aria-label', `A gift sticker: ${p.gift}`); d.append(g); }
+  if (ART_RE.test(p.art || '')) d.append(artCanvas(p.art));
+  return d.childNodes.length ? d : null;
+}
+
 // ---------- what this browser remembers ----------
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -89,11 +127,11 @@ const SAY = {
   pow: 'The stamp machine jammed. Press Send again.',
 };
 
-export async function send(url, user, text, hp) {
+export async function send(url, user, text, hp, gift = null, art = null) {
   const pr = await fetch(`${url}/pow`, { cache: 'no-store' });
   if (!pr.ok) return { ok: false, reason: 'closed', say: SAY.closed };
   const pow = await solvePow(await pr.json());
-  const r = await fetch(`${url}/letter`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, text, pow, hp }) });
+  const r = await fetch(`${url}/letter`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, text, pow, hp, ...(gift ? { gift } : {}), ...(art ? { art } : {}) }) });
   let out = {};
   try { out = await r.json(); } catch { /* fall through */ }
   if (out.ok && typeof out.code === 'string') return { ok: true, code: out.code };

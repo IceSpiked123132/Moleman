@@ -1,7 +1,7 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
 import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote } from './data.js';
-import { isMine, reportHref, setAnswers, answerFor } from './letters.js';
+import { isMine, reportHref, setAnswers, answerFor, extrasNode } from './letters.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -197,6 +197,8 @@ export class Panel {
       a.href = reportHref(p, null);
       head.append(a);
       li.append(head, el('q', '', String(p.text || '')));
+      const ex = extrasNode(p);
+      if (ex) li.append(ex);
       const ans = answerFor(p.code);
       if (ans) { const r = el('p', 'pc-reply'); r.append(el('b', '', 'He answered: '), document.createTextNode(ans)); li.append(r); }
       ul.append(li);
@@ -589,6 +591,8 @@ export function postCard(r) {
     a.href = reportHref(p, r.day);
     head.append(a);
     li.append(head, el('q', '', String(p.text || '')));
+    const ex = extrasNode(p);
+    if (ex) li.append(ex);
     const ans = answerFor(p.code);
     if (ans) {
       const r = el('p', 'pc-reply');

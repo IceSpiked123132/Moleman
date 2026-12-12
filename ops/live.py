@@ -251,6 +251,8 @@ def redact(code):
             if isinstance(v, dict) and v.get("code") == code:
                 texts.add(str(v.get("text") or ""))
                 v["text"], v["user"] = REMOVED, "removed"
+                v.pop("gift", None)
+                v.pop("art", None)
         for v in l.get("post_replies") or []:      # his answer to that letter may repeat what it said
             if isinstance(v, dict) and v.get("code") == code:
                 texts.add(str(v.get("reply") or ""))

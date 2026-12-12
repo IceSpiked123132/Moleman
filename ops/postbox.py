@@ -16,6 +16,7 @@ the length of a run (and live.save() deletes it again as a second guard).
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -77,7 +78,7 @@ def grade_with_postmaster(letters, run_dir):
         print("Post box: no postmaster yet, so no letter is approved.")
         return None
     try:
-        out = postmaster.grade([{"code": l["code"], "user": l["user"], "text": l["text"]} for l in letters],
+        out = postmaster.grade([{"code": l["code"], "user": l["user"], "text": l["text"], "art": l.get("art")} for l in letters],
                                os.path.join(run_dir, "postmaster-spend.json"))
     except Exception as e:   # never let grading stop Mortimer
         print(f"Post box: the postmaster failed ({e.__class__.__name__}); the letters wait.")
@@ -119,7 +120,8 @@ def before_run(run_dir, env=None, now=None, grader=grade_with_postmaster):
         with open(path, "w", encoding="utf8") as f:
             for l in rows:
                 f.write(json.dumps({"code": l["code"], "user": l["user"], "text": l["text"], "tag": l.get("tag") or "other",
-                                    "ts": l.get("ts")}, ensure_ascii=False) + "\n")
+                                    "ts": l.get("ts"),
+                                    **{k: l[k] for k in ("gift", "art") if l.get(k)}}, ensure_ascii=False) + "\n")
     stats = call("GET", "/runner/stats", env=env) or {}
     return (f"Post box: {len(rows)} approved letters waiting for him, {stats.get('hold', '?')} on hold, "
             f"{stats.get('new', '?')} not graded yet, {stats.get('today', '?')} arrived today.")
@@ -148,6 +150,24 @@ def after_run(run_dir, new_lines, env=None):
 
 
 # ------------------------------------------------------------------ for the owner, at their own computer
+PALETTE = ("1b1423 2a2338 3b3552 5a5672 8d8aa3 f4ecd6 5e3a2e 8c5234 c07a42 e6b876 43333f 6e5662 a3878f ea8f9b a8384a d9533b "
+           "f0b13b ffe48f 3e6a3e 74a84e c2dc72 2f4f86 5c8fca 8fe0d4").split()
+
+
+def show_art(art):
+    """A held drawing as coloured blocks in the terminal, so the owner can see it before approving (VS Code's terminal does)."""
+    if not re.fullmatch(r"[0-9a-n]{256}", str(art)):
+        return "    (bad drawing)"
+    rows = []
+    for y in range(16):
+        cells = ""
+        for c in art[y * 16:(y + 1) * 16]:
+            h = PALETTE["0123456789abcdefghijklmn".index(c)]
+            cells += f"\x1b[48;2;{int(h[0:2], 16)};{int(h[2:4], 16)};{int(h[4:6], 16)}m  "
+        rows.append("    " + cells + "\x1b[0m")
+    return "\n".join(rows)
+
+
 def review(argv):
     """py ops/postbox.py review            list held letters
        py ops/postbox.py review approve CODE [kind|curious|silly|question|other]
@@ -160,7 +180,9 @@ def review(argv):
         held = (call("GET", "/runner/held?limit=50") or {}).get("letters") or []
         print(f"{len(held)} letters on hold." if held else "Nothing on hold.")
         for l in held:
-            print(f"  {l['code']}  {l['user']}: {l['text']}")
+            print(f"  {l['code']}  {l['user']}: {l['text']}" + (f"  [gift: {l['gift']}]" if l.get("gift") else ""))
+            if l.get("art"):
+                print(show_art(l["art"]))
         return 0
     verb, code = argv[0], (argv[1] if len(argv) > 1 else "")
     if verb in ("approve", "reject") and code:
