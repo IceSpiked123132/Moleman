@@ -33,7 +33,7 @@ None.
 6. **Actions settings** to check in the browser: default workflow permissions read-only, fork PR
    workflows need approval for all outside contributors. The workflow has no `pull_request`,
    `pull_request_target`, `issues` or `issue_comment` trigger, so fork PRs and comments run nothing today.
-7. **First name** appears in about 25 files as "(Jonathan, 12 Dec)" design notes, and in PR bodies.
+7. **First name** appears in about 25 files as "(first name, 12 Dec)" design notes, and in PR bodies.
    First name only, no surname. Fine to keep; not shown on the site.
 8. **Action versions are pinned by tag**, not commit SHA (official `actions/*` only). Acceptable.
 9. **20 old claude/* branches** are public. Harmless; delete for tidiness if wanted.
