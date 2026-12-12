@@ -33,7 +33,7 @@ class HeuristicBrain:
                         "thought": "Reduced to buying worms from Pip. History will not record this."}
             return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
         rent_soon = until_rent <= 4 and st["coins"] < W.rent_due(st["tick"]) + st["debt"]
-        if st["boredom"]["market"] >= self.BORED_AT and not rent_soon:
+        if st["boredom"]["market"] >= self.BORED_AT and not rent_soon and not W.desk_locked(st):
             work = self._workshop(st)
             if work:
                 return work

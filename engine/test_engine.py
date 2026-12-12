@@ -345,9 +345,53 @@ class Rent(unittest.TestCase):
         kinds = [n["kind"] for n in added]
         self.assertIn("rent_short", kinds)
         self.assertEqual(st["coins"], 0)
-        self.assertEqual(st["debt"], round((W.rent_due(st["tick"] - 1) - 10) * (1 + W.DEBT_INTEREST)))
+        self.assertEqual(st["debt"], W.rent_due(st["tick"] - 1) - 10 + W.LATE_FEE)
+        self.assertTrue(st["desk_locked"])
         self.assertTrue(any("raises the rent" in n["text"] for n in added))
         self.assertEqual(st["rent"], W.rent_due(st["tick"]))
+
+    def test_arrears_never_grow_with_interest(self):
+        st = W.new_state(1)
+        st["coins"], st["tick"], st["debt"] = 0, W.RENT_EVERY - 1, 30
+        W.step_world(st, rng())
+        self.assertEqual(st["debt"], 30 + W.RENT + W.LATE_FEE)  # owed + one flat fee, no interest
+
+    def test_padlock_shuts_the_workshop_until_paid(self):
+        st = W.new_state(1)
+        st["debt"], st["energy"] = 20, 80
+        ids = {o["id"] for o in W.options(st)}
+        self.assertFalse(ids & {"w0", "a0", "g0", "k1"})
+        self.assertIn("d1", ids)
+        self.assertIn("r1", ids)
+        for a in ({"action": "write", "new_title": "Chairs", "content": "x"}, {"action": "read"}):
+            out = W.execute(st, rng(), a)
+            self.assertFalse(out["accepted"])
+            self.assertEqual(out["event"], "refused_locked")
+        self.assertIn("padlocked", W.observe(st))
+
+    def test_landlord_collects_arrears_as_coins_come_in(self):
+        st = W.new_state(1)
+        st["tick"], st["debt"], st["coins"] = 5, 20, 12
+        added = W.step_world(st, rng())
+        self.assertEqual((st["coins"], st["debt"]), (0, 8))
+        self.assertEqual(added[-1]["kind"], "rent_collected")
+        st["coins"] = 30
+        added = W.step_world(st, rng())
+        self.assertEqual((st["coins"], st["debt"]), (22, 0))
+        self.assertIn("rent_settled", [n["kind"] for n in added])
+        self.assertFalse(st["desk_locked"])
+        self.assertIn("w0", {o["id"] for o in W.options(st)})
+
+    def test_shortfall_warning_before_rent_day(self):
+        st = W.new_state(1)
+        st["coins"], st["tick"], st["energy"] = 5, W.RENT_EVERY - W.RENT_WARN - 1, 80
+        self.assertNotIn("short", W.observe(st).split("\n")[0])
+        added = W.step_world(st, rng())
+        self.assertIn("rent_warning", [n["kind"] for n in added])
+        self.assertIn(f"{W.RENT - 5} coins short", W.observe(st).split("\n")[0])
+        self.assertTrue(all("[rent:" in o["preview"] for o in W.options(st) if o["id"] in ("w0", "k1")))
+        st["coins"] = 500
+        self.assertNotIn("short", W.observe(st).split("\n")[0])
 
 
 class Letters(unittest.TestCase):
