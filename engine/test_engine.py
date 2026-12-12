@@ -382,6 +382,18 @@ class Rent(unittest.TestCase):
         self.assertFalse(st["desk_locked"])
         self.assertIn("w0", {o["id"] for o in W.options(st)})
 
+    def test_old_debt_is_paid_by_a_benefactor_once(self):
+        old = W.new_state(1)
+        del old["desk_locked"]
+        old["debt"], old["tick"] = 88, 158
+        st = W.upgrade_state(old)
+        self.assertEqual(st["debt"], 0)
+        self.assertFalse(st["desk_locked"])
+        self.assertTrue(any(n["kind"] == "benefactor" and "88 coins" in n["text"] for n in st["news"]))
+        self.assertIn("benefactor", W.observe(st))
+        st["debt"] = 30  # later arrears are not forgiven
+        self.assertEqual(W.upgrade_state(st)["debt"], 30)
+
     def test_shortfall_warning_before_rent_day(self):
         st = W.new_state(1)
         st["coins"], st["tick"], st["energy"] = 5, W.RENT_EVERY - W.RENT_WARN - 1, 80
