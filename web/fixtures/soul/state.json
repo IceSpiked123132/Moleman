@@ -1645,5 +1645,18 @@
     ]
    }
   }
- }
+ },
+ "shelf": {
+  "fossil": 1,
+  "trinket": 1
+ },
+ "commission": {
+  "trader": "vole",
+  "good": "jewel",
+  "pay": 75,
+  "due_tick": 300,
+  "reason": "Her nephew is getting married to a very particular shrew.",
+  "tick": 236
+ },
+ "commission_log": []
 }
