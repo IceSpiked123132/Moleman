@@ -1,3 +1,9 @@
 runs/
 __pycache__/
 *.pyc
+# secrets never belong in this public repo
+.env
+.env.*
+*.key
+*.pem
+secrets*.txt
