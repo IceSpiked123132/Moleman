@@ -77,6 +77,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LETTER: ${{ github.event.inputs.letter }}
+          LETTERS: ${{ vars.LETTERS }}               # visitor letters: "on" opens the post office, anything else closes it
+          LETTERS_URL: ${{ vars.LETTERS_URL }}       # the post box Worker (see postbox/README.md)
+          LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
           TICKS: ${{ github.event.inputs.ticks || '4' }}
         run: python ops/live.py run --ticks "$TICKS" --max-calls 8 --brain claude --model claude-haiku-5-5 --steps 2
 
@@ -86,6 +89,10 @@ jobs:
 
       - name: Build the site
         if: github.event_name == 'push' || steps.go.outputs.due == 'true'
+        env:
+          LETTERS: ${{ vars.LETTERS }}               # written to letters.json: the page shows the form only when open
+          LETTERS_URL: ${{ vars.LETTERS_URL }}
+          LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
         run: python ops/live.py site _site
 
       - uses: actions/upload-pages-artifact@v5

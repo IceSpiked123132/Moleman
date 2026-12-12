@@ -1,0 +1,88 @@
+# Mortimer's post box (Ops): tests, and deployment of the Cloudflare Worker in postbox/.
+# Tests run on every change to postbox/. Deployment runs by hand (Actions -> Deploy post box -> Run workflow) or when
+# postbox/ changes on main, and only when the Cloudflare secrets exist, so nothing happens until Jonathan sets them up.
+# Setup: postbox/README.md.
+name: Deploy post box
+
+on:
+  pull_request:
+    paths: ["postbox/**", ".github/workflows/postbox.yml"]
+  push:
+    branches: [main]
+    paths: ["postbox/**", ".github/workflows/postbox.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: node --test postbox/test/*.test.mjs
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
+    steps:
+      - name: Are the Cloudflare secrets set?
+        id: have
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$LETTERS_TOKEN" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "The three secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and LETTERS_TOKEN are not all set yet, so nothing was deployed. See postbox/README.md." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.have.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.have.outputs.ok == 'true'
+        with:
+          node-version: "22"
+
+      - name: Create the database (first time only) and write its id into the config
+        if: steps.have.outputs.ok == 'true'
+        working-directory: postbox
+        run: |
+          npm install --no-save --no-audit --no-fund wrangler@4
+          id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);const x=l.find(d=>d.name==="mortimer-post");console.log(x?(x.uuid||x.id||x.database_id):"")})')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create mortimer-post --location weur
+            id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);const x=l.find(d=>d.name==="mortimer-post");console.log(x?(x.uuid||x.id||x.database_id):"")})')
+          fi
+          test -n "$id"
+          sed -i "s/REPLACED-BY-THE-DEPLOY-WORKFLOW/$id/" wrangler.toml
+
+      - name: Create the tables (safe to repeat)
+        if: steps.have.outputs.ok == 'true'
+        working-directory: postbox
+        run: npx wrangler d1 execute mortimer-post --remote --file=schema.sql
+
+      - name: Set the secret and deploy
+        if: steps.have.outputs.ok == 'true'
+        working-directory: postbox
+        run: |
+          printf '%s' "$LETTERS_TOKEN" | npx wrangler secret put LETTERS_TOKEN
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -o 'https://[^ ]*workers.dev' deploy.log | head -n1)
+          {
+            echo "### Post box deployed"
+            echo ""
+            echo "Address: \`$url\`"
+            echo ""
+            echo "Next: set the repo variable LETTERS_URL to that address, then LETTERS to on (postbox/README.md, steps 8 and 9)."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
