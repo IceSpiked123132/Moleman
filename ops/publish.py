@@ -8,7 +8,9 @@
 runs/ stays private (gitignored). This copies the files the site needs into ops/published/<name>/,
 which is committed, so GitHub Pages serves it. The viewer opens it with ?src=../ops/published/<name>/.
 
-What goes public: ledger.jsonl, state.json, diary.md and projects/ (CONTRACTS.md v1).
+What goes public: ledger.jsonl, state.json, diary.md and projects/ (CONTRACTS.md v1). The published ledger.jsonl
+holds only his last 3 game days, so a first visit stays small; ledger-all.jsonl has every line and totals.json
+running totals over his whole life (digs per layer, finds, trades, milestones, letters).
 What stays home: inbox.txt (letters he has not read yet) and anything else in the run folder.
 Letters he has already read are part of the ledger and state, so they are public once delivered.
 
@@ -70,6 +72,77 @@ def files_to_publish(src):
     return out
 
 
+KEEP_DAYS = 3        # game days of ledger lines in the published ledger.jsonl; the rest is in ledger-all.jsonl
+
+
+def trim_ledger(folder, days=KEEP_DAYS):
+    """In a published copy: ledger.jsonl keeps only his last `days` game days (so a first visit stays small),
+    ledger-all.jsonl keeps everything, and totals.json holds running totals over the whole life.
+    Lines are whole and unchanged (CONTRACTS.md v1); only which lines are in the short file changes."""
+    path = os.path.join(folder, "ledger.jsonl")
+    with open(path, encoding="utf8") as f:
+        raw = [l for l in f.read().splitlines() if l.strip()]
+    lines = []
+    for l in raw:
+        try:
+            lines.append(json.loads(l))
+        except ValueError:
+            lines.append(None)
+    days_seen = [d["day"] for d in lines if d and isinstance(d.get("day"), int)]
+    last_day = max(days_seen) if days_seen else 1
+    keep_from = last_day - days + 1
+    cut = 0
+    for i, d in enumerate(lines if days_seen else []):
+        if d and isinstance(d.get("day"), int) and d["day"] >= keep_from:
+            cut = i
+            break
+    os.replace(path, os.path.join(folder, "ledger-all.jsonl"))
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write("".join(l + "\n" for l in raw[cut:]))
+    with open(os.path.join(folder, "totals.json"), "w", encoding="utf8", newline="\n") as f:
+        json.dump(totals([d for d in lines if d], lines[cut] if cut < len(lines) else None), f, indent=1)
+        f.write("\n")
+
+
+def totals(lines, first_kept):
+    """Running totals over his whole life, for what the short ledger can no longer count."""
+    t = {"v": 1, "keep_days": KEEP_DAYS, "ticks": len(lines),
+         "first_tick": lines[0].get("tick") if lines else None, "first_ts": lines[0].get("ts") if lines else None,
+         "last_tick": lines[-1].get("tick") if lines else None, "last_day": lines[-1].get("day") if lines else None,
+         "ledger_from_tick": first_kept.get("tick") if first_kept else None,
+         "ledger_from_day": first_kept.get("day") if first_kept else None,
+         "full_ledger": "ledger-all.jsonl",
+         "digs": {"1": 0, "2": 0, "3": 0}, "finds": {}, "events": {}, "kinds": {},
+         "trades": {"sold": 0, "bought": 0, "coins_in": 0, "coins_out": 0},
+         "milestones": 0, "letters": 0, "refused": 0}
+    for d in lines:
+        ev = d.get("event") or "none"
+        t["events"][ev] = t["events"].get(ev, 0) + 1
+        if d.get("kind"):
+            t["kinds"][d["kind"]] = t["kinds"].get(d["kind"], 0) + 1
+        if not d.get("accepted"):
+            t["refused"] += 1
+            continue
+        a = d.get("action") or {}
+        if a.get("action") == "dig":
+            layer = str(a.get("layer") if a.get("layer") in (1, 2, 3) else 1)
+            t["digs"][layer] += 1
+        if ev in ("found", "found_rare"):
+            for n, good in re.findall(r"(\d+) (worm|root|pebble|crystal|fossil|trinket|jewel)", d.get("result") or ""):
+                t["finds"][good] = t["finds"].get(good, 0) + int(n)
+        coins = (d.get("deltas") or {}).get("coins") or 0
+        if ev in ("sold", "sold_at_loss"):
+            t["trades"]["sold"] += 1
+            t["trades"]["coins_in"] += max(0, coins)
+        elif ev == "bought":
+            t["trades"]["bought"] += 1
+            t["trades"]["coins_out"] += max(0, -coins)
+        if ev == "project_milestone":
+            t["milestones"] += 1
+        t["letters"] += len(d.get("letters") or [])
+    return t
+
+
 def scan(src, rel_paths):
     total = 0
     for rel in rel_paths:
@@ -108,6 +181,7 @@ def copy_run(name):
     for rel in rels:
         os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
         shutil.copyfile(os.path.join(src, rel), os.path.join(tmp, rel))
+    trim_ledger(tmp)
     same = snapshot(tmp) == snapshot(dst)
     shutil.rmtree(dst, ignore_errors=True)
     os.replace(tmp, dst)

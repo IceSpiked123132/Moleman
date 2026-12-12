@@ -112,6 +112,8 @@ class LiveTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(pub, "live", "inbox.txt")))
         self.assertFalse(os.path.exists(os.path.join(dest, ".github")))
         self.assertTrue(os.path.isfile(os.path.join(dest, "engine", "mole.py")))
+        self.assertTrue(os.path.isfile(os.path.join(pub, "live", "ledger-all.jsonl")))
+        self.assertEqual(json.load(open(os.path.join(pub, "live", "totals.json")))["ticks"], 2)
         idx = json.load(open(os.path.join(pub, "index.json")))
         self.assertEqual(idx["latest"], "live")
 

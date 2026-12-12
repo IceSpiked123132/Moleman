@@ -99,6 +99,28 @@ class PublishTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(P.OUT, "first", "ledger.jsonl")))
         self.assertEqual(sh(self.root, "git", "rev-list", "--count", "HEAD"), "1")
 
+    def test_published_ledger_keeps_last_days_plus_totals(self):
+        lines = []
+        for tick in range(24 * 5):          # five game days
+            day = tick // 24 + 1
+            dig = tick % 6 == 0
+            lines.append({"v": 1, "tick": tick, "day": day, "accepted": True, "kind": "market" if dig else "workshop",
+                          "event": "found" if dig else "project_step",
+                          "action": {"action": "dig", "layer": 2} if dig else {"action": "write"},
+                          "result": "Dug layer 2 (-12 energy), found 2 worm, 1 crystal." if dig else "Write.",
+                          "deltas": {"coins": 0}})
+        self.write(self.run_dir, "ledger.jsonl", "".join(json.dumps(l) + "\n" for l in lines))
+        self.assertEqual(P.main(["first", "--check"]), 0)
+        out = os.path.join(P.OUT, "first")
+        short = [json.loads(l) for l in open(os.path.join(out, "ledger.jsonl"))]
+        self.assertEqual({l["day"] for l in short}, {3, 4, 5})
+        self.assertEqual(short[0]["tick"], 48)
+        self.assertEqual(len(open(os.path.join(out, "ledger-all.jsonl")).readlines()), 120)
+        t = json.load(open(os.path.join(out, "totals.json")))
+        self.assertEqual(t["digs"], {"1": 0, "2": 20, "3": 0})
+        self.assertEqual(t["finds"], {"worm": 40, "crystal": 20})
+        self.assertEqual((t["ticks"], t["ledger_from_tick"], t["ledger_from_day"]), (120, 48, 3))
+
     def test_site_url(self):
         sh(self.root, "git", "remote", "set-url", "origin", "https://github.com/IceSpiked123132/Moleman.git")
         self.assertEqual(P.site_url("first"),
