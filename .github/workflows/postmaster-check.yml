@@ -1,0 +1,24 @@
+# Grades the 62 hostile test letters with the real model (about 1 cent) and prints every letter whose verdict misses
+# what the corpus expects. Run it by hand: Actions -> Postmaster check -> Run workflow. Needs the ANTHROPIC_API_KEY secret.
+# Not scheduled, so it never costs anything on its own.
+name: Postmaster check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Grade the hostile letters with the real model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python brain/test_hostile_letters.py --live 2>&1 | tee "$RUNNER_TEMP/postmaster.txt"; echo '### Postmaster check' >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$RUNNER_TEMP/postmaster.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

@@ -56,7 +56,11 @@ At your own computer, in VS Code's terminal, with `LETTERS_URL` and `LETTERS_TOK
     py ops/postbox.py review reject CODE
     py ops/postbox.py review redact CODE       # wipe the text of a letter (removal request to hello@mortimerthemole.com)
 
-A letter he already read is also in his public diary. Redacting in the ledger is a separate step (`ops/redact_letter.py`, not built yet).
+A letter he already read is also in his public diary. To remove it from there on request: GitHub, Actions, Mortimer,
+Run workflow, put the letter's 6-character code in "remove_letter". That run wipes the text and username from his ledger,
+state and diary before it saves, and asks the post box to wipe its own copy. The code is in the ledger line (`post_visit`)
+and in the visitor's own browser. His own thoughts that quote the letter are not changed, and copies others made of the
+public page cannot be recalled.
 
 ## API (the contract the other roles build to)
 

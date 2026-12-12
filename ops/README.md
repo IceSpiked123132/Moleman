@@ -99,3 +99,9 @@ letters he read (ledger `post_visit`) and deletes the file again. `ops/live.py s
 reach the public `mortimer-data` branch. Off unless the repo variable `LETTERS` is `on` and `LETTERS_URL` plus the secret
 `LETTERS_TOKEN` are set. `ops/live.py site` writes `web/letters.json` (`{"open", "url"}`) from those variables.
 A broken post box never stops Mortimer: every call has a 10-second timeout and failures are only printed.
+
+Removal on request: Actions, Mortimer, Run workflow, "remove_letter" = the letter's 6-character code (`ops/live.py redact`).
+The site publishes only `web/`, `index.html`, `.nojekyll`, `ops/published/` and the picture and style files under `design/`
+(`live.publishable`); docs, reviews, code and notes stay in the repo.
+Postmaster check: Actions, "Postmaster check", Run workflow. It grades the 62 hostile letters with the real model (about 1 cent)
+and lists every letter whose verdict misses what `brain/hostile_letters.json` expects.
