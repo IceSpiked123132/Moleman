@@ -4,7 +4,7 @@
 2. Every sprite frame and animation the viewer names exists in design/sprites.
 3. The demo run matches CONTRACTS.md v1 on every field the viewer reads.
 4. The platformer level is playable (node): see test_platform.mjs and test_physics_reach.mjs.
-   The market screen reads prices right: test_market.mjs. Rare goods logbook notes: test_curio.mjs.
+   The market screen reads prices right: test_market.mjs. Rare goods logbook notes: test_curio.mjs. Moments: test_moments.mjs.
 5. Run text never reaches the page as HTML (no innerHTML in the viewer code).
 """
 import json
@@ -27,6 +27,35 @@ class Files(unittest.TestCase):
         html = read(WEB, "index.html")
         for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
             self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+
+    def test_how_page_and_front_door(self):
+        html = read(WEB, "how.html")
+        for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))) or ref.startswith("../ops/published/"), ref)
+        for sheet in re.findall(r'data-sheet="([a-z]+)" data-f="([a-z_0-9]+)"', html):
+            self.assertIn(sheet[1], json.loads(read(SPR, f"{sheet[0]}.json"))["frames"], sheet)
+        front = read(ROOT, "index.html")
+        self.assertIn('url=web/', front)
+        self.assertNotIn('/Moleman/web/"', front.split("og:image")[0], "the front door is relative, for a custom domain")
+        for f in ["share.png", "favicon.png"]:
+            self.assertTrue(os.path.exists(os.path.join(WEB, f)), f)
+
+    def test_small_print(self):
+        # The small print stays true: its links exist, it is linked from the page and the How page,
+        # it says the words are AI-generated and the coins fake, and it names every key the viewer stores.
+        html = read(WEB, "legal.html")
+        for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+        self.assertIn("AI-generated", html)
+        self.assertIn("fake", html)
+        self.assertIn('href="legal.html"', read(WEB, "index.html"))
+        self.assertIn('href="legal.html"', read(WEB, "how.html"))
+        js = "".join(read(WEB, "js", f) for f in os.listdir(os.path.join(WEB, "js")) if f.endswith(".js"))
+        self.assertNotIn("document.cookie", js)
+        keys = set(re.findall(r"'(moleman\.[a-z]+)'", js))
+        self.assertTrue(keys)
+        for k in keys:
+            self.assertIn(k, html, "small print must list stored key " + k)
 
     def test_css_refs_exist(self):
         css = read(WEB, "viewer.css")
@@ -148,6 +177,12 @@ class Platformer(unittest.TestCase):
     def test_market(self):
         self.node("test_market.mjs")
         self.node("test_curio.mjs")
+
+    def test_moments(self):
+        self.node("test_moments.mjs")
+
+    def test_sliding_window(self):
+        self.node("test_window.mjs")
 
     def test_level_and_routes(self):
         self.node("test_platform.mjs")

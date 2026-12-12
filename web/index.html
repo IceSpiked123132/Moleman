@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mortimer the Mole</title>
-<meta name="description" content="Watch Mortimer, an autonomous mole, dig, trade, write and sulk in his market town.">
+<meta name="description" content="Watch Mortimer, an autonomous mole, dig, trade, write and sulk in his market town. Nobody tells him what to do.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mortimer the Mole">
+<meta property="og:title" content="Mortimer the Mole, live">
+<meta property="og:description" content="A mole who runs his own life, live, all day: he digs, haggles, writes, sulks about rent. Nobody tells him what to do.">
+<meta property="og:url" content="https://mortimerthemole.com/web/">
+<meta property="og:image" content="https://mortimerthemole.com/web/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mortimer the mole in his pixel market town, with a thought bubble">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../design/ui/tokens.css">
 <link rel="stylesheet" href="viewer.css">
 <script src="vendor/phaser.min.js" defer></script>
@@ -38,6 +49,20 @@
     <div id="pops" class="pops" aria-hidden="true"></div>
     <div id="bubble" class="bubble" hidden aria-live="polite"><p id="bubble-text"></p></div>
     <div id="you" class="you-tag" aria-hidden="true">you</div>
+    <div id="nap" class="nap" hidden role="status"><b>Mortimer is napping.</b> His server is, anyway. New thoughts usually come every 20 minutes; he'll be back.</div>
+    <div id="video-mark" class="video-mark" hidden aria-hidden="true"><b>Mortimer the Mole</b> · live at mortimerthemole.com · AI-written mole, fake coins</div>
+
+    <section id="welcome" class="ui-panel welcome" hidden aria-labelledby="welcome-h">
+      <h2 id="welcome-h">This is Mortimer.</h2>
+      <p>A mole who runs his own life, live, all day. An AI picks his moves and says why; the town's rules decide what actually happens. Nobody tells him what to do.</p>
+      <p>The rabbit is <b>you</b>. Only you can see it, and he can't. Walk the burrows, find secrets, read his diary.</p>
+      <p class="small-print">His thoughts and words are written by an AI, so take them as fiction. The coins are fake. <a href="legal.html">Small print</a></p>
+      <div class="row">
+        <button class="ui-button btn primary" id="welcome-find">Find Mortimer</button>
+        <a class="ui-button btn" id="welcome-how" href="how.html">How he works</a>
+        <button class="ui-button btn" id="welcome-close">Just look</button>
+      </div>
+    </section>
   </section>
 
   <!-- one slim bar: playback and the doors to everything else -->
@@ -59,8 +84,11 @@
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
       <button class="ui-button btn" id="btn-market" title="The Mole Street Exchange: what the traders pay for worms, pebbles and the rest, as graphs">Market</button>
       <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
+      <a class="ui-button btn small" id="btn-how" href="how.html" title="How Mortimer works">?</a>
       <button class="ui-button btn small" id="btn-more" aria-haspopup="true" title="More">⋯</button>
       <div class="more" id="more" hidden>
+        <a class="ui-button btn" href="how.html">How he works</a>
+        <a class="ui-button btn" href="legal.html">Small print</a>
         <button class="ui-button btn" id="btn-write">Write to him</button>
         <button class="ui-button btn" id="btn-raw">Raw data</button>
         <label class="rm"><input type="checkbox" id="reduced"> Less motion</label>
@@ -74,6 +102,7 @@
         <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
         <button class="tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="ledger" aria-selected="false">Ledger</button>
         <button class="tab" role="tab" id="tab-mind" data-tab="mind" aria-controls="mind" aria-selected="false">Mind</button>
+        <button class="tab" role="tab" id="tab-moments" data-tab="moments" aria-controls="moments" aria-selected="false">Moments</button>
       </div>
       <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
     </div>
@@ -89,6 +118,11 @@
     <div class="ui-notebook mind" id="mind" role="tabpanel" aria-labelledby="tab-mind" hidden>
       <h2>On his mind</h2>
       <div id="mind-body"></div>
+    </div>
+    <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-moments" hidden>
+      <h2>Moments</h2>
+      <p class="muted">The best bits so far, newest first: rent days, strange letters, finished chapters, thoughts that grew. Save one as a picture to share.</p>
+      <ol id="moments-rows"></ol>
     </div>
   </aside>
 </main>
@@ -124,14 +158,19 @@
 
 <dialog id="dlg-write" class="ui-panel dlg">
   <h2>Write to him</h2>
-  <p>Letters reach Mortimer as news on his next tick. He may take them up, ignore them or twist them. He never takes orders.</p>
-  <p>For now only his creator can post, from the computer that runs him. Type a letter and copy the command:</p>
-  <label for="letter">Your letter</label>
-  <textarea id="letter" maxlength="200" rows="3">Have you ever seen a train?</textarea>
-  <pre class="cmd" id="letter-cmd"></pre>
-  <div class="row"><button class="ui-button btn primary" id="btn-copy">Copy command</button>
-  <form method="dialog"><button class="ui-button btn">Close</button></form></div>
-  <p class="muted">Visitor notes come later, through a moderated box (scope: stage 3).</p>
+  <p>Not yet, sorry. For now only his creator writes to him, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
+  <p>Visitor notes come later, through a moderated box. Until then, you can watch, walk the burrows as the rabbit, and read everything he does in the Journal.</p>
+  <form method="dialog"><button class="ui-button btn">Close</button></form>
+</dialog>
+
+<dialog id="dlg-card" class="ui-panel dlg card-dlg" aria-labelledby="card-h">
+  <h2 id="card-h">Share this moment</h2>
+  <canvas id="card-canvas" class="card-canvas" width="1080" height="1080" role="img" aria-label="A quote card of this moment"></canvas>
+  <div class="row">
+    <a class="ui-button btn primary" id="card-save" download="mortimer-moment.png" href="#">Save picture</a>
+    <button class="ui-button btn" id="card-copy">Copy text</button>
+    <form method="dialog"><button class="ui-button btn">Close</button></form>
+  </div>
 </dialog>
 
 <dialog id="dlg-raw" class="ui-panel dlg">
