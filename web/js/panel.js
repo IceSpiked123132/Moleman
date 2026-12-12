@@ -191,99 +191,130 @@ export class Panel {
       box.append(s);
       return s;
     };
-    // interests, and the work that feeds each one
-    const ints = state?.interests || [];
-    const sI = section('Interests', ints.length ? null : 'None yet. They come when he keeps going back to the same kind of work.');
-    if (ints.length) {
-      const ul = el('ul', 'mind-list');
-      const projects = projectsUpTo(ticks, i);
-      const KIND = { writing: 'write', drawing: 'draw', building: 'build_page', 'web pages': 'build_page' };
-      for (const it of ints) {
-        const li = el('li');
-        li.append(el('b', '', it.name), el('span', 'since', ` since day ${Math.floor((it.tick ?? 0) / 24) + 1}`));
-        const feed = projects.filter((p) => p.kind === KIND[it.name] || (p.title || '').toLowerCase().includes(String(it.name).toLowerCase()));
-        if (feed.length) li.append(el('span', 'feeds', `: ${feed.map((p) => p.title).join(', ')}`));
-        ul.append(li);
-      }
-      sI.append(ul);
-    }
-    // his neighbours (Brain CR-18 item 6): how much he likes each of them, -10 to 10, and why;
-    // beside the traders, what they think of him (their mood toward him in the engine)
+    this.renderInterests(state, soul, section);
+    // his neighbours (Brain CR-18 item 6; Jonathan 12 Dec: "same for personal relationships, a graph
+    // with the stage of the relationship below"). Regard -10..10 per day from soul.regard[id].hist
+    // ([[day, score], ...], Brain CR-20); without it, today's score alone. Beside it what a trader thinks of him.
     const regard = soul.regard && typeof soul.regard === 'object' ? soul.regard : {};
-    const ids = ['pip', 'bram', 'vole', 'landlord', 'creator'].filter((k) => regard[k]).concat(Object.keys(regard).filter((k) => !['pip', 'bram', 'vole', 'landlord', 'creator'].includes(k)));
+    const ORDER = ['pip', 'bram', 'vole', 'landlord', 'creator'];
+    const ids = ORDER.filter((k) => regard[k]).concat(Object.keys(regard).filter((k) => !ORDER.includes(k)));
     if (ids.length) {
-      const s = section('Neighbours', 'How he feels about everyone he deals with. It moves with every deal, and fades a little each night.');
-      const ul = el('ul', 'mind-list regard');
+      const s = section('Neighbours', 'How he feels about everyone he deals with, day by day. It moves with every deal and fades a little each night. Tap one for why.');
+      const ul = el('ul', 'mind-list interests regard');
       for (const id of ids) {
         const r = regard[id] || {};
         const score = Math.max(-10, Math.min(10, Number(r.score) || 0));
         const li = el('li', score <= -3 ? 'neg' : score >= 1.5 ? 'pos' : 'mid');
+        const d = el('details');
+        const sum = el('summary');
         const name = id === 'creator' ? 'You, his creator' : String(r.name || id).replace(/^the /, 'The ');
-        const head = el('div', 'rg-head');
-        head.append(el('b', '', name), el('span', 'rg-label', ` ${r.label || ''}`));
-        const bar = el('div', 'rg-bar');
-        bar.title = `${score > 0 ? '+' : ''}${Math.round(score * 10) / 10} out of 10`;
-        const fill = el('span', 'rg-fill');
-        fill.style.width = `${Math.abs(score) * 5}%`;
-        fill.style[score < 0 ? 'right' : 'left'] = '50%';
-        bar.append(fill);
+        const head = el('span', 'int-head');
+        head.append(el('b', 'subj', name), el('span', 'txt', r.why ? `"${r.why}"` : ''));
+        const g = el('span', 'int-graph');
+        const stage = el('span', 'int-stage');
+        stage.append(el('span', 'stg', cap(REGARD_STAGE[r.label] || r.label || 'neutral')));
+        stage.title = `${score > 0 ? '+' : ''}${Math.round(score * 10) / 10} out of 10`;
+        g.append(regardGraph(r, score), stage);
+        sum.append(head, g);
+        d.append(sum);
         const bits = [];
-        if (r.why) bits.push(`"${r.why}"`);
         if (r.deals) bits.push(`${r.deals} deal${r.deals === 1 ? '' : 's'}`);
         const tr = state?.traders?.[id];
         if (tr && typeof tr.mood === 'number') bits.push(`${r.name || id} is ${tr.mood < 0.25 ? 'not speaking to him' : tr.mood >= 0.8 ? 'cheerful with him' : tr.mood >= 0.5 ? 'so-so with him' : 'grumpy with him'}`);
-        li.append(head, bar);
-        if (bits.length) li.append(el('span', 'since', bits.join(' · ')));
-        ul.append(li);
-      }
-      s.append(ul);
-    }
-    // what he holds, by stage
-    const entries = soul.entries || [];
-    const SHELVES = [[4, 'Beliefs', 'Part of who he is.'], [3, 'Ideas', 'Something he means to do about it.'],
-      [2, 'Notions', 'He has put it into words.'], [1, 'Lingering thoughts', 'It keeps coming back.']];
-    if (!entries.length && !(soul.nights || []).length) {
-      section('Thoughts', 'Nothing has stuck yet. A thought that keeps coming back day after day grows: a lingering thought, a notion, an idea, then a belief.');
-    }
-    for (const [stage, title, note] of SHELVES) {
-      const mine = entries.filter((e) => e.stage === stage);
-      if (!mine.length) continue;
-      const s = section(title, note);
-      const ul = el('ul', `mind-list shelf st${stage}`);
-      for (const e of mine) {
-        const li = el('li');
-        const d = el('details');
-        const sum = el('summary');
-        const ico = this.mindIcon(stage);
-        if (ico) sum.append(ico);
-        sum.append(el('span', 'txt', e.text || ''), el('span', 'since', ` since day ${e.since ?? e.born ?? '?'}`));
-        d.append(sum);
-        const arc = el('ol', 'arc');
-        for (const a of e.arc || []) {
-          const ai = el('li');
-          ai.append(el('span', 'since', `Day ${a.day}, ${STAGE_NAME[a.stage] || 'thought'}: `), el('span', '', a.text || ''));
-          arc.append(ai);
-        }
-        if (arc.children.length) d.append(arc);
+        if (bits.length) d.append(el('p', 'arc-note', bits.join(' · ')));
         li.append(d);
         ul.append(li);
       }
       s.append(ul);
     }
-    const nights = soul.nights || [];
+    // bedtime: only the latest night in view, the rest folded away (Jonathan: less like a diary)
+    const nights = (soul.nights || []).slice().reverse();
     if (nights.length) {
-      const s = section('Last nights', 'What he thought over before sleep.');
-      const ul = el('ul', 'mind-list');
-      for (const n of nights.slice().reverse()) { const li = el('li'); li.append(el('span', 'since', `Day ${n.day}: `), el('span', '', n.line || '')); ul.append(li); }
-      s.append(ul);
+      const s = section('Last night', null);
+      const p = el('p', 'night-last');
+      p.append(el('span', 'since', `Day ${nights[0].day}: `), el('span', '', nights[0].line || ''));
+      s.append(p);
+      if (nights.length > 1) s.append(this.folded(`Earlier nights (${nights.length - 1})`, nights.slice(1).map((n) => [`Day ${n.day}: `, n.line || ''])));
     }
-    const faded = soul.faded || [];
+    const faded = (soul.faded || []).slice().reverse();
     if (faded.length) {
       const s = section('Let go', null);
-      const ul = el('ul', 'mind-list faded');
-      for (const f of faded.slice().reverse()) { const li = el('li'); li.append(el('span', 'txt', f.text || ''), el('span', 'since', ` day ${f.day}, ${f.why || 'let go'}`)); ul.append(li); }
-      s.append(ul);
+      s.append(this.folded(`${faded.length} thought${faded.length === 1 ? '' : 's'} he let go`, faded.map((f) => [`Day ${f.day}, ${f.why || 'let go'}: `, f.text || '']), 'faded'));
     }
+  }
+
+  folded(label, rows, cls = '') {
+    const d = el('details', 'mind-fold');
+    d.append(el('summary', '', label));
+    const ul = el('ul', `mind-list ${cls}`);
+    for (const [when, text] of rows) { const li = el('li'); li.append(el('span', 'since', when), el('span', 'txt', text)); ul.append(li); }
+    d.append(ul);
+    return d;
+  }
+
+  // Interests (Jonathan, 12 Dec: "bullet points with his interests and a little graph of how it
+  // develops, with the stage listed below"). One bullet per subject on his mind (soul entries):
+  // the subject, a step graph of its stage day by day, the stage under it, his current words.
+  // Opens to how it grew. Interests he named himself (state.interests) sit above as chips.
+  renderInterests(state, soul, section) {
+    const entries = (soul.entries || []).slice().sort((a, b) => (b.stage - a.stage) || ((a.born ?? 0) - (b.born ?? 0)));
+    const named = state?.interests || [];
+    const today = Math.max(soul.day || 0, Math.floor((state?.tick ?? 0) / 24), ...entries.flatMap((e) => (e.arc || []).map((a) => a.day)));
+    const s = section('Interests', entries.length
+      ? 'What keeps coming back to him. Each one grows from a lingering thought to a notion, an idea, then a belief. Tap one to see how it grew.'
+      : 'Nothing has stuck yet. When a subject keeps coming back day after day it shows up here and grows: a lingering thought, a notion, an idea, then a belief.');
+    if (named.length) {
+      const row = el('p', 'named');
+      row.append(el('span', 'since', 'He calls himself into: '));
+      for (const it of named) {
+        const c = el('span', 'named-tag', it.name);
+        c.title = `Named by him on day ${Math.floor((it.tick ?? 0) / 24) + 1}`;
+        row.append(c);
+      }
+      s.append(row);
+    }
+    if (!entries.length) return;
+    // at a glance: how many of each
+    const tally = el('p', 'tally');
+    for (const st of [4, 3, 2, 1]) {
+      const n = entries.filter((e) => e.stage === st).length;
+      if (!n) continue;
+      const t = el('span', `t st${st}`);
+      const ico = this.mindIcon(st);
+      if (ico) t.append(ico);
+      t.append(`${n} ${n === 1 ? STAGE_SHORT[st] : STAGE_PLURAL[st]}`);
+      tally.append(t);
+    }
+    s.append(tally);
+    const ul = el('ul', 'mind-list interests');
+    for (const e of entries) {
+      const li = el('li', `st${e.stage}`);
+      const d = el('details');
+      const sum = el('summary');
+      const head = el('span', 'int-head');
+      const subj = String(e.word || e.key || 'something');
+      head.append(el('b', 'subj', subj.charAt(0).toUpperCase() + subj.slice(1)), el('span', 'txt', e.text || ''));
+      const g = el('span', 'int-graph');
+      const stage = el('span', 'int-stage');
+      const ico = this.mindIcon(e.stage);
+      if (ico) stage.append(ico);
+      const since = e.since ?? e.born;
+      stage.append(el('span', 'stg', cap(STAGE_SHORT[e.stage] || 'thought')));
+      if (since != null) stage.title = `${STAGE_SHORT[e.stage]} since day ${since}`;
+      g.append(growthGraph(e, today), stage);
+      sum.append(head, g);
+      d.append(sum);
+      const arc = el('ol', 'arc');
+      for (const a of e.arc || []) {
+        const ai = el('li');
+        ai.append(el('span', 'since', `Day ${a.day}, ${STAGE_NAME[a.stage] || 'thought'}: `), el('span', '', a.text || ''));
+        arc.append(ai);
+      }
+      if (arc.children.length) d.append(arc);
+      li.append(d);
+      ul.append(li);
+    }
+    s.append(ul);
   }
 
   renderLedger(ticks, i) {
@@ -418,6 +449,68 @@ export class Panel {
 
 const STAGE_KEY = { 1: 'lingering', 2: 'notion', 3: 'idea', 4: 'belief' };
 const STAGE_NAME = { 1: 'a lingering thought', 2: 'a notion', 3: 'an idea', 4: 'a belief' };
+const STAGE_SHORT = { 1: 'lingering thought', 2: 'notion', 3: 'idea', 4: 'belief' };
+const STAGE_PLURAL = { 1: 'lingering thoughts', 2: 'notions', 3: 'ideas', 4: 'beliefs' };
+
+// the relationship's stage name, from regard's label (brain/regard.py WORDS)
+const REGARD_STAGE = { "can't stand": "can't stand", distrusts: 'distrusts', wary: 'wary', neutral: 'neutral', likes: 'likes', fond: 'fond of' };
+
+const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+
+function svgBox(W, H) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'growth');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', String(W));
+  svg.setAttribute('height', String(H));
+  svg.setAttribute('role', 'img');
+  const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, String(attrs[k])); svg.append(n); return n; };
+  const label = (text) => { const t = document.createElementNS(NS, 'title'); t.textContent = text; svg.prepend(t); svg.setAttribute('aria-label', text); };
+  return { svg, mk, label };
+}
+
+// A small line of how he felt about someone, -10 (bottom) to +10 (top), one point per night.
+export function regardGraph(r, score) {
+  const W = 96, H = 30, P = 3;
+  let pts = (Array.isArray(r.hist) ? r.hist : []).filter((h) => Array.isArray(h) && Number.isFinite(h[0]) && Number.isFinite(Number(h[1])))
+    .map(([d, v]) => [d, Math.max(-10, Math.min(10, Number(v)))]).sort((a, b) => a[0] - b[0]);
+  if (!pts.length) pts = [[r.day ?? 0, score]];
+  const d0 = pts[0][0], d1 = Math.max(pts[pts.length - 1][0], d0 + 1);
+  const x = (d) => P + ((d - d0) / (d1 - d0)) * (W - 2 * P);
+  const y = (v) => H / 2 - (v / 10) * (H / 2 - P);
+  const { svg, mk, label } = svgBox(W, H);
+  mk('line', { x1: P, x2: W - P, y1: y(0), y2: y(0), class: 'grid zero' });
+  mk('line', { x1: P, x2: W - P, y1: y(10), y2: y(10), class: 'grid' });
+  mk('line', { x1: P, x2: W - P, y1: y(-10), y2: y(-10), class: 'grid' });
+  if (pts.length === 1) pts = [[d0, pts[0][1]], [d1, pts[0][1]]];
+  mk('path', { d: pts.map(([d, v], k) => `${k ? 'L' : 'M'}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join(' '), class: 'step' });
+  const [ld, lv] = pts[pts.length - 1];
+  mk('rect', { x: x(ld) - 2, y: y(lv) - 2, width: 4, height: 4, class: `dot ${lv <= -3 ? 'neg' : lv >= 1.5 ? 'pos' : 'mid'}` });
+  label(Array.isArray(r.hist) && r.hist.length ? pts.map(([d, v]) => `Day ${d}: ${v > 0 ? '+' : ''}${Math.round(v)}`).join(', ') : 'The graph fills in night by night.');
+  return svg;
+}
+
+// A small step graph of one interest: stage 1 (bottom) to 4 (top), from the day it was born to today.
+// SVG built element by element; no text from the data goes into markup.
+export function growthGraph(e, today) {
+  const W = 96, H = 30, P = 3;
+  const arc = (e.arc || []).filter((a) => Number.isFinite(a.day) && a.stage >= 1 && a.stage <= 4).sort((a, b) => a.day - b.day);
+  const born = arc.length ? arc[0].day : (e.born ?? today);
+  const end = Math.max(today, born + 1, arc.length ? arc[arc.length - 1].day : 0);
+  const x = (d) => P + ((d - born) / (end - born)) * (W - 2 * P);
+  const y = (st) => H - P - ((st - 1) / 3) * (H - 2 * P);
+  const { svg, mk, label } = svgBox(W, H);
+  for (let st = 1; st <= 4; st++) mk('line', { x1: P, x2: W - P, y1: y(st), y2: y(st), class: 'grid' });
+  if (!arc.length) arc.push({ day: born, stage: e.stage || 1 });
+  let d = '';
+  arc.forEach((a, k) => { d += k ? ` H${x(a.day).toFixed(1)} V${y(a.stage).toFixed(1)}` : `M${x(a.day).toFixed(1)} ${y(a.stage).toFixed(1)}`; });
+  d += ` H${x(end).toFixed(1)}`;
+  mk('path', { d, class: 'step' });
+  for (const a of arc) mk('rect', { x: x(a.day) - 2, y: y(a.stage) - 2, width: 4, height: 4, class: `dot st${a.stage}` });
+  label(arc.map((a) => `Day ${a.day}: ${STAGE_SHORT[a.stage]}`).join(', '));
+  return svg;
+}
 
 function addLetters(ol, r) {
   for (const l of r.letters || []) {
