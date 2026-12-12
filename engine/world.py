@@ -23,6 +23,27 @@ GOODS = {  # base value in coins
 # world's other dice are unchanged by it.
 DRIFT_SIGMA, DRIFT_PULL, DRIFT_MIN, DRIFT_MAX = 0.015, 0.02, 0.7, 1.4
 HIST_KEEP = 168                          # price history kept per trader:good, one a tick (a week)
+
+# Rare goods (CR-20, Jonathan 2026-12-12: shelf + held value + commissions, combined).
+# The shelf: curios he holds inspire one kind of work (-1 energy a step). A jewel steadies him at rest.
+# All of it is off while the landlord's padlock is on, so hoarding never beats rent.
+SHELF_HELPS = {"fossil": "write", "crystal": "draw", "trinket": "build_page"}
+SHELF_WORDS = {"fossil": "your chapters come easier", "crystal": "your drawings come easier",
+               "trinket": "your web pages come easier", "jewel": "a mole of means rests easier"}
+CURIOS = ("fossil", "crystal", "trinket", "jewel")
+JEWEL_REST_CALM = 2
+CURIO_STOCK, CURIO_RESTOCK = 1, 1 / 24   # Vole sells a jewel, Bram a trinket: one at a time, back about once a day
+GOOD_DAY, CHEAP_WEEK = 1.08, 0.92        # curio sell previews: today's bid against the week's average
+# Commissions: about every 2 days a trader orders one curio, pays COMMISSION_PAY x today's best bid
+# if he brings it before the deadline. A miss cools that trader. At most one open at a time.
+COMMISSION_GAP, COMMISSION_CHANCE, COMMISSION_DAYS, COMMISSION_PAY, COMMISSION_MISS = 36, 1 / 12, 3, 1.5, 0.2
+COMMISSION_REASONS = {
+    "vole": {"fossil": ["her nephew's fossil club meets on Thursday", "a museum in the city has written to her, twice"],
+             "crystal": ["a chandelier for a wedding", "her reading lamp has lost its sparkle"],
+             "jewel": ["a wedding she pretends not to care about", "a rival vole wore one to the market"]},
+    "bram": {"crystal": ["a window for his new shed", "his anniversary, which he remembered this year"],
+             "trinket": ["his niece's birthday", "a badger's anniversary, a solemn occasion"]},
+}
 RECIPES = {
     "trinket": {"pebble": 2, "root": 1},
     "jewel": {"crystal": 1, "pebble": 2},
@@ -60,6 +81,19 @@ def rent_shortfall(st):
     short = rent_due(st["tick"]) + st["debt"] - st["coins"]
     return (short, until) if until <= RENT_WARN and short > 0 else None
 
+
+def stock_cap(tid, g):
+    return CURIO_STOCK if g in CURIOS else TRADERS[tid]["stock"]
+
+
+def shelf(st):
+    """Curios he holds, {good: count}. They count as on the shelf without any action."""
+    return {g: st["inv"].get(g, 0) for g in CURIOS if st["inv"].get(g, 0) > 0}
+
+
+def shelf_on(st, g):
+    return st["inv"].get(g, 0) > 0 and not desk_locked(st)
+
 TRADERS = {
     "pip": {
         "name": "Pip the shrew", "spread": 0.15, "haggle": 0.10, "cash": 120,
@@ -69,12 +103,12 @@ TRADERS = {
     "bram": {
         "name": "Bram the badger", "spread": 0.30, "haggle": 0.06, "cash": 200,
         "buys": {"pebble": 1.1, "crystal": 0.9, "trinket": 1.0},
-        "sells": {"pebble": 1.1}, "stock": 15,
+        "sells": {"pebble": 1.1, "trinket": 1.1}, "stock": 15,
     },
     "vole": {
         "name": "Madame Vole", "spread": 0.10, "haggle": 0.18, "cash": 400,
         "buys": {"fossil": 1.3, "crystal": 1.2, "jewel": 1.2},
-        "sells": {}, "stock": 0,
+        "sells": {"jewel": 1.25}, "stock": 0,
     },
 }
 GRUDGE_TICKS = 4  # a trader who refused a haggle will not hear another from him for this long
@@ -113,10 +147,10 @@ BLOCK_STYLES = ("plain", "blink", "rainbow", "border")
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action
-KIND = {"dig": "market", "sell": "market", "buy": "market", "craft": "market",
+KIND = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
         "eat": "care", "rest": "care"}
-BORED_KEY = {"dig": "market", "sell": "market", "buy": "market", "craft": "market",
+BORED_KEY = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
              "write": "write", "draw": "draw", "build_page": "build_page", "read": "read"}
 BORED_KEYS = ["market", "write", "draw", "build_page", "read"]
 
@@ -153,7 +187,7 @@ def new_state(seed):
         traders[tid] = {
             "cash": t["cash"], "mood": 0.8,
             "demand": {g: 1.0 for g in list(t["buys"]) + list(t["sells"])},
-            "stock": {g: t["stock"] for g in t["sells"]},
+            "stock": {g: stock_cap(tid, g) for g in t["sells"]},
         }
     st = {"seed": seed, "tick": 0, "coins": 30, "debt": 0,
           "inv": {g: 0 for g in GOODS}, "traders": traders, "hist": {}}
@@ -188,8 +222,14 @@ def upgrade_state(st):
                          ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
                          ("blank", 0), ("plan", None), ("market", {})):
         st.setdefault(key, default)
-    for tr in st["traders"].values():
+    for tid, tr in st["traders"].items():
         tr.setdefault("refused_tick", None)
+        for g in TRADERS[tid]["sells"]:
+            tr["stock"].setdefault(g, stock_cap(tid, g))
+            tr["demand"].setdefault(g, 1.0)
+    st.setdefault("commission", None)
+    st.setdefault("commission_log", [])
+    st["shelf"] = shelf(st)
     for p in st["projects"]:
         for k, v in empty_work(p["kind"]).items():
             p.setdefault(k, v)
@@ -454,6 +494,77 @@ def do_buy(st, rng, a):
     return Outcome(True, text, "bought", moods=[("joy", "a haggle worked", 3)] if pct < 1 else [])
 
 
+def do_fill(st, rng, a):
+    c = st.get("commission")
+    if not c:
+        return refuse("There is no open commission to fill.")
+    if st["inv"].get(c["good"], 0) < 1:
+        return refuse(f"No {c['good']} to bring to {TRADERS[c['trader']]['name']}.")
+    st["inv"][c["good"]] -= 1
+    if st["inv"][c["good"]] == 0:
+        st["cost_basis"].pop(c["good"], None)
+    st["coins"] += c["pay"]
+    tr = st["traders"][c["trader"]]
+    tr["mood"] = min(1.0, tr["mood"] + 0.1)
+    close_commission(st, "filled")
+    name = TRADERS[c["trader"]]["name"]
+    st["news"].append({"tick": st["tick"], "kind": "commission_filled",
+                       "text": f"{name} receives the {c['good']} for {c['reason']}, pays {c['pay']} coins, and is visibly pleased."})
+    return Outcome(True, f"Brought the {c['good']} to {name}: +{c['pay']} coins, commission filled.",
+                   "commission_filled", moods=[("joy", f"filled {name}'s commission", 4)])
+
+
+def close_commission(st, outcome):
+    st["commission_log"] = (st["commission_log"] + [{**st["commission"], "outcome": outcome, "closed_tick": st["tick"]}])[-10:]
+    st["commission"] = None
+
+
+def best_bid(st, g):
+    return max((unit_bid(st, t, g) for t, c in TRADERS.items() if g in c["buys"]), default=0)
+
+
+def curio_note(st, tid, g):
+    """For curios only: today's bid against the week's average (PR 53 history)."""
+    h = st["hist"].get(f"{tid}:{g}", [])
+    if g not in CURIOS or len(h) < 24:
+        return ""
+    ratio = unit_bid(st, tid, g) / (sum(h) / len(h))
+    if ratio >= GOOD_DAY:
+        return f"; a good day for {g}s"
+    if ratio <= CHEAP_WEEK:
+        return f"; {g}s are cheap this week, you might wait"
+    return ""
+
+
+def commissions_step(st, added):
+    """Post, or expire, the one open commission. Own dice (seed + tick)."""
+    c = st.get("commission")
+    if c and st["tick"] >= c["due_tick"]:
+        name = TRADERS[c["trader"]]["name"]
+        tr = st["traders"][c["trader"]]
+        tr["mood"] = max(0.0, tr["mood"] - COMMISSION_MISS)
+        close_commission(st, "missed")
+        feel(st, "calm", -3)
+        added.append({"tick": st["tick"], "kind": "commission_missed",
+                      "text": f"The deadline passes. {name} found a {c['good']} elsewhere and is a little cooler toward you."})
+        return
+    last = max([e["closed_tick"] for e in st["commission_log"]] + [0])
+    if c or st["tick"] - last < COMMISSION_GAP:
+        return
+    dice = random.Random(f"commission:{st['seed']}:{st['tick']}")
+    if dice.random() >= COMMISSION_CHANCE:
+        return
+    tid = dice.choice(sorted(COMMISSION_REASONS))
+    g = dice.choice(sorted(COMMISSION_REASONS[tid]))
+    reason = dice.choice(COMMISSION_REASONS[tid][g])
+    pay = max(1, round(best_bid(st, g) * COMMISSION_PAY))
+    due = st["tick"] + COMMISSION_DAYS * TICKS_PER_DAY
+    st["commission"] = {"trader": tid, "good": g, "pay": pay, "due_tick": due, "reason": reason, "tick": st["tick"]}
+    added.append({"tick": st["tick"], "kind": "commission",
+                  "text": f"{TRADERS[tid]['name']} wants one {g} by day {due // TICKS_PER_DAY + 1} and will pay "
+                          f"{pay} coins for it: {reason}."})
+
+
 # ---------------------------------------------------------------- burrow actions
 def do_dig(st, rng, a):
     try:
@@ -539,8 +650,10 @@ def rest_energy(st):
 def do_rest(st, rng, a):
     e = rest_energy(st)
     note = " Too hungry to sleep properly." if st["fullness"] < HUNGRY_BELOW else ""
-    return Outcome(True, f"Rested in the burrow (+{e} energy).{note}", "rested", energy=e,
-                   moods=[("calm", "a rest", 3)])
+    moods = [("calm", "a rest", 3)]
+    if shelf_on(st, "jewel"):
+        moods.append(("calm", "admired the jewel on the shelf", JEWEL_REST_CALM))
+    return Outcome(True, f"Rested in the burrow (+{e} energy).{note}", "rested", energy=e, moods=moods)
 
 
 def empty_work(kind):
@@ -550,7 +663,9 @@ def empty_work(kind):
 def work_cost(st, kind):
     """Joy at 60 or more makes workshop steps 1 energy cheaper. Happy moles make things."""
     c = WORKSHOP[kind]["energy"]
-    return max(0, c - 1) if st["feelings"]["joy"] >= 60 else c
+    c = c - 1 if st["feelings"]["joy"] >= 60 else c
+    c -= sum(1 for g, k in SHELF_HELPS.items() if k == kind and shelf_on(st, g))
+    return max(0, c)
 
 
 # ---------------------------------------------------------------- workshop
@@ -686,7 +801,7 @@ def do_work(st, rng, a):
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
-ACTIONS = {"dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+ACTIONS = {"fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
            "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
 
 
@@ -704,8 +819,13 @@ def options(st):
         out.append({"id": oid, "action": action, "preview": preview})
     for layer, cost in DIG_COST.items():
         if st["energy"] >= cost:
+            hint = ""
+            if layer == 3:
+                want = [f"a {g} would inspire your {SHELF_HELPS[g].replace('build_page', 'web pages').replace('write', 'writing').replace('draw', 'drawing')}"
+                        for g in ("fossil", "crystal") if not st["inv"].get(g)]
+                hint = f" ({'; '.join(want)})" if want else ""
             add(f"d{layer}", {"action": "dig", "layer": layer},
-                f"Dig layer {layer}: -{cost} energy, {DIG_PREVIEW[layer]}")
+                f"Dig layer {layer}: -{cost} energy, {DIG_PREVIEW[layer]}{hint}")
     sells = []  # (is_loss, action, preview); losses go last (CR-9)
     for g, have in st["inv"].items():
         if have < 1:
@@ -730,6 +850,9 @@ def options(st):
                     note = f" (usual {avg:.1f})"
                 else:
                     note = ""
+                note += f" ({curio_note(st, tid, g)[2:]})" if curio_note(st, tid, g) else ""
+                if g in CURIOS and have - q == 0 and g in SHELF_WORDS:
+                    note += " (empties the shelf spot)"
                 sells.append((loss, {"action": "sell", "trader": tid, "good": g, "qty": q, "price_pct": 1.0},
                               f"Sell {q} {g}{keep} to {cfg['name']} at {bid:.1f} each = about {round(bid * q)} coins{note}"))
                 push = haggle_offer(st, tid) if not loss and trader_word(st, tid) in ("cheerful", "neutral") else None
@@ -754,7 +877,12 @@ def options(st):
     for r, need in RECIPES.items():
         if all(st["inv"][g] >= k for g, k in need.items()):
             add(f"c{r[0]}", {"action": "craft", "recipe": r},
-                f"Craft a {r} from " + " + ".join(f"{k} {g}" for g, k in need.items()))
+                f"Craft a {r} from " + " + ".join(f"{k} {g}" for g, k in need.items())
+                + ("" if st["inv"].get(r) else f" (for the shelf: {SHELF_WORDS[r]})"))
+    c = st.get("commission")
+    if c and st["inv"].get(c["good"], 0) > 0:
+        add("f1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
+            f"+{c['pay']} coins ({c['reason']})")
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:
             add(oid, {"action": "eat", "good": g},
@@ -893,7 +1021,11 @@ def step_world(st, rng):
         tr["mood"] = min(1.0, tr["mood"] + 0.02)
         tr["cash"] = min(cfg["cash"], tr["cash"] + TRADER_CASH_REFILL)
         for g in tr["stock"]:
-            tr["stock"][g] = min(cfg["stock"], tr["stock"][g] + 1)
+            if g in CURIOS:
+                if tr["stock"][g] < CURIO_STOCK and random.Random(f"stock:{st['seed']}:{st['tick']}:{tid}:{g}").random() < CURIO_RESTOCK:
+                    tr["stock"][g] += 1
+            else:
+                tr["stock"][g] = min(cfg["stock"], tr["stock"][g] + 1)
     st["fullness"] = clamp(st["fullness"] - FULL_DROP)
     for f in FEELINGS:
         feel(st, f, (FEEL_REST_POINT - st["feelings"][f]) * FEEL_DRIFT)
@@ -915,6 +1047,8 @@ def step_world(st, rng):
             feel(st, "joy", 2)
             feel(st, "calm", 4)
             text = f"Rent day. Paid {pay} coins, debt now 0."
+            if st["inv"].get("jewel"):
+                text += " The landlord, eyeing the jewel on your shelf, calls you 'a mole of means'."
         else:
             feel(st, "calm", -10)
             text = (f"Rent day. Paid {pay} coins, debt now {st['debt']} ({short} short + a {LATE_FEE} coin fee). "
@@ -942,10 +1076,12 @@ def step_world(st, rng):
                       "text": f"The landlord was seen oiling a padlock. Rent is due in {RENT_WARN} ticks "
                               f"and you are {warn[0]} coins short."})
     st["rent"] = rent_due(st["tick"])
+    commissions_step(st, added)
     st["desk_locked"] = desk_locked(st)
+    st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"creator": 24, "interest": 24, "benefactor": 24}
+    keep = {"creator": 24, "interest": 24, "benefactor": 24, "commission": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -989,6 +1125,16 @@ def observe(st):
             + (f", last line: {p['lines'][-1]}" if p["lines"] else "") for p in st["projects"]) + ".")
     if st["interests"]:
         lines.append("Interests you have named: " + ", ".join(i["name"] for i in st["interests"]) + ".")
+    sh = shelf(st)
+    if sh:
+        off = " (no help while the padlock is on)" if desk_locked(st) else ""
+        lines.append("On the shelf: " + ", ".join(
+            f"{'a' if n == 1 else n} {g}{'' if n == 1 else 's'} ({SHELF_WORDS[g]})" for g, n in sh.items()) + off + ".")
+    c = st.get("commission")
+    if c:
+        lines.append(f"Open commission: {TRADERS[c['trader']]['name']} wants one {c['good']} by day "
+                     f"{c['due_tick'] // TICKS_PER_DAY + 1} (in {c['due_tick'] - tick} ticks) for {c['pay']} coins, "
+                     f"{c['reason']}.")
     moves = market_moves(st)
     if moves:
         lines.append("Market today: " + ", ".join(
