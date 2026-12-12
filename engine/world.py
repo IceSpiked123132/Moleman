@@ -56,7 +56,7 @@ DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots", 2: "pebbles, 10% chance of 
                3: "crystals 30%, fossils 20%, 8% cave-in risk"}
 # Rent: due every 24 ticks. It starts at RENT and the landlord raises it by RENT_RISE every
 # RENT_RISE_DAYS days, up to RENT_MAX. Tuned so he has to keep earning, and a lazy spell can miss it.
-RENT, RENT_EVERY, RENT_RISE, RENT_RISE_DAYS, RENT_MAX = 40, 24, 10, 2, 90
+RENT, RENT_EVERY, RENT_RISE, RENT_RISE_DAYS, RENT_MAX = 30, 24, 5, 2, 50   # lowered 2026-12-12 (Jonathan)
 # No debt spiral (Jonathan, 2026-12-12): unpaid rent is arrears, with one flat late fee and no interest.
 # While he owes, the landlord padlocks the workshop (write, draw, build, read), and takes coins toward the
 # arrears as soon as he has any. Market, digging, food and rest stay open, so he can always earn his way out.
@@ -151,6 +151,11 @@ WORKSHOP = {
 # drawn when the previous one is finished, so work never becomes a fixed rhythm.
 MILESTONE_MIN, MILESTONE_MAX = 3, 7
 MAX_OPEN_PROJECTS = 6
+# Starting a project costs a little (Jonathan, 2026-12-12: something to spend his surplus on). Steps stay free.
+START_COST = {"write": 8, "draw": 10, "build_page": 6}
+NEW_WHAT = {"write": "Start writing something new", "draw": "Start a new drawing",
+            "build_page": "Start building a new web page"}
+START_WHAT = {"write": "paper and ink", "draw": "paints", "build_page": "a web address"}
 
 # What a workshop step adds, so the viewer can show it (CONTRACTS.md "Drawings and pages", Brain CR-12).
 # A draw step adds 1 to 3 strokes to a 32x32 canvas; a build step adds one block to a page. Never raw HTML.
@@ -787,12 +792,17 @@ def do_work(st, rng, a):
     if p is None:
         if len(st["projects"]) >= MAX_OPEN_PROJECTS:
             return refuse(f"Already {MAX_OPEN_PROJECTS} projects on the go. Return to one.")
+        price = START_COST[kind]
+        if st["coins"] < price:
+            return refuse(f"A new {label} project needs {price} coins for {START_WHAT[kind]}. I have {st['coins']}.",
+                          "refused_no_coins")
+        st["coins"] -= price
         p = {"id": len(st["projects"]) + 1, "kind": kind, "title": new_title, "steps": 0,
              "milestones": 0, "next_milestone_at": rng.randint(MILESTONE_MIN, MILESTONE_MAX),
              "started_tick": st["tick"], "last_tick": st["tick"], "lines": []}
         p.update(empty_work(kind))
         st["projects"].append(p)
-        started = f"Started a new {label} project, \"{new_title}\". "
+        started = f"Started a new {label} project, \"{new_title}\" (-{price} coins for {START_WHAT[kind]}). "
     p["steps"] += 1
     p["last_tick"] = st["tick"]
     if content:
@@ -926,6 +936,13 @@ def options(st):
         return out  # the workshop is padlocked until the arrears are paid
     warn = rent_shortfall(st)
     warn = f" [rent: {warn[0]} coins short, due in {warn[1]} ticks]" if warn else ""
+    tried = {p["kind"] for p in st["projects"]} | set(st.get("recent", []))
+    if len(st["projects"]) < MAX_OPEN_PROJECTS:   # a kind he has never tried comes first, and says so
+        for kind, oid in (("build_page", "g0"), ("draw", "a0"), ("write", "w0")):
+            if kind not in tried and st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
+                add(oid, {"action": kind}, f"{NEW_WHAT[kind]}, something you have never tried "
+                    f"(-{START_COST[kind]} coins for {START_WHAT[kind]}, -{work_cost(st, kind)} energy; "
+                    f"give new_title and content){warn}")
     for p in sorted(st["projects"], key=lambda p: -p["last_tick"]):
         cfg = WORKSHOP[p["kind"]]
         if st["energy"] >= work_cost(st, p["kind"]):
@@ -934,10 +951,11 @@ def options(st):
                 f"{p['kind'].replace('_', ' ').capitalize()} \"{p['title']}\": step {p['steps'] + 1}, "
                 f"{left} to the next {cfg['unit']} (-{work_cost(st, p['kind'])} energy; add content){warn}")
     if len(st["projects"]) < MAX_OPEN_PROJECTS:
-        for kind, oid, what in (("write", "w0", "Start writing something new"), ("draw", "a0", "Start a new drawing"),
-                                ("build_page", "g0", "Start building a new web page")):
-            if st["energy"] >= work_cost(st, kind):
-                add(oid, {"action": kind}, f"{what} (-{work_cost(st, kind)} energy; give new_title and content){warn}")
+        for kind, oid in (("write", "w0"), ("draw", "a0"), ("build_page", "g0")):
+            what = NEW_WHAT[kind]
+            if kind in tried and st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
+                add(oid, {"action": kind}, f"{what} (-{START_COST[kind]} coins for {START_WHAT[kind]}, "
+                    f"-{work_cost(st, kind)} energy; give new_title and content){warn}")
     add("k1", {"action": "read"}, f"Read for a while: no energy, eases boredom (optionally give title){warn}")
     return out
 
