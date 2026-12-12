@@ -13,9 +13,10 @@ export function runConfig(search = location.search) {
   if (!base) base = run === 'demo' ? 'demo/' : `../runs/${run}/`;
   if (!base.endsWith('/')) base += '/';
   const poll = Math.max(2, Number(p.get('poll')) || 10);
-  // ?spread=<seconds> between the ticks of a burst (default 600, 0 = play a burst at once)
+  // ?spread=<seconds> between the ticks of a burst (default 300: runs come every 20 min with 4 ticks;
+  // 0 = play a burst at once)
   const sp = Number(p.get('spread'));
-  const spread = Number.isFinite(sp) && p.get('spread') !== null ? Math.max(0, sp) : 600;
+  const spread = Number.isFinite(sp) && p.get('spread') !== null ? Math.max(0, sp) : 300;
   return { run, base, poll, start: p.get('t'), auto, spread };
 }
 

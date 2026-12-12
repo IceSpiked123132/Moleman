@@ -128,15 +128,18 @@ const TAGS = {
 function sayThought(i) {
   const t = ticks[i];
   const b = $('bubble');
+  const p = $('bubble-text');
+  // a thought that grew overnight into an idea or a belief: that is the bubble this time
+  const grew = (t.soul?.changes || []).filter((c) => c.to >= 3 && c.to > (c.from ?? 0)).sort((x, y) => y.to - x.to)[0];
   // a bubble belongs to its tick: the next action clears it
   // a plan's follow-up steps repeat the first step's thought word for word: one bubble per plan
-  if (!isHighlight(ticks, i) || t.plan) { b.hidden = true; bubbleAt = -1; return; }
+  if (!grew && (!isHighlight(ticks, i) || t.plan)) { b.hidden = true; bubbleAt = -1; return; }
   bubbleAt = i;
-  const p = $('bubble-text');
   p.textContent = '';
-  const tag = (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
+  const tag = grew ? (grew.to === 4 ? 'New belief' : 'New idea')
+    : (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
   if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
-  p.append(t.thought);
+  p.append(grew ? grew.text || '' : t.thought);
   b.hidden = false;
   bubbleSince = performance.now();
 }
@@ -193,14 +196,17 @@ function track() {
     b.classList.toggle('offstage', away);
     const wr = $('world-wrap').getBoundingClientRect();
     const rects = panelRects(wr);
-    if (!b.hidden && !away && !phone.matches) {
+    if (!b.hidden && !away) {
       const m = toScreen(mp.x - cx, mp.y);
       const f = toScreen(mp.x - cx, scene.moleFeet().y);
       // never over your rabbit either
       const v0 = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
       const k = v0.k || 1;
       const rab = { l: v0.x - 8 * k, t: v0.y - 10 * k, r: v0.x + 8 * k, b: v0.y + 28 * k };
-      const p = placeBox(b, m.x, m.y, 18, f.y, wr, [...rects, rab]);
+      // on a phone the page goes on below the world: keep the bubble inside the picture
+      const cv = $('world').querySelector('canvas').getBoundingClientRect();
+      const box = phone.matches ? { width: wr.width, height: cv.bottom - wr.top } : wr;
+      const p = placeBox(b, m.x, m.y, 18, f.y, box, [...rects, rab]);
       b.style.left = `${p.x}px`;
       b.style.top = `${p.y}px`;
       b.classList.toggle('below', p.below);
@@ -216,7 +222,7 @@ function track() {
       const feet = toScreen(0, scene.visitorPos().y + 26).y;
       // and never under his thought
       const near2 = [...rects];
-      if (!b.hidden && !away && !phone.matches) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
+      if (!b.hidden && !away) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
       const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
       you.style.left = `${p.x}px`;
       you.style.top = `${p.y}px`;
@@ -230,8 +236,10 @@ function track() {
         const under = id === 'logbook'
           ? (q) => q.x > l && q.x < rr && q.y < r.bottom - wr.top + 140
           : (q) => q.x > l && q.x < rr && q.y > r.top - wr.top - 140;
-        // only your rabbit fades it (his bubble already keeps clear of the panels)
-        e.classList.toggle('see-through', under(v));
+        // your rabbit anywhere in its column; Mortimer only when he is really behind it
+        const mq = toScreen(mp.x - cx, mp.y);
+        const behind = !away && mq.x > r.left - wr.left && mq.x < r.right - wr.left && mq.y > r.top - wr.top && mq.y < r.bottom - wr.top + 30;
+        e.classList.toggle('see-through', under(v) || behind);
       }
     }
   }
@@ -387,14 +395,15 @@ function wire() {
     $('mini').setAttribute('aria-expanded', String(!pop.hidden));
   };
 
-  // the journal: one drawer, the diary and the ledger as tabs (it remembers the last one)
+  // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  try { tab = localStorage.getItem('moleman.journal') === 'ledger' ? 'ledger' : 'diary'; } catch { /* fine */ }
+  const TABS = ['diary', 'ledger', 'mind'];
+  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
     try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
-    for (const k of ['diary', 'ledger']) {
+    for (const k of TABS) {
       $(k).hidden = k !== t;
       $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
       $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
@@ -413,7 +422,7 @@ function wire() {
     t.onkeydown = (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault(); e.stopPropagation();
-      const next = tab === 'diary' ? 'ledger' : 'diary';
+      const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
       showTab(next); $(`tab-${next}`).focus();
     };
   });
