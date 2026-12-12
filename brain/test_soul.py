@@ -392,3 +392,75 @@ class RareGoods(unittest.TestCase):
         self.assertEqual(r["vole"]["why"], "I filled their commission")
         self.assertEqual(r["bram"]["score"], 1)
         self.assertEqual(r["pip"]["score"], -1)
+
+
+class Haggles(unittest.TestCase):
+    """Launch check: the same 10% push at Pip four times in a week. He now remembers a refusal."""
+
+    def push(self, st, trader="pip", odds="about 2 in 5"):
+        return [{"id": "s1", "action": {"action": "sell", "trader": trader, "good": "worm", "qty": 1, "price_pct": 1.0},
+                 "preview": "Sell 1 worm to Pip at 2.0 each"},
+                {"id": "s2", "action": {"action": "sell", "trader": trader, "good": "worm", "qty": 1, "price_pct": 1.1},
+                 "preview": f"Sell 1 worm to Pip and push for 10% more (neutral; {odds})"}]
+
+    def refusal(self, tick):
+        return {"tick": tick, "event": "haggle_refused", "action": {"action": "sell", "trader": "pip", "price_pct": 1.1},
+                "result": "Pip the shrew refused my price of 10% more. Not today, mole."}
+
+    def test_night_records_refusal_ticks(self):
+        from brain import regard
+        r = regard.night({}, [self.refusal(16)], 0)
+        r = regard.night(r, [self.refusal(39)], 1)
+        self.assertEqual(r["pip"]["refused"], [16, 39])
+        r = regard.night(r, [], 2)
+        self.assertEqual(r["pip"]["refused"], [16, 39])
+
+    def test_push_dropped_for_three_days_then_back(self):
+        from brain import haggles, regard
+        st = W.new_state(1)
+        st["soul"] = {"entries": [], "regard": regard.night({}, [self.refusal(16)], 0)}
+        st["tick"] = 39
+        self.assertEqual([o["id"] for o in haggles.drop(self.push(st), st)], ["s1"])
+        self.assertIn("Pip", haggles.line(st))
+        st["tick"] = 16 + 72
+        self.assertEqual(len(haggles.drop(self.push(st), st)), 2)
+        self.assertIsNone(haggles.line(st))
+
+    def test_second_refusal_doubles_the_wait_and_old_ones_are_forgiven(self):
+        from brain import haggles
+        st = W.new_state(1)
+        st["soul"] = {"entries": [], "regard": {"pip": {"name": "Pip", "score": -5, "refused": [16, 90]}}}
+        st["tick"] = 159  # live: the fourth push came at tick 159
+        self.assertEqual(haggles.held(st), {"pip": 90 + 144})
+        st["tick"] = 90 + 240
+        self.assertEqual(haggles.held(st), {})
+
+    def test_live_refusal_today_counts_before_the_night(self):
+        from brain import haggles
+        st = W.new_state(1)
+        st["traders"]["pip"]["refused_tick"] = 50
+        st["tick"] = 53
+        self.assertIn("pip", haggles.held(st))
+        self.assertNotIn("bram", haggles.held(st))
+
+    def test_sure_push_and_other_traders_stay(self):
+        from brain import haggles
+        st = W.new_state(1)
+        st["traders"]["pip"]["refused_tick"] = 50
+        st["tick"] = 53
+        self.assertEqual(len(haggles.drop(self.push(st, odds="sure to work"), st)), 2)
+        self.assertEqual(len(haggles.drop(self.push(st, trader="bram"), st)), 2)
+
+    def test_decide_never_sees_the_dropped_push(self):
+        st = W.new_state(1)
+        st["traders"]["pip"]["refused_tick"] = 50
+        st["tick"] = 53
+        view = {"state": st, "observation": "Day 2.\nYOUR OPTIONS", "options": self.push(st)}
+        msg = user_message(dict(view, options=__import__("brain.haggles", fromlist=["x"]).drop(view["options"], st)))
+        self.assertNotIn("push for 10% more", msg)
+        self.assertIn("turned down your haggle once", msg)
+
+    def test_eval_counts_repeats(self):
+        from brain import eval_diary
+        rows = [self.refusal(16), self.refusal(39), self.refusal(58), self.refusal(159)]
+        self.assertEqual(eval_diary.repeated_haggles(rows), 2)
