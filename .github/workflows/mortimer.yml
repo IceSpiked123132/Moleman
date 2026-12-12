@@ -91,7 +91,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' || steps.go.outputs.due == 'true'
         with:
-          path: _site
+          path: web
 
       - id: deploy
         if: github.event_name == 'push' || steps.go.outputs.due == 'true'
