@@ -15,7 +15,7 @@ import split  # noqa: E402
 
 LEDGER_KEYS = {"v", "ts", "because", "soul", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
-               "mood_causes", "deltas", "net_worth", "world", "letters_from", "post_visit", "post_waiting", "post_replies", "post_kept", "post_let_go"}
+               "mood_causes", "deltas", "net_worth", "world", "letters_from", "post_visit", "post_waiting", "post_replies", "post_kept", "post_let_go", "private_read"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
               "reading", "interests", "inbox", "news", "attention"}
 
@@ -718,6 +718,33 @@ class Letters(unittest.TestCase):
         st = W.new_state(1)
         W.deliver_letters(st, ["Have you ever seen a train?"])
         self.assertIn("A letter with a wax seal, signed only the Benefactor (news, not an order): Have you ever seen a train?", W.observe(st))
+
+
+class PrivateLetters(unittest.TestCase):
+    def test_words_stay_out_of_saved_state_and_ledger(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "p"))
+            with open(os.path.join(d, "p", "private.jsonl"), "w") as f:
+                f.write(json.dumps({"code": "abc234", "text": "Moonlit secret words", "gift": "jewel"}) + "\n")
+            st = mole.main(["--runs-dir", d, "--run", "p", "--ticks", "3"])
+            blob = ""
+            for name in ("state.json", "ledger.jsonl", "diary.md"):
+                with open(os.path.join(d, "p", name)) as f:
+                    blob += f.read()
+            self.assertNotIn("Moonlit", blob)
+            with open(os.path.join(d, "p", "ledger.jsonl")) as f:
+                lines = [json.loads(x) for x in f]
+            self.assertEqual(lines[0]["letters"], [W.PRIVATE_NOTE])
+            self.assertEqual(lines[0]["private_read"], ["abc234"])
+            self.assertEqual(lines[1]["private_read"], [])      # delivered once, though the file is still there
+            self.assertEqual(st["inv"].get("jewel", 0) >= 1, True)
+
+    def test_observation_asks_him_to_keep_words_private(self):
+        st = W.new_state(1)
+        W.deliver_private(st, [{"code": "abc234", "text": "Hello there"}])
+        o = W.observe(st)
+        self.assertIn("for your eyes only", o)
+        self.assertIn("Hello there", o)
 
 
 class Plans(unittest.TestCase):

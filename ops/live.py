@@ -137,6 +137,10 @@ def save():
         os.remove(os.path.join(d, postbox.FILE))   # unread visitor letters must never reach the public data branch
     except OSError:
         pass
+    try:
+        os.remove(os.path.join(d, postbox.PRIVATE))   # nor the Benefactor's private letters
+    except OSError:
+        pass
     files = sorted(os.path.relpath(os.path.join(p, n), d) for p, _, ns in os.walk(d) for n in ns)
     try:
         publish.scan(d, files)   # the data branch is public too

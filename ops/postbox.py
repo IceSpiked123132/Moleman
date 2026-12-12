@@ -22,6 +22,7 @@ import time
 import urllib.error
 import urllib.request
 
+PRIVATE = "private.jsonl"   # the Benefactor's private letters: lives only for the length of a run, never saved
 FILE = "postbox.jsonl"       # runs/live/postbox.jsonl: approved, unread letters (the engine reads it)
 META = "postbox-meta.json"   # runs/live/postbox-meta.json: when the postmaster last ran (harmless, saved with the run)
 GRADE_EVERY = 3300           # seconds: the postmaster runs at most about once an hour
@@ -98,8 +99,9 @@ def clean_results(out, known):
 def before_run(run_dir, env=None, now=None, grader=grade_with_postmaster):
     """Collect, grade (at most hourly), and write the post box file of approved letters. Returns a one-line summary."""
     path = os.path.join(run_dir, FILE)
-    if os.path.exists(path):
-        os.remove(path)
+    for p in (path, os.path.join(run_dir, PRIVATE)):
+        if os.path.exists(p):
+            os.remove(p)
     if not enabled(env):
         return "Post box: off."
     now = time.time() if now is None else now
@@ -122,9 +124,15 @@ def before_run(run_dir, env=None, now=None, grader=grade_with_postmaster):
                 f.write(json.dumps({"code": l["code"], "user": l["user"], "text": l["text"], "tag": l.get("tag") or "other",
                                     "ts": l.get("ts"),
                                     **{k: l[k] for k in ("gift", "art") if l.get(k)}}, ensure_ascii=False) + "\n")
+    priv = [l for l in ((call("GET", "/runner/private", env=env) or {}).get("letters") or []) if isinstance(l, dict) and l.get("code") and l.get("text")]
+    if priv:
+        with open(os.path.join(run_dir, PRIVATE), "w", encoding="utf8") as f:
+            for l in priv:
+                f.write(json.dumps({"code": l["code"], "text": l["text"], "gift": l.get("gift")}, ensure_ascii=False) + "\n")
     stats = call("GET", "/runner/stats", env=env) or {}
     return (f"Post box: {len(rows)} approved letters waiting for him, {stats.get('hold', '?')} on hold, "
-            f"{stats.get('new', '?')} not graded yet, {stats.get('today', '?')} arrived today.")
+            f"{stats.get('new', '?')} not graded yet, {stats.get('today', '?')} arrived today, "
+            f"{len(priv)} private Benefactor letters.")
 
 
 def read_codes(lines):
@@ -139,14 +147,19 @@ def read_codes(lines):
 
 def after_run(run_dir, new_lines, env=None):
     """Tell the post box which letters he read, then remove the file so unread letters are never saved."""
+    done = [c for l in new_lines for c in (l.get("private_read") or []) if isinstance(c, str)]
+    if done and enabled(env):
+        call("POST", "/runner/private-done", {"codes": done}, env=env)   # delivered: gone from the post box
+        print(f"Post box: he read {len(done)} private Benefactor letters.")
     codes = read_codes(new_lines)
     if codes and enabled(env):
         call("POST", "/runner/read", {"codes": codes}, env=env)
         print(f"Post box: he read {len(codes)} letters this run.")
-    try:
-        os.remove(os.path.join(run_dir, FILE))
-    except OSError:
-        pass
+    for name in (FILE, PRIVATE):
+        try:
+            os.remove(os.path.join(run_dir, name))
+        except OSError:
+            pass
 
 
 # ------------------------------------------------------------------ for the owner, at their own computer

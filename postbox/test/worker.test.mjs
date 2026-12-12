@@ -179,3 +179,28 @@ test("a gift sticker and a 16x16 drawing travel with the letter, and are wiped o
   await call(e, "POST", "/runner/redact", { token: TOKEN, origin: null, body: { code: ok.body.code } });
   assert.equal(e.DB.raw.prepare("SELECT 1 FROM extras WHERE code=?").get(ok.body.code), undefined);
 });
+
+test("the Benefactor's private letters: token only, delivered once, never shown to visitors", async () => {
+  const e = env();
+  assert.equal((await call(e, "POST", "/runner/private", { origin: null, body: { text: "hi" } })).status, 401);
+  assert.equal((await call(e, "GET", "/runner/private", { origin: null })).status, 401);
+  const p = await call(e, "POST", "/runner/private", { token: TOKEN, origin: null, body: { text: "Dear Mortimer, a secret.", gift: "jewel" } });
+  assert.equal(p.body.ok, true);
+  assert.equal((await call(e, "POST", "/runner/private", { token: TOKEN, origin: null, body: { text: "x" } })).status, 400);
+  const g = await call(e, "GET", "/runner/private", { token: TOKEN, origin: null });
+  assert.equal(g.body.letters.length, 1);
+  assert.equal(g.body.letters[0].gift, "jewel");
+  assert.equal((await call(e, "GET", "/runner/approved", { token: TOKEN, origin: null })).body.letters.length, 0);   // not a visitor letter
+  await call(e, "POST", "/runner/private-done", { token: TOKEN, origin: null, body: { codes: [g.body.letters[0].code] } });
+  assert.equal((await call(e, "GET", "/runner/private", { token: TOKEN, origin: null })).body.letters.length, 0);
+  await call(e, "POST", "/runner/private", { token: TOKEN, origin: null, body: { text: "old one" } });
+  await cleanup(e, NOW + 8 * 86400);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM private").get().n, 0);
+});
+
+test("the desk page is served without the token and holds no letters", async () => {
+  const e = env();
+  const r = await handle(new Request("https://post.test/desk"), e, NOW);
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /Benefactor's desk/);
+});

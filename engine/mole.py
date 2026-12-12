@@ -212,6 +212,7 @@ class Runner:
         rng = random.Random(st["seed"] * 100000 + st["tick"])
         night = self.night()
         letters = []
+        private_read = []
         because = None
         step, stopped = self._next_step()
         if step is not None:          # a follow-up step of his plan: no model call, no new letters
@@ -227,6 +228,8 @@ class Runner:
                 st["inbox_read"] += len(unread)
                 letters = W.deliver_letters(st, unread)
                 W.set_postbox(st, read_postbox(os.path.join(self.dir, "postbox.jsonl")))
+                shown, private_read = W.deliver_private(st, read_postbox(os.path.join(self.dir, "private.jsonl")))
+                letters = letters + shown
             view = {"state": copy.deepcopy(st), "observation": W.observe(st), "options": W.options(st)}
             used = self.brain_name
             try:
@@ -267,7 +270,7 @@ class Runner:
             "choice": a.get("choice"), "action": out["action"], "thought": th,
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
             "project": out["project"], "interest": out["interest"], "letters": letters,
-            "letters_from": "benefactor" if letters else None, "post_visit": out["post_visit"],
+            "letters_from": "benefactor" if letters else None, "private_read": private_read, "post_visit": out["post_visit"],
             "post_replies": out["post_replies"], "post_kept": out["post_kept"], "post_let_go": out["post_let_go"], "post_waiting": len(W.postbox(st)["mail"]),
             "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
             "fullness": st["fullness"], "feelings": dict(st["feelings"]),

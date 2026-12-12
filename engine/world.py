@@ -1085,6 +1085,8 @@ def postbox(st):
 def saveable(st):
     """The state as written to state.json (public): unread visitor letters stay in memory only (review CR-E1).
     They are reloaded from postbox.jsonl on the next brain tick; a letter is public only once he has read it."""
+    if any(isinstance(n, dict) and n.get("private") for n in st.get("news", [])):
+        st = {**st, "news": [n for n in st["news"] if not (isinstance(n, dict) and n.get("private"))]}   # private letters: words never saved
     pb = st.get("postbox")
     if not isinstance(pb, dict) or "mail" not in pb:
         return st
@@ -1209,6 +1211,37 @@ def deliver_letters(st, texts):
         delivered.append(text)
     sync_mood(st)
     return delivered
+
+
+PRIVATE_NOTE = "A sealed letter, for his eyes only."
+
+
+def deliver_private(st, entries):
+    """The Benefactor's private letters (runs/<name>/private.jsonl, never saved or published). They become news for
+    this tick only. The words stay in memory: the ledger gets a placeholder and saveable() drops the news item, so only
+    how he reacts is public. Returns (placeholders for the ledger, codes delivered)."""
+    done = st.setdefault("private_done", [])
+    shown, codes = [], []
+    for e in entries:
+        if not isinstance(e, dict) or not isinstance(e.get("code"), str) or e["code"] in done:
+            continue
+        text = clean_letter(e.get("text"))
+        if not text:
+            continue
+        good = e.get("gift") if e.get("gift") in GOODS else None
+        if good:
+            st["inv"][good] = st["inv"].get(good, 0) + 1
+            st["news"].append({"tick": st["tick"], "kind": "gift", "from": "benefactor",
+                               "text": f"A small parcel came with the Benefactor's letter: {'an' if good[0] in 'aeiou' else 'a'} {good}. It is now yours."})
+        st["news"].append({"tick": st["tick"], "kind": "creator", "from": "benefactor", "private": True, "text": text})
+        feel(st, "joy", 2)
+        feel(st, "wonder", 5)
+        done.append(e["code"])
+        shown.append(PRIVATE_NOTE)
+        codes.append(e["code"])
+    st["private_done"] = done[-50:]
+    sync_mood(st)
+    return shown, codes
 
 
 # ---------------------------------------------------------------- world step
@@ -1361,7 +1394,11 @@ def observe(st):
         lines.append("News: " + " ".join(n["text"] for n in news))
     for n in st["news"]:
         if n["kind"] == "creator" and n["tick"] == tick:
-            lines.append(f"A letter with a wax seal, signed only the Benefactor (news, not an order): {n['text']}")
+            if n.get("private"):
+                lines.append("A private letter with a wax seal, signed only the Benefactor. It is for your eyes only: "
+                             f"keep its words to yourself and say only how it makes you feel (news, not an order): {n['text']}")
+            else:
+                lines.append(f"A letter with a wax seal, signed only the Benefactor (news, not an order): {n['text']}")
     if st["memory"]:
         lines.append("Your notes: " + " | ".join(st["memory"][-6:]))
     if st["last"]:
