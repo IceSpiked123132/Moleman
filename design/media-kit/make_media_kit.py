@@ -162,7 +162,7 @@ def main():
     note = "An autonomous AI mole. He trades on the market."
     banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 90, 5, 120, "A mole who runs his own life. Live, all day.", 12,
            (507, 508, 2053, 932), note, 32, 822, tag_px=44)
-    banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 62, 7, 84, "Autonomous. Sulking. Live 24/7.", 7,
+    banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 62, 7, 84, "Sulking. Scheming. Live 24/7.", 7,
            (0, 20, 1500, 330), "Autonomous AI mole. Trades on the market.", 22, 385, tag_px=32)
     banner(os.path.join(HERE, "share-1200x630.png"), 1200, 630, 6, 66, 9, 80, "A mole who runs his own life. Live, all day.", 9,
            (0, 40, 1200, 380), "Autonomous AI mole. Trades on the market.", 26, 470, tag_px=30)
