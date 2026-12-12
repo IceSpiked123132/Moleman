@@ -50,6 +50,21 @@ def make_brain(args):
 
 
 # ---------------------------------------------------------------- inbox
+def read_postbox(path):
+    """Visitor letters the runner approved: runs/<name>/postbox.jsonl, one JSON object a line. Bad lines are skipped."""
+    out = []
+    try:
+        with open(path, encoding="utf8") as f:
+            for raw in f:
+                try:
+                    out.append(json.loads(raw))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    return out
+
+
 def read_inbox(path, already_read):
     """Creator letters: runs/<name>/inbox.txt, one message per line. Returns unread lines."""
     if not os.path.exists(path):
@@ -67,7 +82,7 @@ def post_letter(path, text):
 # ---------------------------------------------------------------- one tick
 MAX_STEPS = 3   # --steps cap: the model call plus at most 2 follow-ups (CR-16)
 # Follow-ups may use only ids that mean the same thing every tick. Sell/buy ids shift, so they stop the plan.
-STABLE_ID = re.compile(r"^(d[1-3]|e[12]|r1|k1|p\d+|w0|a0|g0|ct|cj)$")
+STABLE_ID = re.compile(r"^(d[1-3]|e[12]|r1|k1|p\d+|w0|a0|g0|ct|cj|po)$")
 FOLLOW_KEYS = ("choice", "content", "new_title", "title", "strokes", "block")
 
 # ---------------------------------------------------------------- the soul (CR-17): Brain-owned, the engine stores it
@@ -211,6 +226,7 @@ class Runner:
                 unread = read_inbox(os.path.join(self.dir, "inbox.txt"), st["inbox_read"])
                 st["inbox_read"] += len(unread)
                 letters = W.deliver_letters(st, unread)
+                W.set_postbox(st, read_postbox(os.path.join(self.dir, "postbox.jsonl")))
             view = {"state": copy.deepcopy(st), "observation": W.observe(st), "options": W.options(st)}
             used = self.brain_name
             try:
@@ -251,6 +267,7 @@ class Runner:
             "choice": a.get("choice"), "action": out["action"], "thought": th,
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
             "project": out["project"], "interest": out["interest"], "letters": letters,
+            "letters_from": "benefactor" if letters else None, "post_visit": out["post_visit"], "post_waiting": len(W.postbox(st)["mail"]),
             "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
             "fullness": st["fullness"], "feelings": dict(st["feelings"]),
             "mood": round(st["mood"], 1), "boredom": dict(st["boredom"]),
@@ -382,7 +399,7 @@ def main(argv=None):
             diary.write(diary_line(line))
             tmp = sp + ".tmp"
             with open(tmp, "w") as f:
-                json.dump(st, f)
+                json.dump(W.saveable(st), f)
             os.replace(tmp, sp)
             if st["tick"] % W.TICKS_PER_DAY == 0:
                 print(f"Day {st['tick'] // W.TICKS_PER_DAY} done: coins {st['coins']}, debt {st['debt']}, "

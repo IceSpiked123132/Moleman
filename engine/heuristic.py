@@ -33,6 +33,8 @@ class HeuristicBrain:
                         "thought": "Reduced to buying worms from Pip. History will not record this."}
             return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
         rent_soon = until_rent <= 4 and st["coins"] < W.rent_due(st["tick"]) + st["debt"]
+        if len((st.get("postbox") or {}).get("mail", [])) >= 3 and W.post_open(st):
+            return {"action": "post", "thought": "A stack of letters. My public awaits."}
         c = st.get("commission")
         if c and inv.get(c["good"]):
             return {"action": "fill", "thought": f"A {c['good']} for {c['trader']}, at a premium. Patronage suits me."}
