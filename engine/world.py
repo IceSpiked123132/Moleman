@@ -112,6 +112,22 @@ TRADERS = {
     },
 }
 GRUDGE_TICKS = 4  # a trader who refused a haggle will not hear another from him for this long
+WARY_TICKS = 48   # after a refusal, only pushes that are sure to work are offered to that trader for this long
+REFUSALS = {  # the flavour after "<name> refused my price of N% more." (Brain parses that first sentence)
+    "pip": ["He twitches his whiskers and says, 'Not today, not ever, possibly tomorrow.'",
+            "He laughs a small, high laugh and turns to a customer who does not haggle.",
+            "He counts on his claws, runs out of claws, and shakes his head.",
+            "He calls it 'very ambitious for a Tuesday' and folds his arms.",
+            "He pretends not to hear, loudly."],
+    "bram": ["He grunts. It is not a yes.",
+             "He looks at the coins, then at me, then at the door.",
+             "He says he did not get this big by paying that.",
+             "He polishes a pebble pointedly."],
+    "vole": ["She raises one eyebrow, which is somehow worse than two.",
+             "She calls it 'charming' and means the opposite.",
+             "She offers me a biscuit out of pity instead.",
+             "She sighs as if I had tracked mud in."],
+}
 
 EVENTS = [
     ("Festival at the market: roots are in demand.", "pip", "root", 1.5),
@@ -207,6 +223,12 @@ def upgrade_state(st):
                     f"all {st['debt']} coins you owed the landlord, 'in admiration of a promising mind'. "
                     "The landlord now has a padlock and says he will use it next time."})
         st["debt"] = 0
+    if not st.get("benefactor_logged"):
+        # Viewer PR 60 CR: the benefactor letter also goes into the next ledger line's `world`.
+        letters = [n for n in st.get("news", []) if isinstance(n, dict) and n.get("kind") == "benefactor"]
+        if letters:
+            st.setdefault("world_pending", []).extend(letters)
+            st["benefactor_logged"] = True
     st["desk_locked"] = desk_locked(st)
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
@@ -368,14 +390,25 @@ def haggle_odds(st, tid, x):
 def haggle_offer(st, tid):
     """Brain CR-14: the haggle worth offering, as (price_pct, odds words), or None.
     A 10% push when it has at least 2 in 5 odds, else the largest whole-percent push they will surely take."""
-    if haggle_odds(st, tid, 0.10) >= 0.4:
-        return 1.10, "sure to work" if haggle_odds(st, tid, 0.10) == 1.0 else "about 2 in 5"
     tr = st["traders"][tid]
+    wary = tr["refused_tick"] is not None and st["tick"] - tr["refused_tick"] < WARY_TICKS
+    if haggle_odds(st, tid, 0.10) == 1.0 or (haggle_odds(st, tid, 0.10) >= 0.4 and not wary):
+        return 1.10, "sure to work" if haggle_odds(st, tid, 0.10) == 1.0 else "about 2 in 5"
     tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0)
     pct = int(tol * 100 + 1e-9)
     if pct >= 3 and haggle_odds(st, tid, pct / 100) == 1.0:
         return round(1 + pct / 100, 2), "sure to work"
     return None
+
+
+def refusal_line(st, tid, pct):
+    """A refused haggle, in the trader's own manner. Own dice, and never the same line twice running."""
+    lines = REFUSALS[tid]
+    last = st.setdefault("last_refusal", {}).get(tid)
+    pick = random.Random(f"refusal:{st['seed']}:{st['tick']}:{tid}").choice([i for i in range(len(lines)) if i != last])
+    st["last_refusal"][tid] = pick
+    what = f"price of {round((pct - 1) * 100)}% more" if pct > 1 else f"offer of {round((1 - pct) * 100)}% off"
+    return f"{TRADERS[tid]['name']} refused my {what}. {lines[pick]}"
 
 
 def _haggle_gate(st, tid, pushing):
@@ -409,7 +442,7 @@ def do_sell(st, rng, a):
         return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
     if not ok:
         tr["refused_tick"] = st["tick"]
-        return Outcome(False, f"{cfg['name']} refused my price of {pct:.2f}x and grew irritated.",
+        return Outcome(False, refusal_line(st, tid, pct),
                        "haggle_refused", moods=[("calm", f"{cfg['name']} refused a haggle", -4)])
     total, sold = 0.0, 0
     for _ in range(qty):
@@ -469,7 +502,7 @@ def do_buy(st, rng, a):
         return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
     if not ok:
         tr["refused_tick"] = st["tick"]
-        return Outcome(False, f"{cfg['name']} refused my offer of {pct:.2f}x and grew irritated.",
+        return Outcome(False, refusal_line(st, tid, pct),
                        "haggle_refused", moods=[("calm", f"{cfg['name']} refused a haggle", -4)])
     total, bought = 0.0, 0
     for _ in range(qty):
@@ -1012,6 +1045,7 @@ def deliver_letters(st, texts):
 def step_world(st, rng):
     """Advance the world by one tick after the mole acts. Returns the news items this step added."""
     added = []
+    pending = st.pop("world_pending", None) or []  # news made outside the world step (already in st["news"])
     st["tick"] += 1
     drift_market(st)
     for tid, tr in st["traders"].items():
@@ -1088,7 +1122,7 @@ def step_world(st, rng):
             h = st["hist"].setdefault(f"{tid}:{g}", [])
             h.append(round(unit_bid(st, tid, g), 2))
             del h[:-HIST_KEEP]
-    return added
+    return pending + added
 
 
 # ---------------------------------------------------------------- observation (default text view)
