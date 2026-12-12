@@ -406,6 +406,28 @@ class Rent(unittest.TestCase):
         self.assertNotIn("short", W.observe(st).split("\n")[0])
 
 
+class Market(unittest.TestCase):
+    def test_prices_drift_within_bounds_and_keep_a_week(self):
+        st, r = W.new_state(1), rng()
+        before = W.unit_bid(st, "bram", "pebble")
+        for _ in range(W.HIST_KEEP + 30):
+            W.step_world(st, r)
+        self.assertEqual(len(st["hist"]["bram:pebble"]), W.HIST_KEEP)
+        self.assertTrue(all(W.DRIFT_MIN <= m <= W.DRIFT_MAX for m in st["market"].values()))
+        self.assertNotEqual(round(W.unit_bid(st, "bram", "pebble"), 3), round(before, 3))
+
+    def test_drift_has_its_own_dice(self):
+        a, b = W.new_state(1), W.new_state(1)
+        W.step_world(a, random.Random(1))
+        W.step_world(b, random.Random(99))
+        self.assertEqual(a["market"], b["market"])
+
+    def test_big_moves_show_in_the_observation(self):
+        st = W.new_state(1)
+        st["hist"]["bram:pebble"] = [5.0] * 25 + [6.0]
+        self.assertIn("Market today: pebble up 20%", W.observe(st))
+
+
 class Letters(unittest.TestCase):
     def test_letter_is_news_not_an_order(self):
         with tempfile.TemporaryDirectory() as d:
