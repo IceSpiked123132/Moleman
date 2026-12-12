@@ -180,7 +180,7 @@ export class Panel {
     const box = document.getElementById('mind-body');
     if (!box) return;
     const soul = state?.soul || {};
-    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded]);
+    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood)]);
     if (key === this.lastMindKey) return;
     this.lastMindKey = key;
     box.textContent = '';
@@ -206,6 +206,37 @@ export class Panel {
         ul.append(li);
       }
       sI.append(ul);
+    }
+    // his neighbours (Brain CR-18 item 6): how much he likes each of them, -10 to 10, and why;
+    // beside the traders, what they think of him (their mood toward him in the engine)
+    const regard = soul.regard && typeof soul.regard === 'object' ? soul.regard : {};
+    const ids = ['pip', 'bram', 'vole', 'landlord', 'creator'].filter((k) => regard[k]).concat(Object.keys(regard).filter((k) => !['pip', 'bram', 'vole', 'landlord', 'creator'].includes(k)));
+    if (ids.length) {
+      const s = section('Neighbours', 'How he feels about everyone he deals with. It moves with every deal, and fades a little each night.');
+      const ul = el('ul', 'mind-list regard');
+      for (const id of ids) {
+        const r = regard[id] || {};
+        const score = Math.max(-10, Math.min(10, Number(r.score) || 0));
+        const li = el('li', score <= -3 ? 'neg' : score >= 1.5 ? 'pos' : 'mid');
+        const name = id === 'creator' ? 'You, his creator' : String(r.name || id).replace(/^the /, 'The ');
+        const head = el('div', 'rg-head');
+        head.append(el('b', '', name), el('span', 'rg-label', ` ${r.label || ''}`));
+        const bar = el('div', 'rg-bar');
+        bar.title = `${score > 0 ? '+' : ''}${Math.round(score * 10) / 10} out of 10`;
+        const fill = el('span', 'rg-fill');
+        fill.style.width = `${Math.abs(score) * 5}%`;
+        fill.style[score < 0 ? 'right' : 'left'] = '50%';
+        bar.append(fill);
+        const bits = [];
+        if (r.why) bits.push(`"${r.why}"`);
+        if (r.deals) bits.push(`${r.deals} deal${r.deals === 1 ? '' : 's'}`);
+        const tr = state?.traders?.[id];
+        if (tr && typeof tr.mood === 'number') bits.push(`${r.name || id} is ${tr.mood < 0.25 ? 'not speaking to him' : tr.mood >= 0.8 ? 'cheerful with him' : tr.mood >= 0.5 ? 'so-so with him' : 'grumpy with him'}`);
+        li.append(head, bar);
+        if (bits.length) li.append(el('span', 'since', bits.join(' · ')));
+        ul.append(li);
+      }
+      s.append(ul);
     }
     // what he holds, by stage
     const entries = soul.entries || [];

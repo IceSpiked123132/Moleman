@@ -153,6 +153,12 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .mind-ico { width: 18px; height: 18px; image-rendering: pixelated; vertical-align: -3px; margin-right: 6px; }
 .mind-ico.st1 { opacity: 0.8; }
 .bubble .tag .mind-ico { width: 18px; height: 18px; vertical-align: -3px; margin-right: 5px; }
+.mind-list.regard li { display: grid; gap: 2px; }
+.rg-head .rg-label { color: var(--muted-on-paper); }
+.rg-bar { position: relative; height: 8px; background: color-mix(in srgb, var(--c-stone) 25%, transparent); border: 1px solid var(--c-stone); }
+.rg-bar::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--c-ink, #1b1423); }
+.rg-fill { position: absolute; top: 0; bottom: 0; background: var(--c-stone); }
+.regard .neg .rg-fill { background: var(--c-brick); } .regard .pos .rg-fill { background: var(--c-moss); }
 .mind-list.faded .txt { color: var(--muted-on-paper); text-decoration: line-through; }
 
 .ledger { --ui-scale: 2; font-size: 15px; }
