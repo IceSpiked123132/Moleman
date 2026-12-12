@@ -6,6 +6,7 @@ execute() accepts or refuses it and moves the drivers: two core needs (energy, f
 three feelings (joy, calm, wonder; mood is their average) and boredom, recording the cause
 of every feeling change. Nothing in here calls a model. Standard library only.
 """
+import random
 import re
 
 CONTRACT_VERSION = 1
@@ -16,6 +17,12 @@ GOODS = {  # base value in coins
     "worm": 3, "root": 4, "pebble": 6, "crystal": 25, "fossil": 40,
     "trinket": 22, "jewel": 50,
 }
+# Market drift (Jonathan, 2026-12-12): each good has a town-wide price level that wanders a little every
+# tick (about 5-10% a day), pulled back toward 1.0 and kept within bounds. It scales every trader's bid and
+# ask for that good, so the market moves on its own, not only when he sells. Own dice (seed + tick), so the
+# world's other dice are unchanged by it.
+DRIFT_SIGMA, DRIFT_PULL, DRIFT_MIN, DRIFT_MAX = 0.015, 0.02, 0.7, 1.4
+HIST_KEEP = 168                          # price history kept per trader:good, one a tick (a week)
 RECIPES = {
     "trinket": {"pebble": 2, "root": 1},
     "jewel": {"crystal": 1, "pebble": 2},
@@ -179,7 +186,7 @@ def upgrade_state(st):
     for key, default in (("memory", []), ("thoughts", []), ("last", []), ("recent", []), ("last_sig", None),
                          ("projects", []), ("reading", []), ("interests", []), ("inbox", []),
                          ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
-                         ("blank", 0), ("plan", None)):
+                         ("blank", 0), ("plan", None), ("market", {})):
         st.setdefault(key, default)
     for tr in st["traders"].values():
         tr.setdefault("refused_tick", None)
@@ -196,12 +203,40 @@ def upgrade_state(st):
 # ---------------------------------------------------------------- pricing and words
 def unit_bid(st, tid, g):
     t = TRADERS[tid]
-    return GOODS[g] * t["buys"][g] * st["traders"][tid]["demand"][g] * (1 - t["spread"] / 2)
+    return GOODS[g] * t["buys"][g] * st["traders"][tid]["demand"][g] * level(st, g) * (1 - t["spread"] / 2)
 
 
 def unit_ask(st, tid, g):
     t = TRADERS[tid]
-    return GOODS[g] * t["sells"][g] * st["traders"][tid]["demand"][g] * (1 + t["spread"] / 2)
+    return GOODS[g] * t["sells"][g] * st["traders"][tid]["demand"][g] * level(st, g) * (1 + t["spread"] / 2)
+
+
+def level(st, g):
+    return st.get("market", {}).get(g, 1.0)
+
+
+def drift_market(st):
+    """Move each good's town-wide price level one tick (see DRIFT_*)."""
+    dice = random.Random(f"market:{st['seed']}:{st['tick']}")
+    for g in GOODS:
+        m = st["market"].get(g, 1.0)
+        m += (1.0 - m) * DRIFT_PULL + dice.gauss(0, DRIFT_SIGMA)
+        st["market"][g] = round(max(DRIFT_MIN, min(DRIFT_MAX, m)), 4)
+
+
+def market_moves(st, ticks=24, at_least=0.08):
+    """[(good, change)] of goods whose best bid moved by at_least over the last `ticks`, biggest first."""
+    out = []
+    for g in GOODS:
+        best = None
+        for tid, cfg in TRADERS.items():
+            h = st["hist"].get(f"{tid}:{g}", [])
+            if g in cfg["buys"] and len(h) > ticks and h[-ticks - 1] > 0:
+                ch = h[-1] / h[-ticks - 1] - 1
+                best = ch if best is None or abs(ch) > abs(best) else best
+        if best is not None and abs(best) >= at_least:
+            out.append((g, best))
+    return sorted(out, key=lambda x: -abs(x[1]))
 
 
 def avg_hist(st, key):
@@ -850,6 +885,7 @@ def step_world(st, rng):
     """Advance the world by one tick after the mole acts. Returns the news items this step added."""
     added = []
     st["tick"] += 1
+    drift_market(st)
     for tid, tr in st["traders"].items():
         cfg = TRADERS[tid]
         for g in tr["demand"]:
@@ -915,7 +951,7 @@ def step_world(st, rng):
         for g in TRADERS[tid]["buys"]:
             h = st["hist"].setdefault(f"{tid}:{g}", [])
             h.append(round(unit_bid(st, tid, g), 2))
-            del h[:-48]
+            del h[:-HIST_KEEP]
     return added
 
 
@@ -953,6 +989,10 @@ def observe(st):
             + (f", last line: {p['lines'][-1]}" if p["lines"] else "") for p in st["projects"]) + ".")
     if st["interests"]:
         lines.append("Interests you have named: " + ", ".join(i["name"] for i in st["interests"]) + ".")
+    moves = market_moves(st)
+    if moves:
+        lines.append("Market today: " + ", ".join(
+            f"{g} {'up' if c > 0 else 'down'} {abs(round(c * 100))}%" for g, c in moves[:3]) + ".")
     news = [n for n in st["news"] if n["kind"] != "creator"]
     if news:
         lines.append("News: " + " ".join(n["text"] for n in news))
