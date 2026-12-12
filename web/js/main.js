@@ -249,7 +249,9 @@ function track() {
       // on a phone the page goes on below the world: keep the bubble inside the picture
       const cv = $('world').querySelector('canvas').getBoundingClientRect();
       const box = phone.matches ? { width: wr.width, height: cv.bottom - wr.top } : wr;
-      const p = placeBox(b, m.x, m.y, 18, f.y, box, [...rects, rab]);
+      // and never over Mortimer himself (on a phone at the market there is no room above him: it goes below or beside)
+      const me = { l: m.x - 10 * k, t: m.y - 2, r: m.x + 10 * k, b: f.y };
+      const p = placeBox(b, m.x, m.y, 18, f.y, box, [...rects, rab, me]);
       b.style.left = `${p.x}px`;
       b.style.top = `${p.y}px`;
       b.classList.toggle('below', p.below);
