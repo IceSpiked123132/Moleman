@@ -34,7 +34,7 @@ GitHub Pages (and Cloudflare Pages later) can only serve files, so the page neve
 
 ## Use
 
-- Hosted: `https://icespiked123132.github.io/Moleman/web/` once Pages is on (see below). With no `?run` or `?src` it opens the newest run Ops published (`ops/published/index.json` → `latest`), else `web/demo/`. `?run=demo` always shows the demo.
+- Hosted: `https://mortimerthemole.com/` (custom domain; the root forwards to `web/`). With no `?run` or `?src` it opens the newest run Ops published (`ops/published/index.json` → `latest`), else `web/demo/`. `?run=demo` always shows the demo.
 - Locally, live: `py web/serve.py first` opens `http://localhost:8000/web/?run=first&poll=3`. In a second terminal: `py engine/mole.py --brain ollama --run first --ticks 48`.
 - URL options: `?run=<name>` reads `runs/<name>/`; `?src=<folder url>` reads any folder with the two files; `?t=<tick>` starts at a tick; `?poll=<seconds>` (default 10).
 - Controls: arrow keys/WASD run and climb, Space jumps, Down drops through planks. The page is live only: no play button or timeline. Click a logbook line to look back at that moment; Back to live returns. `?t=<tick>` opens at an older tick and plays up to now. Under ⋯: Write to him, Raw data, Less motion (no shakes or dust; also follows the system setting).

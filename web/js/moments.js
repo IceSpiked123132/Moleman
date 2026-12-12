@@ -82,7 +82,7 @@ const P = {
   lamp: '#ffe48f', berry: '#a8384a', nose: '#ea8f9b', sky: '#5c8fca', skydeep: '#2f4f86',
 };
 const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-export const SITE = 'icespiked123132.github.io/Moleman';
+export const SITE = 'mortimerthemole.com';
 
 function wrap(ctx, text, maxW) {
   const words = text.split(' ');
