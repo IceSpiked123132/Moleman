@@ -97,6 +97,21 @@ export class Panel {
 
   frame(sheet, name) { return this.atlas.json[sheet].frames[name].frame; }
 
+  // Art's mind-stage icons (design/sprites/mind.*): 9x9 beside an entry, 16x16 on a bubble
+  mindIcon(stage, big = false) {
+    const name = `${big ? 'bubble' : 'mind'}_${STAGE_KEY[stage]}`;
+    if (!this.atlas.img.mind || !this.atlas.json.mind?.frames?.[name]) return null;
+    const f = this.frame('mind', name);
+    const c = document.createElement('canvas');
+    c.width = f.w; c.height = f.h;
+    c.className = big ? 'mind-bubble-ico' : `mind-ico st${stage}`;
+    c.setAttribute('aria-hidden', 'true');
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    this.drawFrame(x, 'mind', name);
+    return c;
+  }
+
   drawFrame(ctx, sheet, name, dx = 0, dy = 0, w, h, sx0 = 0, sy0 = 0) {
     const f = this.frame(sheet, name);
     ctx.drawImage(this.atlas.img[sheet], f.x + sx0, f.y + sy0, w ?? f.w, h ?? f.h, dx, dy, w ?? f.w, h ?? f.h);
@@ -208,6 +223,8 @@ export class Panel {
         const li = el('li');
         const d = el('details');
         const sum = el('summary');
+        const ico = this.mindIcon(stage);
+        if (ico) sum.append(ico);
         sum.append(el('span', 'txt', e.text || ''), el('span', 'since', ` since day ${e.since ?? e.born ?? '?'}`));
         d.append(sum);
         const arc = el('ol', 'arc');
@@ -353,6 +370,7 @@ export class Panel {
   }
 }
 
+const STAGE_KEY = { 1: 'lingering', 2: 'notion', 3: 'idea', 4: 'belief' };
 const STAGE_NAME = { 1: 'a lingering thought', 2: 'a notion', 3: 'an idea', 4: 'a belief' };
 
 function addLetters(ol, r) {

@@ -150,6 +150,9 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .shelf.st4 .txt { font-weight: 700; } .shelf.st3 .txt { font-weight: 600; }
 .shelf li { border-left: 3px solid var(--c-stone); padding-left: 8px; }
 .shelf.st4 li { border-color: var(--c-berry); } .shelf.st3 li { border-color: var(--c-gold); } .shelf.st2 li { border-color: var(--c-moss); }
+.mind-ico { width: 18px; height: 18px; image-rendering: pixelated; vertical-align: -3px; margin-right: 6px; }
+.mind-ico.st1 { opacity: 0.8; }
+.bubble .tag .mind-ico { width: 18px; height: 18px; vertical-align: -3px; margin-right: 5px; }
 .mind-list.faded .txt { color: var(--muted-on-paper); text-decoration: line-through; }
 
 .ledger { --ui-scale: 2; font-size: 15px; }

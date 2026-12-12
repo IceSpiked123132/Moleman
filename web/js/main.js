@@ -22,9 +22,11 @@ function loadImage(url) {
 
 async function loadAtlases() {
   const img = {}, json = {};
-  await Promise.all(['ui', 'feelings', 'mortimer', 'traders', 'goods'].map(async (k) => {
-    json[k] = await (await fetch(`${SPR}${k}.json`)).json();
-    img[k] = await loadImage(`${SPR}${k}.png`);
+  await Promise.all(['ui', 'feelings', 'mortimer', 'traders', 'goods', 'mind'].map(async (k) => {
+    try {
+      json[k] = await (await fetch(`${SPR}${k}.json`)).json();
+      img[k] = await loadImage(`${SPR}${k}.png`);
+    } catch (e) { if (k !== 'mind') throw e; }   // the mind icons are a nicety
   }));
   return { img, json };
 }
@@ -138,7 +140,14 @@ function sayThought(i) {
   p.textContent = '';
   const tag = grew ? (grew.to === 4 ? 'New belief' : 'New idea')
     : (t.letters || []).length ? 'After your letter' : t.interest ? `New interest: ${t.interest}` : TAGS[t.event];
-  if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = tag; p.append(s); }
+  if (tag) {
+    const s = document.createElement('span');
+    s.className = 'tag';
+    const ico = grew && panel?.mindIcon(grew.to);   // Art's lightbulb or stone on a thought that grew
+    if (ico) s.append(ico);
+    s.append(tag);
+    p.append(s);
+  }
   p.append(grew ? grew.text || '' : t.thought);
   b.hidden = false;
   bubbleSince = performance.now();
