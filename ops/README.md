@@ -89,3 +89,13 @@ The tests build a throwaway repo in a temp folder; they never touch your clone o
 ## Change requests (not done here)
 
 None open. (Viewer's default to the latest published run is done in PR 20, Brain's model fixes in PR 19.)
+
+## Visitor letters (post box)
+
+Visitors can send letters through a Cloudflare Worker in `postbox/` (setup and off switches: `postbox/README.md`).
+`ops/postbox.py` is the runner's side: each run it collects new letters, has Brain's postmaster grade them (at most about
+hourly), and writes the approved ones to `runs/live/postbox.jsonl` for the engine; afterwards it tells the Worker which
+letters he read (ledger `post_visit`) and deletes the file again. `ops/live.py save` also deletes it, so unread letters never
+reach the public `mortimer-data` branch. Off unless the repo variable `LETTERS` is `on` and `LETTERS_URL` plus the secret
+`LETTERS_TOKEN` are set. `ops/live.py site` writes `web/letters.json` (`{"open", "url"}`) from those variables.
+A broken post box never stops Mortimer: every call has a 10-second timeout and failures are only printed.

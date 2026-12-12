@@ -1,0 +1,21 @@
+-- Mortimer's post box. Safe to run again: every statement is IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS letters (
+  code     TEXT PRIMARY KEY,         -- random 6 characters, also kept in the visitor's own browser
+  user     TEXT NOT NULL,            -- made-up username, 3 to 16 characters
+  text     TEXT NOT NULL,            -- cleaned letter, 200 characters at most
+  status   TEXT NOT NULL,            -- new -> ok | hold -> read ; rejected letters are deleted
+  tag      TEXT,                     -- kind | curious | silly | question | other (from the postmaster)
+  ts       TEXT NOT NULL,            -- ISO time it arrived
+  created  INTEGER NOT NULL,         -- the same, in seconds
+  read_at  INTEGER                   -- seconds, set when Mortimer has read it
+);
+CREATE INDEX IF NOT EXISTS letters_status ON letters (status, created);
+-- One row per sender (salted hash of the IP address) per day. Deleted after a day.
+CREATE TABLE IF NOT EXISTS senders (day TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, h));
+-- Proof-of-work challenges already used, so each can be used once.
+CREATE TABLE IF NOT EXISTS pow_used (challenge TEXT PRIMARY KEY, at INTEGER NOT NULL);
+-- Letters accepted per day, and small switches (closed_until).
+CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, n INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+-- The verdicts of the last letters graded, for the automatic close on an attack.
+CREATE TABLE IF NOT EXISTS verdicts (id INTEGER PRIMARY KEY AUTOINCREMENT, verdict TEXT NOT NULL);

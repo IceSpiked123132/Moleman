@@ -27,7 +27,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ops import publish  # noqa: E402
+from ops import publish, postbox  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = "live"
@@ -131,6 +131,10 @@ def save():
     if not os.path.isfile(os.path.join(d, "state.json")):
         print("Nothing to save yet (he has no state.json). The health check will say why.")
         return
+    try:
+        os.remove(os.path.join(d, postbox.FILE))   # unread visitor letters must never reach the public data branch
+    except OSError:
+        pass
     files = sorted(os.path.relpath(os.path.join(p, n), d) for p, _, ns in os.walk(d) for n in ns)
     try:
         publish.scan(d, files)   # the data branch is public too
@@ -155,6 +159,7 @@ def run(ticks, max_calls, brain, model, steps=1):
     before = current_tick()
     lines_before = len(ledger())
     py = [sys.executable, os.path.join(ROOT, "engine", "mole.py"), "--run", RUN]
+    print(postbox.before_run(d))       # visitor letters (off unless LETTERS=on); never stops a run
     letter = (os.environ.get("LETTER") or "").strip()
     if letter:
         subprocess.run(py + ["--message", letter[:200]], cwd=ROOT, check=True)
@@ -167,6 +172,7 @@ def run(ticks, max_calls, brain, model, steps=1):
         else:
             print(f"This engine has no --steps yet, so each tick gets its own call (asked for --steps {steps}).")
     code = subprocess.run(cmd, cwd=ROOT).returncode
+    postbox.after_run(d, ledger()[lines_before:])   # tell the post box what he read, and delete the file
     with open(health_file(), "w") as f:
         json.dump({"before": before, "lines": lines_before, "exit": code, "brain": brain}, f)
     print(f"Engine exit code {code}; tick {before} -> {current_tick()}.")
@@ -229,6 +235,7 @@ def site(dest):
     dest = os.path.abspath(dest)
     shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest)
+    write_letters_json(dest)
     for rel in git("ls-files", "-z").stdout.decode().split("\0"):
         if not rel or rel.startswith(".github/"):
             continue
@@ -253,6 +260,17 @@ def site(dest):
         print(f"Site built in {dest} with his live run at ops/published/{RUN}/.")
     else:
         print(f"Site built in {dest} (no live run yet).")
+
+
+def write_letters_json(dest):
+    """web/letters.json in the site tells the page whether the post office is open and where it is
+    (the Viewer reads {"open", "url"}; the committed default is {"open": false, "url": ""}).
+    LETTERS=on and a LETTERS_URL make it open; anything else writes it closed."""
+    on = postbox.enabled()
+    info = {"open": on, "url": os.environ["LETTERS_URL"].rstrip("/") if on else ""}
+    os.makedirs(os.path.join(dest, "web"), exist_ok=True)
+    with open(os.path.join(dest, "web", "letters.json"), "w", encoding="utf8") as f:
+        json.dump(info, f)
 
 
 def main(argv=None):

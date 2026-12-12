@@ -1,0 +1,22 @@
+# Mortimer's post box: one Worker and one D1 database. Deployed by .github/workflows/postbox.yml.
+# The workflow fills in database_id and sets the secret LETTERS_TOKEN; nothing secret is in this file.
+name = "mortimer-post"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+OPEN = "true"                      # flip to "false" in the Cloudflare dashboard to refuse new letters at once
+ALLOWED_ORIGINS = "https://mortimerthemole.com,https://www.mortimerthemole.com,https://icespiked123132.github.io"
+DAY_CAP = "120"                    # letters accepted per day, all senders
+WAIT_CAP = "300"                   # letters waiting at once
+SENDER_CAP = "5"                   # letters per sender per day
+EXPIRE_DAYS = "7"                  # no letter stays in the post box longer than this (a read one goes after a day)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mortimer-post"
+database_id = "REPLACED-BY-THE-DEPLOY-WORKFLOW"
+
+[triggers]
+crons = ["17 3 * * *"]             # daily clean-up
