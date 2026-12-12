@@ -548,3 +548,20 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
   .w-pal { grid-template-columns: repeat(8, 28px); } .w-pal button { width: 28px; height: 28px; }
   .w-gifts button { width: 40px; height: 40px; }
 }
+
+/* centred, with a close X that stays in view while the letter scrolls */
+.w-x { position: sticky; top: 0; float: right; z-index: 2; width: 40px; height: 40px; margin: -8px -10px 0 0; padding: 0; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 2px 2px 0 var(--c-stone); font: 400 28px/1 var(--font-pixel); cursor: pointer; }
+.w-x:hover { background: var(--c-berry); color: var(--c-paper); } .w-x:focus-visible { outline: 3px solid var(--c-lamp); }
+.write-dlg { text-align: center; }
+.write-dlg h2 { padding: 0 44px; margin-top: 4px; }
+.write-dlg .stamp { position: static; display: block; margin: 0 auto 8px; transform: rotate(-3deg); width: 34px; height: 42px; }
+.write-dlg .w-intro { padding-right: 0; }
+.write-dlg .write-form, .write-dlg .w-extras, .write-dlg .w-draw, .write-dlg .w-mine { justify-items: center; }
+.write-dlg .write-form input, .write-dlg .write-form textarea { text-align: center; }
+.write-dlg .write-form textarea { text-align: left; }
+.w-gifts { justify-content: center; }
+#w-draw-toggle { justify-self: center; }
+.write-dlg .row { justify-content: center; }
+.write-dlg .w-mine ul, .write-dlg .w-mine li { text-align: center; }
+.write-dlg .w-answer { text-align: left; }
+.w-pal { justify-content: center; }

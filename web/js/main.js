@@ -758,7 +758,7 @@ function wireWrite() {
   wirePictures();
   const f = $('write-form'), say = (t, bad = false) => { $('w-status').textContent = t; $('w-status').classList.toggle('bad', bad); };
   $('w-text').oninput = () => { $('w-count').textContent = `${$('w-text').value.length} / ${TEXT_MAX}`; };
-  $('w-close').onclick = () => $('dlg-write').close();
+  $('w-close').onclick = $('w-x').onclick = () => $('dlg-write').close();
   f.onsubmit = async (e) => {
     e.preventDefault();
     const user = $('w-name').value.trim(), text = $('w-text').value.trim();
