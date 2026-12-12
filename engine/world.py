@@ -1071,6 +1071,15 @@ def postbox(st):
     return pb
 
 
+def saveable(st):
+    """The state as written to state.json (public): unread visitor letters stay in memory only (review CR-E1).
+    They are reloaded from postbox.jsonl on the next brain tick; a letter is public only once he has read it."""
+    pb = st.get("postbox")
+    if not isinstance(pb, dict) or "mail" not in pb:
+        return st
+    return {**st, "postbox": {k: v for k, v in pb.items() if k != "mail"}}
+
+
 def set_postbox(st, entries):
     """Load the runner's approved letters; keep the unread ones, oldest first (state.postbox.mail)."""
     pb, out = postbox(st), []

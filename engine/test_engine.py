@@ -537,6 +537,21 @@ class PostBox(unittest.TestCase):
         a = mole.HeuristicBrain().decide({"state": st, "observation": "", "options": W.options(st)})
         self.assertEqual(a["action"], "post")
 
+    def test_unread_letters_never_reach_saved_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = os.path.join(d, "p")
+            os.makedirs(run)
+            with open(os.path.join(run, "postbox.jsonl"), "w") as f:
+                f.write(json.dumps({"code": "zz1", "user": "Secret", "text": "Unread secret words", "tag": "kind", "ts": "a"}) + "\n")
+            mole.main(["--runs-dir", d, "--run", "p", "--ticks", "2"])
+            with open(os.path.join(run, "state.json")) as f:
+                saved = f.read()
+            self.assertNotIn("Unread secret words", saved)
+            self.assertNotIn("mail", json.loads(saved)["postbox"])
+            ledger = open(os.path.join(run, "ledger.jsonl")).read()
+            self.assertNotIn("Unread secret words", ledger)
+            self.assertIn('"post_waiting": 1', ledger)
+
     def test_daily_cap(self):
         st = self.ready()
         mail = [{"code": f"x{i}", "user": f"U{i}", "text": "Hi", "tag": "silly", "ts": "z"} for i in range(40)]

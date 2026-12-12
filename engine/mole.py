@@ -399,7 +399,7 @@ def main(argv=None):
             diary.write(diary_line(line))
             tmp = sp + ".tmp"
             with open(tmp, "w") as f:
-                json.dump(st, f)
+                json.dump(W.saveable(st), f)
             os.replace(tmp, sp)
             if st["tick"] % W.TICKS_PER_DAY == 0:
                 print(f"Day {st['tick'] // W.TICKS_PER_DAY} done: coins {st['coins']}, debt {st['debt']}, "
