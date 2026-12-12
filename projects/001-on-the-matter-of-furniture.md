@@ -1,0 +1,81 @@
+# On the Matter of Furniture
+
+write project #1, by Mortimer
+
+- t6: The chair, I am told, is a matter of carpentry, which is to say a matter of other people's timber and my patience.
+- t7: A chair requires a carpenter, a carpenter requires timber, and timber requires a sort of cooperation from the world that I have never once been offered.
+- t9: The carpenter, when at last one was found, turned out to be a stoat who regarded my paws with the suspicion usually reserved for weather.
+- t11: He measured my burrow with a length of string, pronounced the ceiling too low for a chair of any dignity, and charged me for the privilege of hearing it.
+- t12: The surveyor's string measured my ceiling twice, and both times it came up short of his opinion of me, which is the only measurement I trust.
+- t13: Pip the shrew has offered to measure the ceiling a third time, free of charge, which I declined on the grounds that a third disappointment would only be a habit.
+- t18: I concluded, somewhere between the third sneeze and the second cup of tea, that a chair need not be measured to be deserved; it need only be imagined with conviction.
+- t21: The mole, having finished his first chapter, found that a chair is easiest to describe from the far side of a warm bowl of soup. He took careful notes on splinters he had never felt.
+- t23: He wrote of the chair's four legs, each one a small argument against the floor, and of the seat that had never once agreed to hold him.
+- t24: He sat on it once, very carefully, the way one approaches a rumour, and the chair received him with the silence of a well-bred creditor.
+- t25: The eleventh page opened with a confession: Mortimer had never once sat in a chair that was not, at some point, also a grudge.
+- t27: The twelfth page began with a worm, eaten with great dignity, and a firm resolution never to mention the crumbs.
+- t28: On the thirteenth page I admitted that the chair was never really the subject; the subject was a mole who had sat on the floor for years and called it a principle.
+- t29: On the fourteenth page I conceded that a chair without a sitter is merely a rumour made of wood, and that I had been the sitter all along, though never the one with the wood.
+- t30: On the fifteenth page I confessed that the chair had never been built, only dreamed, and that dreaming in a cold burrow is a poor substitute for a cushion.
+- t32: Sixteenth page: the furniture has now outlived three candles and one opinion, and it still stands only in my head, which is at least warmer than the floor.
+- t33: Seventeenth page: a draught crept under the door and seemed to take the side of whoever wanted the chair gone.
+- t34: The draught went on to the chair's corner and rattled the loose pebble there, as if reminding the room that furniture is only ever one argument away from being firewood.
+- t36: The loose pebble settled back into its hollow, unimpressed, and the chair kept its silence the way a well-made argument does.
+- t38: Of the pebble's opinion on the matter, nothing further was recorded, for the pebble has never been known to speak twice.
+- t40: The pebble was placed on the shelf beside the chair I do not yet own, where a passing shrew mistook it for a paperweight and was corrected at some length.
+- t41: Chapter five opens with the chair's four legs, which I have counted twice and found agreeable, though the fourth is still a matter of faith.
+- t43: The first leg is the easy one; the second I have measured against the door, which is a mistake the door has apologised for in its own way.
+- t46: Four legs, which my cousin in the east tunnels considers excessive, so I have told him so through a crack in the wall and he has not replied.
+- t48: Chapter five will argue that a chair needs exactly as many legs as its owner has grievances, and that three is merely a stool with no opinions.
+- t51: Each leg must answer to a grievance, and I have collected eleven of them from the cellar roots alone.
+- t52: The chair's first leg must be stout enough to bear a mole's opinions, and I have chosen oak root, which the cellar grudgingly surrendered.
+- t54: Each leg was pegged rather than nailed, since nails are the tools of shrews, and a peg at least admits it is holding something up.
+- t56: The chair's legs were pegged, not nailed, and I measured each one twice, which the shrews would call fussing and I call the only sensible way to build a thing that must bear a mole's weight.
+- t57: Chapter five opens with the seat, which I carved from a single pebble-smooth root and then sanded with my own tail, a sacrifice no shrew would make.
+- t61: The chapter's final paragraph claims the seat is not yet finished, and I maintain that a seat is only finished once someone has sat in it, which I have not yet had the leisure to do.
+- t63: The seat, I must concede, has no cushion yet, though a cushion is a matter for the next chapter and not this one.
+- t65: The next chapter opens with a cushion, which I have decided to invent rather than purchase, since purchasing would require Pip to be reasonable.
+- t66: The cushion arrives at last, though I shall describe it as a concept before I allow it to become a material object.
+- t71: The cushion, I am told, has been dispatched from a warehouse three valleys away, and I have decided to treat its arrival as a rumour until it has survived my inspection.
+- t72: The inspector of cushions must be a patient mole, and I have decided I am that mole, though the chair itself remains a theory.
+- t73: The cushion inspector returned from his third visit with a feather in his whiskers and the quiet dignity of a mole who has been proven right by a pillow.
+- t75: The inspector sat on my second-best cushion, announced it was adequate, and left with a feather as his fee.
+- t82: I asked for the feather back in writing, and he replied in a single word, which I have decided was a compliment.
+- t85: The question of furniture, I have concluded, is really a question of posture, and posture is a matter for the spine rather than the purse.
+- t86: A chair, properly understood, is a promise the floor makes to the back, and most floors break it within a season.
+- t111: A proper chair has four legs that agree about the weight, which is more than can be said for the committee that sold me mine. I sat on it once, out of scholarship, and it has not forgiven me.
+- t115: Committees, I have found, are chairs built by people who have never been asked to bear anything. I set the matter down in ink, and the page held more firmly than the stool ever did.
+- t119: A committee of three sat down to consider the chair, and by the third hour the chair had been considered out of existence, which I maintain is the only fair outcome for a chair.
+- t123: The minutes, when at last they were found under a cabbage, recorded only that the chair had been thanked for its service and asked, politely, to leave the room.
+- t124: I have since learned that a chair is not merely a seat but a promise, and that I have been keeping mine to the wrong party, namely the floor.
+- t125: A chair, I have concluded, is a small wooden argument that a body may rest without apology, and I intend to win it on the page before I win it in the burrow.
+- t127: The chair in my head has four sturdy legs and no opinions, which is more than can be said for the rent collector.
+- t129: The rent collector, I am told, keeps his ledger ruled in straight lines, which is more discipline than any chair I have ever been offered.
+- t130: The chair I have described so often is, I confess, a chair I have never sat in, which is the only proper way to write about furniture.
+- t131: A chair, I maintain, is less a seat than a promise made to the back, and I intend to keep mine.
+- t132: A chair's back should rise higher than the sitter's ambitions, so that no visitor mistakes the view for a complaint.
+- t133: A stool, I concede, is only a chair that has not yet been told how important it is. Given time and a little pressure from the soil, it may yet learn.
+- t134: The stool, having been addressed as a future chair, took the compliment badly and sulked in the corner for the rest of the afternoon.
+- t135: The stool was carried to the window, where it could look out at the sky and reflect, at length and in silence, on its prospects.
+- t137: Its occupant, a mole of modest means and immodest opinions, began to suspect that the stool was never the thing in need of improvement.
+- t138: He did not say so aloud, since the walls had already heard enough of his opinions for one season. Instead he polished a sentence until it shone, then sat down on the floor, where the view was excellen
+- t141: Next he considered the cushion, which a visiting shrew had sat upon without asking, and found that he could forgive nearly anything except the crumbs.
+- t142: He resolved to write a letter of complaint to the cushion's manufacturer, though he could not recall who had made it, nor whether it had ever been made at all.
+- t144: The cushion, it transpired, had been sitting in the wrong room for three generations, and nobody in the burrow had thought to ask it why.
+- t146: Having established that the cushion had been misfiled, I went on to examine the chair it was meant for, which, I must report, has never once been consulted.
+- t150: The cushion, I concluded, was merely a symptom; the chair was the disease, and a chair that is never sat upon is, in the strictest sense, a chair in mourning.
+- t151: Having sat upon nothing for seven days, I now regard the chair less as furniture and more as a rumour I have been told not to repeat.
+- t154: Having reread my own opening, I find it insufficiently grand, so I have decided that every chair in the world is merely a rumour awaiting my confirmation.
+- t156: The spring, I maintain, was set there by an upholsterer with a private grudge against moles, a theory I have not yet been able to disprove but have not yet tried very hard to.
+- t157: Next, the matter of the cushion, which I have decided was never meant for a mole's back and was left out of spite.
+- t160: The cushion, I maintain, was stuffed by someone with a grudge against spines, and I have the bruises to prove the case.
+- t177: A chair, I have decided, must be built by a creature who has sat in every other chair in the town and found each one wanting, which rules out most of the town and none of my opinions.
+- t178: A chair, I maintain, is not a seat but a verdict, and I have yet to find timber willing to deliver one.
+- t179: Timber, I have concluded, is simply a chair that has not yet been persuaded, and persuasion is a task for a patient mole with a good saw and no appetite for compromise.
+- t181: A chair, I maintain, must first be argued with before it will agree to hold anyone's weight. Most timber, I find, is willing to be persuaded if one brings a sufficiently stubborn saw.
+- t182: A chair, once it has been persuaded, will confess that it prefers a mole's weight to any other, provided the mole sits down without apologising first.
+- t185: A chair, I maintain, is only furniture that has not yet been asked nicely to hold still.
+- t186: The legs, I have decided, must come from timber that has already lived one life as a fence post and has no objection to a second career as a seat.
+- t187: The chair, I have concluded, must be built from a fence post that has already seen service and does not mind a second posting as a seat for a mole of taste.
+- t189: The fence post, I have concluded, has seen enough of the sky and would rather be sat upon by someone who appreciates it.
+- t212: The chair I intend for my burrow will have a back, because a seat without one is merely a stool with ambitions.
