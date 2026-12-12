@@ -308,19 +308,24 @@ export class Panel {
 
   // the logbook in the corner of the world: a live feed of what he says, newest first, stamped
   // with the real time he said it (ledger field ts, when the engine writes one; else world time)
+  // Reading only: a thought is not a link back in time. "Show older thoughts" at the bottom
+  // lets more of them in, 30 at a time, and lets the logbook grow taller.
   renderLogbook(ticks, i) {
+    this.logLimit = this.logLimit || 30;
     const feed = [];
     const seen = new Set();
-    for (let k = i; k >= 0 && feed.length < 30; k--) {
+    let more = false;
+    for (let k = i; k >= 0; k--) {
       const th = (ticks[k].thought || '').trim();
       if (!th) continue;
       // one of each: the same line twice is not worth a second entry
       const gist = th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ');
       if (seen.has(gist)) continue;
       seen.add(gist);
+      if (feed.length >= this.logLimit) { more = true; break; }
       feed.push(k);
     }
-    const key = feed.join(',');
+    const key = `${feed.join(',')}:${more}`;
     if (key === this.lastLogKey) return;
     this.lastLogKey = key;
     const ol = document.getElementById('log-rows');
@@ -334,11 +339,21 @@ export class Panel {
       const showWhen = when !== lastStamp;
       lastStamp = when;
       const li = el('li');
-      const b = el('button', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
-      b.type = 'button';
-      b.title = `${worldClock(r)}. Go to this moment`;
+      const b = el('div', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
+      b.title = worldClock(r);
       b.append(el('span', 'when', showWhen ? when : ''), el('span', 'what', r.thought));
-      b.onclick = () => this.onJump?.(k);
+      li.append(b);
+      ol.append(li);
+    }
+    if (more) {
+      const li = el('li');
+      const b = el('button', 'log-more', 'Show older thoughts');
+      b.type = 'button';
+      b.onclick = () => {
+        this.logLimit += 30;
+        document.getElementById('logbook')?.classList.add('expanded');
+        this.renderLogbook(ticks, i);
+      };
       li.append(b);
       ol.append(li);
     }
