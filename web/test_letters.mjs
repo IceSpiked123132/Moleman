@@ -1,0 +1,27 @@
+// Visitor letters: form checks, the proof-of-work solver, read codes, the report link. node web/test_letters.mjs
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { checkName, checkText, solvePow, readCodes, reportHref } from './js/letters.js';
+
+assert.equal(checkName('Grub42'), null);
+assert.equal(checkName('a.b c_d-e'), null);
+assert.ok(checkName('ab'), 'too short');
+assert.ok(checkName('x'.repeat(17)), 'too long');
+assert.ok(checkName('Grub"42'), 'no quotes');
+assert.ok(checkName('<b>hi</b>'), 'no brackets');
+assert.equal(checkText('Hello Mortimer!'), null);
+assert.ok(checkText('x'.repeat(201)));
+assert.ok(checkText(' '));
+
+const salt = 'abc123?expires=1';
+const n = 4321;
+const challenge = createHash('sha256').update(`${salt}${n}`).digest('hex');
+const sol = await solvePow({ algorithm: 'SHA-256', challenge, salt, maxnumber: 10000, signature: 'sig' });
+assert.deepEqual(sol, { algorithm: 'SHA-256', challenge, number: n, salt, signature: 'sig' });
+await assert.rejects(solvePow({ algorithm: 'MD5', challenge, salt }));
+
+assert.deepEqual(readCodes([{}, { post_visit: [{ code: 'a1b2c3' }, { code: 'zz' }] }, { post_visit: null }]), { a1b2c3: 1, zz: 1 });
+const href = reportHref({ code: 'a1b2c3', user: 'Grub42', text: 'hi & bye' }, 4);
+assert.ok(href.startsWith('mailto:hello@mortimerthemole.com?subject='));
+assert.ok(decodeURIComponent(href).includes('Code: a1b2c3'));
+console.log('letters ok');

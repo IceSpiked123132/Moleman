@@ -216,7 +216,7 @@ export function interest(ticks, i) {
   if (th.length < 12) return 0;
   let s = 0;
   if (LOUD.has(t.event)) s += 3;
-  if ((t.letters || []).length) s += 3;
+  if ((t.letters || []).length || (t.post_visit || []).length) s += 3;
   if ((t.world || []).some((w) => w.kind === 'rent_short')) s += 2;
   if (t.interest) s += 3;
   if (Math.abs(t.mood_delta || 0) >= 2) s += 1;
@@ -234,7 +234,7 @@ export function interest(ticks, i) {
 export function isHighlight(ticks, i) {
   const t = ticks[i];
   if ((t.thought || '').trim().length < 12) return false;
-  if ((t.letters || []).length || t.interest || LOUD.has(t.event)) return true;
+  if ((t.letters || []).length || (t.post_visit || []).length || t.interest || LOUD.has(t.event)) return true;
   return interest(ticks, i) >= 3;
 }
 

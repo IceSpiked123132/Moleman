@@ -4,6 +4,7 @@ import { makeGame } from './world.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, TEXT_MAX } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
 let cfg = runConfig();
@@ -551,7 +552,9 @@ function wire() {
   $('btn-gallery').onclick = openGallery;
   const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
   $('btn-market').onclick = openMarket;
-  $('btn-write').onclick = () => { $('dlg-write').showModal(); $('more').hidden = true; };
+  $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
+  wireWrite();
+  wireShelves();
   wireWelcome();
   wireCard();
   $('btn-raw').onclick = () => {
@@ -618,14 +621,25 @@ const site = () => {
   return `${location.host}${location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '')}`;
 };
 let shown = null;
+let momentShelf = 'all';
+function wireShelves() {
+  for (const b of document.querySelectorAll('.m-shelves [data-shelf]')) {
+    b.onclick = () => {
+      momentShelf = b.dataset.shelf;
+      for (const x of document.querySelectorAll('.m-shelves [data-shelf]')) x.setAttribute('aria-pressed', String(x === b));
+      renderMoments();
+    };
+  }
+}
 function renderMoments() {
   const ol = $('moments-rows');
-  const all = findMoments(ticks, Math.max(0, idx)).reverse().slice(0, 60);
-  const key = `${all.length}:${all[0]?.tick}`;
+  const letters = momentShelf === 'letters';
+  const all = findMoments(ticks, Math.max(0, idx)).reverse().filter((m) => !letters || m.kind === 'post' || m.kind === 'letter').slice(0, 60);
+  const key = `${momentShelf}:${all.length}:${all[0]?.tick}`;
   if (ol.dataset.key === key) return;
   ol.dataset.key = key;
   ol.textContent = '';
-  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
+  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box is in town.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
   for (const m of all) {
     const li = document.createElement('li');
     li.className = `moment k-${m.kind}`;
@@ -658,6 +672,64 @@ function wireCard() {
     if (!shown) return;
     const text = `"${shown.quote}" (Mortimer the Mole, live at ${site()})`;
     try { await navigator.clipboard.writeText(text); $('card-copy').textContent = 'Copied'; } catch { $('card-copy').textContent = 'Could not copy'; }
+  };
+}
+
+// ---------- Write to him: the visitor letter form (post box, Option B) ----------
+let office = null;
+async function openWrite() {
+  office = office || await postOffice();
+  $('write-closed').hidden = office.open;
+  $('write-form').hidden = !office.open;
+  $('write-close-only').hidden = office.open;
+  if (office.open && !$('w-name').value) $('w-name').value = myName();
+  showMine();
+  if (!$('dlg-write').open) $('dlg-write').showModal();
+}
+// this browser's own letters: read (with the day) or still waiting in his post box
+function showMine() {
+  const mine = myLetters().slice().reverse();
+  $('w-mine').hidden = !mine.length;
+  const ul = $('w-mine-rows');
+  ul.textContent = '';
+  const read = readCodes(ticks);
+  for (const l of mine.slice(0, 5)) {
+    const li = document.createElement('li');
+    const st = document.createElement('b');
+    const at = read[l.code];
+    st.textContent = at != null ? `Read on day ${ticks[at].day ?? '?'}` : 'Waiting in his post box';
+    st.className = at != null ? 'read' : 'waiting';
+    const q = document.createElement('q');
+    q.textContent = l.text || '';
+    li.append(st, ' ', q);
+    ul.append(li);
+  }
+}
+function wireWrite() {
+  const f = $('write-form'), say = (t, bad = false) => { $('w-status').textContent = t; $('w-status').classList.toggle('bad', bad); };
+  $('w-text').oninput = () => { $('w-count').textContent = `${$('w-text').value.length} / ${TEXT_MAX}`; };
+  $('w-close').onclick = () => $('dlg-write').close();
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const user = $('w-name').value.trim(), text = $('w-text').value.trim();
+    const bad = checkName(user) || checkText(text);
+    if (bad) { say(bad, true); return; }
+    try { localStorage.setItem('moleman.name', JSON.stringify(user)); } catch { /* private mode */ }
+    $('w-send').disabled = true;
+    say('Licking the stamp...');
+    try {
+      const r = await send(office.url, user, text, $('w-site').value);
+      if (r.ok) {
+        rememberLetter(r.code, text);
+        panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
+        $('w-text').value = '';
+        $('w-count').textContent = `0 / ${TEXT_MAX}`;
+        say('Posted. It is waiting in his post box. Whether and when he reads it is up to him.');
+        showMine();
+      } else say(r.say, true);
+    } catch {
+      say('The post office did not answer. Try again in a bit.', true);
+    } finally { $('w-send').disabled = false; }
   };
 }
 

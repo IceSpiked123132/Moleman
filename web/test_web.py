@@ -52,6 +52,13 @@ class Files(unittest.TestCase):
         self.assertIn('href="legal.html"', read(WEB, "how.html"))
         js = "".join(read(WEB, "js", f) for f in os.listdir(os.path.join(WEB, "js")) if f.endswith(".js"))
         self.assertNotIn("document.cookie", js)
+        # the letters section (visitor letters): retention, the IP fingerprint, the processors, age, rights, contact
+        self.assertIn('id="letters"', html)
+        letters = html.split('id="letters"')[1].split("</section>")[0]
+        for must in ["200 characters", "7 days", "1 day after reading", "fingerprint", "Cloudflare", "Anthropic",
+                     "GitHub", "Under 16", "hello@mortimerthemole.com", "Report this letter"]:
+            self.assertIn(must, letters, "small print letters section must say: " + must)
+        self.assertIn('href="legal.html#letters"', read(WEB, "index.html"))
         keys = set(re.findall(r"'(moleman\.[a-z]+)'", js))
         self.assertTrue(keys)
         for k in keys:
@@ -177,6 +184,7 @@ class Platformer(unittest.TestCase):
     def test_market(self):
         self.node("test_market.mjs")
         self.node("test_curio.mjs")
+        self.node("test_letters.mjs")
 
     def test_moments(self):
         self.node("test_moments.mjs")

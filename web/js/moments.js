@@ -22,7 +22,8 @@ export const KINDS = {
   filled: { tag: 'Order filled', pose: 'celebrate_1' },
   missed: { tag: 'Order missed', pose: 'sulk_1' },
   interest: { tag: 'New interest', pose: 'draw_0' },
-  letter: { tag: 'After a letter', pose: 'write_1' },
+  letter: { tag: 'A sealed letter', pose: 'write_1' },
+  post: { tag: 'From the post box', pose: 'write_1' },
   night: { tag: 'Bedtime thought', pose: 'sleep_0' },
 };
 
@@ -55,8 +56,13 @@ export function findMoments(ticks, upto = ticks.length - 1) {
       else if (k === 'commission' && react) add(i + 1, 'order', react, n.text);
       else if (k === 'commission_missed' && react) add(i + 1, 'missed', react, n.text);
     }
+    // a post box visit: his thought on reading them (that tick, else the next one's)
+    if ((t.post_visit || []).length) {
+      const p = t.post_visit[0];
+      add(t.thought ? i : i + 1, 'post', t.thought || next?.thought, `From "${clean(p.user)}": ${clean(p.text)}${t.post_visit.length > 1 ? ` (and ${t.post_visit.length - 1} more)` : ''}`);
+    }
     if (!t.thought) continue;
-    if ((t.letters || []).length) add(i, 'letter', t.thought, `Letter: ${clean(t.letters[0]?.text ?? t.letters[0])}`);
+    if ((t.letters || []).length) add(i, 'letter', t.thought, `Sealed letter from the Benefactor: ${clean(t.letters[0]?.text ?? t.letters[0])}`);
     else if (t.interest) add(i, 'interest', t.thought, `Named a new interest: ${t.interest}`);
     if (!t.accepted && t.event !== 'haggle_refused') continue;
     if (t.event === 'project_milestone') add(i, 'finished', t.thought, (t.result || '').replace(/^.*?(Finished)/, '$1'));
