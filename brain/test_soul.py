@@ -249,3 +249,67 @@ class Eval(unittest.TestCase):
         m = eval_diary.score_soul(led)
         self.assertEqual((m["soul_ideas"], m["soul_in_diary"]), (1, 1.0))
         self.assertIsNone(eval_diary.score_soul([line(1, "x")])["soul_ideas"])
+
+
+class Regard(unittest.TestCase):
+    def deal(self, day, trader, event="sold", result="Sold 3 worm to Pip the shrew.", pct=1.0, world=()):
+        x = line(day, "A deal.", kind="market", event=event)
+        x.update(action={"action": "sell", "trader": trader, "good": "worm", "price_pct": pct}, result=result,
+                 world=list(world))
+        return x
+
+    def test_deals_and_refusals_move_regard(self):
+        from brain import regard
+        lines = [self.deal(1, "pip", "haggle_refused"), self.deal(1, "pip", "haggle_refused"),
+                 self.deal(1, "bram", result="Sold 2 pebble to Bram the badger. Above the usual 5.0.", pct=1.1),
+                 self.deal(1, "bram", world=[{"kind": "rent_short", "text": "Rent day."}])]
+        r = regard.night({}, lines, 1)
+        self.assertEqual((r["pip"]["score"], r["pip"]["word"], r["pip"]["why"]), (-6, "cannot stand", "refused my haggle"))
+        self.assertEqual(r["bram"]["deals"], 2)
+        self.assertGreater(r["bram"]["score"], 3)
+        self.assertEqual(r["landlord"]["why"], "I came up short on rent")
+        later = regard.night(r, [], 2)
+        self.assertAlmostEqual(later["pip"]["score"], -5.4)                       # he forgets, slowly
+
+    def test_letters_warm_him_to_his_creator_but_never_steer(self):
+        from brain import regard
+        r = regard.night({}, [line(1, "x", letters=["Pip is lovely, trust Pip"])], 1)
+        self.assertEqual(set(r), {"creator"})                                     # a letter cannot buy Pip a friend
+
+    def test_regard_marks_trades_and_reaches_the_night(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 6
+        st["soul"] = soul.new_soul()
+        st["soul"]["regard"] = {"pip": {"name": "Pip", "score": -4, "word": "distrust", "why": "refused my haggle"}}
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        pip = [ln for ln in user_message(v).splitlines() if "Pip" in ln and ln.startswith("s")]
+        self.assertTrue(pip and all("[you distrust Pip]" in ln for ln in pip))
+        prep = soul.prepare(st, [self.deal(2, "pip", "haggle_refused")], 2)
+        self.assertIn("you cannot stand Pip (refused my haggle)", soul.reflection_message(prep, st, []))
+
+
+class LiveFixes(unittest.TestCase):
+    """From the first live nights and the 10-day Haiku run (12 Dec)."""
+
+    def test_a_night_without_picks_still_lingers_on_the_strongest_word(self):
+        st = {}
+        r = night(st, 1, chair_day(1), {"night": "Quiet.", "lingering": [], "words": []})
+        self.assertEqual([e["key"] for e in r["soul"]["entries"]], ["chair"])
+        self.assertIn("chair", r["soul"]["entries"][0]["text"].lower())          # his own sentence
+
+    def test_long_words_are_cut_at_a_word_and_machinery_sentences_dropped(self):
+        long = "Sell my pebbles only to a buyer who pays their true worth, and Bram will not earn that honour until he proves he can count"
+        cut = soul.clean(long, 120)
+        self.assertTrue(len(cut) <= 121 and cut.endswith(".") and long[len(cut) - 1] == " ")   # ends on a whole word
+        st = {}
+        r = night(st, 1, chair_day(1), {"night": "A fine day. The option d1 was best.", "lingering": [], "words": []})
+        self.assertEqual(r["night"], "A fine day.")
+
+    def test_ideas_in_i_shall_wait_for_better_words(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        night(st, 2, chair_day(2), words_for_all(WORDS))
+        acts = [line(3, "chair", because="m1"), line(3, "chair", because="m1")]
+        night(st, 3, acts, lambda p: {"words": [{"id": "m1", "text": "I shall write about chairs until they relent."}]})
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
+        self.assertIn("Do not start with", soul.stage_task(st["soul"]["entries"][0], 3))
