@@ -4,7 +4,7 @@
 2. Every sprite frame and animation the viewer names exists in design/sprites.
 3. The demo run matches CONTRACTS.md v1 on every field the viewer reads.
 4. The platformer level is playable (node): see test_platform.mjs and test_physics_reach.mjs.
-   The market screen reads prices right: test_market.mjs.
+   The market screen reads prices right: test_market.mjs. Rare goods logbook notes: test_curio.mjs.
 5. Run text never reaches the page as HTML (no innerHTML in the viewer code).
 """
 import json
@@ -147,6 +147,7 @@ class Platformer(unittest.TestCase):
 
     def test_market(self):
         self.node("test_market.mjs")
+        self.node("test_curio.mjs")
 
     def test_level_and_routes(self):
         self.node("test_platform.mjs")

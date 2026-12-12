@@ -18,6 +18,10 @@ const FEET = 10;
 const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
+// his curio shelf, over the bed (level px): x of its left end, width, height above the floor
+const CURIO_SHELF = { x: 420, w: 42, up: 22 };
+const CURIOS = ['fossil', 'crystal', 'trinket', 'jewel'];
+const CURIO_DOES = { fossil: 'The fossil makes writing easier.', crystal: 'The crystal helps the drawing.', trinket: 'The trinket helps with the web pages.', jewel: 'The jewel makes him rest easier.' };
 const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
 // Art's world is 960 px wide and his home is its middle third: we keep his old coordinates and draw
 // the world 320 px to the left, so Art's x is ours + 320.
@@ -85,6 +89,7 @@ export class WorldScene extends Phaser.Scene {
     const spot = (list, i) => ({ x: (list?.[i - 1]?.x ?? 400 + i * 16) - HOME_X, y: (list?.[i - 1]?.y ?? 120) + dy });
     this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
+    this.makeCurios(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
@@ -144,6 +149,66 @@ export class WorldScene extends Phaser.Scene {
       this.paintMarket();
     } });
   }
+  // Rare goods (CR-22, Jonathan 12 Dec: shelf + held value + commissions). His curios sit on a little
+  // wall shelf over the bed, one spot each; an order from a trader is pinned beside the Exchange screen.
+  makeCurios(L) {
+    const floor = L.rowTop(LEVEL.home.floor);
+    const x0 = CURIO_SHELF.x - HOME_X, y = floor - CURIO_SHELF.up;
+    const g = this.add.graphics().setDepth(1);
+    g.fillStyle(0x6b4a2b, 1).fillRect(x0, y, CURIO_SHELF.w, 2);
+    g.fillStyle(0xd9b26f, 1).fillRect(x0, y, CURIO_SHELF.w, 1);
+    g.fillStyle(0x4a3220, 1).fillRect(x0 + 3, y + 2, 1, 3).fillRect(x0 + CURIO_SHELF.w - 4, y + 2, 1, 3);
+    this.curios = {};
+    CURIOS.forEach((good, k) => {
+      this.curios[good] = this.add.image(x0 + 6 + k * 10, y, 'goods', good).setOrigin(0.5, 1).setScale(0.625).setDepth(1).setVisible(false);
+    });
+    this.sights.push({ name: 'curio_shelf', x: CURIO_SHELF.x + CURIO_SHELF.w / 2, y: y + 6, caption: 'His curio shelf. Empty, for now. A fossil, a crystal, a trinket or a jewel would look splendid here.' });
+    // the order notice, pinned to the Exchange screen's left post
+    const nx = EXCHANGE_X - HOME_X + 1, ny = L.top - 27;
+    this.notice = this.add.container(nx, ny).setDepth(1).setVisible(false);
+    const paper = this.add.graphics();
+    paper.fillStyle(0x1b1423, 1).fillRect(-1, -1, 16, 17);
+    paper.fillStyle(0xf4ecd6, 1).fillRect(0, 0, 14, 15);
+    paper.fillStyle(0xa8384a, 1).fillRect(6, 0, 2, 2);     // the pin
+    this.noticeIcon = this.add.image(7, 9, 'goods', 'jewel').setScale(0.5);
+    this.notice.add([paper, this.noticeIcon]);
+    this.wantedPlace = { name: 'wanted', x: nx + 7, y: 56, caption: '' };
+  }
+
+  // shelf: {good: count}; commission: null or {trader, good, pay, due_tick, reason}
+  setCurios(shelf, commission, announce = false) {
+    const held = shelf && typeof shelf === 'object' ? shelf : {};
+    const was = this.curioHeld || {};
+    this.curioHeld = { ...held };
+    for (const good of CURIOS) {
+      const n = Number(held[good]) || 0;
+      const img = this.curios[good];
+      img.setVisible(n > 0);
+      if (announce && n > (Number(was[good]) || 0) && n > 0) {
+        img.baseY ??= img.y;
+        this.tweens.add({ targets: img, y: img.baseY - 3, duration: 160, yoyo: true, repeat: 2, onComplete: () => img.setY(img.baseY) });
+        this.onPop(img.x, img.baseY - 12, 'On the shelf!', 'gold');
+      }
+    }
+    const sight = this.sights.find((p) => p.name === 'curio_shelf');
+    const have = CURIOS.filter((g) => held[g] > 0);
+    if (sight) {
+      sight.caption = have.length
+        ? `His curio shelf: ${have.map((g) => (held[g] > 1 ? `${held[g]} ${g}s` : `a ${g}`)).join(', ')}. ${have.map((g) => CURIO_DOES[g]).join(' ')}`
+        : 'His curio shelf. Empty, for now. A fossil, a crystal, a trinket or a jewel would look splendid here.';
+    }
+    const open = commission && typeof commission === 'object' && CURIOS.includes(commission.good);
+    this.notice.setVisible(!!open);
+    this.townPlaces = this.townPlaces.filter((p) => p.name !== 'wanted');
+    if (open) {
+      this.noticeIcon.setFrame(commission.good);
+      const who = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' }[commission.trader] || commission.trader;
+      const day = Number.isFinite(commission.due_tick) ? Math.floor(commission.due_tick / 24) + 1 : null;
+      this.wantedPlace.caption = `WANTED: one ${commission.good}, for ${who}. Pays ${commission.pay} coins${day ? ` by day ${day}` : ''}. ${commission.reason ? `"${commission.reason}"` : ''}`.trim();
+      this.townPlaces.push(this.wantedPlace);
+    }
+  }
+
   paintMarket() {
     paintScreen(this.screenTex.context, this.mk.rows, this.mk.step, this.mk.crawl, this.mk.x);
     this.screenTex.refresh();
