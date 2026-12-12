@@ -34,6 +34,12 @@ def enabled(env=None):
     return (env.get("LETTERS") or "").strip().lower() == "on" and bool(env.get("LETTERS_URL")) and bool(env.get("LETTERS_TOKEN"))
 
 
+def site_open(env=None):
+    """For the site build, which has no secret: the form is shown when LETTERS is on and an address is set."""
+    env = os.environ if env is None else env
+    return (env.get("LETTERS") or "").strip().lower() == "on" and bool(env.get("LETTERS_URL"))
+
+
 def call(method, path, body=None, env=None):
     """One request to the Worker. Returns the decoded JSON, or None when anything goes wrong."""
     env = os.environ if env is None else env

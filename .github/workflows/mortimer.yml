@@ -25,6 +25,10 @@ on:
         description: "How many ticks to run now (1 to 24)"
         required: false
         default: "4"
+      remove_letter:
+        description: "Removal on request: the 6-character code of a visitor letter to wipe from his diary (optional)."
+        required: false
+        default: ""
       chain:
         description: "Leave empty. (Set by the previous run when it starts the next one.)"
         required: false
@@ -61,6 +65,15 @@ jobs:
       - name: Load his run
         run: python ops/live.py load
 
+      - name: Remove a letter on request
+        if: github.event.inputs.remove_letter != ''
+        env:
+          CODE: ${{ github.event.inputs.remove_letter }}
+          LETTERS: ${{ vars.LETTERS }}
+          LETTERS_URL: ${{ vars.LETTERS_URL }}
+          LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
+        run: python ops/live.py redact "$CODE"
+
       - name: Is it his turn?
         id: go
         env:
@@ -92,7 +105,6 @@ jobs:
         env:
           LETTERS: ${{ vars.LETTERS }}               # written to letters.json: the page shows the form only when open
           LETTERS_URL: ${{ vars.LETTERS_URL }}
-          LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
         run: python ops/live.py site _site
 
       - uses: actions/upload-pages-artifact@v5

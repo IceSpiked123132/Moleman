@@ -72,6 +72,57 @@ class LiveTest(unittest.TestCase):
         self.assertIn("ledger.jsonl", files)
         self.assertIn("day 1, tick 6", sh(self.origin, "git", "log", "-1", "--format=%s", L.BRANCH))
 
+    def test_site_publishes_only_what_the_page_needs(self):
+        for rel, yes in (("index.html", True), (".nojekyll", True), ("web/index.html", True), ("web/js/main.js", True),
+                         ("design/sprites/mortimer.png", True), ("design/ui/tokens.css", True), ("design/sprites/mortimer.json", True),
+                         ("docs/STATUS.md", False), ("reviews/x.md", False), ("CONTRACTS.md", False), ("engine/world.py", False),
+                         ("brain/hostile_letters.json", False), ("design/tools/make_ui_kit.py", False), ("design/style-board/README.md", False),
+                         (".github/workflows/mortimer.yml", False), ("postbox/worker.js", False), ("ops/live.py", False)):
+            self.assertEqual(L.publishable(rel), yes, rel)
+
+    def test_site_letters_json_replaces_the_committed_default(self):
+        for k in ("LETTERS", "LETTERS_URL"):
+            os.environ.pop(k, None)
+        os.makedirs(os.path.join(self.root, "web"), exist_ok=True)
+        with open(os.path.join(self.root, "web", "letters.json"), "w") as f:
+            f.write('{"open": false, "url": ""}')
+        sh(self.root, "git", "add", "-A")
+        sh(self.root, "git", "commit", "-q", "-m", "letters")
+        dest = os.path.join(self.tmp, "_site")
+        L.site(dest)
+        self.assertEqual(json.load(open(os.path.join(dest, "web", "letters.json"))), {"open": False, "url": ""})
+        self.assertFalse(os.path.exists(os.path.join(dest, "docs")))
+        os.environ.update(LETTERS="on", LETTERS_URL="https://post.example/")
+        try:
+            L.site(dest)       # no secret needed for the site build
+            self.assertEqual(json.load(open(os.path.join(dest, "web", "letters.json"))), {"open": True, "url": "https://post.example"})
+        finally:
+            os.environ.pop("LETTERS", None)
+            os.environ.pop("LETTERS_URL", None)
+
+    def test_a_letter_can_be_removed_on_request(self):
+        L.load()
+        d = L.run_dir()
+        text = "Have you ever seen a train in the dark?"
+        line = {"tick": 3, "thought": "Trains, hm.", "post_visit": [{"code": "abc234", "user": "Grub42", "text": text},
+                                                                      {"code": "zzz999", "user": "Moss", "text": "another long letter here"}]}
+        with open(os.path.join(d, "ledger.jsonl"), "w") as f:
+            f.write(json.dumps(line) + "\n")
+        with open(os.path.join(d, "state.json"), "w") as f:
+            json.dump({"tick": 3, "news": [{"kind": "visitor", "code": "abc234", "text": f'From "Grub42": "{text}"'}]}, f)
+        with open(os.path.join(d, "diary.md"), "w") as f:
+            f.write(f"- Letter: {text}\n")
+        with self.assertRaises(SystemExit):
+            L.redact("bad")
+        L.redact("abc234")
+        led = json.loads(open(os.path.join(d, "ledger.jsonl")).read())
+        self.assertEqual(led["post_visit"][0], {"code": "abc234", "user": "removed", "text": L.REMOVED})
+        self.assertEqual(led["post_visit"][1]["user"], "Moss")          # other letters untouched
+        for name in ("state.json", "diary.md"):
+            self.assertNotIn(text, open(os.path.join(d, name)).read())
+        self.assertIn(L.REMOVED, open(os.path.join(d, "state.json")).read())
+        json.load(open(os.path.join(d, "state.json")))                   # still valid JSON
+
     def test_steps_only_passed_when_engine_has_it(self):
         L.load()
         L.run(2, 10, "heuristic", None, steps=2)   # this engine copy may or may not know --steps; either way he moves
@@ -111,7 +162,8 @@ class LiveTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(pub, "live", "state.json")))
         self.assertFalse(os.path.exists(os.path.join(pub, "live", "inbox.txt")))
         self.assertFalse(os.path.exists(os.path.join(dest, ".github")))
-        self.assertTrue(os.path.isfile(os.path.join(dest, "engine", "mole.py")))
+        self.assertFalse(os.path.exists(os.path.join(dest, "engine")))      # code and notes stay in the repo
+        self.assertTrue(os.path.isfile(os.path.join(dest, "web", "index.html")))
         self.assertTrue(os.path.isfile(os.path.join(pub, "live", "ledger-all.jsonl")))
         self.assertEqual(json.load(open(os.path.join(pub, "live", "totals.json")))["ticks"], 2)
         idx = json.load(open(os.path.join(pub, "index.json")))

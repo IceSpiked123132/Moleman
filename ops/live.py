@@ -4,6 +4,7 @@
     python ops/live.py run --ticks 6        # (optional letter in $LETTER) let him live a few ticks
     python ops/live.py save                 # store runs/live/ on the data branch: one commit, no history
     python ops/live.py site _site           # the whole site plus his live run, ready for GitHub Pages
+    python ops/live.py redact CODE          # removal on request: wipe one visitor letter from his run
     python ops/live.py health               # fail (so GitHub opens an issue) if he did not move or the model is down
 
 Where things live:
@@ -19,6 +20,7 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -230,14 +232,72 @@ def report(new, problems):
         f.write(text)
 
 
+# ------------------------------------------------------------------ removal on request
+REMOVED = "[letter removed on request]"
+
+
+def redact(code):
+    """Removal on request: wipe one visitor letter from his saved run by its 6-character code.
+    In the ledger the letter's text and username become a placeholder; the same text is replaced in state.json, the diary
+    and other text files of the run. Run it inside a workflow run (input remove_letter), between load and save, so no
+    other run can write the old text back. His own thoughts that quote the letter are not touched."""
+    if not re.fullmatch(r"[a-z2-9]{6}", code or ""):
+        raise SystemExit("A letter code is 6 characters (letters a-z without i/l/o, digits 2-9).")
+    d = run_dir()
+    path = os.path.join(d, "ledger.jsonl")
+    texts, out = set(), []
+    for l in ledger(path):
+        for v in l.get("post_visit") or []:
+            if isinstance(v, dict) and v.get("code") == code:
+                texts.add(str(v.get("text") or ""))
+                v["text"], v["user"] = REMOVED, "removed"
+        out.append(l)
+    if not texts:
+        print(f"No letter with code {code} in his ledger. If it is still unread, remove it in the post box "
+              "(py ops/postbox.py review redact CODE).")
+    else:
+        with open(path, "w", encoding="utf8") as f:
+            for l in out:
+                f.write(json.dumps(l, ensure_ascii=False) + "\n")
+        for rel in sorted(os.path.relpath(os.path.join(p, n), d) for p, _, ns in os.walk(d) for n in ns):
+            if rel == "ledger.jsonl" or not rel.endswith((".json", ".jsonl", ".md", ".txt")) or rel == postbox.FILE:
+                continue
+            fp = os.path.join(d, rel)
+            with open(fp, encoding="utf8") as f:
+                raw = f.read()
+            new = raw
+            for t in texts:
+                if len(t) >= 12:     # a very short text could match inside other words
+                    new = new.replace(t, REMOVED).replace(json.dumps(t, ensure_ascii=False)[1:-1], REMOVED)
+            if new != raw:
+                with open(fp, "w", encoding="utf8") as f:
+                    f.write(new)
+                print(f"Removed the letter text from {rel}.")
+        print(f"Letter {code} removed from his run.")
+    if postbox.enabled():
+        postbox.call("POST", "/runner/redact", {"code": code})   # also wipes the post box's own copy, if it still has one
+
+
 # ------------------------------------------------------------------ the site
+SITE_FILES = ("index.html", ".nojekyll")
+SITE_DIRS = ("web/", "ops/published/")
+SITE_ASSETS = (".png", ".gif", ".jpg", ".jpeg", ".webp", ".svg", ".css", ".json", ".ttf", ".woff", ".woff2")
+
+
+def publishable(rel):
+    """What goes to the public site: index.html, .nojekyll, web/, ops/published/ and the picture/style assets under
+    design/ that web/ points at (../design/...). Docs, reviews, code, tests and notes stay in the repo only."""
+    if rel in SITE_FILES or rel.startswith(SITE_DIRS):
+        return True
+    return rel.startswith("design/") and not rel.startswith("design/tools/") and rel.lower().endswith(SITE_ASSETS)
+
+
 def site(dest):
     dest = os.path.abspath(dest)
     shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest)
-    write_letters_json(dest)
     for rel in git("ls-files", "-z").stdout.decode().split("\0"):
-        if not rel or rel.startswith(".github/"):
+        if not rel or not publishable(rel):
             continue
         src = os.path.join(ROOT, rel)
         if os.path.isfile(src):
@@ -260,13 +320,14 @@ def site(dest):
         print(f"Site built in {dest} with his live run at ops/published/{RUN}/.")
     else:
         print(f"Site built in {dest} (no live run yet).")
+    write_letters_json(dest)   # after the copy, so it replaces the committed default (closed)
 
 
 def write_letters_json(dest):
     """web/letters.json in the site tells the page whether the post office is open and where it is
     (the Viewer reads {"open", "url"}; the committed default is {"open": false, "url": ""}).
     LETTERS=on and a LETTERS_URL make it open; anything else writes it closed."""
-    on = postbox.enabled()
+    on = postbox.site_open()
     info = {"open": on, "url": os.environ["LETTERS_URL"].rstrip("/") if on else ""}
     os.makedirs(os.path.join(dest, "web"), exist_ok=True)
     with open(os.path.join(dest, "web", "letters.json"), "w", encoding="utf8") as f:
@@ -287,6 +348,8 @@ def main(argv=None):
     s = sub.add_parser("site")
     s.add_argument("dest")
     sub.add_parser("health")
+    rm = sub.add_parser("redact")
+    rm.add_argument("code")
     g = sub.add_parser("due")
     g.add_argument("--min-gap", type=float, default=15, help="minutes since his last save before he may go again")
     a = p.parse_args(argv)
@@ -298,6 +361,8 @@ def main(argv=None):
         run(max(1, min(a.ticks, 24)), max(1, min(a.max_calls, 60)), a.brain, a.model or None, max(1, min(a.steps, 3)))
     elif a.cmd == "site":
         site(a.dest)
+    elif a.cmd == "redact":
+        redact(a.code)
     elif a.cmd == "health":
         return health()
     elif a.cmd == "due":
