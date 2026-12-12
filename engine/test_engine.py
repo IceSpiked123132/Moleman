@@ -327,6 +327,16 @@ class NeedsAndFeelings(unittest.TestCase):
         self.assertEqual(out["event"], "refused_no_coins")
         self.assertNotIn("a0", {o["id"] for o in W.options(st)})
 
+    def test_never_tried_kind_comes_first_and_says_so(self):
+        st = W.new_state(1)
+        st["coins"], st["energy"] = 50, 80
+        W.execute(st, rng(), {"action": "write", "new_title": "Chairs", "content": "A chair."})
+        work = [o for o in W.options(st) if o["action"]["action"] in ("write", "draw", "build_page")]
+        self.assertEqual(work[0]["id"], "g0")
+        self.assertIn("never tried", work[0]["preview"])
+        self.assertNotIn("never tried", next(o for o in work if o["id"] == "w0")["preview"])
+        self.assertEqual(len({o["id"] for o in work}), len(work))
+
     def test_wonder_slows_boredom(self):
         a, b = W.new_state(1), W.new_state(1)
         a["feelings"]["wonder"], b["feelings"]["wonder"] = 70, 40

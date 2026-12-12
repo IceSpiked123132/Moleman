@@ -153,6 +153,8 @@ MILESTONE_MIN, MILESTONE_MAX = 3, 7
 MAX_OPEN_PROJECTS = 6
 # Starting a project costs a little (Jonathan, 2026-12-12: something to spend his surplus on). Steps stay free.
 START_COST = {"write": 8, "draw": 10, "build_page": 6}
+NEW_WHAT = {"write": "Start writing something new", "draw": "Start a new drawing",
+            "build_page": "Start building a new web page"}
 START_WHAT = {"write": "paper and ink", "draw": "paints", "build_page": "a web address"}
 
 # What a workshop step adds, so the viewer can show it (CONTRACTS.md "Drawings and pages", Brain CR-12).
@@ -934,6 +936,13 @@ def options(st):
         return out  # the workshop is padlocked until the arrears are paid
     warn = rent_shortfall(st)
     warn = f" [rent: {warn[0]} coins short, due in {warn[1]} ticks]" if warn else ""
+    tried = {p["kind"] for p in st["projects"]} | set(st.get("recent", []))
+    if len(st["projects"]) < MAX_OPEN_PROJECTS:   # a kind he has never tried comes first, and says so
+        for kind, oid in (("build_page", "g0"), ("draw", "a0"), ("write", "w0")):
+            if kind not in tried and st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
+                add(oid, {"action": kind}, f"{NEW_WHAT[kind]}, something you have never tried "
+                    f"(-{START_COST[kind]} coins for {START_WHAT[kind]}, -{work_cost(st, kind)} energy; "
+                    f"give new_title and content){warn}")
     for p in sorted(st["projects"], key=lambda p: -p["last_tick"]):
         cfg = WORKSHOP[p["kind"]]
         if st["energy"] >= work_cost(st, p["kind"]):
@@ -942,9 +951,9 @@ def options(st):
                 f"{p['kind'].replace('_', ' ').capitalize()} \"{p['title']}\": step {p['steps'] + 1}, "
                 f"{left} to the next {cfg['unit']} (-{work_cost(st, p['kind'])} energy; add content){warn}")
     if len(st["projects"]) < MAX_OPEN_PROJECTS:
-        for kind, oid, what in (("write", "w0", "Start writing something new"), ("draw", "a0", "Start a new drawing"),
-                                ("build_page", "g0", "Start building a new web page")):
-            if st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
+        for kind, oid in (("write", "w0"), ("draw", "a0"), ("build_page", "g0")):
+            what = NEW_WHAT[kind]
+            if kind in tried and st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
                 add(oid, {"action": kind}, f"{what} (-{START_COST[kind]} coins for {START_WHAT[kind]}, "
                     f"-{work_cost(st, kind)} energy; give new_title and content){warn}")
     add("k1", {"action": "read"}, f"Read for a while: no energy, eases boredom (optionally give title){warn}")
