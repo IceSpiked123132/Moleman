@@ -286,3 +286,30 @@ class Regard(unittest.TestCase):
         self.assertTrue(pip and all("[you distrust Pip]" in ln for ln in pip))
         prep = soul.prepare(st, [self.deal(2, "pip", "haggle_refused")], 2)
         self.assertIn("you cannot stand Pip (refused my haggle)", soul.reflection_message(prep, st, []))
+
+
+class LiveFixes(unittest.TestCase):
+    """From the first live nights and the 10-day Haiku run (12 Dec)."""
+
+    def test_a_night_without_picks_still_lingers_on_the_strongest_word(self):
+        st = {}
+        r = night(st, 1, chair_day(1), {"night": "Quiet.", "lingering": [], "words": []})
+        self.assertEqual([e["key"] for e in r["soul"]["entries"]], ["chair"])
+        self.assertIn("chair", r["soul"]["entries"][0]["text"].lower())          # his own sentence
+
+    def test_long_words_are_cut_at_a_word_and_machinery_sentences_dropped(self):
+        long = "Sell my pebbles only to a buyer who pays their true worth, and Bram will not earn that honour until he proves he can count"
+        cut = soul.clean(long, 120)
+        self.assertTrue(len(cut) <= 121 and cut.endswith("proves."))
+        st = {}
+        r = night(st, 1, chair_day(1), {"night": "A fine day. The option d1 was best.", "lingering": [], "words": []})
+        self.assertEqual(r["night"], "A fine day.")
+
+    def test_ideas_in_i_shall_wait_for_better_words(self):
+        st = {}
+        night(st, 1, chair_day(1), words_for_all(WORDS))
+        night(st, 2, chair_day(2), words_for_all(WORDS))
+        acts = [line(3, "chair", because="m1"), line(3, "chair", because="m1")]
+        night(st, 3, acts, lambda p: {"words": [{"id": "m1", "text": "I shall write about chairs until they relent."}]})
+        self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
+        self.assertIn("Do not start with", soul.stage_task(st["soul"]["entries"][0], 3))

@@ -101,9 +101,20 @@ def mentions(key, text):
 
 
 def clean(s, cap):
+    """One plain line, at most `cap` characters, never cut mid-word: whole sentences first, else at a word."""
     s = re.sub(r"[\x00-\x1f\x7f{}<>\[\]`]+", " ", str(s or ""))
     s = re.sub(r"\s+", " ", s).strip().strip('"').strip()
-    return s[:cap]
+    if len(s) <= cap:
+        return s
+    keep = ""
+    for sent in re.split(r"(?<=[.?!])\s+", s):
+        if len((keep + " " + sent).strip()) > cap:
+            break
+        keep = (keep + " " + sent).strip()
+    if keep:
+        return keep
+    cut = s[:cap].rsplit(" ", 1)[0].rstrip(",;:- ")
+    return cut + "."
 
 
 def new_soul():
@@ -296,6 +307,8 @@ def wording_problem(text, entry=None):
         return "machinery"
     if entry and text.lower() == entry["text"].lower():
         return "unchanged"
+    if entry and re.match(r"(so )?i (shall|will)\b", text.lower()):   # gate run: ideas in "I shall" fed his pet phrase
+        return "a pet phrase"
     return None
 
 
@@ -328,7 +341,7 @@ def finish(prep, reply=None, rule=False):
             k = norm(str(x.get("key", "")).strip())
             if k in allowed and k not in [p[0] for p in picks]:
                 picks.append((k, clean(x.get("text"), TEXT_MAX)))
-    if rule and not picks:
+    if not picks:   # stage 1 is a count (spec), so the night never passes without its strongest recurring word
         plain = [c for c in prep["candidates"] if c[0] not in EVERYDAY] or prep["candidates"]
         picks = [(plain[0][0], "")] if plain else []
     for k, text in picks[:2]:
@@ -345,9 +358,8 @@ def finish(prep, reply=None, rule=False):
         soul["next"] += 1
         soul["entries"].append(e)
         changes.append({"id": e["id"], "key": k, "from": 0, "to": 1, "text": text})
-    night = clean(reply.get("night"), NIGHT_MAX)
-    if night and wording_problem(night):
-        night = ""
+    night = " ".join(x for x in re.split(r"(?<=[.?!])\s+", clean(reply.get("night"), NIGHT_MAX))
+                     if x and not wording_problem(x))
     if night:
         soul["nights"] = (soul.get("nights", []) + [{"day": day, "line": night}])[-KEEP_NIGHTS:]
     return {"soul": soul, "changes": changes, "night": night or None}
@@ -402,10 +414,11 @@ def stage_task(e, to):
         return (f'{e["id"]}: "{e["text"]}" keeps coming back. Name it as a notion: an opinion about {w} you now '
                 "hold, one short sentence.")
     if to == 3:
-        return (f'{e["id"]}: your notion "{e["text"]}" has had you acting. Turn it into an idea: what you mean to do '
-                "about it, a short resolution (a plan, a rule for trading, a project, a refusal).")
+        return (f'{e["id"]}: your notion "{e["text"]}" has had you acting. Turn it into an idea: an order to yourself, '
+                'under 12 words, like "Sell worms to anyone but Pip." (a plan, a rule for trading, a project, a refusal). '
+                'Do not start with "I shall" or "I will".')
     return (f'{e["id"]}: your idea "{e["text"]}" has served you for days. Make it a belief: a general truth you have '
-            f"learned, wider than {w} alone, under 10 words.")
+            f'learned, wider than {w} alone, under 10 words, like "Shrews cannot be trusted."')
 
 
 def _plain(result):
@@ -444,8 +457,8 @@ def reflection_message(prep, state, lines):
         out.append("Put these into words tonight:")
         out += ["- " + stage_task(by_id[m["id"]], m["to"]) for m in prep["moves"]]
     if prep["candidates"]:
-        out.append('"lingering": up to 2 of those words that are worth lingering on and not already on your mind, '
-                   "each with half a thought about it. Leave it empty if none of them matter to you.")
+        out.append('"lingering": pick 1 or 2 of those words that really weigh on you and are not already on your mind, '
+                   "each with half a thought about it.")
     else:
         out.append('"lingering": leave it empty tonight.')
     return "\n".join(out)
