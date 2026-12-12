@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 import split  # noqa: E402
 
-LEDGER_KEYS = {"v", "ts", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
+LEDGER_KEYS = {"v", "ts", "because", "soul", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
@@ -393,6 +393,9 @@ class Plans(unittest.TestCase):
         self.assertEqual([l["plan"] for l in lines], [False, True, True])
         self.assertEqual(lines[2]["action"]["action"], "rest")
         self.assertEqual(len({l["thought"] for l in lines}), 1)
+        self.assertNotIn("A flawless plan", mole.diary_line(lines[1]))      # follow-ups write no thought
+        self.assertNotIn("(then", mole.diary_line(lines[1]))
+        self.assertIn(f"t{lines[1]['tick']}: [", mole.diary_line(lines[1]))
 
     def test_steps_default_one_ignores_then(self):
         lines, b, _ = self.go([{"choice": "r1"}], steps=1, ticks=2)
@@ -426,6 +429,88 @@ class Plans(unittest.TestCase):
             b2 = self.Planner([])
             line = mole.Runner(st2, b2, "test", d, steps=2).tick()
             self.assertEqual((line["step"], b2.calls), (2, 0))
+
+
+class Soul(unittest.TestCase):
+    """CR-17: the engine stores the Brain's soul, runs one night a game day, and logs "because"."""
+    SOUL = {"v": 1, "day": 0, "next": 3, "faded": [], "nights": [],
+            "entries": [{"id": "m1", "stage": 2, "text": "Pip is plotting.", "key": "pip", "word": "Pip", "born": 0,
+                         "since": 0, "last": 0, "acted": 0, "score": 0, "acts": 0, "arc": []},
+                        {"id": "m2", "stage": 1, "text": "shrews", "key": "shrew", "word": "shrews", "born": 0,
+                         "since": 0, "last": 0, "acted": 0, "score": 0, "acts": 0, "arc": []}]}
+
+    class Dreamer:
+        def __init__(self, because="m1", fail=None):
+            self.because, self.fail, self.views = because, fail, []
+
+        def decide(self, view):
+            return {"thought": "Resting, on principle and out of spite.", "choice": "r1", "because": self.because}
+
+        def reflect(self, view):
+            self.views.append(view)
+            if self.fail:
+                raise self.fail
+            soul = copy.deepcopy(view["state"].get("soul") or Soul.SOUL)
+            soul["day"] = view["day"]
+            soul["nights"] = soul.get("nights", []) + [{"day": view["day"], "line": "x" * 500}]
+            return {"soul": soul, "changes": [{"id": "m1", "from": 1, "to": 2, "text": "Pip is plotting."}],
+                    "night": "I lay awake suspecting Pip."}
+
+    def go(self, brain, ticks=25, st=None):
+        st = st or W.new_state(1)
+        st["soul"] = copy.deepcopy(self.SOUL)
+        r = mole.Runner(st, brain, "test", None)
+        return [r.tick() for _ in range(ticks)], st
+
+    def test_one_night_a_day_before_the_first_tick(self):
+        b = self.Dreamer()
+        lines, st = self.go(b)
+        self.assertEqual(len(b.views), 1)
+        self.assertEqual((b.views[0]["day"], len(b.views[0]["lines"])), (1, 24))
+        self.assertIsNone(lines[23]["soul"])
+        self.assertEqual(lines[24]["soul"]["day"], 1)
+        self.assertEqual(st["soul"]["day"], 1)
+        self.assertLessEqual(len(st["soul"]["nights"][0]["line"]), 240)
+        self.assertTrue(mole.diary_line(lines[24]).startswith("- Day 1, night: I lay awake suspecting Pip."))
+
+    def test_because_kept_only_for_held_entries(self):
+        self.assertEqual(self.go(self.Dreamer("m1"), 1)[0][0]["because"], "m1")
+        self.assertIsNone(self.go(self.Dreamer("m2"), 1)[0][0]["because"])     # only lingering
+        self.assertIsNone(self.go(self.Dreamer("zz"), 1)[0][0]["because"])
+
+    def test_failed_reflect_uses_rule_night_or_skips(self):
+        lines, st = self.go(self.Dreamer(fail=RuntimeError("model down")))
+        self.assertEqual(len(lines), 25)                 # his life goes on either way
+
+    def test_stop_iteration_stops_before_the_tick(self):
+        st = W.new_state(1)
+        st["tick"] = 24
+        st["soul"] = copy.deepcopy(self.SOUL)
+        r = mole.Runner(st, self.Dreamer(fail=StopIteration("budget")), "test", None)
+        with self.assertRaises(StopIteration):
+            r.tick()
+        self.assertEqual(st["tick"], 24)
+
+    def test_oversized_soul_is_refused(self):
+        big = copy.deepcopy(self.SOUL)
+        big["entries"] = [{"id": f"m{i}", "stage": 1, "text": "t"} for i in range(17)]
+        self.assertIsNone(mole.check_soul(big))
+        self.assertIsNone(mole.check_soul({"entries": [], "junk": "x" * 20000}))
+        self.assertEqual(len(mole.check_soul({"entries": [{"id": "m1", "text": "y" * 400}]})["entries"][0]["text"]), 160)
+
+    def test_no_reflect_and_no_rule_night_changes_nothing(self):
+        saved = mole.rule_reflect
+        mole.rule_reflect = lambda: None
+        try:
+            lines, st = self.go(self.Planless(), 25)
+        finally:
+            mole.rule_reflect = saved
+        self.assertIsNone(lines[24]["soul"])
+        self.assertEqual(st["soul"]["day"], 0)
+
+    class Planless:
+        def decide(self, view):
+            return {"thought": "Resting, on principle and out of spite.", "choice": "r1"}
 
 
 class BrainInterface(unittest.TestCase):
