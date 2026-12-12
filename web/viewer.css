@@ -402,6 +402,8 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .welcome { --ui-scale: 3; position: fixed; z-index: 8; max-height: 90vh; overflow: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); padding: var(--sp-4) var(--sp-5); box-shadow: 8px 8px 0 rgba(27, 20, 35, 0.6); }
 .welcome h2 { font-family: var(--font-pixel); font-weight: 400; font-size: 28px; margin: 0 0 6px; }
 .welcome p { margin: 0 0 10px; line-height: 1.45; }
+.welcome .small-print { font-size: var(--fs-small); opacity: 0.85; }
+.welcome .small-print a { color: inherit; }
 .welcome .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .welcome a.btn, .doors a.btn, .more a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .nap { position: absolute; z-index: 4; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(460px, 70vw); background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); padding: 6px 12px; font-size: var(--fs-small); line-height: 1.35; text-align: center; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }

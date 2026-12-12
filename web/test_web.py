@@ -40,6 +40,23 @@ class Files(unittest.TestCase):
         for f in ["share.png", "favicon.png"]:
             self.assertTrue(os.path.exists(os.path.join(WEB, f)), f)
 
+    def test_small_print(self):
+        # The small print stays true: its links exist, it is linked from the page and the How page,
+        # it says the words are AI-generated and the coins fake, and it names every key the viewer stores.
+        html = read(WEB, "legal.html")
+        for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+        self.assertIn("AI-generated", html)
+        self.assertIn("fake", html)
+        self.assertIn('href="legal.html"', read(WEB, "index.html"))
+        self.assertIn('href="legal.html"', read(WEB, "how.html"))
+        js = "".join(read(WEB, "js", f) for f in os.listdir(os.path.join(WEB, "js")) if f.endswith(".js"))
+        self.assertNotIn("document.cookie", js)
+        keys = set(re.findall(r"'(moleman\.[a-z]+)'", js))
+        self.assertTrue(keys)
+        for k in keys:
+            self.assertIn(k, html, "small print must list stored key " + k)
+
     def test_css_refs_exist(self):
         css = read(WEB, "viewer.css")
         for ref in re.findall(r"url\('([^']+)'\)", css):
