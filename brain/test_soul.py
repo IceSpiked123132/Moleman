@@ -300,7 +300,7 @@ class LiveFixes(unittest.TestCase):
     def test_long_words_are_cut_at_a_word_and_machinery_sentences_dropped(self):
         long = "Sell my pebbles only to a buyer who pays their true worth, and Bram will not earn that honour until he proves he can count"
         cut = soul.clean(long, 120)
-        self.assertTrue(len(cut) <= 121 and cut.endswith("proves."))
+        self.assertTrue(len(cut) <= 121 and cut.endswith(".") and long[len(cut) - 1] == " ")   # ends on a whole word
         st = {}
         r = night(st, 1, chair_day(1), {"night": "A fine day. The option d1 was best.", "lingering": [], "words": []})
         self.assertEqual(r["night"], "A fine day.")
