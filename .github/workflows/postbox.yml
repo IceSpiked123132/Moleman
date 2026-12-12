@@ -1,6 +1,6 @@
 # Mortimer's post box (Ops): tests, and deployment of the Cloudflare Worker in postbox/.
 # Tests run on every change to postbox/. Deployment runs by hand (Actions -> Deploy post box -> Run workflow) or when
-# postbox/ changes on main, and only when the Cloudflare secrets exist, so nothing happens until Jonathan sets them up.
+# postbox/ changes on main, and only when the Cloudflare secrets exist, so nothing happens until the owner sets them up.
 # Setup: postbox/README.md.
 name: Deploy post box
 

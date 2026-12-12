@@ -141,7 +141,7 @@ def after_run(run_dir, new_lines, env=None):
         pass
 
 
-# ------------------------------------------------------------------ for Jonathan, at his own computer
+# ------------------------------------------------------------------ for the owner, at their own computer
 def review(argv):
     """py ops/postbox.py review            list held letters
        py ops/postbox.py review approve CODE [kind|curious|silly|question|other]
