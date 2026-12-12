@@ -394,6 +394,23 @@ class Rent(unittest.TestCase):
         st["debt"] = 30  # later arrears are not forgiven
         self.assertEqual(W.upgrade_state(st)["debt"], 30)
 
+    def test_benefactor_letter_reaches_the_ledger_world_once(self):
+        old = W.new_state(1)
+        del old["desk_locked"]
+        old["debt"] = 88
+        st = W.upgrade_state(old)
+        added = W.step_world(st, rng())
+        self.assertEqual([n["kind"] for n in added].count("benefactor"), 1)
+        self.assertEqual([n["kind"] for n in st["news"]].count("benefactor"), 1)
+        self.assertNotIn("benefactor", [n["kind"] for n in W.step_world(W.upgrade_state(st), rng())])
+
+    def test_live_benefactor_letter_is_backfilled(self):
+        st = W.new_state(1)
+        st.pop("benefactor_logged", None)
+        st["news"].append({"tick": 158, "kind": "benefactor", "text": "A letter with a heavy wax seal."})
+        st = W.upgrade_state(st)
+        self.assertIn("benefactor", [n["kind"] for n in W.step_world(st, rng())])
+
     def test_shortfall_warning_before_rent_day(self):
         st = W.new_state(1)
         st["coins"], st["tick"], st["energy"] = 5, W.RENT_EVERY - W.RENT_WARN - 1, 80
@@ -426,6 +443,30 @@ class MarketDrift(unittest.TestCase):
         st = W.new_state(1)
         st["hist"]["bram:pebble"] = [5.0] * 25 + [6.0]
         self.assertIn("Market today: pebble up 20%", W.observe(st))
+
+
+class Haggles(unittest.TestCase):
+    def test_no_risky_push_to_a_trader_who_refused_lately(self):
+        st = W.new_state(1)
+        st["inv"]["worm"] = 5
+        st["tick"] = 100
+        risky = lambda: [o for o in W.options(st) if o["action"].get("trader") == "pip"
+                         and o["action"].get("price_pct", 1) > 1 and "2 in 5" in o["preview"]]
+        self.assertTrue(risky())
+        st["traders"]["pip"]["refused_tick"] = 100 - W.GRUDGE_TICKS - 1
+        self.assertFalse(risky())
+        st["traders"]["pip"]["refused_tick"] = 100 - W.WARY_TICKS
+        self.assertTrue(risky())
+
+    def test_refusals_vary_and_keep_their_first_sentence(self):
+        st = W.new_state(1)
+        seen = []
+        for t in range(12):
+            st["tick"] = t
+            seen.append(W.refusal_line(st, "pip", 1.10))
+        self.assertTrue(all(x.startswith("Pip the shrew refused my price of 10% more. ") for x in seen))
+        self.assertTrue(all(a != b for a, b in zip(seen, seen[1:])))
+        self.assertGreater(len(set(seen)), 2)
 
 
 class RareGoods(unittest.TestCase):
