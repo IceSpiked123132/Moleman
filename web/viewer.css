@@ -57,10 +57,14 @@ button { font: inherit; cursor: pointer; }
 .log-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; background: none; border: 0; color: var(--c-paper); font-family: var(--font-pixel); font-size: 15px; letter-spacing: 1px; padding: 6px 10px; min-height: 32px; }
 .log-toggle::after { content: '–'; }
 .log-toggle[aria-expanded="false"]::after { content: '+'; }
-.log-toggle:focus-visible, .log-entry:focus-visible { outline: 3px solid var(--c-lamp); }
+.log-toggle:focus-visible { outline: 3px solid var(--c-lamp); }
 .log-rows { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; max-height: 52vh; overflow-y: auto; }
 .log-entry { display: grid; gap: 1px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); color: inherit; padding: 5px 4px; font-size: 14px; line-height: 1.3; }
-.log-entry:hover { background: rgba(255, 255, 255, 0.06); }
+.log-more { width: 100%; background: none; border: 1px dashed var(--c-stone); color: var(--c-gold); font-family: var(--font-pixel); font-size: 12px; letter-spacing: 1px; padding: 6px 4px; min-height: 32px; cursor: pointer; }
+.log-more:hover { background: rgba(255, 255, 255, 0.06); }
+.log-more:focus-visible { outline: 3px solid var(--c-lamp); }
+/* after "Show older thoughts" the logbook may grow down most of the screen */
+.logbook.expanded .log-rows { max-height: 80vh; }
 /* the thoughts worth a bubble get a gold edge */
 .log-entry.hot { border-left: 3px solid var(--c-gold); padding-left: 6px; }
 .log-entry .when { font-family: var(--font-pixel); font-size: 11px; color: var(--c-gold); letter-spacing: 1px; }
