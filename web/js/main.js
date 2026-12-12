@@ -74,11 +74,10 @@ function fitWorld() {
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
   const w = wrap.clientWidth;
   if (phone.matches) {
-    // whole-number pixels, close up: about 150 rows tall, as much width as fits; the camera follows your rabbit
-    const s = Math.max(2, Math.min(4, Math.floor((window.innerHeight * 0.55) / 150)));
+    // portrait phone: the world fills the screen above the dock, about 120 world px across (3x on a normal phone)
+    const s = Math.max(2, Math.floor(w / 120));
     const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
-    size(canvas, viewW, Math.ceil((window.innerHeight * 0.55) / s), s);
-    document.documentElement.style.setProperty('--world-h', `${canvas.offsetHeight}px`);
+    size(canvas, viewW, Math.ceil(wrap.clientHeight / s), s);
     return;
   }
   // desktop: the world fills the whole box at a whole-number scale, close enough that your rabbit
@@ -247,8 +246,7 @@ function track() {
       const k = v0.k || 1;
       const rab = { l: v0.x - 8 * k, t: v0.y - 10 * k, r: v0.x + 8 * k, b: v0.y + 28 * k };
       // on a phone the page goes on below the world: keep the bubble inside the picture
-      const cv = $('world').querySelector('canvas').getBoundingClientRect();
-      const box = phone.matches ? { width: wr.width, height: cv.bottom - wr.top } : wr;
+      const box = wr;
       // and never over Mortimer himself (on a phone at the market there is no room above him: it goes below or beside)
       const me = { l: m.x - 10 * k, t: m.y - 2, r: m.x + 10 * k, b: f.y };
       const p = placeBox(b, m.x, m.y, 18, f.y, box, [...rects, rab, me]);
@@ -508,7 +506,7 @@ function wire() {
   const logT = $('log-toggle');
   const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   // on a short screen (a phone on its side) the logbook starts folded, so the world shows
-  setLog(!matchMedia('(max-height: 500px) and (orientation: landscape)').matches);
+  setLog(!matchMedia('(max-height: 500px) and (orientation: landscape), (max-width: 760px)').matches);
   logT.onclick = () => setLog($('log-rows').hidden);
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 

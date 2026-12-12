@@ -230,40 +230,53 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .loading.done { opacity: 0; pointer-events: none; }
 .loading code { font-family: monospace; font-size: 16px; color: var(--c-lime); }
 
-/* ---------- phone: world on top, his card and thought under it ---------- */
+/* ---------- phone (portrait): the world fills the screen, tap to go; one slim dock under it ---------- */
 @media (max-width: 760px) and (min-height: 501px) {
-  /* a slim dock: the five stats in one row (icon, word, bar; tap his face for the full card), buttons in one row */
   .stats { flex: 1 1 0; display: flex; gap: 6px; min-width: 0; }
   .stat { min-width: 0; grid-template-columns: 14px 1fr; column-gap: 3px; }
   .stat-name { display: none; }
-  .stat-word { justify-self: start; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .stat-word { justify-self: start; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .stat canvas { width: 14px; height: 14px; grid-row: 1; }
-  .stat-bar { height: 8px; }
+  .stat-bar { height: 6px; }
   .mini-text { display: none; }
+  .mini { min-height: 36px; }
   .mini .portrait { width: 32px; height: 32px; }
-  .dock { gap: 6px; padding: 4px 6px; }
+  .dock { gap: 4px 6px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
   .doors { flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; }
-  .doors .btn { --ui-scale: 1; flex: 1 1 auto; min-height: 38px; padding: 0 4px; font-size: 13px; }
-  .doors .btn.small { flex: 0 0 38px; }
-  body { overflow: auto; }
-  .app { position: static; min-height: 100%; }
-  .world-wrap { flex: none; display: flex; flex-direction: column; }
-  #world { order: 0; } .bubble { order: 1; } .minimap { order: 2; } .logbook { order: 3; }
-  #world { display: flex; justify-content: center; }
-  .logbook { position: static; width: auto; margin: 6px 12px 0; }
-  .minimap { position: static; display: block; margin: 6px auto 0; width: min(300px, calc(100vw - 24px)); height: auto; }
-  .secrets { position: static; display: block; width: fit-content; margin: 6px auto 0; order: 2; }
-  /* the pad sits under the picture, so it never covers him */
-  .pad { position: static; order: 1; padding: 6px 8px 0; pointer-events: auto; }
-  .pad button { width: 48px; height: 44px; }
-  .log-rows { max-height: none; }
-  .world-wrap { background: var(--c-ink); }
-  .stats-pop { left: 8px; right: 8px; width: auto; }
-  .bubble { max-width: min(300px, 82vw); }
-  .hud { top: 6px; left: 6px; font-size: 12px; }
-  .dock { position: sticky; bottom: 0; }
-  .doors { flex-wrap: wrap; }
-  .drawer { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 75vh; border-left: 0; border-top: 3px solid var(--c-deep-slate); }
+  .doors .btn { --ui-scale: 1; flex: 1 1 auto; min-height: 40px; padding: 0 2px; font-size: 13px; }
+  .doors .btn.small { flex: 0 0 40px; }
+  /* tap where to go: no pad, no map, no secrets counter in the way */
+  .pad, .minimap, .secrets { display: none !important; }
+  .hud { top: 6px; left: 6px; font-size: 11px; padding: 0.35em 0.55em; }
+  /* the logbook is a small tab in the corner; open, it is a sheet over the lower world */
+  .logbook { top: 6px; right: 6px; width: auto; min-width: 92px; max-width: calc(100vw - 150px); }
+  .log-toggle { font-size: 12px; min-height: 28px; padding: 4px 8px; gap: 8px; }
+  .logbook:has(.log-rows:not([hidden])) { left: 6px; max-width: none; width: auto; }
+  .log-rows { max-height: 42vh; }
+  .logbook.expanded .log-rows { max-height: 60vh; }
+  .log-entry { font-size: 13px; }
+  .stats-pop { left: 6px; right: 6px; width: auto; }
+  .bubble { max-width: min(280px, 78vw); padding: 5px 9px; }
+  .bubble p { font-size: 13px; }
+  .you-tag.caption { font-size: 13px; max-width: 200px; }
+  .world-wrap .nap { top: 40px; max-width: 90vw; font-size: 13px; }
+  .more { right: 6px; }
+  .drawer { position: fixed; top: auto; left: 0; right: 0; bottom: var(--dock-h, 90px); width: auto; height: min(62vh, calc(100% - var(--dock-h, 90px) - 70px)); border-left: 0; border-top: 3px solid var(--c-deep-slate); padding: 8px; gap: 8px; }
+  .drawer-head { top: -8px; }
+  .drawer .tabs, .drawer .tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  .drawer .tab { font-size: 13px; padding: 0 8px; white-space: nowrap; }
+  /* dialogs: nearly the whole screen, smaller type and chrome */
+  .dlg { --ui-scale: 2; max-width: 96vw; max-height: 92dvh; padding: 8px; }
+  .dlg h2 { font-size: 22px; }
+  .dlg .row { flex-wrap: wrap; }
+  /* the welcome card is a short sheet at the bottom, the world stays visible above it */
+  .world-wrap .welcome { --ui-scale: 2; top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; width: auto; max-height: 80dvh; padding: 8px 12px; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); }
+  .world-wrap .welcome h2 { font-size: 22px; margin-bottom: 4px; }
+  .world-wrap .welcome p { font-size: 13px; line-height: 1.3; margin: 0 0 5px; }
+  .world-wrap .welcome .small-print { font-size: 11px; }
+  .world-wrap .welcome .row { gap: 6px; }
+  .world-wrap .welcome .row .btn { flex: 1 1 40%; min-height: 40px; font-size: 14px; padding: 0 6px; }
+  .world-wrap .welcome #welcome-find { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop { animation: none; }
