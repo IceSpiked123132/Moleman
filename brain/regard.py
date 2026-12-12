@@ -15,8 +15,9 @@ Each night every score drifts a tenth of the way back to 0: he forgets, slowly.
 How it shows: options to trade with someone he feels strongly about are marked (e.g. [you distrust Pip]); the
 night's reflection sees it, so his diary and his beliefs can lean on it; the viewer shows it in the Mind tab.
 Shape: {"pip": {"name": "Pip", "score": -4.2, "word": "distrust", "label": "distrusts", "why": "refused my haggle",
-               "day": 3, "deals": 5, "hist": [[1, 0.5], [2, -2.6], [3, -4.2]]}}
-(day: the last day anything happened between them; hist: his score after each night, the last 30 nights)
+               "day": 3, "deals": 5, "hist": [[1, 0.5], [2, -2.6], [3, -4.2]], "refused": [16, 39]}}
+(day: the last day anything happened between them; hist: his score after each night, the last 30 nights;
+ refused: ticks of his last 5 refused haggles there, read by brain/haggles.py)
 """
 CAST = {
     "pip": {"name": "Pip", "match": ("Pip the shrew", "Pip")},
@@ -116,6 +117,10 @@ def night(regard, lines, day):
             r["deals"] = r.get("deals", 0) + 1
         if why:
             reasons.setdefault(who, []).append((delta, why))
+    for x in lines:  # refused haggles by tick, so he does not try the same push again soon (brain/haggles.py)
+        who = _who(x)
+        if x.get("event") == "haggle_refused" and who in out and isinstance(x.get("tick"), int):
+            out[who]["refused"] = sorted(set(out[who].get("refused", []) or []) | {x["tick"]})[-5:]
     for who, r in out.items():
         # one point a night for the Mind tab's graph (Viewer CR-23): [day, score], the last 30 nights
         r["hist"] = ([h for h in r.get("hist", []) if isinstance(h, list) and h and h[0] != day] + [[day, r["score"]]])[-HIST:]
