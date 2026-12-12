@@ -881,7 +881,7 @@ def options(st):
                 + ("" if st["inv"].get(r) else f" (for the shelf: {SHELF_WORDS[r]})"))
     c = st.get("commission")
     if c and st["inv"].get(c["good"], 0) > 0:
-        add("m1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
+        add("f1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
             f"+{c['pay']} coins ({c['reason']})")
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:

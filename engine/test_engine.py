@@ -484,10 +484,10 @@ class RareGoods(unittest.TestCase):
                 break
         self.assertIsNotNone(posted)
         c = st["commission"]
-        self.assertNotIn("m1", {o["id"] for o in W.options(st)})
+        self.assertNotIn("f1", {o["id"] for o in W.options(st)})
         st["inv"][c["good"]] = 1
         coins = st["coins"]
-        out = W.execute(st, r, {"choice": "m1"})
+        out = W.execute(st, r, {"choice": "f1"})
         self.assertEqual(out["event"], "commission_filled")
         self.assertEqual(st["coins"], coins + c["pay"])
         self.assertIsNone(st["commission"])
