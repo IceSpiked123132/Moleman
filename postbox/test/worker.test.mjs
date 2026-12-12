@@ -214,9 +214,15 @@ test("the visit counter tallies loads without keeping any identifier", async () 
   await hit(e, "p=/&r=tiktok.com&s=bio", PHONE);
   await hit(e, "p=/how.html&r=&s=", PHONE + " musical_ly_30", "DE");
   await hit(e, "p=/", "Googlebot/2.1");                       // bots are not counted
-  const rows = e.DB.raw.prepare("SELECT * FROM visits ORDER BY ref").all();
+  const rows = e.DB.raw.prepare("SELECT * FROM visits ORDER BY ref, src").all();
   assert.equal(rows.length, 2);
-  assert.deepEqual(rows.map((r) => [r.ref, r.src, r.country, r.device, r.n]), [["tiktok.app", "", "DE", "phone", 1], ["tiktok.com", "bio", "NL", "phone", 2]]);
+  for (const [r, name] of [["l.instagram.com", "Instagram"], ["m.youtube.com", "YouTube"], ["youtu.be", "YouTube"], ["t.co", "X"], ["twitter.com", "X"]]) {
+    const e2 = env(); await hit(e2, "p=/&r=" + r, PHONE);
+    assert.equal(e2.DB.raw.prepare("SELECT ref FROM visits").get().ref, name);
+  }
+  const e3 = env(); await hit(e3, "p=/", PHONE + " Instagram 300.0"); await hit(e3, "p=/", PHONE + " Twitter for iPhone");
+  assert.deepEqual(e3.DB.raw.prepare("SELECT ref FROM visits ORDER BY ref").all().map((r) => r.ref), ["Instagram", "X"]);
+  assert.deepEqual(rows.map((r) => [r.ref, r.src, r.country, r.device, r.n]), [["TikTok", "", "DE", "phone", 1], ["TikTok", "bio", "NL", "phone", 2]]);
   assert.ok(!JSON.stringify(rows).includes("9.9.9.9") && !JSON.stringify(rows).includes("Mozilla"));
   assert.equal((await call(e, "GET", "/runner/visits", { origin: null })).status, 401);
   const rep = await call(e, "GET", "/runner/visits?limit=7", { token: TOKEN, origin: null });

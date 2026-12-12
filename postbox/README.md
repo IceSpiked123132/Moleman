@@ -49,7 +49,7 @@ It uses the same URL as the post box, so it counts while `LETTERS` is `on`.
 
 **See it:** open `<LETTERS_URL>/stats` (a bookmark works), type your `LETTERS_TOKEN`, pick 7/30/90 days.
 **Tag your own links** so empty referrers (TikTok and Shorts often send none) are still told apart:
-`https://mortimerthemole.com/?s=tiktok-bio`, `?s=short1`, `?s=x`. TikTok's in-app browser is also recognised on its own.
+`https://mortimerthemole.com/?s=tiktok-bio`, `?s=short1`, `?s=x`. Links from TikTok, Instagram, YouTube, X, Facebook and Reddit are each shown under their own name (t.co, l.instagram.com, youtu.be and so on are folded in), and their in-app browsers are recognised when no referrer is sent.
 **Not counted by design:** unique visitors, returning visitors, IP-based anything. Anyone can send fake hits, so treat small numbers as rough.
 After merging, run Actions > Deploy post box once so the new table and page go live.
 

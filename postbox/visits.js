@@ -3,8 +3,14 @@
 // identifier of any kind is stored, nothing is written to or read from the visitor's device, and nothing is
 // joined across visits, so "unique visitors" is deliberately not a number we have.
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python|node-fetch|monitor/i;
-const APPS = [[/musical_ly|tiktok|bytedance/i, "tiktok.app"], [/instagram/i, "instagram.app"], [/fb_iab|fban|fbav/i, "facebook.app"],
-  [/youtube|gsa\//i, "youtube.app"], [/snapchat/i, "snapchat.app"]];
+// In-app browsers often send no referrer; their user agent says which app opened the page.
+const APPS = [[/musical_ly|tiktok|bytedance/i, "TikTok"], [/instagram/i, "Instagram"], [/fb_iab|fban|fbav/i, "Facebook"],
+  [/youtube/i, "YouTube"], [/twitter/i, "X"], [/snapchat/i, "Snapchat"], [/reddit/i, "Reddit"]];
+// Referrer host -> one named source, so every platform's link variants add up in one line.
+const SITES = [[/(^|\.)(tiktok\.com|tiktokv\.com)$/, "TikTok"], [/(^|\.)(instagram\.com|ig\.me)$/, "Instagram"],
+  [/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/, "YouTube"], [/(^|\.)(x\.com|twitter\.com|t\.co)$/, "X"],
+  [/(^|\.)(facebook\.com|fb\.com|fb\.me|l\.facebook\.com)$/, "Facebook"], [/(^|\.)reddit\.com$/, "Reddit"],
+  [/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/, "Search"], [/(^|\.)(bsky\.app|threads\.net|snapchat\.com)$/, null]];
 
 const clean = (v, max) => String(v || "").toLowerCase().replace(/^www\./, "").replace(/[^a-z0-9._\-\/]/g, "").slice(0, max);
 
@@ -21,6 +27,8 @@ export function visitKey(url, req) {
   if (!ua || BOT.test(ua)) return null;
   const q = url.searchParams;
   let ref = clean(q.get("r"), 40).split("/")[0];
+  const site = SITES.find(([re]) => re.test(ref));
+  if (site && site[1]) ref = site[1];
   if (!ref) { const a = APPS.find(([re]) => re.test(ua)); ref = a ? a[1] : ""; }
   const country = String((req.cf && req.cf.country) || "").toUpperCase();
   return {
