@@ -98,9 +98,11 @@ class PostboxTest(unittest.TestCase):
         P.before_run(self.dir, env=self.env, now=10000 + 3400, grader=g)    # an hour later
         self.assertEqual(len(calls), 2)
 
-    def test_without_a_postmaster_nothing_new_is_approved(self):
-        P.before_run(self.dir, env=self.env)    # brain.postmaster may not exist yet: nothing is graded
-        self.assertEqual(self.calls("POST", "/runner/grade"), [])
+    def test_without_a_model_key_nothing_new_is_approved(self):
+        env = {k: v for k, v in self.env.items() if k != "ANTHROPIC_API_KEY"}
+        P.before_run(self.dir, env=env)    # no key (or no postmaster): letters may be held, never approved
+        verdicts = [r["verdict"] for c in self.calls("POST", "/runner/grade") for r in c[2]["results"]]
+        self.assertNotIn("ok", verdicts)
 
     def test_a_dead_post_box_does_not_stop_anything(self):
         Fake.state["down"] = True
