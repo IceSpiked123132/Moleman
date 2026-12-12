@@ -371,7 +371,9 @@ function showMarket(i) {
 function hudClock(t) {
   const first = ticks.find((x) => x.at != null);
   if (t.at == null || !first) return clock(t);
-  const day0 = new Date(first.at); day0.setHours(0, 0, 0, 0);
+  // his first day online: from totals.json when Ops publishes only his last days, else the first line
+  const f0 = src.totals?.first_ts ? new Date(src.totals.first_ts).getTime() : NaN;
+  const day0 = new Date(Number.isFinite(f0) ? Math.min(f0, first.at) : first.at); day0.setHours(0, 0, 0, 0);
   const live = idx >= released(ticks);
   const when = live ? new Date() : new Date(t.at);
   const d = new Date(when); d.setHours(0, 0, 0, 0);
@@ -721,10 +723,19 @@ async function main() {
   if (!VIDEO && cfg.start == null) scene.chaseMole();
 
 
-  src.onChange((added) => {
+  src.onChange((added, prepended = 0) => {
     ticks = pace(src.ticks, cfg.spread * 1000);
+    if (prepended) {
+      // older days arrived (the full ledger): everything we point at moves down by that many
+      idx += prepended;
+      if (bubbleAt >= 0) bubbleAt += prepended;
+      if (ticks[idx]) show(idx);
+      $('moments-rows').dataset.key = '';
+      return;
+    }
     if (added < 0) jump(0);
   });
+  setTimeout(() => src.backfill(), 3000);
   setInterval(() => src.poll(), cfg.poll * 1000);
 
   $('loading').classList.add('done');
