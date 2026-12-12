@@ -81,9 +81,41 @@ def strict_schema(schema):
     return schema
 
 
+MAX_OPTIONAL = 24   # Anthropic refuses a schema with more optional fields than this (HTTP 400)
+
+
+def count_optional(schema):
+    """Optional properties in a schema, counted the way the API counts them."""
+    n = 0
+    if isinstance(schema, dict):
+        if schema.get("type") == "object":
+            n += len(schema.get("properties", {})) - len(schema.get("required", []))
+        n += sum(count_optional(v) for v in schema.values())
+    elif isinstance(schema, list):
+        n += sum(count_optional(v) for v in schema)
+    return n
+
+
+def _require_all(schema):
+    """Make every property of an object (and the objects inside it) required."""
+    if isinstance(schema, dict):
+        out = {k: _require_all(v) for k, v in schema.items()}
+        if out.get("type") == "object" and "properties" in out:
+            out["required"] = list(out["properties"])
+        return out
+    if isinstance(schema, list):
+        return [_require_all(v) for v in schema]
+    return schema
+
+
 def claude_schema():
     s = strict_schema(reply_schema([]))
     s["properties"]["choice"] = {"type": "string"}
+    # The nested strokes and block of a follow-up step would push the schema past the API's optional-field
+    # limit, so there every field is required (a few extra numbers per stroke; the sanitizers ignore them).
+    then = s["properties"]["then"]["items"]
+    for k in ("strokes", "block"):
+        then["properties"][k] = _require_all(then["properties"][k])
     return s
 
 

@@ -161,6 +161,8 @@ export function drawChart(c, by, trades, endTick) {
           ctx.fillRect(xx, yy, 1, 1);
           if (xx > px) { const prev = Math.round(py + ((y - py) * (xx - 1 - px)) / Math.max(1, x - px)); ctx.fillRect(xx, Math.min(prev, yy), 1, Math.abs(prev - yy) + 1); }
         }
+        // always close the step: a steep jump inside one pixel column (or one column apart) leaves no gap
+        ctx.fillRect(x, Math.min(py, y), 1, Math.abs(py - y) + 1);
       }
       px = x; py = y;
     });
