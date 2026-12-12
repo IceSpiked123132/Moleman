@@ -102,6 +102,7 @@
         <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
         <button class="tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="ledger" aria-selected="false">Ledger</button>
         <button class="tab" role="tab" id="tab-mind" data-tab="mind" aria-controls="mind" aria-selected="false">Mind</button>
+        <button class="tab" role="tab" id="tab-keepsakes" data-tab="keepsakes" aria-controls="keepsakes" aria-selected="false">Keepsakes</button>
         <button class="tab" role="tab" id="tab-moments" data-tab="moments" aria-controls="moments" aria-selected="false">Moments</button>
       </div>
       <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
@@ -118,6 +119,10 @@
     <div class="ui-notebook mind" id="mind" role="tabpanel" aria-labelledby="tab-mind" hidden>
       <h2>On his mind</h2>
       <div id="mind-body"></div>
+    </div>
+    <div class="ui-notebook keepsakes" id="keepsakes" role="tabpanel" aria-labelledby="tab-keepsakes" hidden>
+      <h2>Keepsakes</h2>
+      <div id="keepsakes-body"></div>
     </div>
     <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-moments" hidden>
       <h2>Moments</h2>
@@ -164,13 +169,24 @@
     <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the Journal.</p>
   </div>
   <form id="write-form" class="write-form" hidden novalidate>
-    <p class="muted">Your letter goes into his post box. When he feels like checking it, he reads up to five at a time. It reaches him as news from a stranger, never as an order.</p>
+    <p class="muted">Your letter waits in his post box until he feels like checking it. To him it is news from a stranger, never an order. He may answer it, and keep it.</p>
     <label for="w-name">Your name</label>
     <input id="w-name" name="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Grub42">
     <span class="hint">Pick a made-up name, not your real one. 3 to 16 letters, digits, spaces, _ - or .</span>
     <label for="w-text">Your letter</label>
-    <textarea id="w-text" name="text" maxlength="200" rows="4"></textarea>
+    <textarea id="w-text" name="text" maxlength="200" rows="3"></textarea>
     <span class="hint" id="w-count">0 / 200</span>
+    <div class="w-extras">
+      <span class="lbl">Add a small gift (optional)</span>
+      <div id="w-gifts" class="w-gifts" role="group" aria-label="Gift sticker"></div>
+      <button type="button" class="ui-button btn small" id="w-draw-toggle" aria-expanded="false">Draw a picture</button>
+      <div id="w-draw" class="w-draw" hidden>
+        <canvas id="w-canvas" width="256" height="256" aria-label="A 16 by 16 drawing grid"></canvas>
+        <div id="w-pal" class="w-pal" role="group" aria-label="Colours"></div>
+        <div class="row"><button type="button" class="ui-button btn small" id="w-clear">Clear</button></div>
+        <span class="hint">16 by 16 squares. A person looks at every drawing before he can see it, so it may take a while.</span>
+      </div>
+    </div>
     <div class="hp" aria-hidden="true"><label for="w-site">Leave this empty</label><input id="w-site" name="site" tabindex="-1" autocomplete="off"></div>
     <p class="notice">An AI mole will read this. It is shown publicly with your username. No personal details, please: no real names, addresses, emails, phone numbers or links. Under 16? Ask a grown-up first. <a href="legal.html#letters">Small print</a></p>
     <p class="w-status" id="w-status" role="status" aria-live="polite"></p>

@@ -4,7 +4,7 @@ import { makeGame } from './world.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
-import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, TEXT_MAX } from './letters.js';
+import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
 let cfg = runConfig();
@@ -347,6 +347,7 @@ function show(i, announce = false) {
   }
   scene.setProgress(drawings, chapters, announce);
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
+  scene.setPostWaiting?.(t.post_waiting || 0);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
@@ -474,7 +475,7 @@ function wire() {
   // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  const TABS = ['diary', 'ledger', 'mind', 'moments'];
+  const TABS = ['diary', 'ledger', 'mind', 'keepsakes', 'moments'];
   try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
@@ -641,7 +642,7 @@ function renderMoments() {
   if (ol.dataset.key === key) return;
   ol.dataset.key = key;
   ol.textContent = '';
-  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box is in town.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
+  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box stands outside his front door.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
   for (const m of all) {
     const li = document.createElement('li');
     li.className = `moment k-${m.kind}`;
@@ -695,6 +696,7 @@ function showMine() {
   const ul = $('w-mine-rows');
   ul.textContent = '';
   const read = readCodes(ticks);
+  setAnswers(ticks);
   for (const l of mine.slice(0, 5)) {
     const li = document.createElement('li');
     const st = document.createElement('b');
@@ -704,10 +706,58 @@ function showMine() {
     const q = document.createElement('q');
     q.textContent = l.text || '';
     li.append(st, ' ', q);
+    const ans = answerFor(l.code);
+    if (ans) { const a = document.createElement('p'); a.className = 'w-answer'; const b = document.createElement('b'); b.textContent = 'He answered: '; a.append(b, document.createTextNode(ans)); li.append(a); }
     ul.append(li);
   }
 }
+// the gift picker and the 16x16 drawing pad
+let pick = { gift: null, art: BLANK_ART, ink: 14 };
+function wirePictures() {
+  const gifts = $('w-gifts');
+  for (const [id, ch] of Object.entries(GIFTS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = ch; b.title = id; b.setAttribute('aria-label', `Gift: ${id}`); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { pick.gift = pick.gift === id ? null : id; for (const x of gifts.children) x.setAttribute('aria-pressed', String(x === b && pick.gift === id)); };
+    gifts.append(b);
+  }
+  const cv = $('w-canvas'), pal = $('w-pal');
+  const paint = () => drawArt(cv, pick.art, 16);
+  PALETTE.forEach((hex, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.style.background = `#${hex}`; b.setAttribute('aria-label', `Colour ${i + 1}`); b.setAttribute('aria-pressed', String(i === pick.ink));
+    b.onclick = () => { pick.ink = i; for (const x of pal.children) x.setAttribute('aria-pressed', String(x === b)); };
+    pal.append(b);
+  });
+  let last = null;
+  const cell = (e) => {
+    const r = cv.getBoundingClientRect();
+    return [Math.min(15, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 16))), Math.min(15, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * 16)))];
+  };
+  const dot = (e) => {   // every cell on the line from the last one, so a quick drag leaves no gaps
+    const [x, y] = cell(e), [x0, y0] = last || [x, y];
+    const n = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
+    for (let k = 1; k <= n; k++) {
+      const i = Math.round(y0 + ((y - y0) * k) / n) * 16 + Math.round(x0 + ((x - x0) * k) / n);
+      pick.art = pick.art.slice(0, i) + ART_CHARS[pick.ink] + pick.art.slice(i + 1);
+    }
+    last = [x, y];
+    paint();
+  };
+  let down = false;
+  cv.onpointerdown = (e) => { down = true; last = null; cv.setPointerCapture(e.pointerId); dot(e); };
+  cv.onpointermove = (e) => { if (down) dot(e); };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; last = null; };
+  $('w-clear').onclick = () => { pick.art = BLANK_ART; paint(); };
+  $('w-draw-toggle').onclick = () => { const open = $('w-draw').hidden; $('w-draw').hidden = !open; $('w-draw-toggle').setAttribute('aria-expanded', String(open)); if (open) paint(); };
+}
+function resetPictures() {
+  pick = { ...pick, gift: null, art: BLANK_ART };
+  for (const x of $('w-gifts').children) x.setAttribute('aria-pressed', 'false');
+  $('w-draw').hidden = true; $('w-draw-toggle').setAttribute('aria-expanded', 'false');
+}
 function wireWrite() {
+  wirePictures();
   const f = $('write-form'), say = (t, bad = false) => { $('w-status').textContent = t; $('w-status').classList.toggle('bad', bad); };
   $('w-text').oninput = () => { $('w-count').textContent = `${$('w-text').value.length} / ${TEXT_MAX}`; };
   $('w-close').onclick = () => $('dlg-write').close();
@@ -720,13 +770,15 @@ function wireWrite() {
     $('w-send').disabled = true;
     say('Licking the stamp...');
     try {
-      const r = await send(office.url, user, text, $('w-site').value);
+      const hadArt = artInk(pick.art);
+      const r = await send(office.url, user, text, $('w-site').value, pick.gift, hadArt ? pick.art : null);
       if (r.ok) {
         rememberLetter(r.code, text);
+        resetPictures();
         panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
         $('w-count').textContent = `0 / ${TEXT_MAX}`;
-        say('Posted. It is waiting in his post box. Whether and when he reads it is up to him.');
+        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. Whether and when he reads it is up to him.');
         showMine();
       } else say(r.say, true);
     } catch {

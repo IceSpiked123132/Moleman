@@ -46,6 +46,12 @@ def reply_schema(option_ids):
             "because": {"type": "string"},   # the soul entry this choice acts on (brain/soul.py)
             "strokes": strokes,
             "block": block,
+            # Answers to letters he has read, and his keepsake box (engine world.handle_mail)
+            "replies": {"type": "array", "maxItems": 5, "items": {
+                "type": "object", "properties": {"code": {"type": "string"}, "text": {"type": "string", "maxLength": 140}},
+                "required": ["code", "text"]}},
+            "keep": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
+            "let_go": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
             # Short plans (CR-16). Optional; plan.tidy drops it when the run has --steps 1.
             "then": {"type": "array", "maxItems": 2, "items": {
                 "type": "object",
@@ -236,6 +242,7 @@ class HTTPBrain:
         if isinstance(a.get("thought"), str):
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
             self.past = (self.past + [a["thought"]])[-20:]
+        a = checks.clean_replies(a, view["state"])
         a = plan.tidy(a, self.steps)
         a = soul.because(a, view["state"])
         a = interests.fill(a, view)

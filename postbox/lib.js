@@ -6,6 +6,21 @@ export const USER_MIN = 3;
 export const USER_MAX = 16;
 export const TAGS = ["kind", "curious", "silly", "question", "other"];
 export const VERDICTS = ["ok", "hold", "reject"];
+// Pictures: a gift sticker is one id from this fixed list (nothing free-form). A drawing is 16x16 cells,
+// 256 characters, each one palette index 0-9 or a-n (the 24 colours of Mortimer's palette). It is data, never a file.
+export const GIFTS = ["acorn", "worm", "coin", "mushroom", "flower", "candle", "cheese", "bread", "star", "key", "jewel", "feather", "button", "clover", "pebble", "teacup"];
+export function checkExtras(giftRaw, artRaw) {
+  const gift = GIFTS.includes(giftRaw) ? giftRaw : null;
+  let art = null;
+  if (typeof artRaw === "string" && artRaw) {
+    if (!/^[0-9a-n]{256}$/.test(artRaw)) return { ok: false, say: "That drawing came out garbled. Try drawing it again." };
+    const counts = {};
+    for (const c of artRaw) counts[c] = (counts[c] || 0) + 1;
+    if (artRaw.length - Math.max(...Object.values(counts)) < 8) return { ok: false, say: "Draw a little more before you send it." };
+    art = artRaw;
+  }
+  return { ok: true, gift, art };
+}
 
 // Invisible and direction-changing characters, plus every control character.
 const INVISIBLE = /[\p{C}\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/gu;

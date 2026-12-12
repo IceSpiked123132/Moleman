@@ -461,3 +461,28 @@ body.video.tall .bubble { max-width: 86%; }
 .pc-report { margin-left: auto; font-size: 11px; color: var(--muted-on-paper); }
 .m-shelves { display: flex; gap: 6px; margin: 4px 0 8px; }
 .diary .postbox-card > .from, .mind .postbox-card > .from { color: var(--c-berry); }
+
+/* Tidy scrolling: no default grey browser bars. Dialogs and the drawer scroll with wheel and touch and show no bar;
+   the few inner lists get a thin pixel-style bar. Never a horizontal bar. */
+.dlg, .drawer, .welcome, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
+.dlg::-webkit-scrollbar, .drawer::-webkit-scrollbar, .welcome::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.write-form textarea, .write-form input { box-sizing: border-box; width: 100%; overflow-x: hidden; overflow-y: auto; resize: none; scrollbar-width: thin; scrollbar-color: var(--c-stone) var(--c-paper); }
+.write-dlg { max-width: min(520px, 94vw); }
+.write-dlg h2 { margin: 0 0 6px; }
+.write-form { gap: 2px; }
+.write-form > .muted { margin: 0 0 4px; font-size: var(--fs-small); }
+.write-form .notice { margin: 6px 0 0; }
+.w-answer, .pc-reply { margin: 4px 0 0; padding-left: 8px; border-left: 3px solid var(--c-gold); font-size: 14px; }
+.w-extras { display: grid; gap: 4px; margin-top: 6px; } .w-extras .lbl { font-weight: 700; }
+.w-gifts { display: flex; flex-wrap: wrap; gap: 4px; }
+.w-gifts button { font-size: 20px; line-height: 1; width: 36px; height: 36px; padding: 0; background: var(--c-paper); border: 2px solid var(--c-ink); cursor: pointer; }
+.w-gifts button[aria-pressed="true"] { background: var(--c-gold); outline: 2px solid var(--c-lamp); }
+.w-draw { display: grid; gap: 6px; justify-items: start; }
+#w-canvas { width: 192px; height: 192px; image-rendering: pixelated; border: 2px solid var(--c-ink); background: var(--c-paper); touch-action: none; cursor: crosshair; }
+.w-pal { display: grid; grid-template-columns: repeat(12, 22px); gap: 2px; }
+.w-pal button { width: 22px; height: 22px; padding: 0; border: 2px solid var(--c-ink); cursor: pointer; }
+.w-pal button[aria-pressed="true"] { outline: 2px solid var(--c-lamp); outline-offset: 1px; }
+.pc-extras { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.pc-gift { font-size: 22px; line-height: 1; }
+.pc-art { width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--c-ink); }
+.keepsakes { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }

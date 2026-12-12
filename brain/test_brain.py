@@ -533,6 +533,16 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(m["loss_round_trips"], 0)
         self.assertGreater(m["workshop_share"], 0)
 
+    def test_replies_are_screened_like_thoughts(self):
+        a = {"replies": [{"code": "ab3d5f", "text": "Thank you, friend. The tunnel is warm. " * 6},
+                         {"code": "cd4e6g", "text": "The JSON schema said so"}, {"code": 5, "text": "bad"}]}
+        out = checks.clean_replies(a, {})["replies"]
+        self.assertEqual([r["code"] for r in out], ["ab3d5f"])
+        self.assertLessEqual(len(out[0]["text"]), 140)
+        self.assertNotIn("replies", checks.clean_replies({"replies": "no"}, {}))
+        from brain import providers
+        self.assertIn("replies", providers.reply_schema(["r1"])["properties"])
+
     def test_eval_on_heuristic_run(self):
         with tempfile.TemporaryDirectory() as d:
             mole.main(["--brain", "heuristic", "--ticks", "48", "--runs-dir", d, "--run", "t"])

@@ -106,21 +106,26 @@ class LiveTest(unittest.TestCase):
         text = "Have you ever seen a train in the dark?"
         line = {"tick": 3, "thought": "Trains, hm.", "post_visit": [{"code": "abc234", "user": "Grub42", "text": text},
                                                                       {"code": "zzz999", "user": "Moss", "text": "another long letter here"}]}
+        reply = {"tick": 5, "post_replies": [{"code": "abc234", "reply": "I have, once, in a dream about trains."}]}
         with open(os.path.join(d, "ledger.jsonl"), "w") as f:
-            f.write(json.dumps(line) + "\n")
+            f.write(json.dumps(line) + "\n" + json.dumps(reply) + "\n")
         with open(os.path.join(d, "state.json"), "w") as f:
-            json.dump({"tick": 3, "news": [{"kind": "visitor", "code": "abc234", "text": f'From "Grub42": "{text}"'}]}, f)
+            json.dump({"tick": 3, "news": [{"kind": "visitor", "code": "abc234", "body": text, "text": f'From "Grub42": "{text}"'}],
+                       "postbox": {"kept": [{"code": "abc234", "user": "Grub42", "text": text}, {"code": "zzz999", "user": "Moss", "text": "x"}]}}, f)
         with open(os.path.join(d, "diary.md"), "w") as f:
             f.write(f"- Letter: {text}\n")
         with self.assertRaises(SystemExit):
             L.redact("bad")
         L.redact("abc234")
-        led = json.loads(open(os.path.join(d, "ledger.jsonl")).read())
+        led, rep = [json.loads(x) for x in open(os.path.join(d, "ledger.jsonl")).read().splitlines()]
+        self.assertEqual(rep["post_replies"][0]["reply"], L.REMOVED)
+        kept = json.load(open(os.path.join(d, "state.json")))["postbox"]["kept"]
+        self.assertEqual([k["code"] for k in kept], ["zzz999"])        # keepsake copy gone, others stay
         self.assertEqual(led["post_visit"][0], {"code": "abc234", "user": "removed", "text": L.REMOVED})
         self.assertEqual(led["post_visit"][1]["user"], "Moss")          # other letters untouched
         for name in ("state.json", "diary.md"):
             self.assertNotIn(text, open(os.path.join(d, name)).read())
-        self.assertIn(L.REMOVED, open(os.path.join(d, "state.json")).read())
+        self.assertIn(L.REMOVED, open(os.path.join(d, "diary.md")).read())
         json.load(open(os.path.join(d, "state.json")))                   # still valid JSON
 
     def test_steps_only_passed_when_engine_has_it(self):

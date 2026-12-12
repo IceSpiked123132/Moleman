@@ -25,3 +25,15 @@ const href = reportHref({ code: 'a1b2c3', user: 'Grub42', text: 'hi & bye' }, 4)
 assert.ok(href.startsWith('mailto:hello@mortimerthemole.com?subject='));
 assert.ok(decodeURIComponent(href).includes('Code: a1b2c3'));
 console.log('letters ok');
+import { setAnswers, answerFor } from './js/letters.js';
+setAnswers([{}, { post_replies: [{ code: 'a1b2c3', reply: 'Thank you.' }] }]);
+assert.equal(answerFor('a1b2c3'), 'Thank you.');
+assert.equal(answerFor('nope'), '');
+console.log('answers ok');
+import { artInk, GIFTS, PALETTE, BLANK_ART, ART_CHARS } from './js/letters.js';
+assert.equal(PALETTE.length, 24); assert.equal(ART_CHARS.length, 24);
+assert.equal(artInk(BLANK_ART), false, 'blank page is not a drawing');
+assert.equal(artInk(BLANK_ART.slice(0, 10) + 'f'.repeat(9) + BLANK_ART.slice(19)), true);
+assert.equal(artInk('zz'), false);
+assert.ok(Object.keys(GIFTS).length === 16);
+console.log('pictures ok');

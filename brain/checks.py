@@ -279,3 +279,24 @@ def update_grudges(grudges, state, limit=4):
     while len(grudges) > limit:
         grudges.pop(next(iter(grudges)))
     return grudges
+
+
+def clean_replies(a, state):
+    """His answers to visitor letters get the same screening as his thoughts: no machinery words, no stat talk,
+    a short length. A reply that fails is dropped (the letter stays unanswered); nothing is invented."""
+    rs = a.get("replies")
+    if rs is None:
+        return a
+    good = []
+    for r in rs if isinstance(rs, list) else []:
+        if not isinstance(r, dict) or not isinstance(r.get("text"), str) or not isinstance(r.get("code"), str):
+            continue
+        text = " ".join(r["text"].split())[:140]
+        if len(text) < 2 or meta_word(text) or stat_talk(text) or voice.banned_opener(text):
+            continue
+        good.append({"code": r["code"].strip()[:16], "text": text})
+    if good:
+        a["replies"] = good[:5]
+    else:
+        a.pop("replies", None)
+    return a

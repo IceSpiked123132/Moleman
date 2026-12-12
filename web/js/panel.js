@@ -1,7 +1,7 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
 import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote } from './data.js';
-import { isMine, reportHref } from './letters.js';
+import { isMine, reportHref, setAnswers, answerFor, extrasNode } from './letters.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -169,9 +169,41 @@ export class Panel {
     split.textContent = '';
     split.append('Today: ', el('b', 'm', `market ${pct(sp.market)}%`), ' · ', el('b', 'w', `workshop ${pct(sp.workshop)}%`), ' · ', el('b', 'c', `care ${pct(sp.care)}%`));
 
+    setAnswers(ticks);
     this.renderLedger(ticks, i);
     this.renderDiary(ticks, i);
     this.renderMind(state, ticks, i);
+    this.renderKeepsakes(state);
+  }
+
+  // the keepsake box: letters he chose to keep (state.postbox.kept, at most 20), with his answer if he gave one
+  renderKeepsakes(state) {
+    const box = document.getElementById('keepsakes-body');
+    if (!box) return;
+    const kept = Array.isArray(state?.postbox?.kept) ? state.postbox.kept : [];
+    box.textContent = '';
+    if (!kept.length) {
+      box.append(el('p', 'muted', 'Nothing kept yet. When he reads a letter he loves, he may tuck it in here. He can also let one go.'));
+      return;
+    }
+    box.append(el('p', 'muted', `${kept.length} of 20 kept. He chose these himself.`));
+    const ul = el('ul', 'postcards');
+    for (const p of kept.slice().reverse()) {
+      const li = el('li', 'postcard');
+      const head = el('span', 'pc-head');
+      head.append(el('b', 'pc-user', String(p.user || 'someone')));
+      if (isMine(p.code)) head.append(el('span', 'pc-mine', 'Your letter'));
+      const a = el('a', 'pc-report', 'Report this letter');
+      a.href = reportHref(p, null);
+      head.append(a);
+      li.append(head, el('q', '', String(p.text || '')));
+      const ex = extrasNode(p);
+      if (ex) li.append(ex);
+      const ans = answerFor(p.code);
+      if (ans) { const r = el('p', 'pc-reply'); r.append(el('b', '', 'He answered: '), document.createTextNode(ans)); li.append(r); }
+      ul.append(li);
+    }
+    box.append(ul);
   }
 
   // his mind (stage 3, the soul; Brain CR-18): interests, then what he holds, from beliefs down to
@@ -559,6 +591,14 @@ export function postCard(r) {
     a.href = reportHref(p, r.day);
     head.append(a);
     li.append(head, el('q', '', String(p.text || '')));
+    const ex = extrasNode(p);
+    if (ex) li.append(ex);
+    const ans = answerFor(p.code);
+    if (ans) {
+      const r = el('p', 'pc-reply');
+      r.append(el('b', '', isMine(p.code) ? 'He answered you: ' : 'He answered: '), document.createTextNode(ans));
+      li.append(r);
+    }
     ul.append(li);
   }
   box.append(ul);
