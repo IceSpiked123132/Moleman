@@ -12,8 +12,8 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, memory, plan, workshop
-from .prompt import system_prompt, user_message
+from . import checks, memory, plan, soul, workshop
+from .prompt import PERSONA, system_prompt, user_message
 
 
 class BrainFailed(Exception):
@@ -43,6 +43,7 @@ def reply_schema(option_ids):
             "new_title": {"type": "string"},
             "note": {"type": "string"},
             "interest": {"type": "string"},
+            "because": {"type": "string"},   # the soul entry this choice acts on (brain/soul.py)
             "strokes": strokes,
             "block": block,
             # Short plans (CR-16). Optional; plan.tidy drops it when the run has --steps 1.
@@ -131,7 +132,8 @@ class HTTPBrain:
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
 
-    def _ask(self, system, msg, option_ids):
+    def _ask(self, system, msg, option_ids, schema=None):
+        """One request. `schema`: the JSON schema of the reply; None means the tick reply."""
         if self.provider == "claude":
             d = self.transport(self.base + "/v1/messages",
                                {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
@@ -141,7 +143,8 @@ class HTTPBrain:
                                 # format: structured outputs, so the reply is always the JSON object
                                 # (run 4 had ticks where Haiku answered in plain prose).
                                 "output_config": {"effort": "low",
-                                                  "format": {"type": "json_schema", "schema": claude_schema()}},
+                                                  "format": {"type": "json_schema",
+                                                             "schema": schema or claude_schema()}},
                                 "messages": [{"role": "user", "content": msg}]})
             self._note_model(d.get("model"))
             if d.get("stop_reason") in ("max_tokens", "refusal"):
@@ -157,7 +160,7 @@ class HTTPBrain:
             self._note_model(d.get("modelVersion"))
             return d["candidates"][0]["content"]["parts"][0]["text"]
         d = self.transport(self.base + "/api/chat", {},
-                           {"model": self.model, "stream": False, "format": reply_schema(option_ids),
+                           {"model": self.model, "stream": False, "format": schema or reply_schema(option_ids),
                             "options": {"temperature": self.TEMPERATURE, "num_ctx": 4096},
                             "messages": [{"role": "system", "content": system},
                                          {"role": "user", "content": msg}]})
@@ -169,12 +172,12 @@ class HTTPBrain:
             self.models_seen.add(name)
             print(f"Brain: answers come from {name}", file=sys.stderr)
 
-    def _ask_with_retry(self, system, msg, option_ids):
+    def _ask_with_retry(self, system, msg, option_ids, schema=None):
         """Busy or rate limited servers (503, 429 and friends) are usually temporary, so wait and retry."""
         waits = [5, 15, 30, 60]
         for i in range(len(waits) + 1):
             try:
-                return self._ask(system, msg, option_ids)
+                return self._ask(system, msg, option_ids, schema)
             except urllib.error.HTTPError as e:
                 if e.code not in (429, 500, 502, 503, 504) or i == len(waits) or (self.provider == "ollama" and e.code == 500):
                     raise
@@ -182,12 +185,12 @@ class HTTPBrain:
                 print(f"Server error (HTTP {e.code}): {body}\n  retrying in {waits[i]}s... (Ctrl+C to stop)", file=sys.stderr)
                 time.sleep(waits[i])
 
-    def _call(self, system, msg, option_ids):
+    def _call(self, system, msg, option_ids, schema=None):
         if self.calls >= self.max_calls:
             raise StopIteration("call budget reached (--max-calls)")
         self.calls += 1
         try:
-            a = parse_reply(self._ask_with_retry(system, msg, option_ids))
+            a = parse_reply(self._ask_with_retry(system, msg, option_ids, schema))
             self.fails_in_row = 0
             return a
         except Exception as e:
@@ -233,8 +236,26 @@ class HTTPBrain:
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
             self.past = (self.past + [a["thought"]])[-20:]
         a = plan.tidy(a, self.steps)
+        a = soul.because(a, view["state"])
         if not a.get("note"):
             note = memory.auto_note(view["state"])
             if note:
                 a["note"] = note
         return a
+
+    # ------------------------------------------------------------ the night (brain/soul.py, Engine CR-17)
+    def reflect(self, view):
+        """Once a game day, at night: one model call words what the rules decided and adds a diary line.
+        view = {"state", "day", "lines": that day's ledger lines}. Returns {"soul", "changes", "night"}.
+        A failed call still applies the rules (falls, fades); moves that need words wait for the next night.
+        Raises StopIteration only when the call budget is spent, so the next run reflects first."""
+        prep = soul.prepare(view["state"], view.get("lines") or [], view["day"])
+        if not (view.get("lines") or prep["soul"]["entries"]):
+            return soul.finish(prep, None)
+        system = PERSONA + "\n" + soul.REFLECT_SYSTEM
+        msg = soul.reflection_message(prep, view["state"], view.get("lines") or [])
+        try:   # Claude and Ollama get the reflection schema; Gemini plain JSON mode, as for ticks
+            reply = self._call(system, msg, [], schema=soul.reflect_schema())
+        except BrainFailed:
+            reply = None
+        return soul.finish(prep, reply)
