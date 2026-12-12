@@ -169,5 +169,5 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files changed: `index.html` (new, repo root: forwards to `web/`, relative so it works on a custom domain), `web/index.html`, `web/how.html`, `web/js/main.js`, `web/js/moments.js` (new), `web/js/data.js`, `web/js/world.js` (camOnMole), `web/viewer.css`, `web/share.png`, `web/favicon.png`, `web/tools/make_share.py`, `web/test_moments.mjs`, `web/test_web.py`, `docs/STATUS.md`.
 - Open questions: on a custom domain, update the absolute og:image/og:url lines (web/index.html, web/how.html, root index.html) to the new address. On phones, Mortimer at the market can sit under his bubble and the stall caption.
 - Change requests: Ops (`ops/live.py` / `ops/publish.py`): publish a trimmed live ledger (say the last 3 days) plus totals, since it grows ~400 KB a day and every first visit loads it whole (viewer must then read dig and project totals from state). Brain/Engine: he asked Pip for 1.10x and was refused 4 times in 7 days with the same move; viewers will notice. Engine: the one-time benefactor letter is in state news, not the ledger's `world`, so Moments can't see it.
-- Test: `py web/test_web.py` (19 tests, OK).
+- Test: `py web/test_web.py` (18 tests, OK).
 - Next step: Jonathan reviews the PR, then records the first video with `?video=1`.
