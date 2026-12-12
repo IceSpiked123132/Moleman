@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, interests, memory, plan, soul, workshop
+from . import checks, haggles, interests, memory, plan, soul, workshop
 from .prompt import PERSONA, system_prompt, user_message
 
 
@@ -209,6 +209,7 @@ class HTTPBrain:
     # ------------------------------------------------------------ the interface the engine calls
     def decide(self, view):
         checks.update_grudges(self.grudges, view["state"])
+        view = dict(view, options=haggles.drop(view["options"], view["state"]))  # no repeat pushes after a "no"
         system = system_prompt()
         ids = [o["id"] for o in view["options"]]
         a = self._call(system, user_message(view, self.grudges, past=self.past, steps=self.steps), ids)

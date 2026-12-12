@@ -46,6 +46,7 @@ def score(lines):
     m["plans_stopped"] = sum(1 for x in every if x.get("plan_stopped"))
     m["wasted_list"] = [f"t{x['tick']} {x['event']}: {x['result']}" for x in every if x["event"] in WASTED]
     m["haggles_refused"] = sum(1 for x in every if x["event"] == "haggle_refused")
+    m["haggles_repeated"] = repeated_haggles(every)
     m["loss_round_trips"] = sum(1 for x in every if x["event"] == "sold_at_loss")
     m["banned_opener"] = sum(1 for t in real if voice.banned_opener(t)) / (len(real) or 1)
     openers = [" ".join(words(t)[:3]) for t in real]
@@ -118,10 +119,27 @@ def score_soul(every):
             "soul_because": sum(1 for x in every if x.get("because"))}
 
 
+def repeated_haggles(every):
+    """Pushes at a trader who refused him less than 3 days before (launch check: Pip, 4 times in 7 days)."""
+    last, n = {}, 0
+    for x in every:
+        a = x.get("action") or {}
+        who, pct = a.get("trader"), a.get("price_pct", 1) or 1
+        push = (a.get("action") == "sell" and pct > 1) or (a.get("action") == "buy" and pct < 1)
+        if not (who and push):
+            continue
+        if who in last and x["tick"] - last[who] < 72:
+            n += 1
+        if x["event"] == "haggle_refused":
+            last[who] = x["tick"]
+    return n
+
+
 TARGETS = [  # (metric, label, test, target text)
     ("real_thought", "Ticks with a real thought", lambda v: v >= 0.95, "95%+"),
     ("wasted", "Wasted ticks (refused or impossible)", lambda v: v < 0.05, "under 5%"),
     ("loss_round_trips", "Round trips at a loss", lambda v: v == 0, "0"),
+    ("haggles_repeated", "Pushes within 3 days of a refusal there", lambda v: v == 0, "0"),
     ("banned_opener", "Thoughts with a banned opener", lambda v: v < 0.05, "under 5%"),
     ("distinct_openers", "Distinct first three words", lambda v: v >= 0.8, "80%+"),
     ("specific", "Thoughts with a concrete detail", lambda v: v >= 0.6, "60%+"),
