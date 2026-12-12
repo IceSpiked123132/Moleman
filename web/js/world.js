@@ -648,6 +648,8 @@ export class WorldScene extends Phaser.Scene {
     this.night.setAlpha((this.dark?.a ?? 0) * Math.max(0.15, Math.min(1, 1 - depth / 220)));
     // the camera stays on your rabbit (a little ahead of it), unless you are dragging the minimap's window
     if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
+    // video mode: the camera rides with Mortimer, your rabbit is hidden
+    else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta);
     // less motion: the camera sits still on the rabbit, no look-ahead to swing when you turn
     else this.follow(this.visitor.x + (this.reduced ? 0 : (b.face || 1) * 18), this.visitor.y - 10, delta);
   }
