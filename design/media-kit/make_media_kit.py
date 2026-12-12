@@ -1,7 +1,7 @@
 """Mortimer social media kit: avatar, YouTube banner, X header, share image. Needs Pillow.
 Run from repo root:  py design/media-kit/make_media_kit.py   (writes PNGs next to this script)
 Style: approved palette only, dithered soil with random grit (no tileset), real sprites, big pixels.
-The creator appears only as "the Benefactor" (wax seal)."""
+No creator name anywhere."""
 import json, os, random
 from PIL import Image, ImageDraw, ImageFont
 
@@ -104,15 +104,25 @@ def coin(im, cx, cy, u):
 
 
 def avatar(out):
-    """800x800 square, safe for circle crop: everything inside the inscribed circle. Mole + coin + spectacles."""
-    s = 8
-    im = scene(100, 100, s, 66, 3)
+    """800x800 close-up of his face (spectacles, nose), radial dithered glow, sparkles. Inside the round crop."""
+    s, n = 8, 100
+    im = Image.new("RGB", (n * s, n * s), P["night"])
     d = ImageDraw.Draw(im)
-    for cx, cy, w in [(14, 22, 14), (74, 14, 10), (60, 30, 8)]:  # pixel clouds
-        for k in range(3):
-            d.rectangle([(cx + k * 2) * s, (cy - k % 2) * s, (cx + w - k * 2) * s, (cy + 2 - k % 2) * s], fill=P["paper"])
-    sp = frame("mortimer", "celebrate_2")
-    put(im, sp, 400, 68 * s, 16)
+    rings = ["lamp", "gold", "topsoil", "loam", "clay"]
+    for y in range(n):
+        for x in range(n):
+            r = ((x - 50) ** 2 + (y - 50) ** 2) ** .5 / 50 * (len(rings) - 1)
+            r = min(r, len(rings) - 1.001)
+            i = int(r)
+            c = rings[i + 1] if (r - i) > (B4[y & 3][x & 3] + .5) / 16 else rings[i]
+            d.rectangle([x * s, y * s, x * s + s - 1, y * s + s - 1], fill=P[c])
+    f = frame("mortimer", "idle_0").crop((5, 12, 31, 30))
+    k = 25
+    f = f.resize((f.width * k, f.height * k), Image.NEAREST)
+    im.paste(f, (400 - f.width // 2, 410 - f.height // 2), f)
+    for cx, cy, u in [(150, 190, 8), (650, 170, 8), (120, 600, 6), (690, 620, 6)]:  # sparkles
+        for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)]:
+            d.rectangle([cx + dx * u, cy + dy * u, cx + dx * u + u - 1, cy + dy * u + u - 1], fill=P["paper"] if (dx, dy) == (0, 0) else P["lamp"])
     im.save(out)
     return im
 
@@ -136,14 +146,12 @@ def banner(out, W, H, s, horizon, seed, title_px, tagline, mole_k, safe, note, n
     fn = PIX(note_px)
     nw_ = int(d.textlength(note, font=fn))
     pad = note_px
-    cw, ch = nw_ + pad * 3 + note_px * 2, note_px * 2 + pad
+    cw, ch = nw_ + pad * 3, note_px * 2 + pad
     bx, by = int(cx - cw / 2), note_y
     d.rectangle([bx - 6, by - 6, bx + cw + 6, by + ch + 6], fill=P["ink"])
     d.rectangle([bx, by, bx + cw, by + ch], fill=P["paper"])
     d.rectangle([bx, by + ch - 8, bx + cw, by + ch], fill=P["paper2"])
-    u = max(note_px // 6, 3)
-    seal(im, bx + pad + 7 * u, by + ch // 2 - u, u)
-    d.text((bx + pad * 2 + 14 * u, by + ch // 2), note, font=fn, fill=P["ink"], anchor="lm")
+    d.text((bx + cw // 2, by + ch // 2), note, font=fn, fill=P["ink"], anchor="mm")
     im.save(out)
     return im
 
@@ -151,13 +159,13 @@ def banner(out, W, H, s, horizon, seed, title_px, tagline, mole_k, safe, note, n
 def main():
     avatar(os.path.join(HERE, "avatar-800.png"))
     Image.open(os.path.join(HERE, "avatar-800.png")).resize((400, 400), Image.NEAREST).save(os.path.join(HERE, "avatar-400.png"))
-    note = "Rent paid by the Benefactor. Anonymous. Sealed. Suspicious."
+    note = "An anonymous AI mole. He trades on the market. Fake money."
     banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 90, 5, 120, "A mole who runs his own life. Live, all day.", 12,
            (507, 508, 2053, 932), note, 32, 822, tag_px=44)
     banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 62, 7, 84, "Fake money. Real sulking. Live 24/7.", 7,
-           (0, 20, 1500, 330), "Rent paid by the Benefactor. Anonymous. Suspicious.", 22, 385, tag_px=32)
+           (0, 20, 1500, 330), "Anonymous AI mole. Trades on the market. Fake money.", 22, 385, tag_px=32)
     banner(os.path.join(HERE, "share-1200x630.png"), 1200, 630, 6, 66, 9, 80, "A mole who runs his own life. Live, all day.", 9,
-           (0, 40, 1200, 380), "Rent paid by the Benefactor. Anonymous. Suspicious.", 26, 470, tag_px=30)
+           (0, 40, 1200, 380), "Anonymous AI mole. Trades on the market. Fake money.", 26, 470, tag_px=30)
 
 
 if __name__ == "__main__":
