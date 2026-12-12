@@ -31,6 +31,8 @@ Other ways to run it:
 
 If something is wrong it says so in one line and publishes nothing (not on `main`, no such run, something like a key in a file, run over 50 MB).
 
+Every published run (by hand or live) has a short `ledger.jsonl` with only his last 3 game days, so a first visit stays small, plus `ledger-all.jsonl` (every line) and `totals.json` (running totals over his whole life: `ticks`, `first_tick`, `first_ts`, `ledger_from_tick`, `ledger_from_day`, `digs` per layer `"1"`..`"3"`, `finds` per good, `events` and `kinds` counts, `trades` {sold, bought, coins_in, coins_out}, `milestones`, `letters`, `refused`). Projects stay complete in `projects/<id>.json`.
+
 `ops/published/index.json` lists every published run, newest first, with its day, tick and coins, and `latest` names the newest. The Viewer can use it later to open the newest run by default.
 
 ## Running him 24/7 (GitHub Actions)
