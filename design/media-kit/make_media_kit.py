@@ -127,31 +127,38 @@ def avatar(out):
     return im
 
 
-def banner(out, W, H, s, horizon, seed, title_px, tagline, mole_k, safe, note, note_px, note_y, tag_px=None):
-    im = scene(W // s, H // s, s, horizon, seed)
+TOWN = os.path.join(ROOT, "design", "town", "town-960x180.png")
+
+
+def home(W, H, s, x0, top_ext):
+    """Mortimer's real home screen (town-960x180.png, middle 320 px) cropped to x0.., pasted under a sky extension."""
+    nw, nh = W // s, H // s
+    t = Image.open(TOWN).convert("RGB").crop((320 + x0, 0, 320 + x0 + nw, nh - top_ext))
+    im = Image.new("RGB", (nw, nh), P["skydeep"])
+    im.paste(t, (0, top_ext))
+    im = im.resize((W, H), Image.NEAREST)
     d = ImageDraw.Draw(im)
-    sx0, sy0, sx1, sy1 = safe
-    cx = (sx0 + sx1) // 2
-    ft, fg = PIX(title_px), PIX(tag_px or title_px // 3)
-    title = "Mortimer the Mole"
-    tw = d.textlength(title, font=ft)
-    mw = 26 * mole_k
-    x0 = int(cx - (tw + mw + 30) / 2)
-    ground = horizon * s + 3 * s
-    ty = ground - mole_k * 24 - 20 - title_px - (tag_px or title_px // 3) - 24 if False else sy0 + 10
-    shadowtext(d, (x0, ty), title, ft, P["lamp"], off=max(title_px // 16, 3))
-    shadowtext(d, (x0 + 4, ty + title_px + 14), tagline, fg, P["paper"], off=max(title_px // 40, 2))
-    put(im, frame("mortimer", "idle_0"), int(x0 + tw + 30 + mw / 2), ground + 6 * s, mole_k)
-    # the Benefactor's note, on a paper card in the soil, with the wax seal
-    fn = PIX(note_px)
-    nw_ = int(d.textlength(note, font=fn))
-    pad = note_px
-    cw, ch = nw_ + pad * 3, note_px * 2 + pad
-    bx, by = int(cx - cw / 2), note_y
-    d.rectangle([bx - 6, by - 6, bx + cw + 6, by + ch + 6], fill=P["ink"])
-    d.rectangle([bx, by, bx + cw, by + ch], fill=P["paper"])
-    d.rectangle([bx, by + ch - 8, bx + cw, by + ch], fill=P["paper2"])
-    d.text((bx + cw // 2, by + ch // 2), note, font=fn, fill=P["ink"], anchor="mm")
+    r = random.Random(4)
+    for _ in range(max(3, nw // 40)):  # little pixel clouds in the sky extension
+        cx, cy, w = r.randrange(nw - 12) * s, r.randrange(2, max(3, top_ext - 6)) * s, r.randrange(7, 12)
+        for k in range(3):
+            d.rectangle([cx + (k * 2) * s, cy + (k % 2) * s * 0, cx + (w - k * 2) * s, cy + s * (2 - k % 2)], fill=P["paper"]) if False else None
+        d.rectangle([cx + 2 * s, cy, cx + (w - 2) * s, cy + s - 1], fill=P["paper"])
+        d.rectangle([cx, cy + s, cx + w * s, cy + 2 * s - 1], fill=P["paper"])
+    return im
+
+
+def banner(out, W, H, s, x0, top_ext, ground_row, title_px, tag_px, tagline, title_y, tag_y, cast, cx_title=None):
+    """cast = [(sheet, frame, x_px, scale, flip)] standing on ground_row (native rows from top)."""
+    im = home(W, H, s, x0, top_ext)
+    d = ImageDraw.Draw(im)
+    cx = cx_title if cx_title is not None else W // 2
+    ft, fg = PIX(title_px), PIX(tag_px)
+    shadowtext(d, (cx, title_y), "Mortimer the Mole", ft, P["lamp"], shade=P["ink"], off=max(title_px // 14, 3), anchor="ma")
+    shadowtext(d, (cx, tag_y), tagline, fg, P["paper"], shade=P["ink"], off=max(tag_px // 14, 2), anchor="ma")
+    gy = (ground_row + top_ext) * s + 3 * s
+    for sheet, name, x, k, flip in cast:
+        put(im, frame(sheet, name), x, gy + 4 * k, k, flip)
     im.save(out)
     return im
 
@@ -159,13 +166,13 @@ def banner(out, W, H, s, horizon, seed, title_px, tagline, mole_k, safe, note, n
 def main():
     avatar(os.path.join(HERE, "avatar-800.png"))
     Image.open(os.path.join(HERE, "avatar-800.png")).resize((400, 400), Image.NEAREST).save(os.path.join(HERE, "avatar-400.png"))
-    note = "An autonomous AI mole. He trades on the market."
-    banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 90, 5, 120, "A mole who runs his own life. Live, all day.", 12,
-           (507, 508, 2053, 932), note, 32, 822, tag_px=44)
-    banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 62, 7, 84, "Sulking. Scheming. Live 24/7.", 7,
-           (0, 20, 1500, 330), "Autonomous AI mole. Trades on the market.", 22, 385, tag_px=32)
-    banner(os.path.join(HERE, "share-1200x630.png"), 1200, 630, 6, 66, 9, 80, "A mole who runs his own life. Live, all day.", 9,
-           (0, 40, 1200, 380), "Autonomous AI mole. Trades on the market.", 26, 470, tag_px=30)
+    tag = "An autonomous AI mole who trades on the market."
+    banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 0, 52, 66, 120, 50, tag, 425, 565,
+           [("traders", "pip_idle_0", 470, 9, False), ("mortimer", "idle_0", 1050, 11, False), ("traders", "vole_idle_0", 2130, 9, True)])
+    banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 10, 26, 66, 84, 32, tag, 30, 135,
+           [("mortimer", "idle_0", 1010, 6, False), ("traders", "vole_idle_0", 1290, 5, True)], cx_title=750)
+    banner(os.path.join(HERE, "share-1200x630.png"), 1200, 630, 6, 60, 30, 66, 88, 30, tag, 50, 160,
+           [("mortimer", "idle_0", 780, 8, False), ("traders", "pip_idle_0", 1050, 6, False)])
 
 
 if __name__ == "__main__":
