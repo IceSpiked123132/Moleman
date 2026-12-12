@@ -18,7 +18,11 @@ on:
   workflow_dispatch:
     inputs:
       letter:
-        description: "A letter to Mortimer (optional, max 200 characters). He reads it as news. It shows in this public log."
+        description: "A letter to Mortimer from the Benefactor (optional, max 400 characters). He reads it as news. It shows in this public log."
+        required: false
+        default: ""
+      gift:
+        description: "A small parcel to send with the letter (optional): worm, root, pebble, crystal, fossil, trinket or jewel. One of it goes into his sack."
         required: false
         default: ""
       ticks:
@@ -90,6 +94,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LETTER: ${{ github.event.inputs.letter }}
+          GIFT: ${{ github.event.inputs.gift }}
           LETTERS: ${{ vars.LETTERS }}               # visitor letters: "on" opens the post office, anything else closes it
           LETTERS_URL: ${{ vars.LETTERS_URL }}       # the post box Worker (see postbox/README.md)
           LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}

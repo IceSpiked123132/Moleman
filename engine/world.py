@@ -197,9 +197,13 @@ def clean_text(s, cap):
     return s[:cap]
 
 
+LETTER_MAX = 400   # the Benefactor writes longer letters than strangers do (visitors stay at 200)
+GIFT_TAG = re.compile(r"^@gift:([a-z]+)\s+")
+
+
 def clean_letter(s):
-    """Creator letters: one line, no braces, brackets or quotes, at most 200 characters."""
-    return clean_text(re.sub(r"[{}\[\]\"`<>]", "", str(s or "")), 200)
+    """Creator letters: one line, no braces, brackets or quotes, at most LETTER_MAX characters."""
+    return clean_text(re.sub(r"[{}\[\]\"`<>]", "", str(s or "")), LETTER_MAX)
 
 
 # ---------------------------------------------------------------- state
@@ -1189,9 +1193,15 @@ def deliver_letters(st, texts):
     """Letters from the creator. They become news on this tick, never instructions."""
     delivered = []
     for raw in texts:
-        text = clean_letter(raw)
+        m = GIFT_TAG.match(str(raw or ""))      # "@gift:trinket Dear Mortimer..." : a parcel comes with the letter
+        good = m.group(1) if m and m.group(1) in GOODS else None
+        text = clean_letter(GIFT_TAG.sub("", str(raw or ""), count=1) if m else raw)
         if not text:
             continue
+        if good:
+            st["inv"][good] = st["inv"].get(good, 0) + 1
+            st["news"].append({"tick": st["tick"], "kind": "gift", "from": "benefactor",
+                               "text": f"A small parcel came with the Benefactor's letter: {'an' if good[0] in 'aeiou' else 'a'} {good}. It is now yours."})
         st["inbox"] = (st["inbox"] + [{"tick": st["tick"], "from": "benefactor", "text": text}])[-10:]
         st["news"].append({"tick": st["tick"], "kind": "creator", "from": "benefactor", "text": text})
         feel(st, "joy", 2)
@@ -1275,7 +1285,7 @@ def step_world(st, rng):
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
+    keep = {"gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
