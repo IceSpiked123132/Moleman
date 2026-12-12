@@ -30,17 +30,17 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: write        # push his run to the mortimer-data branch (never to main)
-  pages: write
-  id-token: write
-  issues: write          # open an issue when he needs a look
-  actions: write         # start the next run
+permissions: {}           # nothing by default; each job asks only for what it needs
 
 jobs:
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 20  # the watchdog: a stuck run is stopped and reported
+    permissions:
+      contents: write      # push his run to the mortimer-data branch (never to main)
+      pages: write
+      id-token: write
+      issues: write        # open an issue when he needs a look
     concurrency:
       group: mortimer-${{ github.event_name == 'push' && 'site' || 'live' }}   # one Mortimer at a time
       cancel-in-progress: false
@@ -130,6 +130,8 @@ jobs:
     needs: live
     if: always() && needs.live.outputs.due == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write       # start the next run, nothing else
     timeout-minutes: 25
     steps:
       - name: Wait, then start the next run
