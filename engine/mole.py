@@ -118,14 +118,18 @@ class Runner:
         self.today = []          # this day's ledger lines, for the night's reflection
 
     def _day_lines(self, day):
-        mine = [x for x in self.today if x["day"] == day]
-        if mine or not self.dir:
-            return mine
-        try:
-            with open(os.path.join(self.dir, "ledger.jsonl"), encoding="utf8") as f:
-                return [x for x in map(json.loads, filter(str.strip, f)) if x.get("day") == day]
-        except (OSError, ValueError):
-            return []
+        """That day's ledger lines: the run's ledger file (earlier processes wrote most of the day: live runs are
+        4 ticks at a time), plus this process's lines not in the file yet, sorted by tick (CR-24)."""
+        lines = []
+        if self.dir:
+            try:
+                with open(os.path.join(self.dir, "ledger.jsonl"), encoding="utf8") as f:
+                    lines = [x for x in map(json.loads, filter(str.strip, f)) if x.get("day") == day]
+            except (OSError, ValueError):
+                lines = []
+        have = {x.get("tick") for x in lines}
+        lines += [x for x in self.today if x["day"] == day and x["tick"] not in have]
+        return sorted(lines, key=lambda x: x.get("tick", 0))
 
     def night(self):
         """Before the first tick of a new day, the brain reflects on the day that ended (CR-17).
