@@ -937,5 +937,39 @@ class BrainInterface(unittest.TestCase):
         self.assertTrue(hasattr(b, "decide"))
 
 
+
+class DeepDigging(unittest.TestCase):
+    """Jonathan 2026-12-12: deeper layers must pay better per energy, or he never goes down."""
+
+    def per_energy(self, layer, n=4000):
+        r = random.Random(7)
+        total = energy = 0
+        for _ in range(n):
+            st = W.new_state(1)
+            before = dict(st["inv"])
+            o = W.do_dig(st, r, {"layer": layer})
+            total += sum((st["inv"][g] - before[g]) * W.GOODS[g] for g in st["inv"])
+            energy += -o.energy
+        return total / energy
+
+    def test_deeper_pays_more_per_energy(self):
+        a, b, c = (self.per_energy(l) for l in (1, 2, 3))
+        self.assertLess(a, b)
+        self.assertLess(b, c)
+
+    def test_topsoil_gets_picked_over_and_recovers(self):
+        st = W.new_state(1)
+        r = random.Random(3)
+        for _ in range(5):
+            W.do_dig(st, r, {"layer": 1})
+        self.assertGreaterEqual(st["topsoil"], W.TOPSOIL_PICKED)
+        W.do_dig(st, r, {"layer": 2})
+        self.assertEqual(st["topsoil"], 0)
+
+    def test_deep_dig_lifts_wonder(self):
+        st = W.new_state(1)
+        o = W.do_dig(st, random.Random(1), {"layer": 3})
+        self.assertTrue(o.event == "cave_in" or any(m[0] == "wonder" for m in o.moods))
+
 if __name__ == "__main__":
     unittest.main()

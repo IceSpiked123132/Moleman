@@ -53,8 +53,14 @@ DIG_COST = {1: 8, 2: 12, 3: 18}
 L1_WORMS, L1_ROOTS = (1, 3), (1, 2)     # layer 1 finds per dig
 SELL_DEMAND_DROP = 0.93                  # a trader's demand for a good after each unit he sells them
 TRADER_CASH_REFILL = 10                  # coins a trader recovers each tick
-DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots", 2: "pebbles, 10% chance of a crystal",
-               3: "crystals 30%, fossils 20%, 8% cave-in risk"}
+# Deeper is worth the climb (Jonathan, 2026-12-12: he never went below layer 1 because it paid best per energy).
+# Expected coins per energy at base prices is about 1.9 / 2.2 / 2.5 for layers 1 / 2 / 3 (test_engine checks the order).
+DEEP_CAVE_IN = 0.06
+TOPSOIL_PICKED = 3                       # after this many layer 1 digs in a row the topsoil is picked over
+DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots, poorer if the topsoil is picked over",
+               2: "pebbles, worms, roots, 15% chance of a crystal",
+               3: "2-3 pebbles, crystals 50%, fossils 40% (a fossil sells for 40), sometimes a jewel in the rock, 6% cave-in risk"}
+DEEP_WONDER = {2: "the deep soil smells of old rain", 3: "the dark down here is enormous and kind"}
 # Rent: due every 24 ticks. It starts at RENT and the landlord raises it by RENT_RISE every
 # RENT_RISE_DAYS days, up to RENT_MAX. Tuned so he has to keep earning, and a lazy spell can miss it.
 RENT, RENT_EVERY, RENT_RISE, RENT_RISE_DAYS, RENT_MAX = 30, 24, 5, 2, 50   # lowered 2026-12-12 (Jonathan)
@@ -252,7 +258,7 @@ def upgrade_state(st):
     for key, default in (("memory", []), ("thoughts", []), ("last", []), ("recent", []), ("last_sig", None),
                          ("projects", []), ("reading", []), ("interests", []), ("inbox", []),
                          ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
-                         ("blank", 0), ("plan", None), ("market", {})):
+                         ("blank", 0), ("plan", None), ("market", {}), ("topsoil", 0)):
         st.setdefault(key, default)
     for tid, tr in st["traders"].items():
         tr.setdefault("refused_tick", None)
@@ -620,7 +626,7 @@ def do_dig(st, rng, a):
     if st["energy"] < cost:
         return refuse(f"Too tired to dig layer {layer} (needs {cost} energy).", "refused_tired")
     st["fullness"] = clamp(st["fullness"] - FULL_DIG_EXTRA)  # digging is hungry work
-    if layer == 3 and rng.random() < 0.08:
+    if layer == 3 and rng.random() < DEEP_CAVE_IN:
         return Outcome(True, "Cave-in on layer 3. Found nothing and lost extra energy.", "cave_in",
                        energy=-(cost + 10), moods=[("joy", "cave-in", -2), ("calm", "cave-in", -6)])
     found = {}
@@ -629,14 +635,21 @@ def do_dig(st, rng, a):
         if n > 0:
             found[g] = found.get(g, 0) + n
     if layer == 1:
-        add("worm", rng.randint(*L1_WORMS)); add("root", rng.randint(*L1_ROOTS)); add("pebble", rng.randint(0, 1))
-    elif layer == 2:
-        add("worm", rng.randint(0, 2)); add("root", rng.randint(0, 2)); add("pebble", rng.randint(1, 3))
-        if rng.random() < 0.10: add("crystal", 1)
+        streak = st.get("topsoil", 0)
+        st["topsoil"] = streak + 1
+        cut = 1 if streak >= TOPSOIL_PICKED else 0  # picked over: a worm and a root fewer at most
+        add("worm", rng.randint(L1_WORMS[0], L1_WORMS[1] - cut)); add("root", rng.randint(L1_ROOTS[0] - cut, L1_ROOTS[1] - cut))
+        add("pebble", rng.randint(0, 1))
     else:
-        add("pebble", rng.randint(1, 2))
-        if rng.random() < 0.30: add("crystal", 1)
-        if rng.random() < 0.20: add("fossil", 1)
+        st["topsoil"] = 0
+    if layer == 2:
+        add("worm", rng.randint(0, 2)); add("root", rng.randint(0, 2)); add("pebble", rng.randint(2, 4))
+        if rng.random() < 0.15: add("crystal", 1)
+    elif layer == 3:
+        add("pebble", rng.randint(2, 3))
+        if rng.random() < 0.50: add("crystal", 1)
+        if rng.random() < 0.40: add("fossil", 1)
+        if rng.random() < 0.12: add("jewel", 1)  # a gem set in the rock itself
     for g, n in found.items():
         held = st["inv"][g]
         if g in st["cost_basis"]:
@@ -645,11 +658,13 @@ def do_dig(st, rng, a):
     if not found:
         return Outcome(True, f"Dug layer {layer} (-{cost} energy), found nothing.", "found_nothing",
                        energy=-cost, moods=[("joy", "dug an empty hole", -2)])
-    rare = [g for g in ("crystal", "fossil") if g in found]
+    rare = [g for g in ("jewel", "fossil", "crystal") if g in found]
+    moods = [("joy", f"found a {rare[0]}", 2), ("wonder", f"found a {rare[0]}", 7 if rare[0] == "jewel" else 4)] if rare else []
+    if layer >= 2:  # the descent itself is a small joy: deep digs lift wonder even when they pay little
+        moods.append(("wonder", DEEP_WONDER[layer], 2 if layer == 2 else 3))
     return Outcome(True, f"Dug layer {layer} (-{cost} energy), found "
                    + ", ".join(f"{n} {g}" for g, n in found.items()) + ".",
-                   "found_rare" if rare else "found", energy=-cost,
-                   moods=[("joy", f"found a {rare[0]}", 2), ("wonder", f"found a {rare[0]}", 4)] if rare else [])
+                   "found_rare" if rare else "found", energy=-cost, moods=moods)
 
 
 def do_craft(st, rng, a):
