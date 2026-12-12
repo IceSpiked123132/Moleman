@@ -29,13 +29,29 @@ DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots", 2: "pebbles, 10% chance of 
 # Rent: due every 24 ticks. It starts at RENT and the landlord raises it by RENT_RISE every
 # RENT_RISE_DAYS days, up to RENT_MAX. Tuned so he has to keep earning, and a lazy spell can miss it.
 RENT, RENT_EVERY, RENT_RISE, RENT_RISE_DAYS, RENT_MAX = 40, 24, 10, 2, 90
-DEBT_INTEREST = 0.05                     # landlord interest on unpaid rent, per rent day
+# No debt spiral (Jonathan, 2026-12-12): unpaid rent is arrears, with one flat late fee and no interest.
+# While he owes, the landlord padlocks the workshop (write, draw, build, read), and takes coins toward the
+# arrears as soon as he has any. Market, digging, food and rest stay open, so he can always earn his way out.
+LATE_FEE = 5
+RENT_WARN = 12                           # ticks before rent day when a shortfall shows on his screen
 
 
 def rent_due(tick):
     """Rent charged on the rent day at or after this tick (day count starts at 0)."""
     day = tick // RENT_EVERY
     return min(RENT_MAX, RENT + RENT_RISE * (day // RENT_RISE_DAYS))
+
+
+def desk_locked(st):
+    """The landlord's padlock: on while any rent is owed."""
+    return st.get("debt", 0) > 0
+
+
+def rent_shortfall(st):
+    """(coins short, ticks left) when rent day is within RENT_WARN ticks and he can't cover it, else None."""
+    until = RENT_EVERY - (st["tick"] % RENT_EVERY)
+    short = rent_due(st["tick"]) + st["debt"] - st["coins"]
+    return (short, until) if until <= RENT_WARN and short > 0 else None
 
 TRADERS = {
     "pip": {
@@ -142,6 +158,15 @@ def upgrade_state(st):
     st["v"] = CONTRACT_VERSION
     st.setdefault("energy", 100)
     st["rent"] = rent_due(st.get("tick", 0))
+    if "desk_locked" not in st and st.get("debt", 0) > 0:
+        # One time, when an old-rules state (interest debt) first loads under the padlock rules (Jonathan, 2026-12-12).
+        st.setdefault("news", []).append({
+            "tick": st.get("tick", 0), "kind": "benefactor",
+            "text": f"A letter with a heavy wax seal: a wealthy benefactor, who wishes to remain anonymous, has paid "
+                    f"all {st['debt']} coins you owed the landlord, 'in admiration of a promising mind'. "
+                    "The landlord now has a padlock and says he will use it next time."})
+        st["debt"] = 0
+    st["desk_locked"] = desk_locked(st)
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
         start = st.get("mood", FEEL_START)
@@ -554,6 +579,9 @@ def do_work(st, rng, a):
     kind = a["action"]
     cfg = WORKSHOP[kind]
     label = kind.replace("_", " ")
+    if desk_locked(st):
+        return refuse(f"The landlord's padlock is on the workshop until the {st['debt']} coins of rent are paid. "
+                      "Sell or dig to settle it.", "refused_locked")
     cost = work_cost(st, kind)
     if st["energy"] < cost:
         return refuse(f"Too tired to {label} (needs {cost} energy).", "refused_tired")
@@ -698,19 +726,23 @@ def options(st):
                 f"Eat a {g}: +{FOOD[g]} fullness (now {round(st['fullness'])}), +{EAT_ENERGY} energy")
     hungry = " (hungry, so only half a rest)" if st["fullness"] < HUNGRY_BELOW else ""
     add("r1", {"action": "rest"}, f"Rest: +{rest_energy(st)} energy{hungry}")
+    if desk_locked(st):
+        return out  # the workshop is padlocked until the arrears are paid
+    warn = rent_shortfall(st)
+    warn = f" [rent: {warn[0]} coins short, due in {warn[1]} ticks]" if warn else ""
     for p in sorted(st["projects"], key=lambda p: -p["last_tick"]):
         cfg = WORKSHOP[p["kind"]]
         if st["energy"] >= work_cost(st, p["kind"]):
             left = p["next_milestone_at"] - p["steps"]
             add(f"p{p['id']}", {"action": p["kind"], "project": p["id"]},
                 f"{p['kind'].replace('_', ' ').capitalize()} \"{p['title']}\": step {p['steps'] + 1}, "
-                f"{left} to the next {cfg['unit']} (-{work_cost(st, p['kind'])} energy; add content)")
+                f"{left} to the next {cfg['unit']} (-{work_cost(st, p['kind'])} energy; add content){warn}")
     if len(st["projects"]) < MAX_OPEN_PROJECTS:
         for kind, oid, what in (("write", "w0", "Start writing something new"), ("draw", "a0", "Start a new drawing"),
                                 ("build_page", "g0", "Start building a new web page")):
             if st["energy"] >= work_cost(st, kind):
-                add(oid, {"action": kind}, f"{what} (-{work_cost(st, kind)} energy; give new_title and content)")
-    add("k1", {"action": "read"}, "Read for a while: no energy, eases boredom (optionally give title)")
+                add(oid, {"action": kind}, f"{what} (-{work_cost(st, kind)} energy; give new_title and content){warn}")
+    add("k1", {"action": "read"}, f"Read for a while: no energy, eases boredom (optionally give title){warn}")
     return out
 
 
@@ -841,22 +873,43 @@ def step_world(st, rng):
         owed = rent + st["debt"]
         pay = min(st["coins"], owed)
         st["coins"] -= pay
-        st["debt"] = round((owed - pay) * (1 + DEBT_INTEREST))
+        short = owed - pay
+        st["debt"] = short + LATE_FEE if short else 0
         if st["debt"] == 0:
             feel(st, "joy", 2)
             feel(st, "calm", 4)
+            text = f"Rent day. Paid {pay} coins, debt now 0."
         else:
             feel(st, "calm", -10)
-        added.append({"tick": st["tick"], "kind": "rent_paid" if st["debt"] == 0 else "rent_short",
-                      "text": f"Rent day. Paid {pay} coins, debt now {st['debt']}."})
+            text = (f"Rent day. Paid {pay} coins, debt now {st['debt']} ({short} short + a {LATE_FEE} coin fee). "
+                    "The landlord padlocks the workshop until it is paid.")
+        added.append({"tick": st["tick"], "kind": "rent_paid" if st["debt"] == 0 else "rent_short", "text": text})
         nxt = rent_due(st["tick"])
         if nxt > rent:
             added.append({"tick": st["tick"], "kind": "event",
                           "text": f"The landlord raises the rent to {nxt} coins a day, citing 'the economy'."})
+    elif st["debt"] > 0 and st["coins"] > 0:
+        pay = min(st["coins"], st["debt"])
+        st["coins"] -= pay
+        st["debt"] -= pay
+        if st["debt"] == 0:
+            feel(st, "calm", 4)
+            added.append({"tick": st["tick"], "kind": "rent_settled",
+                          "text": f"The landlord takes the last {pay} coins and unlocks the workshop, grumbling."})
+        else:
+            added.append({"tick": st["tick"], "kind": "rent_collected",
+                          "text": f"The landlord takes {pay} coins toward the rent. Still owed: {st['debt']}. "
+                                  "The padlock stays."})
+    warn = rent_shortfall(st)
+    if warn and warn[1] == RENT_WARN and not st["debt"]:
+        added.append({"tick": st["tick"], "kind": "rent_warning",
+                      "text": f"The landlord was seen oiling a padlock. Rent is due in {RENT_WARN} ticks "
+                              f"and you are {warn[0]} coins short."})
     st["rent"] = rent_due(st["tick"])
+    st["desk_locked"] = desk_locked(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"creator": 24, "interest": 24}
+    keep = {"creator": 24, "interest": 24, "benefactor": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -867,6 +920,18 @@ def step_world(st, rng):
 
 
 # ---------------------------------------------------------------- observation (default text view)
+def rent_note(st):
+    """The rent line's second half: the padlock, or a shortfall in the last RENT_WARN ticks."""
+    if desk_locked(st):
+        return (f" You owe {st['debt']} coins of rent: the landlord has padlocked the workshop until it is paid, "
+                "and takes coins toward it as soon as you have any.")
+    warn = rent_shortfall(st)
+    if warn:
+        return (f" You are {warn[0]} coins short. If rent day comes and you can't pay, "
+                "the landlord padlocks the workshop until you do.")
+    return ""
+
+
 def observe(st):
     """A plain text view of the world. Brains may render their own from state.json and options()."""
     tick = st["tick"]
@@ -874,7 +939,7 @@ def observe(st):
     bored = sorted(((v, k) for k, v in st["boredom"].items() if v >= 30), reverse=True)
     lines = [
         f"Day {tick // TICKS_PER_DAY + 1}, tick {tick}. Coins {st['coins']}, debt {st['debt']}. "
-        f"Rent of {rent_due(tick)} (plus any debt) is due in {until_rent} ticks.",
+        f"Rent of {rent_due(tick)} (plus any debt) is due in {until_rent} ticks." + rent_note(st),
         f"You are: energy {st['energy']}/100, {belly_word(st['fullness'])} (fullness {round(st['fullness'])}/100). "
         f"You feel {feelings_words(st)}; overall {mood_word(st['mood'])}"
         + ("".join(f", {bored_word(v)} of {'earning coins' if k == 'market' else k.replace('_', ' ')}"
