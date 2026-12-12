@@ -3,6 +3,9 @@
 // soil one or two steps darker, floors lit (sand), ceilings in shadow, the right-hand walls catching
 // the upper-left light, lamps with dithered pools of light. The street on top is Art's own pixels.
 // Collision stays on the 8 px cells; only the look of the edges is roughened, never the floors.
+// With Art's platformer tiles (design/sprites/underground.*, passed in by world.js) the soil, the
+// edges, the back walls, lamps, ladders, planks, roots and crystals are Art's pixels instead, and
+// the hand painting above stays as the fallback if that sheet doesn't load.
 
 export const PAL = {
   ink: '#1b1423', night: '#2a2338', slate: '#3b3552', stone: '#5a5672', fog: '#8d8aa3', paper: '#f4ecd6',
@@ -127,20 +130,30 @@ function openMask(L, w, h) {
 // ---------------------------------------------------------------- the painting
 // world: Art's world image (for the street rows). Returns canvases: level (everything still),
 // soil (the soil before any tunnel, for the secret covers), water (drawn over the characters)
-export function paintLevel(L, world) {
+export function paintLevel(L, world, tiles) {
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
-  soil(p, L);
-  scenery(p, L, world);
-  const soilOnly = new Px(w, h);
-  soilOnly.a.set(p.a);
-  const m = openMask(L, w, h);
-  carve(p, m, 0, 0, w, h);
+  let soilOnly = null, m;
+  if (tiles) {
+    // Art's 16 px tiles (design/sprites/underground.*), laid on the 8 px cells with crisp edges
+    m = crispMask(L, w, h);
+    tilePaint(p, m, L, tiles, 0, L.top, w, h);
+    worms(p, m, L);
+    scenery(p, L, world, m);
+  } else {
+    soil(p, L);
+    scenery(p, L, world);
+    soilOnly = new Px(w, h);
+    soilOnly.a.set(p.a);
+    m = openMask(L, w, h);
+    carve(p, m, 0, 0, w, h);
+  }
   const lamps = lampSpots(L, m, w, h);
-  for (const s of lamps) lamp(p, m, s.x, s.y, w);
+  for (const s of lamps) lamp(p, m, s.x, s.y, w, tiles);
   furniture(p, L);
   treasures(p, L);
-  props(p, L);
+  props(p, L, tiles, m);
+  if (tiles?.crystal) crystals(p, L, tiles, m);
   // the canvases
   const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const level = mk();
@@ -149,16 +162,15 @@ export function paintLevel(L, world) {
   if (world) ctx.drawImage(world, 0, 0, w, L.top + 2, 0, 0, w, L.top + 2);
   // holes in the street (the burrow mouth, the rabbit holes): their open pixels go over the grass
   for (let x = 0; x < w; x++) for (let y = L.top; y < L.top + 2; y++) if (m[y * w + x]) { const c = RGB[p.a[y * w + x]]; ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(x, y, 1, 1); }
-  const soilC = mk();
-  soilOnly.toCanvas(soilC, L.top);
   const water = mk();
   waterOverlay(water, L);
-  return { level, soil: soilC, water, lamps, hidden: hiddenLevel(L, world, mk), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1) };
+  const repaintFn = tiles ? (x0, y0, x1, y1) => repaintTiles(L, p, tiles, level, x0, y0, x1, y1) : (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1);
+  return { level, water, lamps, tiled: !!tiles, hidden: hiddenLevel(L, world, mk, tiles), repaint: repaintFn };
 }
 
 // the same level with every hidden secret filled in with soil: the covers are cut from this, so a
 // secret's room leaves no lit edge or rim behind before your rabbit finds it
-function hiddenLevel(L, world, mk) {
+function hiddenLevel(L, world, mk, tiles) {
   const map = L.orig.map((r) => r.slice());
   for (const s of L.meta.secrets || []) {
     if (s.cover === false) continue;
@@ -169,11 +181,20 @@ function hiddenLevel(L, world, mk) {
   Object.assign(H, L, { map, dug: { 1: 0, 2: 0, 3: 0 } });
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
-  soil(p, H);
-  scenery(p, H, world);
-  carve(p, openMask(H, w, h), 0, 0, w, h);
+  let m;
+  if (tiles) {
+    m = crispMask(H, w, h);
+    tilePaint(p, m, H, tiles, 0, L.top, w, h);
+    worms(p, m, H);
+    scenery(p, H, world, m);
+  } else {
+    soil(p, H);
+    scenery(p, H, world);
+    m = openMask(H, w, h);
+    carve(p, m, 0, 0, w, h);
+  }
   furniture(p, H);
-  props(p, H);
+  props(p, H, tiles, m);
   const c = mk();
   p.toCanvas(c, L.top);
   return c;
@@ -189,6 +210,127 @@ function repaint(L, p, soilOnly, canvas, x0, y0, x1, y1) {
   const img = ctx.createImageData(x1 - x0, y1 - y0);
   for (let y = y0, j = 0; y < y1; y++) for (let x = x0; x < x1; x++, j += 4) { const c = RGB[p.a[y * w + x]]; img.data.set(c, j); }
   ctx.putImageData(img, x0, y0);
+}
+
+// after a dig, with Art's tiles: lay that strip again
+function repaintTiles(L, p, tiles, canvas, x0, y0, x1, y1) {
+  const w = p.w;
+  const m = crispMask(L, w, p.h);
+  tilePaint(p, m, L, tiles, x0, Math.max(y0, L.top), x1, y1);
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(x1 - x0, y1 - y0);
+  for (let y = y0, j = 0; y < y1; y++) for (let x = x0; x < x1; x++, j += 4) { const c = RGB[p.a[y * w + x]]; img.data.set(c, j); }
+  ctx.putImageData(img, x0, y0);
+}
+
+// ---------------------------------------------------------------- Art's tiles
+// Reads Art's underground atlas into palette indices: { name: { w, h, a } }, plus where the layers
+// change (meta.layers_y). Colours outside the palette snap to the nearest one.
+export function readTiles(img, json) {
+  if (!img || !json?.frames) return null;
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  const near = (r, g, b) => { let best = 1, bd = 1e9; for (let i = 1; i < RGB.length; i++) { const q = RGB[i]; const e = (q[0] - r) ** 2 + (q[1] - g) ** 2 + (q[2] - b) ** 2; if (e < bd) { bd = e; best = i; } } return best; };
+  const out = {};
+  for (const [name, v] of Object.entries(json.frames)) {
+    const f = v.frame, a = new Uint8Array(f.w * f.h);
+    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+      const k = ((f.y + y) * c.width + f.x + x) * 4;
+      a[y * f.w + x] = d[k + 3] < 128 ? 0 : near(d[k], d[k + 1], d[k + 2]);
+    }
+    out[name] = { w: f.w, h: f.h, a };
+  }
+  const ly = json.meta?.layers_y || {};
+  out.bands = [ly['2']?.[0] ?? 200, ly['3']?.[0] ?? 360];
+  return out;
+}
+
+// which pixels are open, cell by cell (crisp: the tiles draw the edges), plus his digging exactly
+function crispMask(L, w, h) {
+  const m = new Uint8Array(w * h);
+  for (let r = 0; r < L.h; r++) {
+    for (let c = 0; c < L.w; c++) {
+      if (L.solid(c, r)) continue;
+      for (let y = L.top + r * 8; y < Math.min(h, L.top + r * 8 + 8); y++) m.fill(1, y * w + c * 8, y * w + c * 8 + 8);
+    }
+  }
+  for (const k of [1, 2, 3]) {
+    const d = L.meta.digs[k];
+    if (!L.dug[k]) continue;
+    const x0 = L.faceX(k), x1 = d.c * 8;
+    for (let y = L.top + (d.r - d.rows) * 8; y < L.top + d.r * 8; y++) m.fill(1, y * w + Math.max(0, x0), y * w + x1);
+  }
+  return m;
+}
+
+// soil and tunnels from Art's tiles. Each soil pixel looks how far it is from open air up, down,
+// left and right (up to 4 px) and takes the matching pixel of the edge or corner tile, so a floor
+// 8 px thick still gets its lit top and its shadowed underside. Open pixels show the back wall.
+// The layers change over a dithered seam.
+function tilePaint(p, m, L, tiles, x0, y0, x1, y1) {
+  const w = p.w, h = p.h;
+  const o = (x, y) => x >= 0 && x < w && y >= L.top && y < h && m[y * w + x];
+  const [b2, b3] = tiles.bands;
+  const layer = (x, y) => {
+    for (const [b, k] of [[b3, 3], [b2, 2]]) {
+      const d = y - b;
+      if (d >= 6) return k;
+      if (d > -6 && (d + 6) / 12 > bayer(x, y)) return k;
+    }
+    return y >= b3 + 6 ? 3 : y >= b2 + 6 ? 2 : 1;
+  };
+  const dist = (x, y, dx, dy) => { for (let k = 1; k <= 4; k++) if (o(x + dx * k, y + dy * k)) return k - 1; return -1; };
+  const at = (t, tx, ty) => (t ? t.a[ty * t.w + tx] : 0);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const k = layer(x, y), pre = `l${k}_`;
+      if (o(x, y)) { p.a[y * w + x] = at(tiles[pre + 'back'], x & 15, y & 15) || I.clay; continue; }
+      const u = dist(x, y, 0, -1), dn = dist(x, y, 0, 1), lf = dist(x, y, -1, 0), rt = dist(x, y, 1, 0);
+      let v = '', hz = '', tx = x & 15, ty = y & 15;
+      if (u >= 0 && (dn < 0 || u <= dn)) { v = 't'; ty = u; } else if (dn >= 0) { v = 'b'; ty = 15 - dn; }
+      if (lf >= 0 && (rt < 0 || lf <= rt)) { hz = 'l'; tx = lf; } else if (rt >= 0) { hz = 'r'; tx = 15 - rt; }
+      let name;
+      if (v && hz) name = v + hz;
+      else if (v) name = v === 't' ? 'top' : 'bottom';
+      else if (hz) name = hz === 'l' ? 'left' : 'right';
+      else {
+        name = 'fill';
+        // inner corners: open ground only diagonally, a pixel or two away
+        search: for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+          if (o(x - 1 - i, y - 1 - j)) { name = 'itl'; tx = 1 + i; ty = 1 + j; break search; }
+          if (o(x + 1 + i, y - 1 - j)) { name = 'itr'; tx = 14 - i; ty = 1 + j; break search; }
+          if (o(x - 1 - i, y + 1 + j)) { name = 'ibl'; tx = 1 + i; ty = 14 - j; break search; }
+          if (o(x + 1 + i, y + 1 + j)) { name = 'ibr'; tx = 14 - i; ty = 14 - j; break search; }
+        }
+      }
+      let c = at(tiles[pre + name], tx, ty);
+      if (!c) c = name.length === 2 ? at(tiles[pre + 'back'], x & 15, y & 15) : at(tiles[pre + 'fill'], x & 15, y & 15);   // a rounded corner is open
+      p.a[y * w + x] = c || I.loam;
+    }
+  }
+}
+
+// a few worms in the topsoil, as before (only where the soil is whole)
+function worms(p, m, L) {
+  const r = rng(21), w = p.w;
+  const R = (a, b) => a + Math.floor(r() * (b - a));
+  for (let i = 0; i < 22; i++) {
+    const x = R(10, w - 10), y = R(L.top + 10, 192);
+    let clear = true;
+    for (let yy = y - 3; yy <= y + 3 && clear; yy++) for (let xx = x - 3; xx <= x + 10; xx++) if (m[yy * w + xx]) { clear = false; break; }
+    if (!clear) continue;
+    [0, -1, -1, 0, 1, 1, 0].forEach((dy, k) => p.set(x + k, y + dy, 'nose'));
+    p.set(x + 6, y, 'berry');
+  }
+}
+
+// draw one of Art's sprites at (x, y), only on pixels where ok(x, y) says so
+function stamp(p, t, x, y, ok = () => true) {
+  if (!t) return;
+  for (let ty = 0; ty < t.h; ty++) for (let tx = 0; tx < t.w; tx++) { const c = t.a[ty * t.w + tx]; if (c && ok(x + tx, y + ty)) p.set(x + tx, y + ty, c); }
 }
 
 // tunnels: the soil one or two steps darker; floors lit, ceilings in shadow, walls by the light
@@ -234,15 +376,16 @@ function lampSpots(L, m, w) {
   return out;
 }
 
-function lamp(p, m, x, cy, w) {
-  const ly = cy + 6;
+function lamp(p, m, x, cy, w, tiles) {
+  const ly = cy + (tiles?.lamp ? 10 : 6), glow = tiles ? 0.55 : 0.85;   // Art's back walls are busier: a softer pool
   for (let yy = ly - 26; yy < ly + 30; yy++) {
     for (let xx = x - 34; xx < x + 35; xx++) {
       if (xx < 0 || yy < 0 || xx >= w || yy >= p.h || !m[yy * w + xx]) continue;
       const d = Math.hypot(xx - x, (yy - ly) * 1.2);
-      if (d < 32 && bayer(xx, yy) < ((32 - d) / 32) * 0.85) p.shift(xx, yy, LIGHTER);
+      if (d < 32 && bayer(xx, yy) < ((32 - d) / 32) * glow) p.shift(xx, yy, LIGHTER);
     }
   }
+  if (tiles?.lamp) { stamp(p, tiles.lamp, x - 8, cy - 2); return; }   // Art's lamp, its cord up into the ceiling
   for (let yy = cy; yy < ly - 2; yy++) p.set(x, yy, 'ink');
   p.rect(x - 1, ly - 2, x + 2, ly + 2, 'gold');
   p.set(x - 1, ly - 2, 'lamp'); p.set(x, ly - 1, 'lamp');
@@ -250,14 +393,30 @@ function lamp(p, m, x, cy, w) {
 }
 
 // ---------------------------------------------------------------- props on the cells
-function props(p, L) {
+function crystals(p, L, tiles, m) {
+  const r = rng(9);
+  let last = -99;
+  for (let row = 37; row < L.h - 1; row++) {
+    for (let c = 1; c < L.w - 2; c++) {
+      const floor = L.solid(c, row + 1) && L.solid(c + 1, row + 1) && !L.solid(c, row) && !L.solid(c + 1, row) && !L.solid(c, row - 1) && !L.solid(c + 1, row - 1);
+      if (!floor || L.climb(c, row) || L.climb(c + 1, row) || L.water(c, row) || L.cell(c, row) !== '.' || L.cell(c + 1, row) !== '.') continue;
+      if ((L.meta.secrets || []).some((s) => c >= s.area[0] - 1 && c <= s.area[2] + 1 && row >= s.area[1] - 1 && row <= s.area[3] + 1)) continue;
+      if (r() > 0.06 || Math.abs(c - last) < 10) continue;
+      last = c;
+      stamp(p, tiles.crystal, c * 8, L.top + (row + 1) * 8 - 16, (x, y) => m[y * p.w + x]);
+    }
+  }
+}
+
+function props(p, L, tiles, m) {
+  const open = (x, y) => !m || m[y * p.w + x];
   for (let r = 0; r < L.h; r++) {
     for (let c = 0; c < L.w; c++) {
       const ch = L.cell(c, r);
       const x = c * 8, y = L.top + r * 8;
-      if (ch === 'H') ladder(p, x, y, !L.climb(c, r - 1));
+      if (ch === 'H') ladder(p, x, y, !L.climb(c, r - 1), tiles?.ladder);
       else if (ch === 'R') rope(p, x, y, c, r, L);
-      else if (ch === '=') plank(p, x, y, L.cell(c - 1, r) !== '=', L.cell(c + 1, r) !== '=');
+      else if (ch === '=') plank(p, x, y, L.cell(c - 1, r) !== '=', L.cell(c + 1, r) !== '=', tiles?.plank);
       else if (ch === 'b') bone(p, x, y, L.cell(c - 1, r) !== 'b', L.cell(c + 1, r) !== 'b');
       else if (ch === 'c') crystalBlock(p, x, y, c);
       else if (ch === 'M') mushroom(p, x, y);
@@ -270,6 +429,11 @@ function props(p, L) {
       if (!(L.solid(c, row - 1) && !L.solid(c, row)) || L.climb(c, row)) continue;
       const v = r();
       const x = c * 8 + Math.floor(r() * 8), y0 = L.top + row * 8;
+      if (tiles) {
+        // Art's roots under the layer-1 ceilings, Art's crystals on the layer-3 floors
+        if (row <= 16 && v < 0.07 && L.solid(c + 1, row - 1) && !L.solid(c + 1, row)) stamp(p, tiles.roots, c * 8 - 2, y0, open);
+        continue;
+      }
       if (row <= 16 && v < 0.12) {
         const n = 3 + Math.floor(r() * 6);
         let y = y0;
@@ -282,7 +446,13 @@ function props(p, L) {
   }
 }
 
-function ladder(p, x, y, top) {
+function ladder(p, x, y, top, t) {
+  if (t) {
+    // Art's ladder is 12 px wide; squeeze it to the 8 px cell: both rails, the rungs between
+    const COLS = [2, 3, 4, 6, 9, 11, 12, 13];
+    for (let k = 0; k < 8; k++) COLS.forEach((tx, i) => { const c = t.a[((y + k) % 16) * t.w + tx]; if (c) p.set(x + i, y + k, c); });
+    return;
+  }
   for (let k = 0; k < 8; k++) {
     p.set(x + 1, y + k, 'topsoil'); p.set(x + 2, y + k, 'loam');
     p.set(x + 5, y + k, 'loam'); p.set(x + 6, y + k, 'clay');
@@ -302,7 +472,13 @@ function rope(p, x, y, c, r, L) {
   if (!L.climb(c, r + 1) && !L.solid(c, r + 1)) { p.set(x + 3, y + 8, 'loam'); p.set(x + 2, y + 9, 'clay'); p.set(x + 5, y + 8, 'clay'); }
 }
 
-function plank(p, x, y, l, r) {
+function plank(p, x, y, l, r, t) {
+  if (t) {
+    for (let ty = 0; ty < 4; ty++) for (let k = 0; k < 8; k++) { const c = t.a[ty * t.w + ((x + k) & 15)]; if (c) p.set(x + k, y + ty, c); }
+    if (l) { p.set(x, y, 'topsoil'); p.rect(x + 1, y + 4, x + 2, y + 7, 'clay'); }
+    if (r) { p.set(x + 7, y, 'topsoil'); p.rect(x + 6, y + 4, x + 7, y + 7, 'clay'); }
+    return;
+  }
   p.rect(x, y, x + 8, y + 1, 'sand');
   p.rect(x, y + 1, x + 8, y + 3, 'topsoil');
   p.rect(x, y + 3, x + 8, y + 4, 'loam');
@@ -392,7 +568,7 @@ function furniture(p, L) {
 }
 
 // Art's scenery, taken from its world image where it lies in plain soil, plus the secrets' contents
-function scenery(p, L, world) {
+function scenery(p, L, world, m) {
   if (world) {
     // the old drain pipe in layer 1 (Art's pixels; plain soil around it left out)
     const c = document.createElement('canvas');
@@ -405,7 +581,7 @@ function scenery(p, L, world) {
         const k = (y * 140 + x) * 4;
         const hex = '#' + [d[k], d[k + 1], d[k + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
         const name = NAMES.find((n) => PAL[n] === hex);
-        if (name && ['fog', 'stone', 'slate'].includes(name)) p.set(16 + x, 101 + y, name);
+        if (name && ['fog', 'stone', 'slate'].includes(name) && !(m && m[(101 + y) * p.w + 16 + x])) p.set(16 + x, 101 + y, name);
       }
     }
   }

@@ -5,7 +5,7 @@
 /* global Phaser */
 import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
-import { paintLevel, paintMinimap } from './levelart.js';
+import { paintLevel, paintMinimap, readTiles } from './levelart.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -46,6 +46,9 @@ export class WorldScene extends Phaser.Scene {
     this.load.json('town_meta', `${TOWN}town.json`);
     this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
     this.load.json('visitor_meta', `${SPR}visitor.json`);
+    // Art's platformer tiles for the underground (if they fail to load, the level is hand painted)
+    this.load.image('underground', `${SPR}underground.png`);
+    this.load.json('underground_meta', `${SPR}underground.json`);
     for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
     for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
     for (const a of ['mortimer', 'feelings', 'traders', 'goods', 'tiles']) {
@@ -64,7 +67,9 @@ export class WorldScene extends Phaser.Scene {
     this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
     this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
     // the level, painted once from Art's palette; his digging repaints a strip
-    const art = (this.art = paintLevel(L, this.textures.get('world').getSourceImage()));
+    const ug = this.textures.exists('underground') ? this.textures.get('underground').getSourceImage() : null;
+    const tiles = readTiles(ug, this.cache.json.get('underground_meta'));
+    const art = (this.art = paintLevel(L, this.textures.get('world').getSourceImage(), tiles));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the minimap: the same cells, 1 px per 8
@@ -199,7 +204,7 @@ export class WorldScene extends Phaser.Scene {
       if (!this.L.setDug(k, counts[k] || 0)) continue;
       changed = true;
       const d = LEVEL.digs[k];
-      this.art.repaint(0, this.L.rowTop(d.r - d.rows - 1), d.c * T + 8, this.L.rowTop(d.r) + 2);
+      this.art.repaint(0, this.L.rowTop(d.r - d.rows - 1), d.c * T + 8, this.L.rowTop(d.r) + 4);
     }
     if (!changed) return;
     this.levelTex.refresh();
