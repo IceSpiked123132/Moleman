@@ -347,6 +347,7 @@ function show(i, announce = false) {
   }
   scene.setProgress(drawings, chapters, announce);
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
+  scene.setPostWaiting?.(t.post_waiting || 0);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
@@ -641,7 +642,7 @@ function renderMoments() {
   if (ol.dataset.key === key) return;
   ol.dataset.key = key;
   ol.textContent = '';
-  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box is in town.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
+  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box stands outside his front door.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
   for (const m of all) {
     const li = document.createElement('li');
     li.className = `moment k-${m.kind}`;

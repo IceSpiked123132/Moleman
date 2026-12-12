@@ -15,13 +15,14 @@ const WORLD = '../design/world/';
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 // Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
 const FEET = 10;
-const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
+const FACING = { post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
 // his curio shelf, over the bed (level px): x of its left end, width, height above the floor
 const CURIO_SHELF = { x: 420, w: 42, up: 22 };
 const CURIOS = ['fossil', 'crystal', 'trinket', 'jewel'];
 const CURIO_DOES = { fossil: 'The fossil makes writing easier.', crystal: 'The crystal helps the drawing.', trinket: 'The trinket helps with the web pages.', jewel: 'The jewel makes him rest easier.' };
+const POST_X = 452;       // Art's world x of his post box, on the street just left of his front door (door at 471)
 const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
 // Art's world is 960 px wide and his home is its middle third: we keep his old coordinates and draw
 // the world 320 px to the left, so Art's x is ours + 320.
@@ -90,6 +91,7 @@ export class WorldScene extends Phaser.Scene {
     this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     this.makeCurios(L);
+    this.makePostBox(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
@@ -149,6 +151,21 @@ export class WorldScene extends Phaser.Scene {
       this.paintMarket();
     } });
   }
+  // His post box (Jonathan 12 Dec): a little box on a post beside his front door. He walks there to collect his
+  // post (the "po" action). The flag goes up while letters are waiting (the ledger's post_waiting count).
+  makePostBox(L) {
+    const x = POST_X - HOME_X, y = L.top;
+    const g = this.add.graphics().setDepth(1);
+    g.fillStyle(0x5e3a2e, 1).fillRect(x - 1, y - 10, 2, 10);               // the post
+    g.fillStyle(0x1b1423, 1).fillRect(x - 6, y - 18, 13, 9);               // outline
+    g.fillStyle(0xa8384a, 1).fillRect(x - 5, y - 17, 11, 7);               // the box, berry red
+    g.fillStyle(0xd9533b, 1).fillRect(x - 5, y - 17, 11, 2);
+    g.fillStyle(0x1b1423, 1).fillRect(x - 2, y - 14, 5, 1);                // the slot
+    this.postFlag = this.add.rectangle(x + 7, y - 20, 3, 5, 0xf0b13b).setOrigin(0.5, 0).setDepth(1).setVisible(false);
+    this.sights.push({ name: 'post_box', x, y: y - 12, caption: 'His post box. Letters from strangers pile up here until he feels like collecting them. The flag is up when there is post.' });
+  }
+  setPostWaiting(n) { this.postFlag?.setVisible(n > 0); }
+
   // Rare goods (CR-22, Jonathan 12 Dec: shelf + held value + commissions). His curios sit on a little
   // wall shelf over the bed, one spot each; an order from a trader is pinned beside the Exchange screen.
   makeCurios(L) {
@@ -271,6 +288,7 @@ export class WorldScene extends Phaser.Scene {
     const L = this.L;
     const at = (c, r) => ({ x: L.mid(c) - HOME_X, y: L.rowTop(r) });
     if (LEVEL.places[place]) return at(LEVEL.places[place].c, LEVEL.places[place].r);
+    if (place === 'post') return { x: POST_X - HOME_X - 10, y: L.top };
     if (STALL[place]) return { x: STALL[place], y: L.top };
     const m = /^dig(\d)$/.exec(place);
     if (m && LEVEL.digs[m[1]]) { const d = LEVEL.digs[m[1]]; return { x: L.faceX(m[1]) + 5 - HOME_X, y: L.rowTop(d.r) }; }
@@ -790,6 +808,7 @@ export function placeFor(t) {
     case 'sell': case 'buy': return STALL[a.trader] ? a.trader : 'home';
     case 'craft': case 'write': case 'draw': case 'build_page': return 'desk';
     case 'read': return 'shelf';
+    case 'post': return 'post';
     default: return 'home';
   }
 }
