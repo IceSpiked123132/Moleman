@@ -1,6 +1,6 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote } from './data.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -348,6 +348,8 @@ export class Panel {
     let more = false;
     for (let k = i; k >= 0; k--) {
       const th = (ticks[k].thought || '').trim();
+      const note = curioNote(ticks[k]);
+      if (note) { if (feed.length >= this.logLimit) { more = true; break; } feed.push(k); if (!th) continue; seen.add(th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ')); continue; }
       if (!th) continue;
       // one of each: the same line twice is not worth a second entry
       const gist = th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ');
@@ -372,7 +374,10 @@ export class Panel {
       const li = el('li');
       const b = el('div', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
       b.title = worldClock(r);
-      b.append(el('span', 'when', showWhen ? when : ''), el('span', 'what', r.thought));
+      b.append(el('span', 'when', showWhen ? when : ''));
+      if ((r.thought || '').trim()) b.append(el('span', 'what', r.thought));
+      const note = curioNote(r);
+      if (note) b.append(el('span', `log-curio ${note.kind}`, note.text));
       li.append(b);
       ol.append(li);
     }

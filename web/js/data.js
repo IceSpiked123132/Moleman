@@ -211,3 +211,28 @@ export function isHighlight(ticks, i) {
   if ((t.letters || []).length || t.interest || LOUD.has(t.event)) return true;
   return interest(ticks, i) >= 3;
 }
+
+// Rare goods in the logbook (CR-22): whether a curio was kept or let go, and the trader's orders.
+// One short line per tick, or null. Built from the ledger line only (action, event, result, world news).
+const CURIO = new Set(['fossil', 'crystal', 'trinket', 'jewel']);
+const WHO = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
+export function curioNote(t) {
+  if (!t) return null;
+  const a = t.action || {};
+  const g = a.good || a.recipe;
+  if (t.accepted && t.event === 'commission_filled') return { kind: 'sold', text: t.result || 'Commission filled.' };
+  if (t.accepted && CURIO.has(g)) {
+    const q = a.qty > 1 ? `${a.qty} ${g}s` : `the ${g}`;
+    if (a.action === 'sell') return { kind: 'sold', text: `Let ${q} go to ${WHO[a.trader] || a.trader}.` };
+    if (a.action === 'buy') return { kind: 'kept', text: `Bought ${a.qty > 1 ? `${a.qty} ${g}s` : `a ${g}`} from ${WHO[a.trader] || a.trader}, for the shelf.` };
+    if (a.action === 'craft') return { kind: 'kept', text: `Made a ${g}. Onto the shelf it goes.` };
+  }
+  if (t.accepted && t.event === 'found_rare') {
+    const found = ['fossil', 'crystal'].filter((x) => new RegExp(`\\b${x}`, 'i').test(t.result || ''));
+    if (found.length) return { kind: 'kept', text: `Found a ${found.join(' and a ')}. Kept for the shelf.` };
+  }
+  for (const n of t.world || []) {
+    if (n.kind === 'commission' || n.kind === 'commission_missed') return { kind: n.kind === 'commission' ? 'order' : 'missed', text: n.text };
+  }
+  return null;
+}

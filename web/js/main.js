@@ -312,6 +312,7 @@ function show(i, announce = false) {
     if (p.kind === 'write') chapters += p.milestones;
   }
   scene.setProgress(drawings, chapters, announce);
+  scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
