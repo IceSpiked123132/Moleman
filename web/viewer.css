@@ -136,6 +136,21 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .diary .res { display: block; color: var(--muted-on-paper); font-size: var(--fs-small); }
 .diary .letter { color: var(--c-berry); }
 .diary .world { color: var(--c-moss); }
+.diary .night .nightline { font-style: italic; color: var(--c-berry); }
+/* his mind: interests, beliefs down to lingering thoughts, nights, let go */
+.mind { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }
+.mind h2 { font-size: var(--fs-title); line-height: 1.6; }
+.mind-sec { margin: 0 0 14px; }
+.mind-sec h3 { margin: 0; font-size: 17px; }
+.mind-note { margin: 0 0 4px; color: var(--muted-on-paper); font-size: var(--fs-small); }
+.mind-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; line-height: 1.35; }
+.mind-list .since { color: var(--muted-on-paper); font-size: var(--fs-small); }
+.mind-list summary { cursor: pointer; }
+.mind-list .arc { margin: 4px 0 2px 14px; padding: 0; list-style: none; display: grid; gap: 2px; font-size: var(--fs-small); }
+.shelf.st4 .txt { font-weight: 700; } .shelf.st3 .txt { font-weight: 600; }
+.shelf li { border-left: 3px solid var(--c-stone); padding-left: 8px; }
+.shelf.st4 li { border-color: var(--c-berry); } .shelf.st3 li { border-color: var(--c-gold); } .shelf.st2 li { border-color: var(--c-moss); }
+.mind-list.faded .txt { color: var(--muted-on-paper); text-decoration: line-through; }
 
 .ledger { --ui-scale: 2; font-size: 15px; }
 .ledger-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-2); flex-wrap: wrap; }
@@ -143,8 +158,8 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 #ledger-sum { color: var(--c-gold); font-size: 14px; }
 .ledger-rows { list-style: none; margin: 0; padding: 0; }
 .ledger-rows li { display: grid; grid-template-columns: 12px 2.6em minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding: 3px 0; letter-spacing: 0.5px; }
-.chip { width: 10px; height: 10px; display: inline-block; }
-.chip.market { background: var(--kind-market); } .chip.workshop { background: var(--kind-workshop); } .chip.care { background: var(--kind-care); } .chip.none { background: var(--c-brick); }
+.kind-dot { width: 10px; height: 10px; display: inline-block; }
+.kind-dot.market { background: var(--kind-market); } .kind-dot.workshop { background: var(--kind-workshop); } .kind-dot.care { background: var(--kind-care); } .kind-dot.none { background: var(--c-brick); }
 .ledger-rows .tk { color: var(--c-fog); }
 .ledger-rows .gain { color: var(--c-gold); } .ledger-rows .loss { color: var(--c-brick); }
 .ledger-rows .why { display: none; }
@@ -174,8 +189,19 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 
 /* ---------- phone: world on top, his card and thought under it ---------- */
 @media (max-width: 760px) and (min-height: 501px) {
-  .stats { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
-  .stat { min-width: 0; }
+  /* a slim dock: the five stats in one row (icon, word, bar; tap his face for the full card), buttons in one row */
+  .stats { flex: 1 1 0; display: flex; gap: 6px; min-width: 0; }
+  .stat { min-width: 0; grid-template-columns: 14px 1fr; column-gap: 3px; }
+  .stat-name { display: none; }
+  .stat-word { justify-self: start; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .stat canvas { width: 14px; height: 14px; grid-row: 1; }
+  .stat-bar { height: 8px; }
+  .mini-text { display: none; }
+  .mini .portrait { width: 32px; height: 32px; }
+  .dock { gap: 6px; padding: 4px 6px; }
+  .doors { flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; }
+  .doors .btn { --ui-scale: 1; flex: 1 1 auto; min-height: 38px; padding: 0 4px; font-size: 13px; }
+  .doors .btn.small { flex: 0 0 38px; }
   body { overflow: auto; }
   .app { position: static; min-height: 100%; }
   .world-wrap { flex: none; display: flex; flex-direction: column; }
@@ -184,13 +210,13 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .logbook { position: static; width: auto; margin: 6px 12px 0; }
   .minimap { position: static; display: block; margin: 6px auto 0; width: min(300px, calc(100vw - 24px)); height: auto; }
   .secrets { position: static; display: block; width: fit-content; margin: 6px auto 0; order: 2; }
-  .pad { position: absolute; top: calc(var(--world-h, 300px) - 64px); bottom: auto; }
-  .pad button { width: 48px; height: 48px; }
+  /* the pad sits under the picture, so it never covers him */
+  .pad { position: static; order: 1; padding: 6px 8px 0; pointer-events: auto; }
+  .pad button { width: 48px; height: 44px; }
   .log-rows { max-height: none; }
   .world-wrap { background: var(--c-ink); }
   .stats-pop { left: 8px; right: 8px; width: auto; }
-  .bubble { position: static; transform: none; width: auto; max-width: none; margin: 0 8px 8px; box-shadow: none; transition: none; }
-  .bubble::after { display: none; }
+  .bubble { max-width: min(300px, 82vw); }
   .hud { top: 6px; left: 6px; font-size: 12px; }
   .dock { position: sticky; bottom: 0; }
   .doors { flex-wrap: wrap; }
