@@ -23,3 +23,6 @@ CREATE TABLE IF NOT EXISTS verdicts (id INTEGER PRIMARY KEY AUTOINCREMENT, verdi
 CREATE TABLE IF NOT EXISTS extras (code TEXT PRIMARY KEY, gift TEXT, art TEXT);
 -- Private letters from the Benefactor (written on the compose page, never shown on the site). Deleted once delivered.
 CREATE TABLE IF NOT EXISTS private (code TEXT PRIMARY KEY, text TEXT NOT NULL, gift TEXT, created INTEGER NOT NULL);
+-- The visit counter: tallies only (page loads per day, page, referrer host, tagged link, country, device class).
+-- No IP address, no user agent, no identifier. Kept 90 days.
+CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, path TEXT NOT NULL, ref TEXT NOT NULL, src TEXT NOT NULL, country TEXT NOT NULL, device TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, path, ref, src, country, device));
