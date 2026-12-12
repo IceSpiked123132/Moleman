@@ -4,7 +4,7 @@ import { makeGame } from './world.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
-import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, TEXT_MAX } from './letters.js';
+import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
 let cfg = runConfig();
@@ -474,7 +474,7 @@ function wire() {
   // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  const TABS = ['diary', 'ledger', 'mind', 'moments'];
+  const TABS = ['diary', 'ledger', 'mind', 'keepsakes', 'moments'];
   try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
@@ -695,6 +695,7 @@ function showMine() {
   const ul = $('w-mine-rows');
   ul.textContent = '';
   const read = readCodes(ticks);
+  setAnswers(ticks);
   for (const l of mine.slice(0, 5)) {
     const li = document.createElement('li');
     const st = document.createElement('b');
@@ -704,6 +705,8 @@ function showMine() {
     const q = document.createElement('q');
     q.textContent = l.text || '';
     li.append(st, ' ', q);
+    const ans = answerFor(l.code);
+    if (ans) { const a = document.createElement('p'); a.className = 'w-answer'; const b = document.createElement('b'); b.textContent = 'He answered: '; a.append(b, document.createTextNode(ans)); li.append(a); }
     ul.append(li);
   }
 }

@@ -461,3 +461,16 @@ body.video.tall .bubble { max-width: 86%; }
 .pc-report { margin-left: auto; font-size: 11px; color: var(--muted-on-paper); }
 .m-shelves { display: flex; gap: 6px; margin: 4px 0 8px; }
 .diary .postbox-card > .from, .mind .postbox-card > .from { color: var(--c-berry); }
+
+/* Tidy scrolling: no default grey browser bars. Dialogs and the drawer scroll with wheel and touch and show no bar;
+   the few inner lists get a thin pixel-style bar. Never a horizontal bar. */
+.dlg, .drawer, .welcome, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
+.dlg::-webkit-scrollbar, .drawer::-webkit-scrollbar, .welcome::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.write-form textarea, .write-form input { box-sizing: border-box; width: 100%; overflow-x: hidden; overflow-y: auto; resize: none; scrollbar-width: thin; scrollbar-color: var(--c-stone) var(--c-paper); }
+.write-dlg { max-width: min(520px, 94vw); }
+.write-dlg h2 { margin: 0 0 6px; }
+.write-form { gap: 2px; }
+.write-form > .muted { margin: 0 0 4px; font-size: var(--fs-small); }
+.write-form .notice { margin: 6px 0 0; }
+.w-answer, .pc-reply { margin: 4px 0 0; padding-left: 8px; border-left: 3px solid var(--c-gold); font-size: 14px; }
+.keepsakes { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }

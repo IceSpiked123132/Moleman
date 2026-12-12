@@ -25,3 +25,8 @@ const href = reportHref({ code: 'a1b2c3', user: 'Grub42', text: 'hi & bye' }, 4)
 assert.ok(href.startsWith('mailto:hello@mortimerthemole.com?subject='));
 assert.ok(decodeURIComponent(href).includes('Code: a1b2c3'));
 console.log('letters ok');
+import { setAnswers, answerFor } from './js/letters.js';
+setAnswers([{}, { post_replies: [{ code: 'a1b2c3', reply: 'Thank you.' }] }]);
+assert.equal(answerFor('a1b2c3'), 'Thank you.');
+assert.equal(answerFor('nope'), '');
+console.log('answers ok');

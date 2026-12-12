@@ -45,6 +45,16 @@ export function readCodes(ticks) {
   return out;
 }
 
+// his answers, from the ledger's post_replies lines (he answers on the tick after he has read a letter): {code: text}
+let answered = {};
+export function setAnswers(ticks) {
+  const out = {};
+  for (const t of ticks || []) for (const r of t.post_replies || []) if (r?.code && typeof r.reply === 'string') out[r.code] = r.reply;
+  answered = out;
+  return out;
+}
+export const answerFor = (code) => (code && answered[code]) || '';
+
 // ---------- proof of work (Altcha style): find n with sha256(salt + n) == challenge ----------
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 export async function solvePow(ch, onProgress) {

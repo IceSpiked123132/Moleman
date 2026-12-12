@@ -22,6 +22,8 @@ FORMAT = (
     '{"thought":"one or two sentences in your voice about this exact moment","choice":"<option id>"}\n'
     'For a write, draw or build step also give "content": one line of the actual work, in your voice.\n'
     'To start a new project (w0, a0, g0) also give "new_title": your own title.\n'
+    'A letter from a stranger shows its code, e.g. (letter ab3d5f). You may answer it: "replies":[{"code":"ab3d5f","text":"a short answer, 140 characters at most, in your voice"}]. '
+    'Answer only letters you have read, once each. You have a keepsake box (20 letters): "keep":["ab3d5f"] keeps a letter you love, "let_go":["ab3d5f"] lets one go. Both are optional; most letters need neither.\n'
     'Optional: "note" (a short fact worth remembering), '
     '"interest" (name something you keep coming back to, once a project has 3 steps).\n'
     "Never start the thought with: Time to, Might as well, I need to, I should, Maybe, Hopefully, Let's.\n"

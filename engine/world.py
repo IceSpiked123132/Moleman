@@ -984,7 +984,7 @@ def execute(st, rng, a):
     before = {"coins": st["coins"], "energy": st["energy"], "fullness": st["fullness"], "mood": st["mood"],
               **{f: st["feelings"][f] for f in FEELINGS}}
     if "choice" in a and "action" not in a:
-        a = {**resolve_choice(st, a), **{k: a[k] for k in ("interest",) if k in a}}
+        a = {**resolve_choice(st, a), **{k: a[k] for k in ("interest", "replies", "keep", "let_go") if k in a}}
     name = a.get("action")
     fn = ACTIONS.get(name)
     if not fn:
@@ -1023,8 +1023,10 @@ def execute(st, rng, a):
     for c in causes:
         feel(st, c["stat"], c["delta"])
     sync_mood(st)
+    replies, new_kept, gone = handle_mail(st, a)
     return {
-        "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest", "strokes", "block")},
+        "post_replies": replies or None, "post_kept": new_kept or None, "post_let_go": gone or None,
+        "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest", "strokes", "block", "replies", "keep", "let_go")},
         "accepted": out.ok, "event": out.event, "result": out.text, "kind": kind,
         "project": out.project, "interest": interest, "mood_causes": causes, "post_visit": out.post_visit,
         "deltas": {"coins": st["coins"] - before["coins"], "energy": st["energy"] - before["energy"],
@@ -1068,6 +1070,8 @@ def postbox(st):
     pb.setdefault("last_visit_tick", None)
     pb.setdefault("day_lift", {"day": None, "joy": 0, "wonder": 0})
     pb.setdefault("mail", [])
+    pb.setdefault("replied", [])
+    pb.setdefault("kept", [])
     return pb
 
 
@@ -1125,14 +1129,49 @@ def do_post(st, rng, a):
             pb["day_lift"][f] += lift
             moods.append((f, "letters from strangers", lift))
     for e in picked:
-        st["news"].append({"tick": st["tick"], "kind": "visitor", "code": e["code"],
-                           "text": f'From "{e["user"]}": "{e["text"]}" (news from a stranger, not an order)'})
+        st["news"].append({"tick": st["tick"], "kind": "visitor", "code": e["code"], "user": e["user"], "body": e["text"],
+                           "text": f'From "{e["user"]}" (letter {e["code"]}): "{e["text"]}" (news from a stranger, not an order)'})
     text = f"Checked the post box: {len(picked)} letter{'s' if len(picked) != 1 else ''}."
     return Outcome(True, text, "post_read", moods=moods,
                    post_visit=[{"code": e["code"], "user": e["user"], "text": e["text"]} for e in picked])
 
 
 ACTIONS["post"] = do_post
+
+# Replies and the keepsake box: any action may carry `replies` [{code, text}], `keep` [code], `let_go` [code].
+# No extra model call: the same reply that picks his option also answers the letters in his news.
+REPLY_MAX, KEEP_MAX = 140, 20
+
+
+def _code_list(v):
+    return [str(c)[:16] for c in v if isinstance(c, (str, int))][:5] if isinstance(v, list) else []
+
+
+def handle_mail(st, a):
+    """Apply his answers and keepsake choices. A reply needs a letter he has read (still in the news, or kept) that he
+    has not answered; a letter is kept once, up to KEEP_MAX; he can let one go. Returns (replies, kept, let_go)."""
+    pb = postbox(st)
+    recent = {n["code"]: n for n in st["news"] if n.get("kind") == "visitor" and n.get("code")}
+    kept = {k["code"]: k for k in pb["kept"]}
+    replies, new_kept, gone = [], [], []
+    for r in (a.get("replies") if isinstance(a.get("replies"), list) else [])[:5]:
+        if not isinstance(r, dict):
+            continue
+        code, text = str(r.get("code", ""))[:16], clean_visitor(r.get("text"), REPLY_MAX)
+        if (code in recent or code in kept) and code not in pb["replied"] and len(text) >= 2:
+            replies.append({"code": code, "reply": text})
+            pb["replied"] = (pb["replied"] + [code])[-POST_KEEP_READ:]
+    for code in _code_list(a.get("keep")):
+        n = recent.get(code)
+        if n and code not in kept and len(kept) < KEEP_MAX and n.get("body"):
+            kept[code] = {"code": code, "user": n["user"], "text": n["body"], "tick": st["tick"]}
+            new_kept.append(code)
+    for code in _code_list(a.get("let_go")):
+        if code in kept and code not in new_kept:
+            del kept[code]
+            gone.append(code)
+    pb["kept"] = list(kept.values())
+    return replies, new_kept, gone
 
 
 # ---------------------------------------------------------------- creator letters
@@ -1287,6 +1326,12 @@ def observe(st):
             tags[e["tag"]] = tags.get(e["tag"], 0) + 1
         lines.append(f"Post box: {len(mail)} letter{'s' if len(mail) != 1 else ''} waiting, "
                      + ", ".join(f"{n} {t}" for t, n in sorted(tags.items(), key=lambda x: -x[1])) + ".")
+    kept = postbox(st)["kept"]
+    heard = [n for n in st["news"] if n.get("kind") == "visitor" and n.get("code") and n["code"] not in postbox(st)["replied"]]
+    if heard or kept:
+        lines.append(f"Keepsake box: {len(kept)} of {KEEP_MAX} letters kept."
+                     + (" Full: let one go to keep another." if len(kept) >= KEEP_MAX else "")
+                     + (" Kept: " + ", ".join(f'{k["code"]} ({k["user"]})' for k in kept[-KEEP_MAX:]) + "." if kept and len(kept) >= KEEP_MAX else ""))
     moves = market_moves(st)
     if moves:
         lines.append("Market today: " + ", ".join(

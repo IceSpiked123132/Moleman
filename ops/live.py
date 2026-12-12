@@ -251,7 +251,31 @@ def redact(code):
             if isinstance(v, dict) and v.get("code") == code:
                 texts.add(str(v.get("text") or ""))
                 v["text"], v["user"] = REMOVED, "removed"
+        for v in l.get("post_replies") or []:      # his answer to that letter may repeat what it said
+            if isinstance(v, dict) and v.get("code") == code:
+                texts.add(str(v.get("reply") or ""))
+                v["reply"] = REMOVED
         out.append(l)
+    sp = os.path.join(d, "state.json")        # the keepsake box holds a copy of the letter: drop it
+    if os.path.isfile(sp):
+        with open(sp, encoding="utf8") as f:
+            stt = json.load(f)
+        pb = stt.get("postbox") if isinstance(stt, dict) else None
+        if isinstance(stt, dict) and any(n.get("code") == code for n in stt.get("news") or [] if isinstance(n, dict)):
+            for n in stt["news"]:
+                if isinstance(n, dict) and n.get("code") == code:
+                    texts.add(str(n.get("body") or ""))
+            stt["news"] = [n for n in stt["news"] if not (isinstance(n, dict) and n.get("code") == code)]
+            with open(sp, "w", encoding="utf8") as f:
+                json.dump(stt, f)
+        if isinstance(pb, dict) and any(k.get("code") == code for k in pb.get("kept") or []):
+            for k in pb["kept"]:
+                if k.get("code") == code:
+                    texts.add(str(k.get("text") or ""))
+            pb["kept"] = [k for k in pb["kept"] if k.get("code") != code]
+            with open(sp, "w", encoding="utf8") as f:
+                json.dump(stt, f)
+            print("Removed the letter from his keepsake box.")
     if not texts:
         print(f"No letter with code {code} in his ledger. If it is still unread, remove it in the post box "
               "(py ops/postbox.py review redact CODE).")
