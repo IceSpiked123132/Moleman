@@ -247,6 +247,7 @@ def site(dest):
         for rel in rels:
             os.makedirs(os.path.dirname(os.path.join(out, RUN, rel)), exist_ok=True)
             shutil.copyfile(os.path.join(d, rel), os.path.join(out, RUN, rel))
+        publish.trim_ledger(os.path.join(out, RUN))   # last 3 days + ledger-all.jsonl + totals.json
         os.makedirs(out, exist_ok=True)
         publish.write_index(RUN, publish.summary(d), out=out)
         print(f"Site built in {dest} with his live run at ops/published/{RUN}/.")
