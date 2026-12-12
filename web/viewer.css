@@ -499,3 +499,52 @@ body.video.tall .bubble { max-width: 86%; }
 .pc-gift { font-size: 22px; line-height: 1; }
 .pc-art { width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--c-ink); }
 .keepsakes { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }
+
+/* ---------- Write to him, restyled as stationery (Jonathan 12 Dec: "looks very cheap") ----------
+   Cream paper with ruled lines, a stepped pixel frame, a stamp in the corner. Palette from the style board only. */
+dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); color: var(--c-ink); padding: 18px 20px 16px; max-width: min(500px, 94vw);
+  box-shadow: 0 0 0 3px var(--c-ink), 0 0 0 6px var(--c-gold), 0 0 0 9px var(--c-ink), 10px 12px 0 9px rgba(27, 20, 35, 0.55); font-size: 16px; }
+.write-dlg h2 { position: relative; font-family: var(--font-pixel); font-size: 26px; font-weight: 400; letter-spacing: 1px; color: var(--c-ink); margin: 0 0 4px; padding-right: 56px; }
+.write-dlg .stamp { position: absolute; right: 0; top: -4px; width: 44px; height: 52px; background: var(--c-berry);
+  box-shadow: inset 0 0 0 3px var(--c-paper), inset 0 0 0 5px var(--c-berry), 0 0 0 2px var(--c-ink); transform: rotate(4deg);
+  background-image: radial-gradient(circle at 50% 42%, var(--c-lamp) 0 7px, transparent 8px), radial-gradient(circle at 50% 42%, #7a2433 0 11px, transparent 12px); }
+.write-dlg .w-intro { margin: 0 0 8px; padding-right: 54px; color: var(--muted-on-paper, #5a5672); font-size: 14px; }
+.write-dlg .write-form { gap: 3px; }
+.write-dlg .write-form label { margin-top: 8px; font-family: var(--font-pixel); font-weight: 400; font-size: 17px; letter-spacing: 0.5px; color: var(--c-ink); }
+.write-dlg .write-form input { background: transparent; border: 0; border-bottom: 2px solid var(--c-ink); padding: 4px 2px; font-size: 17px; }
+.write-dlg .write-form textarea { background: repeating-linear-gradient(transparent 0 26px, rgba(90, 86, 114, 0.35) 26px 28px); border: 0; padding: 0 2px; font-size: 17px; line-height: 28px; min-height: 84px; }
+.write-dlg .write-form input:focus, .write-dlg .write-form textarea:focus { outline: 3px solid var(--c-lamp); outline-offset: 2px; }
+.write-dlg .write-form .hint { color: var(--muted-on-paper, #5a5672); font-size: 12.5px; }
+.write-dlg .w-extras { margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--c-stone); }
+.write-dlg .w-extras .lbl { font-family: var(--font-pixel); font-weight: 400; font-size: 17px; } .write-dlg .w-extras .lbl i { font-family: var(--font-text); font-size: 13px; color: var(--muted-on-paper, #5a5672); }
+.w-gifts button { width: 38px; height: 38px; border: 2px solid var(--c-ink); background: #fffaf0; box-shadow: 2px 2px 0 var(--c-stone); transition: none; }
+.w-gifts button:hover { background: var(--c-gold-soft, #ffe48f); }
+.w-gifts button[aria-pressed="true"] { background: var(--c-gold); outline: 0; box-shadow: 0 0 0 2px var(--c-berry), 2px 2px 0 2px var(--c-berry); transform: translateY(-2px); }
+#w-draw-toggle { justify-self: start; background: #fffaf0; color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 2px 2px 0 var(--c-stone); padding: 6px 12px; font-size: 14px; font-weight: 700; }
+#w-draw-toggle[aria-expanded="true"] { background: var(--c-gold); }
+#w-canvas { box-shadow: 3px 3px 0 var(--c-stone); }
+.w-draw .hint, .w-draw .btn.small { font-size: 12.5px; }
+.write-dlg .w-draw .btn.small { background: #fffaf0; color: var(--c-ink); border: 2px solid var(--c-ink); padding: 3px 10px; }
+.write-dlg .w-fine { margin: 10px 0 0; font-size: 12.5px; color: var(--muted-on-paper, #5a5672); }
+.write-dlg .w-fine a { color: var(--c-ink); }
+.write-dlg .w-status { color: var(--c-ink); font-weight: 700; } .write-dlg .w-status.bad { color: #a8384a; }
+.write-dlg .row { margin-top: 8px; align-items: center; }
+.write-dlg .btn.post { background: var(--c-berry); color: var(--c-paper); border: 0; padding: 10px 22px; font-family: var(--font-pixel); font-size: 20px; letter-spacing: 1px; box-shadow: 0 0 0 2px var(--c-ink), 3px 4px 0 2px var(--c-ink); min-height: 44px; }
+.write-dlg .btn.post:hover { background: #d9533b; } .write-dlg .btn.post:active { transform: translate(2px, 2px); box-shadow: 0 0 0 2px var(--c-ink), 1px 2px 0 2px var(--c-ink); }
+.write-dlg .btn.post:disabled { opacity: 0.6; }
+.write-dlg .btn.plain { background: none; border: 0; color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; padding: 10px 8px; min-height: 44px; }
+.write-dlg .w-mine { margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--c-stone); }
+.write-dlg .w-mine h3 { font-family: var(--font-pixel); font-weight: 400; font-size: 17px; margin: 0 0 6px; }
+.write-dlg .w-mine ul { gap: 8px; }
+.write-dlg .w-mine li { background: #fffaf0; border: 2px solid var(--c-ink); box-shadow: 2px 2px 0 var(--c-stone); padding: 6px 8px; font-size: 14px; }
+.write-dlg .w-mine li b { display: inline-block; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; padding: 1px 6px; margin-right: 4px; background: var(--c-gold); color: var(--c-ink); }
+.write-dlg .w-mine li b.read { background: var(--c-lime, #c2dc72); }
+.write-dlg .w-mine q { quotes: none; display: block; margin-top: 3px; }
+.write-dlg .w-answer { border-left-color: var(--c-berry); color: var(--c-ink); }
+@media (max-width: 700px) {
+  dialog.write-dlg { max-width: 94vw; padding: 14px 14px 12px; box-shadow: 0 0 0 3px var(--c-ink), 0 0 0 5px var(--c-gold), 0 0 0 8px var(--c-ink), 6px 8px 0 8px rgba(27, 20, 35, 0.55); }
+  .write-dlg h2 { font-size: 22px; padding-right: 48px; }
+  .write-dlg .stamp { width: 36px; height: 44px; }
+  .w-pal { grid-template-columns: repeat(8, 28px); } .w-pal button { width: 28px; height: 28px; }
+  .w-gifts button { width: 40px; height: 40px; }
+}
