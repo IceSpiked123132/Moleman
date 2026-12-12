@@ -3,6 +3,7 @@
 // Mortimer walks it on whatever the ledger says; your rabbit runs, jumps and climbs it with the keys.
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
+import { SCREEN, paintScreen, textWidth } from './market.js';
 import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
@@ -16,6 +17,7 @@ const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'
 const FEET = 10;
 const FACING = { desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
+const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
 const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside the trader, clear of the rent board
 // Art's world is 960 px wide and his home is its middle third: we keep his old coordinates and draw
 // the world 320 px to the left, so Art's x is ours + 320.
@@ -73,6 +75,9 @@ export class WorldScene extends Phaser.Scene {
     paintMinimap(L, this.minimap, this.found);
 
     this.townPlaces = (town.places || []).map((p) => ({ ...p, x: p.x - HOME_X }));
+    this.townPlaces.push({ name: 'exchange', x: EXCHANGE_X + SCREEN.w / 2 - HOME_X, y: 56,
+      caption: 'MOLE STREET EXCHANGE. Tap the screen for the charts. Past performance is no guarantee of worms.' });
+    this.makeScreen(L);
     this.sights = LEVEL.sights.map((p) => ({ ...p, x: p.x - HOME_X }));
     // his work lives in his home: a drawing on the wall per finished drawing, a book per chapter.
     // Art's spots are for a floor 2 px lower than this level's.
@@ -122,6 +127,39 @@ export class WorldScene extends Phaser.Scene {
     this.walk = true;
     this.setView(this.scale.width, this.scale.height);
     if (this.readyCb) this.readyCb();
+  }
+
+  // ---------- the big market screen in town ----------
+  makeScreen(L) {
+    this.screenTex = this.textures.createCanvas('exchange', SCREEN.w, SCREEN.h);
+    this.screenAt = { x: EXCHANGE_X - HOME_X, y: L.top - SCREEN.h };
+    this.add.image(this.screenAt.x, this.screenAt.y, 'exchange').setOrigin(0).setDepth(1);
+    this.mk = { rows: [], crawl: 'THE EXCHANGE OPENS SOON', x: 0, step: 0, since: 0 };
+    this.paintMarket();
+    // the crawl moves a pixel at a time; the screen shows the next good every few seconds
+    this.time.addEvent({ delay: 90, loop: true, callback: () => {
+      const m = this.mk;
+      if (this.reduced) { m.x = 0; } else { m.x -= 1; if (m.x < -textWidth(m.crawl) - 4) m.x = SCREEN.sw - 2; }
+      if (++m.since >= 33) { m.since = 0; m.step += 1; }
+      this.paintMarket();
+    } });
+  }
+  paintMarket() {
+    paintScreen(this.screenTex.context, this.mk.rows, this.mk.step, this.mk.crawl, this.mk.x);
+    this.screenTex.refresh();
+  }
+  setMarket(rows, lines) {
+    this.mk.rows = rows;
+    const crawl = (lines || []).join('  +  ');
+    if (crawl !== this.mk.crawl) { this.mk.crawl = crawl || 'NO NEWS. SUSPICIOUS.'; this.mk.x = SCREEN.sw - 2; }
+    this.paintMarket();
+  }
+  // a click on the screen itself (screen-relative x, world y), not the posts
+  screenHit(x, y) {
+    if (!this.screenAt) return false;
+    x += this.camX();
+    const sx = this.screenAt.x, sy = this.screenAt.y;
+    return x >= sx && x < sx + SCREEN.w && y >= sy && y < sy + SCREEN.sy + SCREEN.sh + 3;
   }
 
   // ---------- control ----------
