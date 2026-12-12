@@ -356,3 +356,39 @@ class RegardHistory(unittest.TestCase):
         h = r["creator"]["hist"]
         self.assertEqual((len(h), h[-1][0], h[0][0]), (30, 35, 6))
         self.assertEqual(h[-1][1], r["creator"]["score"])
+
+
+class RareGoods(unittest.TestCase):
+    """CR-21: the shelf and commissions in his words, never a price lecture."""
+
+    def test_shelf_and_commission_pick_fitting_voice_lines(self):
+        from brain import voice
+        st = W.new_state(1)
+        st["shelf"] = {"fossil": 1}
+        st["commission"] = {"trader": "vole", "good": "jewel", "pay": 80, "due_tick": 90, "reason": "a wedding", "tick": 10}
+        sit = voice.situations(st)
+        self.assertIn("shelf", sit)
+        self.assertIn("commission", sit)
+        lines = voice.pick_examples(st, n=12)
+        self.assertTrue(any("shelf" in x for x in lines) and any("commission" in x.lower() or "wedding" in x for x in lines))
+        self.assertTrue(all(not checks.stat_talk(x) for x in lines))
+
+    def test_a_fill_option_is_shown_first(self):
+        from brain.prompt import options_block
+        opts = [{"id": "d1", "action": {"action": "dig", "layer": 1}, "preview": "Dig layer 1"},
+                {"id": "f1", "action": {"action": "fill"}, "preview": "Bring a jewel to Madame Vole"}]
+        block = options_block(opts)
+        self.assertLess(block.index("f1"), block.index("d1"))
+        self.assertIn("A commission you can fill", block)
+
+    def test_commissions_move_regard(self):
+        from brain import regard
+        filled = line(3, "Delivered.", kind="market", event="commission_filled")
+        filled.update(action={"action": "fill"}, result="Brought the jewel to Madame Vole: +80 coins, commission filled.",
+                      world=[{"kind": "commission", "text": "Bram the badger wants a trinket by day 6."}])
+        missed = line(3, "x")
+        missed["world"] = [{"kind": "commission_missed", "text": "Pip gave up waiting for the fossil."}]
+        r = regard.night({}, [filled, missed], 3)
+        self.assertEqual(r["vole"]["why"], "I filled their commission")
+        self.assertEqual(r["bram"]["score"], 1)
+        self.assertEqual(r["pip"]["score"], -1)
