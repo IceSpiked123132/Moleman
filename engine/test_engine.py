@@ -316,6 +316,17 @@ class NeedsAndFeelings(unittest.TestCase):
         out = W.execute(st, rng(), {"action": "build_page", "new_title": "mole.html"})
         self.assertEqual(out["deltas"]["energy"], -(W.WORKSHOP["build_page"]["energy"] - 1))
 
+    def test_new_project_costs_coins_steps_do_not(self):
+        st = W.new_state(1)
+        st["coins"] = W.START_COST["write"]
+        out = W.execute(st, rng(), {"action": "write", "new_title": "Chairs", "content": "A chair."})
+        self.assertTrue(out["accepted"])
+        self.assertEqual(st["coins"], 0)
+        self.assertTrue(W.execute(st, rng(), {"action": "write", "project": 1, "content": "Legs."})["accepted"])
+        out = W.execute(st, rng(), {"action": "draw", "new_title": "Roofs"})
+        self.assertEqual(out["event"], "refused_no_coins")
+        self.assertNotIn("a0", {o["id"] for o in W.options(st)})
+
     def test_wonder_slows_boredom(self):
         a, b = W.new_state(1), W.new_state(1)
         a["feelings"]["wonder"], b["feelings"]["wonder"] = 70, 40
