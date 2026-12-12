@@ -71,7 +71,9 @@ Rules that hold across all shapes:
   "thoughts": [], "memory": [], "last": [],   // last 20 thoughts, his notes, last results (strings)
   "plan": null,                 // pending short plan or null: {"brain", "thought", "step", "of", "steps": [...left]}
   "soul": {"v": 1, "day": 3, "entries": [...], "faded": [...], "nights": [...]},  // Brain-owned (brain/soul.py), see "The soul"
-  "hist": {"pip:worm": [2.2]}, "sold_at": {"worm": 230}, "last_sig": "...", "blank": 0
+  "market": {"worm": 1.03},     // town-wide price level per good, drifts each tick (0.7..1.4), scales every bid and ask
+  "hist": {"pip:worm": [2.2]},  // bid per trader:good, one a tick, last 168 (a week)
+  "sold_at": {"worm": 230}, "last_sig": "...", "blank": 0
 }
 ```
 
@@ -260,3 +262,4 @@ One letter per line, plain text. `py engine/mole.py --run <name> --message "..."
 - v1 addition (2026-12-11, Brain CR-16): short plans. Brain reply `then`, runner `--steps N` (default 1, max 3), ledger `step`, `plan`, `plan_stopped`, state `plan`. With `--steps 1` nothing changes.
 - v1 addition (2026-12-11, Brain CR-17): the soul. State `soul` (Brain-owned), reply `because`, ledger `because` and `soul`, the nightly `brain.reflect(view)` with the rule night as fallback, and a diary night line. No meaning changed.
 - v1 addition (2026-12-12, rent without a debt spiral): debt is now arrears with one flat late fee (5) and no interest, collected from coins at every world step. State `desk_locked`; while it is true the workshop (write, draw, build_page, read) is not offered and is refused with `refused_locked`. In the last 12 ticks before rent day, if he can't cover it, the observation's first line says how short he is and workshop previews end with `[rent: N coins short, due in M ticks]`; a `rent_warning` news line comes 12 ticks out. New news kinds `rent_warning`, `rent_collected`, `rent_settled`, and `benefactor` (kept 24 ticks): once, when a state from before this change loads with debt, a wealthy benefactor pays it off. Rent ladder unchanged (40, +10 every 2 days, max 90).
+- v1 addition (2026-12-12, market drift): state `market` (price level per good, a mean-reverting random walk on its own dice, about 8% a day, bounded 0.7..1.4) multiplies every trader's bid and ask. `hist` keeps 168 ticks (was 48). The observation adds a `Market today:` line for goods whose best bid moved 8% or more in 24 ticks.
