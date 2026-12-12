@@ -73,26 +73,49 @@ export class RunSource {
     this.ticks = parseLedger(text);
     this.lastSize = text.length;
     try { this.state = JSON.parse(await this.fetchText('state.json')); } catch { this.state = null; }
+    // Ops may publish only his last few days in ledger.jsonl, with his whole life in ledger-all.jsonl
+    // and totals.json beside it (Ops PR 62). Older runs have neither: then ledger.jsonl is everything.
+    try { this.totals = JSON.parse(await this.fetchText('totals.json')); } catch { this.totals = null; }
     return this.ticks;
   }
 
-  // Polls for new ledger lines. A run that restarts (--fresh) shrinks the file: we reload.
+  // The rest of his life, after the page is up: prepends the older lines from the full ledger so the
+  // workshop, the tunnels and Moments see everything. Calls the listeners with { prepended: n }.
+  async backfill() {
+    const full = this.totals?.full_ledger;
+    if (!full || !/^[A-Za-z0-9_.-]+$/.test(full) || !this.ticks.length) return 0;
+    let older;
+    try { older = parseLedger(await this.fetchText(full)); } catch { return 0; }
+    const first = this.ticks[0].tick;
+    const add = older.filter((t) => t.tick < first);
+    if (!add.length) return 0;
+    this.ticks = [...add, ...this.ticks];
+    this.listeners.forEach((f) => f(0, add.length));
+    return add.length;
+  }
+
+  // Polls for new ledger lines, matched by tick: the published window may slide forward (its first
+  // lines drop off), which is not a new life. A run that starts again (--fresh) goes back in ticks: we reload.
   async poll() {
     let text;
     try { text = await this.fetchText('ledger.jsonl'); } catch { return 0; }
     if (text.length === this.lastSize) return 0;
     const all = parseLedger(text);
     this.lastSize = text.length;
+    if (!all.length) return 0;
+    const last = this.ticks[this.ticks.length - 1];
     let added = 0;
-    if (all.length < this.ticks.length || (all[0] && this.ticks[0] && all[0].tick !== this.ticks[0].tick)) {
+    if (!last || all[all.length - 1].tick < last.tick || (all[0].tick === 0 && this.ticks[0]?.tick > 0 && all.length < this.ticks.length)) {
       this.ticks = all;
       added = -1;
     } else {
-      added = all.length - this.ticks.length;
-      for (const t of all.slice(this.ticks.length)) this.ticks.push(t);
+      const fresh = all.filter((t) => t.tick > last.tick);
+      for (const t of fresh) this.ticks.push(t);
+      added = fresh.length;
     }
     if (added) {
       try { this.state = JSON.parse(await this.fetchText('state.json')); } catch { /* keep the old one */ }
+      try { this.totals = JSON.parse(await this.fetchText('totals.json')); } catch { /* keep */ }
       this.listeners.forEach((f) => f(added));
     }
     return added;

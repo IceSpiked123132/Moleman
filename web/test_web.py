@@ -164,6 +164,9 @@ class Platformer(unittest.TestCase):
     def test_moments(self):
         self.node("test_moments.mjs")
 
+    def test_sliding_window(self):
+        self.node("test_window.mjs")
+
     def test_level_and_routes(self):
         self.node("test_platform.mjs")
 
