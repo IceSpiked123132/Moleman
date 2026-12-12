@@ -420,6 +420,88 @@ function jump(i) {
   show(idx);
 }
 
+// ---------- rewind: scrub back through his past, then back to live ----------
+let rewinding = false;
+let rwQueued = -1;
+const rwDay = (t) => { const d = new Date(t.at ?? 0); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+function rewindUi() {
+  const top = released(ticks);
+  const r = $('rw-range');
+  r.max = String(top);
+  r.value = String(Math.min(idx, top));
+  const t = ticks[idx];
+  if (!t) return;
+  const when = t.at != null ? new Date(t.at) : null;
+  const day = when ? when.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : clock(t);
+  $('rw-when').textContent = idx >= top ? `${day} · now` : `${day} · ${top - idx} thoughts ago`;
+  const said = (t.thought || '').trim();
+  $('rw-said').textContent = said ? `“${said.length > 160 ? said.slice(0, 157) + '…' : said}”` : 'He said nothing.';
+  $('rw-prev').disabled = $('rw-day-').disabled = idx <= 0;
+  $('rw-next').disabled = $('rw-day+').disabled = idx >= top;
+}
+
+function rewindTo(i) {
+  if (!rewinding) enterRewind();
+  busy = false;
+  jump(i);
+  rewindUi();
+}
+
+function enterRewind() {
+  rewinding = true;
+  playing = false;   // time stops where you put it; nothing plays until you go back to live
+  $('rewind').hidden = false;
+  $('btn-rewind').setAttribute('aria-expanded', 'true');
+  $('btn-rewind').setAttribute('aria-pressed', 'true');
+  rewindUi();
+  requestAnimationFrame(fitWorld);
+}
+
+function exitRewind() {
+  if (!rewinding) return;
+  rewinding = false;
+  playing = true;
+  $('rewind').hidden = true;
+  $('btn-rewind').setAttribute('aria-expanded', 'false');
+  $('btn-rewind').setAttribute('aria-pressed', 'false');
+  requestAnimationFrame(fitWorld);
+}
+
+function wireRewind() {
+  $('btn-rewind').onclick = () => {
+    if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); return; }
+    enterRewind();
+  };
+  $('rw-live').onclick = () => { busy = false; exitRewind(); jump(released(ticks)); };
+  $('rw-prev').onclick = () => rewindTo(idx - 1);
+  $('rw-next').onclick = () => rewindTo(idx + 1);
+  // a day at a time: the first thought of the previous day, or of the next one
+  $('rw-day-').onclick = () => {
+    const d = rwDay(ticks[idx]);
+    let k = idx; while (k > 0 && rwDay(ticks[k]) >= d) k--;
+    const e = rwDay(ticks[k]); while (k > 0 && rwDay(ticks[k - 1]) === e) k--;
+    rewindTo(k);
+  };
+  $('rw-day+').onclick = () => {
+    const d = rwDay(ticks[idx]);
+    let k = idx; const top = released(ticks);
+    while (k < top && rwDay(ticks[k]) <= d) k++;
+    rewindTo(k);
+  };
+  // dragging the slider: one jump per frame, so a long drag stays smooth
+  $('rw-range').oninput = (e) => {
+    const was = rwQueued;
+    rwQueued = Number(e.target.value);
+    if (was >= 0) return;
+    requestAnimationFrame(() => { const i = rwQueued; rwQueued = -1; rewindTo(i); });
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!rewinding || e.target.closest?.('input[type=text],textarea')) return;
+    if (e.key === 'Escape') { busy = false; exitRewind(); jump(released(ticks)); }
+  });
+}
+
 let lastActed = performance.now();
 async function loop() {
   for (;;) {
@@ -457,7 +539,8 @@ async function loop() {
 function wire() {
   // live only: no play button or timeline, and the logbook is for reading (it never moves time);
   // this stays as a safety net should the page ever show an older moment
-  $('btn-live').onclick = () => { busy = false; jump(released(ticks)); };
+  $('btn-live').onclick = () => { busy = false; exitRewind(); jump(released(ticks)); };
+  wireRewind();
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.reduced = rm.checked;
@@ -858,6 +941,7 @@ async function main() {
       return;
     }
     if (added < 0) jump(0);
+    if (rewinding) rewindUi();
   });
   setTimeout(() => src.backfill(), 3000);
   setInterval(() => src.poll(), cfg.poll * 1000);

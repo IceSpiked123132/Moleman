@@ -65,6 +65,22 @@
     </section>
   </section>
 
+  <!-- rewind: a deliberate way back through his past; "Back to live" always returns -->
+  <section class="rewind" id="rewind" hidden aria-label="Rewind through his past">
+    <div class="rw-top">
+      <span class="rw-when" id="rw-when" aria-live="polite"></span>
+      <button class="ui-button btn" id="rw-live">Back to live</button>
+    </div>
+    <p class="rw-said" id="rw-said"></p>
+    <div class="rw-ctl">
+      <button class="ui-button btn small" id="rw-day-" title="A day earlier" aria-label="A day earlier">«</button>
+      <button class="ui-button btn small" id="rw-prev" title="One thought earlier" aria-label="One thought earlier">‹</button>
+      <input type="range" id="rw-range" min="0" max="0" value="0" step="1" aria-label="Moment in his life">
+      <button class="ui-button btn small" id="rw-next" title="One thought later" aria-label="One thought later">›</button>
+      <button class="ui-button btn small" id="rw-day+" title="A day later" aria-label="A day later">»</button>
+    </div>
+  </section>
+
   <!-- one slim bar: playback and the doors to everything else -->
   <nav class="dock" aria-label="Playback and sections">
     <button class="mini" id="mini" aria-expanded="false" aria-controls="stats-pop" title="How he is">
@@ -82,6 +98,7 @@
     <div class="doors">
       <button class="ui-button btn" id="btn-journal" aria-expanded="false" aria-controls="drawer" title="His diary and his ledger">Journal</button>
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
+      <button class="ui-button btn" id="btn-rewind" aria-expanded="false" aria-controls="rewind" title="Go back in time through his thoughts and see the world as it was">⏪ Rewind</button>
       <button class="ui-button btn" id="btn-market" title="The Mole Street Exchange: what the traders pay for worms, pebbles and the rest, as graphs">Market</button>
       <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
       <a class="ui-button btn small" id="btn-how" href="how.html" title="How Mortimer works">?</a>
