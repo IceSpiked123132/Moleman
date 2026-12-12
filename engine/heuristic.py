@@ -33,6 +33,9 @@ class HeuristicBrain:
                         "thought": "Reduced to buying worms from Pip. History will not record this."}
             return {"action": "rest", "thought": "Too tired to be clever. Lying down for strategic reasons."}
         rent_soon = until_rent <= 4 and st["coins"] < W.rent_due(st["tick"]) + st["debt"]
+        c = st.get("commission")
+        if c and inv.get(c["good"]):
+            return {"action": "fill", "thought": f"A {c['good']} for {c['trader']}, at a premium. Patronage suits me."}
         if st["boredom"]["market"] >= self.BORED_AT and not rent_soon and not W.desk_locked(st):
             work = self._workshop(st)
             if work:
@@ -41,7 +44,12 @@ class HeuristicBrain:
             return {"action": "craft", "recipe": "jewel", "thought": "A polished jewel beats a raw crystal."}
         if inv["pebble"] >= 4 and inv["root"] >= 2:
             return {"action": "craft", "recipe": "trinket", "thought": "Pebbles and roots become trinkets."}
-        sell = self._best_sale(st)
+        if not rent_soon and not W.desk_locked(st) and not inv.get("jewel") \
+                and st["coins"] >= 3 * W.rent_due(st["tick"]) + W.unit_ask(st, "vole", "jewel") \
+                and st["traders"]["vole"]["stock"].get("jewel", 0) > 0:
+            return {"action": "buy", "trader": "vole", "good": "jewel", "qty": 1,
+                    "thought": "A jewel for the shelf. A mole of means should look like one."}
+        sell = self._best_sale(st, rent_soon or W.desk_locked(st))
         if sell and (sell[0] >= 14 or rent_soon):
             _, tid, g, n = sell
             return {"action": "sell", "trader": tid, "good": g, "qty": n, "price_pct": 1.0,
@@ -50,10 +58,13 @@ class HeuristicBrain:
         return {"action": "dig", "layer": layer, "thought": f"Back to digging layer {layer}."}
 
     @staticmethod
-    def _best_sale(st):
+    def _best_sale(st, pressed=False):
         inv, best = st["inv"], None
+        c = st.get("commission")
         for g, n in inv.items():
             keep = 2 if g == "worm" else (2 if g == "pebble" and inv["crystal"] else 0)
+            if g in W.CURIOS and not pressed:
+                keep = max(keep, 1 + (c is not None and c["good"] == g))  # one on the shelf, one for the order
             if n - keep < 1:
                 continue
             for tid, cfg in W.TRADERS.items():
