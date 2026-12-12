@@ -153,3 +153,12 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Change request to Viewer or Engine: new drawings, pages and chapters no longer show in the gallery since PR 12/13 (Jonathan). Find which side dropped them.
 - Soul approved by Jonathan as the first stage 3 delivery.
 - Next step: Engine tunes rent; Jonathan runs the local model gate run after that.
+
+## 2026-12-12 Viewer: market prices screen (Mole Street Exchange)
+
+- Done: a big pixel screen on posts in town (between the town hall and Pip) cycles through the goods with price, day change and a 2-day line, plus a crawl of headlines; tap it, or the new Market button, for the Mole Street Exchange dialog: a row per good (ticker, sparkline, best price, change over a day), a big chart of every trader's price for the chosen good with his own deals as coins, a ticker tape (world events, his trades, a quip per good) and his portfolio at today's prices. Looking back cuts the newest prices off, so no spoilers.
+- Files changed: `web/js/market.js` (new), `web/js/main.js`, `web/js/world.js`, `web/index.html`, `web/viewer.css`, `web/test_market.mjs` (new), `web/test_web.py`, `docs/STATUS.md`.
+- Data: only `state.hist` (48 bid prices per trader:good, already in CONTRACTS v1) and ledger trade lines. No contract change.
+- Change request to Engine (optional, file `engine/world.py`, CONTRACTS.md state `hist`): keep more than 48 ticks of `hist` (say 168, a week) so the charts can show longer trends; and consider a little daily price drift, because prices now only dip when he sells and creep back, which makes most lines flat.
+- Test: `py web/test_web.py` (17 tests, OK).
+- Next step: Jonathan looks at it on Pages after merge.
