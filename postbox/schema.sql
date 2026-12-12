@@ -21,3 +21,5 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS verdicts (id INTEGER PRIMARY KEY AUTOINCREMENT, verdict TEXT NOT NULL);
 -- Pictures that came with a letter: a gift sticker id and/or a 16x16 drawing (256 palette characters). Deleted with the letter.
 CREATE TABLE IF NOT EXISTS extras (code TEXT PRIMARY KEY, gift TEXT, art TEXT);
+-- Private letters from the Benefactor (written on the compose page, never shown on the site). Deleted once delivered.
+CREATE TABLE IF NOT EXISTS private (code TEXT PRIMARY KEY, text TEXT NOT NULL, gift TEXT, created INTEGER NOT NULL);

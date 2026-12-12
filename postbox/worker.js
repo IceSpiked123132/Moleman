@@ -162,8 +162,54 @@ async function runner(req, env, url, now) {
     await env.DB.prepare("DELETE FROM extras WHERE code=?").bind(body.code).run();
     return json({ ok: true, done: r.meta ? r.meta.changes : 0 });
   }
+  if (req.method === "GET" && path === "/runner/private") {      // the Benefactor's private letters, not yet delivered
+    const { results } = await env.DB.prepare("SELECT code, text, gift FROM private ORDER BY created LIMIT 10").all();
+    return json({ letters: results.map((r) => ({ code: r.code, text: r.text, gift: r.gift || null })) });
+  }
+  if (req.method === "POST" && path === "/runner/private-done") {   // delivered: gone from here
+    const body = await req.json().catch(() => null);
+    const codes = body && Array.isArray(body.codes) ? body.codes.filter((c) => typeof c === "string").slice(0, 20) : null;
+    if (!codes) return json({ ok: false, error: "codes needed" }, 400);
+    let done = 0;
+    for (const c of codes) {
+      const r = await env.DB.prepare("DELETE FROM private WHERE code=?").bind(c).run();
+      if (r.meta && r.meta.changes > 0) done++;
+    }
+    return json({ ok: true, done });
+  }
+  if (req.method === "POST" && path === "/runner/private") {        // the compose page posts here (same token)
+    const body = await req.json().catch(() => null);
+    const text = String((body && body.text) || "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
+    const gift = body && GOODS.includes(body.gift) ? body.gift : null;
+    if (text.length < 2) return json({ ok: false, say: "Write something first." }, 400);
+    const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM private").first();
+    if (waiting && waiting.n >= 10) return json({ ok: false, say: "Ten letters are already waiting. Let him read some first." }, 429);
+    const code = randomCode();
+    await env.DB.prepare("INSERT INTO private (code,text,gift,created) VALUES (?,?,?,?)").bind(code, text, gift, now).run();
+    return json({ ok: true, say: "Sealed and posted. He will find it on his next run (within about 20 minutes)." });
+  }
   return json({ ok: false }, 404);
 }
+
+const GOODS = ["worm", "root", "pebble", "crystal", "fossil", "trinket", "jewel"];
+
+// The Benefactor's desk: a plain page that asks for the token, then posts to /runner/private. The token is never in the
+// address and never stored by the page; the browser's password manager can remember it. No third-party scripts.
+const DESK = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>The Benefactor's desk</title>
+<style>body{font:16px/1.4 Georgia,serif;background:#1b1423;color:#f4ecd6;max-width:34rem;margin:0 auto;padding:1rem}
+input,textarea,select,button{font:inherit;width:100%;box-sizing:border-box;margin:.3rem 0 .8rem;padding:.6rem;border-radius:6px;border:1px solid #5a5672;background:#2a2338;color:#f4ecd6}
+button{background:#c07a42;border:0;color:#1b1423;font-weight:bold}small{color:#8d8aa3}#say{min-height:1.4em}</style></head><body>
+<h1>The Benefactor's desk</h1><p><small>A private letter for Mortimer. Visitors never see its words; only how he reacts is public.</small></p>
+<form id="f" autocomplete="on"><label>Token<input id="t" name="password" type="password" autocomplete="current-password" required></label>
+<label>Letter (up to 400 characters)<textarea id="x" rows="7" maxlength="400" required></textarea></label>
+<label>A small parcel with it (optional)<select id="g"><option value="">none</option><option>worm</option><option>root</option><option>pebble</option><option>crystal</option><option>fossil</option><option>trinket</option><option>jewel</option></select></label>
+<button>Seal and send</button><p id="say"></p></form>
+<script>document.getElementById("f").onsubmit=async(e)=>{e.preventDefault();const s=document.getElementById("say");s.textContent="...";
+try{const r=await fetch("/runner/private",{method:"POST",headers:{"authorization":"Bearer "+document.getElementById("t").value,"content-type":"application/json"},
+body:JSON.stringify({text:document.getElementById("x").value,gift:document.getElementById("g").value})});
+const j=await r.json().catch(()=>({}));if(r.status===401){s.textContent="That token is not right.";return}
+s.textContent=j.say||"Something went wrong.";if(j.ok)document.getElementById("x").value=""}catch(_){s.textContent="Could not reach the post office."}}</script></body></html>`;
 
 // ---------------------------------------------------------------- daily clean-up
 export async function cleanup(env, now) {
@@ -173,6 +219,7 @@ export async function cleanup(env, now) {
   // its public copy is in his diary, so the post box has no use for it.
   await env.DB.prepare("DELETE FROM letters WHERE created < ?").bind(cutoff).run();
   await env.DB.prepare("DELETE FROM letters WHERE status='read' AND read_at < ?").bind(now - 86400).run();
+  await env.DB.prepare("DELETE FROM private WHERE created < ?").bind(cutoff).run();
   await env.DB.prepare("DELETE FROM extras WHERE code NOT IN (SELECT code FROM letters)").run();
   await env.DB.prepare("DELETE FROM senders WHERE day < ?").bind(dayOf(now)).run();
   await env.DB.prepare("DELETE FROM daily WHERE day < ?").bind(dayOf(now - 30 * 86400)).run();
@@ -186,6 +233,7 @@ export async function handle(req, env, now = Math.floor(Date.now() / 1000)) {
     if (url.pathname.startsWith("/runner/")) return await runner(req, env, url, now);
     if (req.method === "GET" && url.pathname === "/pow") return await powChallenge(req, env, now);
     if (req.method === "POST" && url.pathname === "/letter") return await postLetter(req, env, now);
+    if (req.method === "GET" && url.pathname === "/desk") return new Response(DESK, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
     if (url.pathname === "/") return json({ ok: true, name: "Mortimer's post box" });
     return json({ ok: false }, 404);
   } catch (e) {

@@ -81,3 +81,13 @@ public page cannot be recalled.
 - The form says the post office is closed: `LETTERS` is not `on`, `LETTERS_URL` is not set, or the Worker's `OPEN` is `false`.
 - No letters reach him: check `py ops/postbox.py stats`. Letters stay "new" until the postmaster (Brain) grades them, and
   nothing is approved while it fails or the $1.50 monthly cap is used (then they wait for your review).
+
+## Private letters from the Benefactor (the desk)
+
+Open `<your Worker address>/desk` (the same address as `LETTERS_URL`, add `/desk`). Type the token (the same value as the
+`LETTERS_TOKEN` secret; your browser's password manager can remember it), write up to 400 characters, optionally pick a
+parcel, press **Seal and send**. Nothing goes through GitHub, so it is not in any Actions log. The next 20-minute run
+fetches it, Mortimer reads it once, and it is deleted from the post box. The words are never written to `state.json`, the
+ledger, the diary or the data branch; the site only shows "A sealed letter, for his eyes only." His own reaction (a
+thought, a note) is public, and the observation asks him to keep the words to himself. Unread letters expire after 7 days.
+After merging, run **Deploy post box** once so the new table and page exist.

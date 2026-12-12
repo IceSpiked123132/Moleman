@@ -37,6 +37,8 @@ class Fake(BaseHTTPRequestHandler):
             return self._send({"letters": s.get("approved", [])})
         if self.path.startswith("/runner/stats"):
             return self._send({"new": len(s.get("new", [])), "hold": 0, "ok": len(s.get("approved", [])), "today": 3})
+        if self.path.startswith("/runner/private"):
+            return self._send({"letters": s.get("private", [])})
         if self.path.startswith("/runner/held"):
             return self._send({"letters": s.get("held", [])})
         self._send({}, 404)
@@ -117,6 +119,15 @@ class PostboxTest(unittest.TestCase):
         P.after_run(self.dir, lines, env=self.env)
         self.assertEqual([c[2] for c in self.calls("POST", "/runner/read")], [{"codes": ["abc234"]}])
         self.assertFalse(os.path.exists(os.path.join(self.dir, P.FILE)))
+
+    def test_private_benefactor_letters_are_written_then_reported_and_removed(self):
+        Fake.state["private"] = [{"code": "pq2345", "text": "Secret hello", "gift": "jewel"}]
+        P.before_run(self.dir, env=self.env, grader=lambda l, d: [])
+        got = [json.loads(l) for l in open(os.path.join(self.dir, P.PRIVATE), encoding="utf8")]
+        self.assertEqual(got, [{"code": "pq2345", "text": "Secret hello", "gift": "jewel"}])
+        P.after_run(self.dir, [{"private_read": ["pq2345"]}], env=self.env)
+        self.assertEqual([c[2] for c in self.calls("POST", "/runner/private-done")], [{"codes": ["pq2345"]}])
+        self.assertFalse(os.path.exists(os.path.join(self.dir, P.PRIVATE)))
 
     def test_unread_letters_never_stay_in_the_saved_run_folder(self):
         from ops import live
