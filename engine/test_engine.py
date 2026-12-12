@@ -648,6 +648,29 @@ class Soul(unittest.TestCase):
             return {"soul": soul, "changes": [{"id": "m1", "from": 1, "to": 2, "text": "Pip is plotting."}],
                     "night": "I lay awake suspecting Pip."}
 
+    def test_night_sees_the_whole_day_across_short_runs(self):
+        """CR-24: live runs are 4 ticks per process; the night must still see all 24 lines of the day."""
+        brain, st = self.Dreamer(), W.new_state(1)
+        st["soul"] = copy.deepcopy(self.SOUL)
+        with tempfile.TemporaryDirectory() as d:
+            for n in [2] + [4] * 6:                 # 2 then 4-tick processes: the night at tick 24 falls mid-process
+                r = mole.Runner(st, brain, "test", d)
+                with open(os.path.join(d, "ledger.jsonl"), "a") as ledger:
+                    for _ in range(n):
+                        ledger.write(json.dumps(r.tick()) + "\n")
+        self.assertEqual(len(brain.views), 1)
+        ticks = [x["tick"] for x in brain.views[0]["lines"]]
+        self.assertEqual(ticks, list(range(24)))
+
+    def test_day_lines_add_unflushed_ticks_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "ledger.jsonl"), "w") as f:
+                for t in range(3):
+                    f.write(json.dumps({"tick": t, "day": 1}) + "\n")
+            r = mole.Runner(W.new_state(1), self.Dreamer(), "test", d)
+            r.today = [{"tick": 2, "day": 1}, {"tick": 3, "day": 1}]
+            self.assertEqual([x["tick"] for x in r._day_lines(1)], [0, 1, 2, 3])
+
     def go(self, brain, ticks=25, st=None):
         st = st or W.new_state(1)
         st["soul"] = copy.deepcopy(self.SOUL)
