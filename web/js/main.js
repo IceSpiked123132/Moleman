@@ -469,7 +469,16 @@ function exitRewind() {
   requestAnimationFrame(fitWorld);
 }
 
+// Rewind is for recording videos, not for visitors: it exists only with ?rewind=1 (R toggles the bar,
+// which also works with ?video=1 where the dock is hidden).
+const REWIND = new URLSearchParams(location.search).get('rewind') === '1';
 function wireRewind() {
+  if (!REWIND) return;
+  $('btn-rewind').hidden = false;
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return;
+    if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); } else enterRewind();
+  });
   $('btn-rewind').onclick = () => {
     if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); return; }
     enterRewind();
