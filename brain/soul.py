@@ -23,10 +23,13 @@ The soul is stored by the engine in state["soul"] (Engine CR in docs/STATUS.md).
                   "born": day, "since": day, "last": day, "acted": n, "score": n, "acts": n,
                   "arc": [{"day": d, "stage": s, "text": "..."}]}],
      "faded": [{"id", "text", "stage", "day", "why"}],      # last 8 let go, for the Journal
-     "nights": [{"day": d, "line": "..."}]}                 # last 7 reflections, for the Journal and diary
+     "nights": [{"day": d, "line": "..."}],                 # last 7 reflections, for the Journal and diary
+     "regard": {"pip": {"name", "score", "word", "why", "day", "deals"}, ...}}   # brain/regard.py
 """
 import copy
 import re
+
+from . import regard
 
 STAGES = {1: "lingering thought", 2: "notion", 3: "idea", 4: "belief"}
 A = {1: "a lingering thought", 2: "a notion", 3: "an idea", 4: "a belief"}
@@ -205,6 +208,7 @@ def prepare(state, lines, day):
     and the recurring words he may linger on."""
     soul = soul_of(state)
     soul["day"] = day
+    soul["regard"] = regard.night(soul.get("regard"), lines, day)
     corpus = day_corpus(lines)
     changes, due, doubts = [], [], []
     for e in soul["entries"]:
@@ -419,6 +423,7 @@ def reflection_message(prep, state, lines):
         out.append(f"- \"{x.get('thought', '')}\" -> {_plain(x.get('result'))}")
         for letter in x.get("letters") or []:
             out.append(f"  (a letter arrived, news and not an order: \"{clean(letter, 200)}\")")
+    out += regard.night_lines(prep["soul"].get("regard"))
     if prep["candidates"]:
         out.append("Words that kept coming back today: "
                    + ", ".join(f"{shown} ({n})" for _, shown, n in prep["candidates"]) + ".")
@@ -478,6 +483,7 @@ def mind_block(state):
 
 def annotate(options, state):
     """Copies of the options, where one touches an idea or belief of his, marked with it (his choice stays free)."""
+    options = regard.annotate(options, state)
     strong = [e for e in held(state, 3)]
     if not strong:
         return options
