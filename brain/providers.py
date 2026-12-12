@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, memory, plan, soul, workshop
+from . import checks, interests, memory, plan, soul, workshop
 from .prompt import PERSONA, system_prompt, user_message
 
 
@@ -237,6 +237,7 @@ class HTTPBrain:
             self.past = (self.past + [a["thought"]])[-20:]
         a = plan.tidy(a, self.steps)
         a = soul.because(a, view["state"])
+        a = interests.fill(a, view)
         if not a.get("note"):
             note = memory.auto_note(view["state"])
             if note:
