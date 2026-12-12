@@ -564,6 +564,18 @@ class PostBox(unittest.TestCase):
         r = W.execute(st, rng(), {"choice": "r1", "keep": ["g2"]})
         self.assertEqual(st["postbox"]["kept"][0]["art"], art)
 
+    def test_benefactor_letter_with_a_gift(self):
+        st = W.new_state(1)
+        long = "Dear Mortimer, " + "I have followed your work. " * 12 + "Best, the Benefactor"
+        got = W.deliver_letters(st, ["@gift:trinket " + long, "@gift:dragon hello", "plain letter"])
+        self.assertEqual(st["inv"]["trinket"], 1)                       # a real good only, one unit
+        self.assertEqual(len(got), 3)
+        self.assertTrue(got[0].startswith("Dear Mortimer") and len(got[0]) <= W.LETTER_MAX)
+        self.assertGreater(len(got[0]), 200)
+        self.assertNotIn("@gift", got[1])                                # an unknown tag is just text, never a good
+        self.assertTrue(any(n["kind"] == "gift" and "trinket" in n["text"] for n in st["news"]))
+        self.assertIn("parcel", W.observe(st))
+
     def test_keepsake_cap(self):
         st = self.ready()
         st["postbox"]["kept"] = [{"code": f"k{i}", "user": "u", "text": "t", "tick": 1} for i in range(W.KEEP_MAX)]

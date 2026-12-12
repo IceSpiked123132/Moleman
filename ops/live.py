@@ -164,7 +164,8 @@ def run(ticks, max_calls, brain, model, steps=1):
     print(postbox.before_run(d))       # visitor letters (off unless LETTERS=on); never stops a run
     letter = (os.environ.get("LETTER") or "").strip()
     if letter:
-        subprocess.run(py + ["--message", letter[:200]], cwd=ROOT, check=True)
+        gift = re.sub(r"[^a-z]", "", (os.environ.get("GIFT") or "").lower())   # a good the Benefactor sends along (engine checks it)
+        subprocess.run(py + ["--message", (f"@gift:{gift} " if gift else "") + letter[:400]], cwd=ROOT, check=True)
     cmd = py + ["--brain", brain, "--ticks", str(ticks), "--max-calls", str(max_calls)]
     if model:
         cmd += ["--model", model]
