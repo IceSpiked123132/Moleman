@@ -343,7 +343,7 @@ function liveHud() {
   }
   if ($('hud-mode').textContent !== txt) $('hud-mode').textContent = txt;
   if (ticks[idx]) { const c = hudClock(ticks[idx]); if ($('hud-time').textContent !== c) $('hud-time').textContent = c; }
-  // looking back at an older moment (from the logbook): one button brings you back to now
+  // looking back at an older moment: one button brings you back to now
   $('btn-live').hidden = live;
   $('hud').classList.toggle('live', live);
 }
@@ -391,7 +391,8 @@ async function loop() {
 }
 
 function wire() {
-  // live only: no play button or timeline; the logbook takes you back to a moment, this brings you home
+  // live only: no play button or timeline, and the logbook is for reading (it never moves time);
+  // this stays as a safety net should the page ever show an older moment
   $('btn-live').onclick = () => { busy = false; jump(released(ticks)); };
   const rm = $('reduced');
   rm.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -569,7 +570,6 @@ async function main() {
   }
   const atlas = await loadAtlases();
   panel = new Panel(atlas);
-  panel.onJump = (k) => { busy = false; jump(k); };
 
   await new Promise((res) => {
     makeGame('world', (sc) => { scene = sc; res(); });
