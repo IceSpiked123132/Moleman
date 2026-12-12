@@ -7,6 +7,7 @@ state["soul"]["regard"], which the engine stores as Brain data (CR-17).
 
 What moves it (one ledger day at a time):
     a deal at all +0.5  above the usual price +2   below the usual -2   a haggle they took +2
+    a commission offered +1, filled +3, let lapse -1 (rare goods, CR-21)
     a haggle they refused -3   sold at a loss to them -1   rent paid to the landlord -0.5 (nobody loves a landlord)
     rent short -3   the landlord raises the rent -2   a letter from his creator +2
 Each night every score drifts a tenth of the way back to 0: he forgets, slowly.
@@ -49,6 +50,13 @@ def _who(line):
     return None
 
 
+def _named(text):
+    for k in TRADERS:
+        if any(m in text for m in CAST[k]["match"]):
+            return k
+    return None
+
+
 def day_events(lines):
     """[(who, delta, why)] for one day of ledger lines."""
     out = []
@@ -71,6 +79,8 @@ def day_events(lines):
                 out.append((who, -3, "refused my haggle"))
             elif ev == "refused_grudge":
                 out.append((who, -1, "would not hear my offer"))
+            elif ev == "commission_filled":
+                out.append((who, 3, "I filled their commission"))
         for w in x.get("world") or []:
             if w.get("kind") == "rent_paid":
                 out.append(("landlord", -0.5, "took my rent"))
@@ -78,6 +88,14 @@ def day_events(lines):
                 out.append(("landlord", -3, "I came up short on rent"))
             elif w.get("kind") == "event" and "landlord" in w.get("text", "").lower():
                 out.append(("landlord", -2, "raised the rent"))
+            elif w.get("kind") == "commission":
+                k = _named(w.get("text", ""))
+                if k:
+                    out.append((k, 1, "offered me a commission"))
+            elif w.get("kind") == "commission_missed":
+                k = _named(w.get("text", ""))
+                if k:
+                    out.append((k, -1, "I let their commission lapse"))
         for _ in x.get("letters") or []:
             out.append(("creator", 2, "wrote to me"))
     return out

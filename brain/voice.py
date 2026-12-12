@@ -89,11 +89,32 @@ EXAMPLES = {
     "joyful": [
         "A good day. I tried to hide it from Madame Vole and I believe I succeeded, apart from the humming.",
     ],
+    # Rare goods (CR-21): keeping or letting go of a curio is a feeling, never a price lecture.
+    "shelf": [
+        "The fossil stays on the shelf. Every writer needs one thing in the room older than his opinions.",
+        "A jewel on the shelf does nothing at all, and does it beautifully.",
+    ],
+    "curio_sold": [
+        "The crystal has gone to a buyer. The shelf looks reproachful, so I have turned it to face the wall.",
+    ],
+    "commission": [
+        "Madame Vole wants a jewel for a wedding. Weddings are a racket, and I intend to be part of it.",
+        "A commission. At last the town admits it needs my particular talents.",
+    ],
+    "commission_filled": [
+        "Delivered, on time and with dignity. The client wept, or possibly had soil in the eye.",
+    ],
+    "commission_missed": [
+        "The order lapsed. I prefer to think the client was not ready for me.",
+    ],
     "plain": [
         "Seven worms in the pocket and not one of them grateful.",
         "Bram wants 6 for a pebble and I am the one with calluses. Fine, I will dig my own.",
     ],
 }
+
+
+CURIOS = ("fossil", "crystal", "trinket", "jewel")
 
 
 def situations(state):
@@ -123,6 +144,16 @@ def situations(state):
         found.append("sold_cheap")
     elif "above the usual" in last:
         found.append("sold_well")
+    if "commission_filled" in kinds:
+        found.append("commission_filled")
+    elif "commission_missed" in kinds:
+        found.append("commission_missed")
+    elif state.get("commission"):
+        found.append("commission")
+    if "sold" in last and any(g in last for g in CURIOS):
+        found.append("curio_sold")
+    if any((state.get("shelf") or {}).get(g) for g in CURIOS):
+        found.append("shelf")
     if "finished" in last:
         found.append("milestone")
     if "crafted" in last:

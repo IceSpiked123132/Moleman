@@ -50,7 +50,7 @@ PER_NIGHT = {2: 2, 3: 1, 4: 1}   # moves up into a stage in one night: he change
 ALIASES = {"pip": ("shrew",), "bram": ("badger",), "vole": ("madame",)}
 EVERYDAY = {"soil", "burrow", "belly", "stomach", "energy", "dig", "digging", "worm", "root", "market", "coin",
             "rent", "rest", "morning", "tunnel", "paw", "claw", "earth", "dirt", "layer", "spade", "afternoon",
-            "evening", "night", "today", "hour"}
+            "evening", "night", "today", "hour", "sell", "buy", "price", "trade", "deal"}
 STOP = set("""
 about above after again against almost already also although always among another anyone anything around away
 back because been before being below best better between beyond both bring brings came cannot could course
