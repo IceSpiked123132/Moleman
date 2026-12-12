@@ -122,6 +122,7 @@
     <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-moments" hidden>
       <h2>Moments</h2>
       <p class="muted">The best bits so far, newest first: rent days, strange letters, finished chapters, thoughts that grew. Save one as a picture to share.</p>
+      <div class="m-shelves" role="group" aria-label="Show"><button class="chip" type="button" data-shelf="all" aria-pressed="true">All</button><button class="chip" type="button" data-shelf="letters" aria-pressed="false">Letters</button></div>
       <ol id="moments-rows"></ol>
     </div>
   </aside>
@@ -156,11 +157,33 @@
   <form method="dialog"><button class="ui-button btn">Close</button></form>
 </dialog>
 
-<dialog id="dlg-write" class="ui-panel dlg">
-  <h2>Write to him</h2>
-  <p>Not yet, sorry. For now only his creator writes to him, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
-  <p>Visitor notes come later, through a moderated box. Until then, you can watch, walk the burrows as the rabbit, and read everything he does in the Journal.</p>
-  <form method="dialog"><button class="ui-button btn">Close</button></form>
+<dialog id="dlg-write" class="ui-panel dlg write-dlg" aria-labelledby="write-h">
+  <h2 id="write-h">Write to him</h2>
+  <div id="write-closed">
+    <p><b>The post office is closed.</b> For now only the Benefactor writes to him, under a wax seal, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
+    <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the Journal.</p>
+  </div>
+  <form id="write-form" class="write-form" hidden novalidate>
+    <p class="muted">Your letter goes into his post box. When he feels like checking it, he reads up to five at a time. It reaches him as news from a stranger, never as an order.</p>
+    <label for="w-name">Your name</label>
+    <input id="w-name" name="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Grub42">
+    <span class="hint">Pick a made-up name, not your real one. 3 to 16 letters, digits, spaces, _ - or .</span>
+    <label for="w-text">Your letter</label>
+    <textarea id="w-text" name="text" maxlength="200" rows="4"></textarea>
+    <span class="hint" id="w-count">0 / 200</span>
+    <div class="hp" aria-hidden="true"><label for="w-site">Leave this empty</label><input id="w-site" name="site" tabindex="-1" autocomplete="off"></div>
+    <p class="notice">An AI mole will read this. It is shown publicly with your username. No personal details, please: no real names, addresses, emails, phone numbers or links. Under 16? Ask a grown-up first. <a href="legal.html#letters">Small print</a></p>
+    <p class="w-status" id="w-status" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button class="ui-button btn primary" id="w-send" type="submit">Send</button>
+      <button class="ui-button btn" type="button" id="w-close">Close</button>
+    </div>
+  </form>
+  <div id="w-mine" class="w-mine" hidden>
+    <h3>Your letters</h3>
+    <ul id="w-mine-rows"></ul>
+  </div>
+  <form method="dialog" id="write-close-only"><button class="ui-button btn">Close</button></form>
 </dialog>
 
 <dialog id="dlg-card" class="ui-panel dlg card-dlg" aria-labelledby="card-h">

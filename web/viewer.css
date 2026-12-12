@@ -432,3 +432,32 @@ body.video.tall { background: var(--c-ink); }
 body.video.tall .app { inset: 0 auto 0 50%; width: min(100vw, calc(100vh * 9 / 16)); transform: translateX(-50%); }
 body.video.tall .video-mark { font-size: 13px; right: 12px; text-align: center; }
 body.video.tall .bubble { max-width: 86%; }
+
+/* Write to him: the visitor letter form */
+.write-form { display: grid; gap: 4px; }
+.write-form label { font-weight: 700; margin-top: 6px; }
+.write-form input { font: inherit; padding: 6px 8px; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); }
+.write-form .hint { font-size: var(--fs-small); color: var(--muted-on-dark); }
+.write-form .notice { font-size: var(--fs-small); border-left: 3px solid var(--c-gold); padding-left: 8px; margin: 8px 0 0; }
+.write-form .notice a { color: inherit; }
+.write-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.w-status { min-height: 1.3em; margin: 4px 0; } .w-status.bad { color: var(--c-lamp); }
+.w-mine { margin-top: 10px; } .w-mine h3 { margin: 0 0 4px; font-size: 16px; }
+.w-mine ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: var(--fs-small); }
+.w-mine .waiting { color: var(--c-gold); } .w-mine .read { color: var(--c-lime, #9bd05a); }
+
+/* letters: the Benefactor's under a wax seal on darker paper; visitors' as plain postcards */
+.letter.sealed { position: relative; display: block; margin: 4px 0; padding: 6px 8px 6px 30px; background: #d9c9a3; color: var(--c-ink); border: 2px solid var(--c-ink); font-size: 14px; }
+.letter.sealed .seal { position: absolute; left: 6px; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--c-berry); box-shadow: inset -2px -2px 0 rgba(27, 20, 35, 0.35), 0 0 0 2px #7a2433; }
+.letter.sealed .from { display: block; font-size: 12px; letter-spacing: 0.5px; }
+.letter.sealed q, .postcard q { display: block; }
+.diary .letter.sealed { color: var(--c-ink); }
+.postbox-card { display: block; margin: 4px 0; }
+.postbox-card > .from { display: block; font-size: 13px; color: var(--c-gold); }
+.postcards { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.postcard { background: var(--c-paper); color: var(--c-ink); border: 1px dashed var(--c-stone); padding: 4px 8px; font-size: 14px; }
+.pc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.pc-mine { font-size: 11px; background: var(--c-gold); color: var(--c-ink); padding: 0 4px; }
+.pc-report { margin-left: auto; font-size: 11px; color: var(--muted-on-paper); }
+.m-shelves { display: flex; gap: 6px; margin: 4px 0 8px; }
+.diary .postbox-card > .from, .mind .postbox-card > .from { color: var(--c-berry); }

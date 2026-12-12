@@ -1,6 +1,7 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
 import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote } from './data.js';
+import { isMine, reportHref } from './letters.js';
 import { renderWorkshop } from './workshop.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
@@ -207,7 +208,7 @@ export class Panel {
         const li = el('li', score <= -3 ? 'neg' : score >= 1.5 ? 'pos' : 'mid');
         const d = el('details');
         const sum = el('summary');
-        const name = id === 'creator' ? 'You, his creator' : String(r.name || id).replace(/^the /, 'The ');
+        const name = id === 'creator' ? 'The Benefactor' : String(r.name || id).replace(/^the /, 'The ');
         const head = el('span', 'int-head');
         head.append(el('b', 'subj', name), el('span', 'txt', r.why ? `"${r.why}"` : ''));
         const g = el('span', 'int-graph');
@@ -348,7 +349,7 @@ export class Panel {
     let more = false;
     for (let k = i; k >= 0; k--) {
       const th = (ticks[k].thought || '').trim();
-      const note = curioNote(ticks[k]);
+      const note = curioNote(ticks[k]) || (ticks[k].post_visit || []).length || (ticks[k].letters || []).length;
       if (note) { if (feed.length >= this.logLimit) { more = true; break; } feed.push(k); if (!th) continue; seen.add(th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ')); continue; }
       if (!th) continue;
       // one of each: the same line twice is not worth a second entry
@@ -375,6 +376,8 @@ export class Panel {
       const b = el('div', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
       b.title = worldClock(r);
       b.append(el('span', 'when', showWhen ? when : ''));
+      if ((r.letters || []).length) b.append(...r.letters.map((l) => sealedLetter(l, r)));
+      if ((r.post_visit || []).length) b.append(postCard(r));
       if ((r.thought || '').trim()) b.append(el('span', 'what', r.thought));
       const note = curioNote(r);
       if (note) b.append(el('span', `log-curio ${note.kind}`, note.text));
@@ -407,9 +410,10 @@ export class Panel {
       const r = ticks[k];
       const hi = isHighlight(ticks, k);
       const night = r.soul?.night;
-      if (!every && !hi && !(r.world || []).length && !(r.letters || []).length && !night) continue;
+      if (!every && !hi && !(r.world || []).length && !(r.letters || []).length && !(r.post_visit || []).length && !night) continue;
       shown += 1;
-      for (const w of r.world || []) {
+      // letters show as their own cards (sealed or postcards), not again as news
+      for (const w of (r.world || []).filter((n) => n.kind !== 'visitor' && n.kind !== 'creator')) {
         const li = el('li');
         li.append(el('span', 'when', `Day ${Math.floor(w.tick / 24) + 1}, tick ${w.tick}`), el('span', 'world', w.text));
         ol.append(li);
@@ -520,9 +524,45 @@ export function growthGraph(e, today) {
 function addLetters(ol, r) {
   for (const l of r.letters || []) {
     const ll = el('li');
-    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), el('span', 'letter', `A letter from his creator: “${l.text ?? l}”`));
+    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), sealedLetter(l, r));
     ol.append(ll);
   }
+  if ((r.post_visit || []).length) {
+    const ll = el('li');
+    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), postCard(r));
+    ol.append(ll);
+  }
+}
+
+// The Benefactor's letters come under a wax seal (darker paper). Only the engine's own field says so
+// (ledger letters_from, the creator path); the text never decides it. Older runs had no field: their
+// letters came the same way, so they are sealed too.
+export function sealedLetter(l, r) {
+  const box = el('div', 'letter sealed');
+  const seal = el('span', 'seal');
+  seal.setAttribute('aria-hidden', 'true');
+  box.append(seal, el('b', 'from', 'A sealed letter from the Benefactor'), el('q', '', String(l?.text ?? l ?? '')));
+  return box;
+}
+
+// a post box visit: plain postcards, each with its username; yours is tagged; each can be reported
+export function postCard(r) {
+  const box = el('div', 'postbox-card');
+  box.append(el('b', 'from', 'He checked the post box'));
+  const ul = el('ul', 'postcards');
+  for (const p of r.post_visit || []) {
+    const li = el('li', 'postcard');
+    const head = el('span', 'pc-head');
+    head.append(el('b', 'pc-user', String(p.user || 'someone')));
+    if (isMine(p.code)) head.append(el('span', 'pc-mine', 'Your letter'));
+    const a = el('a', 'pc-report', 'Report this letter');
+    a.href = reportHref(p, r.day);
+    head.append(a);
+    li.append(head, el('q', '', String(p.text || '')));
+    ul.append(li);
+  }
+  box.append(ul);
+  return box;
 }
 
 export function shortResult(r) {
