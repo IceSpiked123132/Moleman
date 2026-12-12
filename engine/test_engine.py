@@ -15,7 +15,7 @@ import split  # noqa: E402
 
 LEDGER_KEYS = {"v", "ts", "because", "soul", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
-               "mood_causes", "deltas", "net_worth", "world", "letters_from", "post_visit"}
+               "mood_causes", "deltas", "net_worth", "world", "letters_from", "post_visit", "post_waiting"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
               "reading", "interests", "inbox", "news", "attention"}
 
@@ -530,6 +530,12 @@ class PostBox(unittest.TestCase):
         self.assertEqual(len(st["postbox"]["mail"]), 3)
         st["tick"] += W.POST_COOLDOWN
         self.assertIn("po", {o["id"] for o in W.options(st)})
+
+    def test_rule_brain_checks_when_three_wait(self):
+        st = self.ready()
+        st["energy"], st["fullness"] = 80, 80
+        a = mole.HeuristicBrain().decide({"state": st, "observation": "", "options": W.options(st)})
+        self.assertEqual(a["action"], "post")
 
     def test_daily_cap(self):
         st = self.ready()

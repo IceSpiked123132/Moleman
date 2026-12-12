@@ -267,7 +267,7 @@ class Runner:
             "choice": a.get("choice"), "action": out["action"], "thought": th,
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
             "project": out["project"], "interest": out["interest"], "letters": letters,
-            "letters_from": "benefactor" if letters else None, "post_visit": out["post_visit"],
+            "letters_from": "benefactor" if letters else None, "post_visit": out["post_visit"], "post_waiting": len(W.postbox(st)["mail"]),
             "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
             "fullness": st["fullness"], "feelings": dict(st["feelings"]),
             "mood": round(st["mood"], 1), "boredom": dict(st["boredom"]),
