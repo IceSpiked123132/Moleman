@@ -158,6 +158,14 @@ def upgrade_state(st):
     st["v"] = CONTRACT_VERSION
     st.setdefault("energy", 100)
     st["rent"] = rent_due(st.get("tick", 0))
+    if "desk_locked" not in st and st.get("debt", 0) > 0:
+        # One time, when an old-rules state (interest debt) first loads under the padlock rules (Jonathan, 2026-12-12).
+        st.setdefault("news", []).append({
+            "tick": st.get("tick", 0), "kind": "benefactor",
+            "text": f"A letter with a heavy wax seal: a wealthy benefactor, who wishes to remain anonymous, has paid "
+                    f"all {st['debt']} coins you owed the landlord, 'in admiration of a promising mind'. "
+                    "The landlord now has a padlock and says he will use it next time."})
+        st["debt"] = 0
     st["desk_locked"] = desk_locked(st)
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
@@ -901,7 +909,7 @@ def step_world(st, rng):
     st["desk_locked"] = desk_locked(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"creator": 24, "interest": 24}
+    keep = {"creator": 24, "interest": 24, "benefactor": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
