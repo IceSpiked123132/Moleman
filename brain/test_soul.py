@@ -313,3 +313,46 @@ class LiveFixes(unittest.TestCase):
         night(st, 3, acts, lambda p: {"words": [{"id": "m1", "text": "I shall write about chairs until they relent."}]})
         self.assertEqual(st["soul"]["entries"][0]["stage"], 2)
         self.assertIn("Do not start with", soul.stage_task(st["soul"]["entries"][0], 3))
+
+
+class Interests(unittest.TestCase):
+    """Live 12 Dec: 160 ticks, a 61-step furniture book, and no interest named."""
+
+    def state(self, steps):
+        st = W.new_state(1)
+        st["projects"] = [{"id": 1, "kind": "write", "title": "On the Matter of Furniture", "steps": steps,
+                           "milestones": 1, "next_milestone_at": steps + 3, "started_tick": 1, "last_tick": 9,
+                           "lines": ["Chapter 2."], "canvas": [], "drawings": [], "blocks": [], "pages": []}]
+        return st
+
+    def test_nudge_then_name_it_from_his_own_title(self):
+        from brain import interests
+        st = self.state(4)
+        self.assertIn('"On the Matter of Furniture"', interests.hint(st))
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        self.assertIn("one of your interests", user_message(v))
+        self.assertNotIn("interest", interests.fill({"choice": "p1"}, v))        # 4 steps: only a nudge
+        st = self.state(12)
+        v = {"state": st, "observation": W.observe(st), "options": W.options(st)}
+        self.assertEqual(interests.fill({"choice": "p1"}, v)["interest"], "furniture")
+        self.assertNotIn("interest", interests.fill({"choice": "r1"}, v))        # only while working on it
+        self.assertEqual(interests.fill({"choice": "p1", "interest": "chairs"}, v)["interest"], "chairs")
+        st["interests"] = [{"name": "furniture", "tick": 5}]
+        self.assertIsNone(interests.hint(st))
+
+    def test_soul_word_names_it_when_a_thought_is_about_it(self):
+        from brain import interests
+        st = self.state(12)
+        st["soul"] = {"entries": [{"id": "m1", "stage": 2, "key": "furniture", "word": "Furniture", "text": "x"}]}
+        self.assertEqual(interests.name_for(st["projects"][0], st), "Furniture")
+
+
+class RegardHistory(unittest.TestCase):
+    def test_one_point_a_night_last_30(self):
+        from brain import regard
+        r = {}
+        for d in range(1, 36):
+            r = regard.night(r, [line(d, "x", letters=["hello"])], d)
+        h = r["creator"]["hist"]
+        self.assertEqual((len(h), h[-1][0], h[0][0]), (30, 35, 6))
+        self.assertEqual(h[-1][1], r["creator"]["score"])

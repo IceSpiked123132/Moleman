@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import checks, memory, plan, soul, voice, workshop
+from . import checks, interests, memory, plan, soul, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -95,7 +95,8 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
         feelings = voice.feelings_line(state)
         if feelings:
             extra.append(feelings)
-    for hint in (voice.hunger_hint(state, view["options"]), lift_hint(state), memory.focus_hint(state)):
+    for hint in (voice.hunger_hint(state, view["options"]), lift_hint(state), memory.focus_hint(state),
+                 interests.hint(state)):
         if hint:
             extra.append(hint)
     worn = checks.worn_phrases(checks.history_of(view, past))
