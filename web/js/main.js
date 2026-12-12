@@ -232,11 +232,15 @@ function track() {
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
       const feet = toScreen(0, scene.visitorPos().y + 26).y;
       // and never under his thought
-      const near2 = [...rects];
+      // the plain "you" tag stays above your rabbit even under the logbook or map (Jonathan, 12 Dec), and
+      // goes see-through there; a place caption still steps around them
+      const near2 = near ? [...rects] : [];
       if (!b.hidden && !away) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
       const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
       you.style.left = `${p.x}px`;
       you.style.top = `${p.y}px`;
+      const yw = you.offsetWidth, yh = you.offsetHeight;
+      you.classList.toggle('faint', !near && rects.some((o) => p.x < o.r && p.x + yw > o.l && p.y < o.b && p.y + yh > o.t));
       // the logbook and the map fade while your rabbit (or Mortimer) is behind them
       for (const id of ['logbook', 'minimap']) {
         const e = $(id);
