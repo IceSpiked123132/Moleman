@@ -500,6 +500,26 @@ body.video.tall .bubble { max-width: 86%; }
 .pc-art { width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--c-ink); }
 .keepsakes { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }
 
+/* ---- rewind bar: sits above the dock ---- */
+.rewind { flex: none; background: var(--c-night); border-top: 3px solid var(--c-lamp); padding: 6px 12px; display: grid; gap: 4px; position: relative; z-index: 6; }
+.rewind[hidden] { display: none; }
+.rw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rw-when { color: var(--c-lamp); font-weight: 700; font-size: var(--fs-small); }
+.rw-said { margin: 0; color: var(--muted-on-dark); font-size: var(--fs-small); min-height: 2.6em; line-height: 1.3; overflow: hidden; }
+.rw-ctl { display: flex; align-items: center; gap: 6px; }
+.rw-ctl input[type=range] { flex: 1 1 auto; min-width: 0; height: 36px; accent-color: var(--c-lamp); }
+.rw-ctl .btn:disabled { opacity: 0.35; }
+@media (max-width: 760px) and (min-height: 501px) {
+  .rewind { padding: 4px 6px; }
+  .rw-said { font-size: 12px; min-height: 2.4em; max-height: 3.6em; }
+  .rewind .btn { --ui-scale: 1; min-height: 40px; font-size: 13px; }
+  .rewind .btn.small { min-width: 40px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rw-said { display: none; }
+  .rewind { padding: 2px 8px; }
+}
+.app:has(.rewind:not([hidden])) #btn-live { display: none; }
 /* ---------- Write to him, restyled as stationery (Jonathan 12 Dec: "looks very cheap") ----------
    Cream paper with ruled lines, a stepped pixel frame, a stamp in the corner. Palette from the style board only. */
 dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); color: var(--c-ink); padding: 18px 20px 16px; max-width: min(500px, 94vw);
