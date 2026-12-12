@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 from brain import checks, memory, plan, prompt, voice, workshop, eval_diary  # noqa: E402
 from brain.prompt import system_prompt, user_message  # noqa: E402
-from brain.providers import HTTPBrain, BrainFailed, reply_schema, claude_schema, parse_reply  # noqa: E402
+from brain.providers import HTTPBrain, BrainFailed, reply_schema, claude_schema, parse_reply, count_optional, MAX_OPTIONAL  # noqa: E402
 
 
 def view_of(st):
@@ -22,6 +22,12 @@ def view_of(st):
 
 def ollama_reply(obj):
     return {"message": {"content": json.dumps(obj)}}
+
+
+class ClaudeSchemaLimit(unittest.TestCase):
+    def test_under_the_api_optional_field_limit(self):
+        # Anthropic answers HTTP 400 above 24 optional fields; the live run fell back to the rule brain on it.
+        self.assertLessEqual(count_optional(claude_schema()), MAX_OPTIONAL)
 
 
 class FakeOllama:
