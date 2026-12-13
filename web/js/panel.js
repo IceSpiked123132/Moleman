@@ -1,6 +1,6 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote, neighbourStories } from './data.js';
 import { isMine, reportHref, setAnswers, answerFor, extrasNode } from './letters.js';
 import { renderWorkshop } from './workshop.js';
 
@@ -232,7 +232,7 @@ export class Panel {
     const box = document.getElementById('mind-body');
     if (!box) return;
     const soul = state?.soul || {};
-    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood)]);
+    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood), state?.folk, neighbourStories(ticks, i).length]);
     if (key === this.lastMindKey) return;
     this.lastMindKey = key;
     box.textContent = '';
@@ -274,6 +274,20 @@ export class Panel {
         const tr = state?.traders?.[id];
         if (tr && typeof tr.mood === 'number') bits.push(`${r.name || id} is ${tr.mood < 0.25 ? 'not speaking to him' : tr.mood >= 0.8 ? 'cheerful with him' : tr.mood >= 0.5 ? 'so-so with him' : 'grumpy with him'}`);
         if (bits.length) d.append(el('p', 'arc-note', bits.join(' · ')));
+        const lf = state?.folk?.[id];
+        if (lf) {
+          const nbx = el('div', 'folk');
+          if (lf.mood) nbx.append(el('p', 'folk-mood', `Mood: ${lf.mood}`));
+          if (lf.goal) { const p = el('p', ''); p.append(el('b', '', 'Wants: '), document.createTextNode(lf.goal)); nbx.append(p); }
+          if (lf.gossip) { const p = el('p', ''); p.append(el('b', '', 'Heard: '), document.createTextNode(lf.gossip)); nbx.append(p); }
+          d.append(nbx);
+        }
+        const tales = neighbourStories(ticks, i).filter((n) => n.trader === id).slice(-4).reverse();
+        if (tales.length) {
+          const st = el('ul', 'folk-tales');
+          for (const n of tales) st.append(el('li', '', String(n.text).replace(/^[^:]*:\s*/, '')));
+          d.append(el('p', 'arc-note', 'Lately:'), st);
+        }
         li.append(d);
         ul.append(li);
       }
@@ -397,10 +411,12 @@ export class Panel {
     this.logLimit = this.logLimit || 30;
     const feed = [];
     const seen = new Set();
+    const nb = new Map();
+    for (const n of neighbourStories(ticks, i)) nb.set(n.k, n);
     let more = false;
     for (let k = i; k >= 0; k--) {
       const th = (ticks[k].thought || '').trim();
-      const note = curioNote(ticks[k]) || (ticks[k].post_visit || []).length || (ticks[k].letters || []).length;
+      const note = curioNote(ticks[k]) || (ticks[k].post_visit || []).length || (ticks[k].letters || []).length || nb.has(k);
       if (note) { if (feed.length >= this.logLimit) { more = true; break; } feed.push(k); if (!th) continue; seen.add(th.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 5).join(' ')); continue; }
       if (!th) continue;
       // one of each: the same line twice is not worth a second entry
@@ -432,6 +448,7 @@ export class Panel {
       if ((r.thought || '').trim()) b.append(el('span', 'what', r.thought));
       const note = curioNote(r);
       if (note) b.append(el('span', `log-curio ${note.kind}`, note.text));
+      if (nb.has(k)) b.append(el('span', 'log-curio neighbour', nb.get(k).text));
       li.append(b);
       ol.append(li);
     }
