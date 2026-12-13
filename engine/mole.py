@@ -126,8 +126,9 @@ def held_ids(st):
     soul = st.get("soul") if isinstance(st.get("soul"), dict) else {}
     return {e.get("id") for e in soul.get("entries", []) or [] if isinstance(e, dict) and (e.get("stage") or 0) >= 2}
 class Runner:
-    def __init__(self, st, brain, brain_name, run_dir=None, steps=1):
+    def __init__(self, st, brain, brain_name, run_dir=None, steps=1, articles=None):
         self.st, self.brain, self.brain_name, self.dir = st, brain, brain_name, run_dir
+        self.articles = articles          # a callable (state, rng) -> offer or None, or None for no real articles
         self.steps = max(1, min(MAX_STEPS, int(steps)))
         self.fallback = HeuristicBrain()
         self.today = []          # this day's ledger lines, for the night's reflection
@@ -185,6 +186,13 @@ class Runner:
         night = r.get("night")
         return {"day": day, "changes": changes, "night": W.clean_text(night, SOUL_NIGHT) if night else None}
 
+    def _article(self):
+        """The article on offer for this decision (brain/articles.py); never raises."""
+        try:
+            return self.articles(self.st, random.Random(self.st["seed"] * 7919 + self.st["tick"]))
+        except Exception:
+            return None
+
     def _next_step(self):
         """The next follow-up step of the current plan, if it is still offered. Else drop the plan.
         Returns (step or None, reason the plan stopped or None)."""
@@ -230,6 +238,7 @@ class Runner:
                 W.set_postbox(st, read_postbox(os.path.join(self.dir, "postbox.jsonl")))
                 shown, private_read = W.deliver_private(st, read_postbox(os.path.join(self.dir, "private.jsonl")))
                 letters = letters + shown
+            st["offer"] = self._article() if self.articles else None
             view = {"state": copy.deepcopy(st), "observation": W.observe(st), "options": W.options(st)}
             used = self.brain_name
             try:
@@ -258,6 +267,7 @@ class Runner:
                 st["memory"] = (st["memory"] + [W.clean_text(a["note"], 160)])[-20:]
             st["thoughts"] = (st["thoughts"] + [th[:200]])[-20:]
         out = W.execute(st, rng, a)
+        st["offer"] = None            # an article is on offer for one decision only
         if not out["accepted"] and st["plan"]:
             st["plan"] = None         # a refused step ends the plan; the next tick asks the brain again
             stopped = "a step was refused"
@@ -269,7 +279,9 @@ class Runner:
             "because": because, "soul": night,
             "choice": a.get("choice"), "action": out["action"], "thought": th,
             "accepted": out["accepted"], "event": out["event"], "result": out["result"], "kind": out["kind"],
-            "project": out["project"], "interest": out["interest"], "letters": letters,
+            "project": out["project"], "interest": out["interest"],
+            "reading": st["reading"][-1] if st["reading"] and st["reading"][-1].get("url") and st["reading"][-1]["tick"] == t else None,
+            "letters": letters,
             "letters_from": "benefactor" if letters else None, "private_read": private_read, "post_visit": out["post_visit"],
             "post_replies": out["post_replies"], "post_kept": out["post_kept"], "post_let_go": out["post_let_go"], "post_waiting": len(W.postbox(st)["mail"]),
             "coins": st["coins"], "debt": st["debt"], "energy": st["energy"],
@@ -370,6 +382,8 @@ def main(argv=None):
     p.add_argument("--fresh", action="store_true", help="delete the run folder and start over")
     p.add_argument("--steps", type=int, default=1,
                    help=f"actions per model call: 1 = one, up to {MAX_STEPS} lets him follow a short plan")
+    p.add_argument("--articles", choices=["auto", "on", "off"], default="auto",
+                   help="real Simple English Wikipedia articles to read: auto = on with a model brain, off with the rule brain")
     p.add_argument("--max-calls", type=int, default=100, help="hard cap on LLM calls this run")
     p.add_argument("--message", default=None, help="post a letter from you; he reads it as news on his next tick")
     args = p.parse_args(argv)
@@ -393,7 +407,14 @@ def main(argv=None):
             W.set_folk(st, json.load(f))
     except (OSError, ValueError):
         pass
-    runner = Runner(st, make_brain(args), args.brain, d, steps=args.steps)
+    arts = None
+    if args.articles == "on" or (args.articles == "auto" and args.brain != "heuristic"):
+        try:
+            from brain import articles as _a
+            arts = _a.pick
+        except ImportError:
+            arts = None
+    runner = Runner(st, make_brain(args), args.brain, d, steps=args.steps, articles=arts)
 
     end = st["tick"] + ticks
     with open(os.path.join(d, "ledger.jsonl"), "a") as ledger, open(os.path.join(d, "diary.md"), "a") as diary:
