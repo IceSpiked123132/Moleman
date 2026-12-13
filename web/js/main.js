@@ -566,19 +566,25 @@ function wire() {
   // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
   const drawer = $('drawer');
   let tab = 'diary';
-  const TABS = ['diary', 'ledger', 'mind', 'keepsakes', 'moments'];
-  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved; } catch { /* fine */ }
+  let view = 'diary';   // inside the Diary tab: the diary, its highlights (moments) or the ledger
+  const TABS = ['diary', 'letters', 'mind'];
+  const VIEWS = ['diary', 'moments', 'ledger'];
+  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved } catch { /* fine */ }
   const showTab = (t) => {
     tab = t;
     try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
+    const shown = t === 'diary' ? view : t;
+    for (const k of [...VIEWS, ...TABS]) if ($(k)) $(k).hidden = k !== shown;
+    $('views').hidden = t !== 'diary';
+    for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     for (const k of TABS) {
-      $(k).hidden = k !== t;
       $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
       $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
     }
     if (!drawer.hidden) panel.render(ticks, idx, src.state);
-    if (!drawer.hidden && t === 'moments') renderMoments();
+    if (!drawer.hidden && shown === 'moments') renderMoments();
   };
+  for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => { view = b.dataset.view; showTab('diary'); };
   const setDrawer = (open) => {
     drawer.hidden = !open;
     $('btn-journal').setAttribute('aria-expanded', String(open));
@@ -648,7 +654,7 @@ function wire() {
   $('btn-market').onclick = openMarket;
   $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
   wireWrite();
-  wireShelves();
+  
   wireWelcome();
   wireCard();
   $('btn-raw').onclick = () => {
@@ -715,16 +721,7 @@ const site = () => {
   return `${location.host}${location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '')}`;
 };
 let shown = null;
-let momentShelf = 'all';
-function wireShelves() {
-  for (const b of document.querySelectorAll('.m-shelves [data-shelf]')) {
-    b.onclick = () => {
-      momentShelf = b.dataset.shelf;
-      for (const x of document.querySelectorAll('.m-shelves [data-shelf]')) x.setAttribute('aria-pressed', String(x === b));
-      renderMoments();
-    };
-  }
-}
+const momentShelf = 'all';
 function renderMoments() {
   const ol = $('moments-rows');
   const letters = momentShelf === 'letters';

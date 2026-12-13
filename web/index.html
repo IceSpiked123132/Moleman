@@ -117,19 +117,18 @@
     <div class="drawer-head">
       <div class="tabs" role="tablist" aria-label="Journal">
         <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
-        <button class="tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="ledger" aria-selected="false">Ledger</button>
+        <button class="tab" role="tab" id="tab-letters" data-tab="letters" aria-controls="letters" aria-selected="false">Letters</button>
         <button class="tab" role="tab" id="tab-mind" data-tab="mind" aria-controls="mind" aria-selected="false">Mind</button>
-        <button class="tab" role="tab" id="tab-keepsakes" data-tab="keepsakes" aria-controls="keepsakes" aria-selected="false">Keepsakes</button>
-        <button class="tab" role="tab" id="tab-moments" data-tab="moments" aria-controls="moments" aria-selected="false">Moments</button>
       </div>
       <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
     </div>
+    <div class="views" id="views" role="group" aria-label="Show"><button class="chip" type="button" data-view="diary" aria-pressed="true">Diary</button><button class="chip" type="button" data-view="moments" aria-pressed="false">Highlights</button><button class="chip" type="button" data-view="ledger" aria-pressed="false">Ledger</button></div>
     <div class="ui-notebook diary" id="diary" role="tabpanel" aria-labelledby="tab-diary">
       <h2>Mortimer's diary</h2>
       <label class="every"><input type="checkbox" id="every"> every tick, not just the good bits</label>
       <ol id="diary-rows"></ol>
     </div>
-    <div class="ui-chalkboard ledger" id="ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+    <div class="ui-chalkboard ledger" id="ledger" role="tabpanel" aria-labelledby="tab-diary" hidden>
       <div class="ledger-head"><h2>LEDGER</h2><span id="ledger-sum"></span></div>
       <ol id="ledger-rows" class="ledger-rows"></ol>
     </div>
@@ -137,14 +136,13 @@
       <h2>On his mind</h2>
       <div id="mind-body"></div>
     </div>
-    <div class="ui-notebook keepsakes" id="keepsakes" role="tabpanel" aria-labelledby="tab-keepsakes" hidden>
-      <h2>Keepsakes</h2>
-      <div id="keepsakes-body"></div>
+    <div class="ui-notebook keepsakes" id="letters" role="tabpanel" aria-labelledby="tab-letters" hidden>
+      <h2>Letters</h2>
+      <div id="letters-body"></div>
     </div>
-    <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-moments" hidden>
-      <h2>Moments</h2>
+    <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-diary" hidden>
+      <h2>Highlights</h2>
       <p class="muted">The best bits so far, newest first: rent days, strange letters, finished chapters, thoughts that grew. Save one as a picture to share.</p>
-      <div class="m-shelves" role="group" aria-label="Show"><button class="chip" type="button" data-shelf="all" aria-pressed="true">All</button><button class="chip" type="button" data-shelf="letters" aria-pressed="false">Letters</button></div>
       <ol id="moments-rows"></ol>
     </div>
   </aside>

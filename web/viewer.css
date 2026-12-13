@@ -585,3 +585,10 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .write-dlg .w-mine ul, .write-dlg .w-mine li { text-align: center; }
 .write-dlg .w-answer { text-align: left; }
 .w-pal { justify-content: center; }
+
+/* journal: sub-views inside Diary, letter status tags */
+.views { display: flex; gap: 6px; margin: 0 0 6px; }
+.pc-when { font-size: 11px; color: var(--muted-on-paper); }
+.pc-tags { display: flex; gap: 6px; margin-top: 4px; }
+.pc-tag { font-size: 11px; padding: 0 5px; border: 1px solid var(--c-stone); color: var(--muted-on-paper); }
+.pc-tag.yes { background: var(--c-gold); color: var(--c-ink); border-color: var(--c-ink); }

@@ -173,33 +173,52 @@ export class Panel {
     this.renderLedger(ticks, i);
     this.renderDiary(ticks, i);
     this.renderMind(state, ticks, i);
-    this.renderKeepsakes(state);
+    this.renderLetters(ticks, i);
   }
 
-  // the keepsake box: letters he chose to keep (state.postbox.kept, at most 20), with his answer if he gave one
-  renderKeepsakes(state) {
-    const box = document.getElementById('keepsakes-body');
+  // Letters: everything he has read (from the ledger, so rewind works), whether he answered and whether he kept it.
+  // Visitor words are data: textContent only. His private Benefactor letters stay sealed (the ledger holds a placeholder).
+  renderLetters(ticks, upto) {
+    const box = document.getElementById('letters-body');
     if (!box) return;
-    const kept = Array.isArray(state?.postbox?.kept) ? state.postbox.kept : [];
-    box.textContent = '';
-    if (!kept.length) {
-      box.append(el('p', 'muted', 'Nothing kept yet. When he reads a letter he loves, he may tuck it in here. He can also let one go.'));
-      return;
+    const end = Math.min(upto, ticks.length - 1);
+    const kept = new Set();
+    const items = [];
+    for (let i = 0; i <= end; i++) {
+      const t = ticks[i] || {};
+      for (const c of t.post_kept || []) kept.add(c);
+      for (const c of t.post_let_go || []) kept.delete(c);
+      for (const p of t.post_visit || []) if (p?.code) items.push({ p, i });
+      if (t.letters_from === 'benefactor') for (const x of t.letters || []) items.push({ seal: String(x), i });
     }
-    box.append(el('p', 'muted', `${kept.length} of 20 kept. He chose these himself.`));
+    const waiting = Number(ticks[end]?.post_waiting) || 0;
+    const key = JSON.stringify([items.map((x) => (x.p ? x.p.code : x.i)), [...kept], answerFor('') , items.map((x) => x.p && answerFor(x.p.code)), waiting]);
+    if (key === this.lastLettersKey) return;
+    this.lastLettersKey = key;
+    box.textContent = '';
+    if (!items.length) { box.append(el('p', 'muted', 'No letters read yet. His post box stands outside his front door.')); return; }
+    const nr = items.filter((x) => x.p && answerFor(x.p.code)).length;
+    box.append(el('p', 'muted', `${items.filter((x) => x.p).length} read · ${nr} answered · ${kept.size} kept${waiting ? ` · ${waiting} waiting in the box` : ''}`));
     const ul = el('ul', 'postcards');
-    for (const p of kept.slice().reverse()) {
-      const li = el('li', 'postcard');
+    for (const { p, seal, i } of items.slice().reverse()) {
+      const li = el('li', seal ? 'postcard letter sealed' : 'postcard');
+      if (seal) {
+        li.append(el('span', 'pc-head', `The Benefactor · ${stamp(ticks[i])}`), el('q', '', seal));
+        ul.append(li); continue;
+      }
       const head = el('span', 'pc-head');
-      head.append(el('b', 'pc-user', String(p.user || 'someone')));
+      head.append(el('b', 'pc-user', String(p.user || 'someone')), el('span', 'pc-when', stamp(ticks[i])));
       if (isMine(p.code)) head.append(el('span', 'pc-mine', 'Your letter'));
-      const a = el('a', 'pc-report', 'Report this letter');
+      const a = el('a', 'pc-report', 'Report');
       a.href = reportHref(p, null);
       head.append(a);
       li.append(head, el('q', '', String(p.text || '')));
       const ex = extrasNode(p);
       if (ex) li.append(ex);
       const ans = answerFor(p.code);
+      const tags = el('span', 'pc-tags');
+      tags.append(el('span', ans ? 'pc-tag yes' : 'pc-tag', ans ? 'Answered' : 'Not answered'), el('span', kept.has(p.code) ? 'pc-tag yes' : 'pc-tag', kept.has(p.code) ? 'Kept' : 'Not kept'));
+      li.append(tags);
       if (ans) { const r = el('p', 'pc-reply'); r.append(el('b', '', 'He answered: '), document.createTextNode(ans)); li.append(r); }
       ul.append(li);
     }
