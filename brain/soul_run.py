@@ -42,8 +42,8 @@ class Tagging:
 
 
 class SoulRunner(mole.Runner):
-    def __init__(self, st, brain, brain_name, run_dir=None, steps=1):
-        super().__init__(st, Tagging(brain), brain_name, run_dir, steps)
+    def __init__(self, st, brain, brain_name, run_dir=None, steps=1, articles=None):
+        super().__init__(st, Tagging(brain), brain_name, run_dir, steps, articles)
         self.today = []
 
     def day_lines(self, day):

@@ -13,7 +13,7 @@ import world as W  # noqa: E402
 import mole  # noqa: E402
 import split  # noqa: E402
 
-LEDGER_KEYS = {"v", "ts", "because", "soul", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind",
+LEDGER_KEYS = {"v", "ts", "because", "soul", "step", "plan", "plan_stopped", "tick", "day", "brain", "choice", "action", "thought", "accepted", "event", "result", "kind", "reading",
                "project", "interest", "letters", "coins", "debt", "energy", "fullness", "feelings", "mood", "boredom", "mood_delta",
                "mood_causes", "deltas", "net_worth", "world", "letters_from", "post_visit", "post_waiting", "post_replies", "post_kept", "post_let_go", "private_read"}
 STATE_KEYS = {"v", "seed", "tick", "coins", "debt", "rent", "energy", "fullness", "feelings", "mood", "boredom", "inv", "traders", "projects",
@@ -973,3 +973,44 @@ class DeepDigging(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArticleReading(unittest.TestCase):
+    OFFER = {"title": "Octopus", "gist": "An octopus is a soft-bodied sea animal with eight arms.",
+             "url": "https://simple.wikipedia.org/wiki/Octopus", "interest": None}
+
+    def _go(self, offer, **extra):
+        st = W.new_state(1)
+        st["offer"] = dict(offer)
+        a = {**W.resolve_choice(st, {"choice": "k2"}), **extra}
+        return st, W.execute(st, random.Random(1), a)
+
+    def test_option_only_with_offer(self):
+        st = W.new_state(1)
+        self.assertNotIn("k2", [o["id"] for o in W.options(st)])
+        st["offer"] = dict(self.OFFER)
+        self.assertIn("k2", [o["id"] for o in W.options(st)])
+
+    def test_reads_article_and_logs_it(self):
+        st, out = self._go(self.OFFER)
+        self.assertTrue(out["accepted"])
+        r = st["reading"][-1]
+        self.assertEqual((r["title"], r["interest"], r["notable"]), ("Octopus", None, False))
+        self.assertIn("Simple English Wikipedia", out["result"])
+
+    def test_interest_lookup_strengthens_it(self):
+        st = W.new_state(1)
+        st["interests"] = [{"name": "octopuses", "tick": 0}]
+        st["offer"] = {**self.OFFER, "interest": "octopuses"}
+        W.execute(st, random.Random(1), W.resolve_choice(st, {"choice": "k2"}))
+        self.assertEqual(st["interests"][0]["reads"], 1)
+        self.assertTrue(st["reading"][-1]["notable"])
+
+    def test_naming_an_interest_right_after_reading(self):
+        st, _ = self._go(self.OFFER, interest="sea animals")
+        self.assertEqual([i["name"] for i in st["interests"]], ["sea animals"])
+        self.assertTrue(st["reading"][-1]["notable"])
+
+    def test_cannot_name_interest_with_no_reading(self):
+        st = W.new_state(1)
+        self.assertIsNone(W.name_interest(st, "sea animals"))

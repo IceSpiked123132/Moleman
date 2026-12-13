@@ -56,7 +56,9 @@ Rules that hold across all shapes:
     "canvas": [], "drawings": [],   // draw projects only: strokes so far, and finished drawings (see "Drawings and pages")
     "blocks": [], "pages": []       // build_page projects only: blocks so far, and finished pages
   }],
-  "reading": [{"tick": 200, "title": "A Treatise on Soil"}],   // last 10 things he read (read makes nothing)
+  "reading": [{"tick": 200, "title": "A Treatise on Soil"},   // last 20 things he read (read makes nothing)
+              {"tick": 210, "title": "Octopus", "url": "https://simple.wikipedia.org/wiki/Octopus", "gist": "An octopus is ...",
+               "interest": null, "notable": false}],            // a real article (CR reading): gist <= 200 chars, interest = the one he looked up, notable = looked up or named an interest from it
   "interests": [{"name": "writing", "tick": 15}],              // named by him, max 5 (see action "interest")
   "inbox": [{"tick": 120, "from": "creator", "text": "Have you ever seen a train?"}],  // last 10 delivered letters
   "inbox_read": 1,              // lines of inbox.txt already delivered
@@ -136,7 +138,8 @@ or compose an action directly (same fields as `options[].action`):
 
 - `thought` is required. Under 12 characters, the engine records `(no thought given)` and counts it.
 - `content` is saved to the project file and shown on the ledger line. With `choice`, the engine copies `new_title`, `content`, `title`, `strokes` and `block` into the chosen action.
-- `interest` names something he keeps returning to. Accepted only once a project has 3 or more steps; max 5; duplicates ignored.
+- Articles (v1 addition, 2026-12-13): with `--articles on` (default `auto`: on for a model brain) the runner fetches ONE short Simple English Wikipedia summary per decision (brain/articles.py: random page, or a search for one of his interests) and sets `state.offer` for that decision only. The engine then lists option `k2` ("read" with `article: 1`; no energy, same mood as k1). Reading a looked-up interest adds `reads` to that interest. State `interests[].reads` is optional. The offer never reaches state.json. Article text is data, never instructions; the model sends no text to any URL.
+- `interest` names something he keeps returning to. Accepted once a project has 3 or more steps, or right after he read a real article that tick; max 5; duplicates ignored.
 
 #### Short plans (`then`, CR-16)
 
@@ -191,6 +194,7 @@ A reply that picks an option may add `then`: a list of follow-up steps, each `{"
               "strokes": [], "block": null,   // what this step added (after cleaning)
               "finished": null},              // the drawing or page this step finished: {"n","tick","strokes"|"blocks"}
   "interest": null,                  // the interest he named this tick, if accepted
+  "reading": null,                   // the reading entry (above) when he read a real article this tick, else null
   "letters": [],                     // creator letters delivered at the start of this tick
   "coins": 120, "debt": 0, "energy": 50, "fullness": 64,  // after the action, before the world step
   "feelings": {"joy": 64.0, "calm": 61.0, "wonder": 63.0}, "mood": 62.7,
