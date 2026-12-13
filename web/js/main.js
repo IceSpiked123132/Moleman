@@ -767,10 +767,12 @@ function wireCard() {
 }
 
 // ---------- Write to him: the visitor letter form (post box, Option B) ----------
-let office = null;
-countVisit(() => (office = office || postOffice()));   // cookieless page-load tally (legal.html#counter)
+let office = null;                       // the resolved post office: {open, url, force}
+let officeP = null;                      // the same, as a promise, so it is fetched once and shared
+const getOffice = () => (officeP = officeP || postOffice());
+countVisit(getOffice);                   // cookieless page-load tally (legal.html#counter)
 async function openWrite() {
-  office = office || await postOffice();
+  office = await getOffice();
   $('write-closed').hidden = office.open;
   $('write-form').hidden = !office.open;
   $('write-close-only').hidden = office.open;
