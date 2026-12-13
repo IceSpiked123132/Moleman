@@ -40,6 +40,13 @@ class Files(unittest.TestCase):
         for f in ["share.png", "favicon.png"]:
             self.assertTrue(os.path.exists(os.path.join(WEB, f)), f)
 
+    def test_post_office_is_resolved_before_use(self):
+        # Regression (13 Dec): the visit counter stored the post office PROMISE in `office`, so office.open was
+        # undefined and the letter window always said "closed". It must be awaited through one shared promise.
+        main = read(WEB, "js", "main.js")
+        self.assertNotIn("office = office ||", main)
+        self.assertIn("office = await getOffice();", main)
+
     def test_small_print(self):
         # The small print stays true: its links exist, it is linked from the page and the How page,
         # it says the words are AI-generated and the coins fake, and it names every key the viewer stores.
