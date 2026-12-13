@@ -7,6 +7,11 @@ import { renderWorkshop } from './workshop.js';
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
 const KIND_WORD = { write: 'writing', draw: 'drawing', build_page: 'building' };
 
+// only links to Simple English Wikipedia become clickable
+export function wikiUrl(u) {
+  try { const x = new URL(String(u)); return x.protocol === 'https:' && x.hostname === 'simple.wikipedia.org' ? x.href : ''; } catch { return ''; }
+}
+
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -232,7 +237,7 @@ export class Panel {
     const box = document.getElementById('mind-body');
     if (!box) return;
     const soul = state?.soul || {};
-    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood), state?.folk, neighbourStories(ticks, i).length]);
+    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood), state?.folk, neighbourStories(ticks, i).length, state?.reading]);
     if (key === this.lastMindKey) return;
     this.lastMindKey = key;
     box.textContent = '';
@@ -244,6 +249,23 @@ export class Panel {
       return s;
     };
     this.renderInterests(state, soul, section);
+    // his reading list (Engine reading, PR 95): real Simple English Wikipedia articles, newest first.
+    // Titles and gists are data (textContent); only simple.wikipedia.org links are made clickable.
+    const reads = (Array.isArray(state?.reading) ? state.reading : []).filter((r) => r && typeof r.title === 'string').slice(-12).reverse();
+    if (reads.length) {
+      const s = section('Reading list', 'What he has been reading lately. Excerpts from Simple English Wikipedia (CC BY-SA 4.0), linked to the originals.');
+      const ul = el('ul', 'reading');
+      for (const r of reads) {
+        const li = el('li');
+        const u = wikiUrl(r.url);
+        if (u) { const a = el('a', 'read-title', r.title); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
+        else li.append(el('b', 'read-title', r.title));
+        if (r.notable) li.append(el('span', 'pc-tag yes', 'stuck with him'));
+        if (r.gist) li.append(el('p', 'read-gist', String(r.gist)));
+        ul.append(li);
+      }
+      s.append(ul);
+    }
     // his neighbours (Brain CR-18 item 6; Jonathan 12 Dec: "same for personal relationships, a graph
     // with the stage of the relationship below"). Regard -10..10 per day from soul.regard[id].hist
     // ([[day, score], ...], Brain CR-20); without it, today's score alone. Beside it what a trader thinks of him.
@@ -448,6 +470,8 @@ export class Panel {
       if ((r.thought || '').trim()) b.append(el('span', 'what', r.thought));
       const note = curioNote(r);
       if (note) b.append(el('span', `log-curio ${note.kind}`, note.text));
+      const rd = r.reading && wikiUrl(r.reading.url) ? r.reading : null;
+      if (rd) { const a = el('a', 'log-read', `read: ${rd.title}`); a.href = wikiUrl(rd.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; b.append(a); }
       if (nb.has(k)) b.append(el('span', 'log-curio neighbour', nb.get(k).text));
       li.append(b);
       ol.append(li);
