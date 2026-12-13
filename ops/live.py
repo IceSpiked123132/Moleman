@@ -165,6 +165,11 @@ def run(ticks, max_calls, brain, model, steps=1):
     before = current_tick()
     lines_before = len(ledger())
     py = [sys.executable, os.path.join(ROOT, "engine", "mole.py"), "--run", RUN]
+    try:   # the neighbours' own lives: one batched Gemini call every ~3 h, never stops a run (brain/neighbours.py)
+        from brain import neighbours
+        print("Neighbours:", neighbours.refresh(d))
+    except Exception as e:
+        print(f"Neighbours: skipped ({type(e).__name__})")
     print(postbox.before_run(d))       # visitor letters (off unless LETTERS=on); never stops a run
     letter = (os.environ.get("LETTER") or "").strip()
     if letter:

@@ -93,6 +93,8 @@ jobs:
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # the neighbours' own lives (free Google AI Studio key); no key = rule-based neighbours
+          NEIGHBOURS: ${{ vars.NEIGHBOURS }}              # "off" switches the neighbours' lives off
           LETTER: ${{ github.event.inputs.letter }}
           GIFT: ${{ github.event.inputs.gift }}
           LETTERS: ${{ vars.LETTERS }}               # visitor letters: "on" opens the post office, anything else closes it
