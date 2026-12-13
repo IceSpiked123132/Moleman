@@ -198,6 +198,7 @@ class Platformer(unittest.TestCase):
     def test_market(self):
         self.node("test_market.mjs")
         self.node("test_curio.mjs")
+        self.node("test_neighbours.mjs")
         self.node("test_letters.mjs")
 
     def test_moments(self):

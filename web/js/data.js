@@ -262,3 +262,19 @@ export function curioNote(t) {
   }
   return null;
 }
+
+// The neighbours' own stories (ledger `world` news of kind "neighbour", one every ~3 h per neighbour).
+// Not all of them are worth the logbook: per neighbour per day the longest one (the fullest story) goes in,
+// so about three a day. Rewind-safe: scans ticks 0..upto. Returns [{k, tick, trader, text}], oldest first.
+export function neighbourStories(ticks, upto) {
+  const best = new Map();
+  for (let k = 0; k <= Math.min(upto, ticks.length - 1); k++) {
+    for (const w of ticks[k].world || []) {
+      if (w?.kind !== 'neighbour' || typeof w.text !== 'string' || !w.text.trim()) continue;
+      const key = `${Math.floor((w.tick ?? ticks[k].tick ?? 0) / 24)}:${w.trader || ''}`;
+      const cur = best.get(key);
+      if (!cur || w.text.length > cur.text.length) best.set(key, { k, tick: w.tick ?? ticks[k].tick, trader: w.trader || '', text: w.text });
+    }
+  }
+  return [...best.values()].sort((a, b) => a.k - b.k);
+}

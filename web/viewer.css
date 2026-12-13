@@ -592,3 +592,6 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .pc-tags { display: flex; gap: 6px; margin-top: 4px; }
 .pc-tag { font-size: 11px; padding: 0 5px; border: 1px solid var(--c-stone); color: var(--muted-on-paper); }
 .pc-tag.yes { background: var(--c-gold); color: var(--c-ink); border-color: var(--c-ink); }
+.log-curio.neighbour { border-color: var(--c-ice); }
+.folk { margin: 4px 0; font-size: 14px; } .folk p { margin: 2px 0; }
+.folk-tales { margin: 2px 0 4px; padding-left: 18px; font-size: 14px; } .folk-tales li { margin: 2px 0; }
