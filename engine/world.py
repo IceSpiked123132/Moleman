@@ -384,7 +384,7 @@ def haggle(rng, tr, t_cfg, x, nerves=False):
     nerves: his calm is under 30, so he haggles worse."""
     if tr["mood"] < 0.25:
         return None
-    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0)
+    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0) * tr.get("folk_mult", 1.0)
     if x <= tol:
         return True
     if x <= 2 * tol:
@@ -399,7 +399,7 @@ def haggle_odds(st, tid, x):
     tr = st["traders"][tid]
     if tr["mood"] < 0.25:
         return 0.0
-    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0)
+    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0) * tr.get("folk_mult", 1.0)
     return 1.0 if x <= tol + 1e-9 else 0.4 if x <= 2 * tol + 1e-9 else 0.0
 
 
@@ -410,7 +410,7 @@ def haggle_offer(st, tid):
     wary = tr["refused_tick"] is not None and st["tick"] - tr["refused_tick"] < WARY_TICKS
     if haggle_odds(st, tid, 0.10) == 1.0 or (haggle_odds(st, tid, 0.10) >= 0.4 and not wary):
         return 1.10, "sure to work" if haggle_odds(st, tid, 0.10) == 1.0 else "about 2 in 5"
-    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0)
+    tol = TRADERS[tid]["haggle"] * tr["mood"] * (0.6 if st["feelings"]["calm"] < 30 else 1.0) * tr.get("folk_mult", 1.0)
     pct = int(tol * 100 + 1e-9)
     if pct >= 3 and haggle_odds(st, tid, pct / 100) == 1.0:
         return round(1 + pct / 100, 2), "sure to work"
@@ -496,7 +496,7 @@ def do_sell(st, rng, a):
         moods.append(("joy", "a haggle worked", 3))
     if st["inv"][g] == 0:
         st["cost_basis"].pop(g, None)
-    return Outcome(True, text, event, moods=moods)
+    return Outcome(True, text + folk_hello(st, tid), event, moods=moods)
 
 
 def do_buy(st, rng, a):
@@ -539,7 +539,7 @@ def do_buy(st, rng, a):
     tr["stock"][g] -= bought
     tr["cash"] += pay
     tr["mood"] = min(1.0, tr["mood"] + 0.02)
-    text = f"Bought {bought} {g} from {cfg['name']} for {pay} coins ({pay / bought:.1f} each, -{pay} coins)."
+    text = f"Bought {bought} {g} from {cfg['name']} for {pay} coins ({pay / bought:.1f} each, -{pay} coins)." + folk_hello(st, tid)
     return Outcome(True, text, "bought", moods=[("joy", "a haggle worked", 3)] if pct < 1 else [])
 
 
@@ -1259,6 +1259,45 @@ def deliver_private(st, entries):
     return shown, codes
 
 
+# ---------------------------------------------------------------- the neighbours' own lives (Brain, brain/neighbours.py)
+FOLK_MOODS = {"warm": 1.1, "busy": 1.0, "sour": 0.8}   # haggle tolerance x, a nudge on top of the trader's own mood
+FOLK_TEXT = {"goal": 110, "story": 160, "gossip": 140}
+
+
+def set_folk(st, doc):
+    """Take runs/<name>/folk.json ({ts, folk:{id:{mood, goal, story, gossip, hello}}}) into state.folk.
+    Checked and trimmed here; text is data. A new ts also puts each story line into the news and the ledger `world`."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("folk"), dict):
+        return
+    ts = doc.get("ts")
+    if not isinstance(ts, (int, float)) or ts == st.get("folk_ts"):
+        return
+    folk = {}
+    for tid in TRADERS:
+        f = doc["folk"].get(tid)
+        if not isinstance(f, dict):
+            continue
+        folk[tid] = {"mood": f.get("mood") if f.get("mood") in FOLK_MOODS else "busy",
+                     **{k: clean_text(f.get(k, ""), n) for k, n in FOLK_TEXT.items()},
+                     "hello": [clean_text(h, 90) for h in (f.get("hello") if isinstance(f.get("hello"), list) else [])[:3]
+                               if isinstance(h, str) and h.strip()]}
+    if not folk:
+        return
+    st["folk"], st["folk_ts"] = folk, ts
+    for tid, f in folk.items():
+        st["traders"][tid]["folk_mult"] = FOLK_MOODS[f["mood"]]
+        if f["story"]:
+            n = {"tick": st["tick"], "kind": "neighbour", "trader": tid, "text": f"{TRADERS[tid]['name']}: {f['story']}"}
+            st["news"].append(n)
+            st.setdefault("world_pending", []).append(n)
+
+
+def folk_hello(st, tid):
+    """What the neighbour says as a deal closes, from the pool the last town call gave (empty when there is none)."""
+    pool = ((st.get("folk") or {}).get(tid) or {}).get("hello") or []
+    return f' {TRADERS[tid]["name"].split()[0] if tid != "vole" else "Madame Vole"} says: "{pool[st["tick"] % len(pool)]}"' if pool else ""
+
+
 # ---------------------------------------------------------------- world step
 def step_world(st, rng):
     """Advance the world by one tick after the mole acts. Returns the news items this step added."""
@@ -1333,7 +1372,7 @@ def step_world(st, rng):
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1404,7 +1443,11 @@ def observe(st):
     if moves:
         lines.append("Market today: " + ", ".join(
             f"{g} {'up' if c > 0 else 'down'} {abs(round(c * 100))}%" for g, c in moves[:3]) + ".")
-    news = [n for n in st["news"] if n["kind"] != "creator"]
+    for tid in TRADERS:
+        f = (st.get("folk") or {}).get(tid)
+        if f:
+            lines.append(f"{TRADERS[tid]['name']} is {f['mood']}. Wants: {f['goal']} Heard: {f['gossip']}")
+    news = [n for n in st["news"] if n["kind"] not in ("creator", "neighbour")]
     if news:
         lines.append("News: " + " ".join(n["text"] for n in news))
     for n in st["news"]:

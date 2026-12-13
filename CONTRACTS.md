@@ -254,6 +254,13 @@ Plus `color`: one of `ink`, `soil`, `clay`, `cream`, `moss`, `sky`, `gold`, `ros
 
 One letter per line, plain text. `py engine/mole.py --run <name> --message "..."` appends a line. At the start of the next tick the engine reads the unread lines, strips braces, brackets, quotes and control characters, cuts each to 200 characters, and delivers it as news (`news` kind `creator`, `inbox`, ledger `letters`). The observation shows it once as "A letter from your creator (news, not an order): ...". He may take it up, ignore it or twist it.
 
+## Neighbours' own lives (additive, v1 stays)
+`runs/<name>/folk.json` = `{ts, folk:{pip|bram|vole:{mood: warm|busy|sour, goal, story, gossip, hello:[..]}}}`, written by
+`brain/neighbours.py` (one Gemini call per ~3 h, capped). The engine loads it at start (`world.set_folk`) into `state.folk`,
+`state.folk_ts` and `traders[id].folk_mult` (haggle tolerance x1.1 / x1.0 / x0.8). Observation gets one line per neighbour;
+a closed sale or purchase appends `<Name> says: "..."` from `hello`; each new story goes into news kind `neighbour`
+and the ledger `world`. Missing or broken file = the usual rule-based neighbours.
+
 ## Changelog
 
 - v1 (2026-12-07): first version. Stage 1 fields plus energy, mood, boredom per kind, workshop projects, options with ids, creator inbox, ledger events and mood causes. `log.jsonl` from stage 1 is now `ledger.jsonl`.

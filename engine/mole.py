@@ -388,6 +388,11 @@ def main(argv=None):
             st = W.upgrade_state(json.load(f))
     else:
         st = W.new_state(args.seed)
+    try:   # the neighbours' own lives (brain/neighbours.py writes folk.json); missing or broken = the usual rule-based ones
+        with open(os.path.join(d, "folk.json"), encoding="utf8") as f:
+            W.set_folk(st, json.load(f))
+    except (OSError, ValueError):
+        pass
     runner = Runner(st, make_brain(args), args.brain, d, steps=args.steps)
 
     end = st["tick"] + ticks
