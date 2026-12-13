@@ -595,3 +595,8 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .log-curio.neighbour { border-color: var(--c-ice); }
 .folk { margin: 4px 0; font-size: 14px; } .folk p { margin: 2px 0; }
 .folk-tales { margin: 2px 0 4px; padding-left: 18px; font-size: 14px; } .folk-tales li { margin: 2px 0; }
+.reading { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 6px; }
+.read-title { font-weight: 700; color: var(--c-ink); overflow-wrap: anywhere; }
+.read-gist { margin: 2px 0 0; font-size: 14px; }
+.log-read { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--c-ice); overflow-wrap: anywhere; }
+.reading .pc-tag { margin-left: 6px; }
