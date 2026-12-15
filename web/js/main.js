@@ -270,6 +270,7 @@ function track() {
       const tb = $('talk-btn'), tx = $('talk-box');
       if (!nb) talkId = null;
       tb.hidden = !nb;
+      if (nb) { const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Talk' : 'Press T to talk'; if (tb.textContent !== w) tb.textContent = w; }
       if (nb) {
         const q = toScreen(nb.x - cx, nb.y);
         tb.style.left = `${Math.max(4, Math.min(wr.width - tb.offsetWidth - 4, q.x - tb.offsetWidth / 2))}px`;
@@ -681,6 +682,7 @@ function wire() {
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
+    if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
     if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
