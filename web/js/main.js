@@ -209,6 +209,13 @@ function placeBox(el, ax, ay, gap, by, wr, rects) {
 const READ_MS = 10000;
 const capRead = (() => { try { return JSON.parse(localStorage.getItem('moleman.captions') || '{}'); } catch { return {}; } })();
 let capLast = 0;
+// the notice by his door says what the rent really is now (the landlord keeps raising it), and what he owes
+function rentCaption(fallback) {
+  const st = src?.state;
+  if (!st || !Number.isFinite(st.rent)) return fallback;
+  const owes = st.debt > 0 ? ` He owes ${st.debt}c in arrears.` : '';
+  return `RENT ${st.rent}c. Due every day, like a bad joke.${owes}`;
+}
 function readOnce(place) {
   const now = performance.now();
   const dt = capLast ? Math.min(250, now - capLast) : 0;
@@ -277,7 +284,9 @@ function track() {
     }
     const you = $('you');
     {
-      const near = readOnce(scene.nearPlace());
+      const np = scene.nearPlace();
+      if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
+      const near = readOnce(np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
@@ -711,6 +720,7 @@ function wire() {
   wireWrite();
   
   wireWelcome();
+  wireSupport();
   wireCard();
   $('btn-raw').onclick = () => {
     $('more').hidden = true;
@@ -1014,6 +1024,17 @@ function welcomeBack(seen) {
   el.hidden = false;
   setTimeout(() => { el.hidden = true; }, 12000);
   el.onclick = () => { el.hidden = true; };
+}
+
+// ---------- optional tip jar: a plain link, shown only when web/support.json holds a Ko-fi address ----------
+async function wireSupport() {
+  try {
+    const { url } = await (await fetch('support.json', { cache: 'no-cache' })).json();
+    if (typeof url !== 'string' || !/^https:\/\/ko-fi\.com\/[A-Za-z0-9_\-\/]+$/.test(url)) return;
+    const a = $('btn-support');
+    a.href = url;
+    a.hidden = false;
+  } catch { /* no tip jar */ }
 }
 
 // ---------- video mode ----------

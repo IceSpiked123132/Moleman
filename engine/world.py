@@ -50,16 +50,16 @@ RECIPES = {
     "jewel": {"crystal": 1, "pebble": 2},
 }
 DIG_COST = {1: 8, 2: 12, 3: 18}
-L1_WORMS, L1_ROOTS = (1, 3), (1, 2)     # layer 1 finds per dig
+L1_WORMS, L1_ROOTS = (1, 3), (1, 3)     # layer 1 finds per dig
 SELL_DEMAND_DROP = 0.93                  # a trader's demand for a good after each unit he sells them
 TRADER_CASH_REFILL = 10                  # coins a trader recovers each tick
 # Deeper is worth the climb (Jonathan, 2026-12-12: he never went below layer 1 because it paid best per energy).
-# Expected coins per energy at base prices is about 1.9 / 2.2 / 2.5 for layers 1 / 2 / 3 (test_engine checks the order).
+# Expected coins per energy at base prices is about 2.1 / 2.4 / 2.4 for layers 1 / 2 / 3 (nudged 2026-12-15 so the topsoil is not 3 digs to 46 deep) (test_engine checks the order).
 DEEP_CAVE_IN = 0.06
 TOPSOIL_PICKED = 3                       # after this many layer 1 digs in a row the topsoil is picked over
-DIG_PREVIEW = {1: "usually 1-3 worms and 1-2 roots, poorer if the topsoil is picked over",
+DIG_PREVIEW = {1: "usually 1-3 worms and 1-3 roots, poorer if the topsoil is picked over",
                2: "pebbles, worms, roots, 15% chance of a crystal",
-               3: "2-3 pebbles, crystals 50%, fossils 40% (a fossil sells for 40), sometimes a jewel in the rock, 6% cave-in risk"}
+               3: "2-3 pebbles, crystals 50%, fossils 36% (a fossil sells for 40), sometimes a jewel in the rock, 6% cave-in risk"}
 DEEP_WONDER = {2: "the deep soil smells of old rain", 3: "the dark down here is enormous and kind"}
 # Rent: due every 24 ticks. It starts at RENT and the landlord raises it by RENT_RISE every
 # RENT_RISE_DAYS days, up to RENT_MAX. Tuned so he has to keep earning, and a lazy spell can miss it.
@@ -655,7 +655,7 @@ def do_dig(st, rng, a):
     elif layer == 3:
         add("pebble", rng.randint(2, 3))
         if rng.random() < 0.50: add("crystal", 1)
-        if rng.random() < 0.40: add("fossil", 1)
+        if rng.random() < 0.36: add("fossil", 1)
         if rng.random() < 0.12: add("jewel", 1)  # a gem set in the rock itself
     for g, n in found.items():
         held = st["inv"][g]
