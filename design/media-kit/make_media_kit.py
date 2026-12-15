@@ -148,12 +148,16 @@ def home(W, H, s, x0, top_ext):
     return im
 
 
-def banner(out, W, H, s, x0, top_ext, ground_row, title_px, tag_px, tagline, title_y, tag_y, cast, cx_title=None):
+def banner(out, W, H, s, x0, top_ext, ground_row, title_px, tag_px, tagline, title_y, tag_y, cast, cx_title=None, plate=False):
     """cast = [(sheet, frame, x_px, scale, flip)] standing on ground_row (native rows from top)."""
     im = home(W, H, s, x0, top_ext)
     d = ImageDraw.Draw(im)
     cx = cx_title if cx_title is not None else W // 2
     ft, fg = PIX(title_px), PIX(tag_px)
+    if plate:  # a dark sign behind the words so the busy town does not fight them
+        tw = max(d.textlength("Mortimer the Mole", font=ft), d.textlength(tagline, font=fg))
+        box = [cx - tw / 2 - 40, title_y - 14, cx + tw / 2 + 40, tag_y + tag_px + 22]
+        d.rectangle(box, fill=P["ink"], outline=P["clay"], width=8)
     shadowtext(d, (cx, title_y), "Mortimer the Mole", ft, P["lamp"], shade=P["ink"], off=max(title_px // 14, 3), anchor="ma")
     shadowtext(d, (cx, tag_y), tagline, fg, P["paper"], shade=P["ink"], off=max(tag_px // 14, 2), anchor="ma")
     gy = (ground_row + top_ext) * s + 3 * s
@@ -167,8 +171,8 @@ def main():
     avatar(os.path.join(HERE, "avatar-800.png"))
     Image.open(os.path.join(HERE, "avatar-800.png")).resize((400, 400), Image.NEAREST).save(os.path.join(HERE, "avatar-400.png"))
     tag = "An autonomous AI mole who trades on the market."
-    banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 0, 52, 66, 120, 50, tag, 425, 565,
-           [("traders", "pip_idle_0", 470, 9, False), ("mortimer", "idle_0", 1050, 11, False), ("traders", "vole_idle_0", 2130, 9, True)])
+    banner(os.path.join(HERE, "youtube-banner-2560x1440.png"), 2560, 1440, 8, 0, 40, 66, 112, 46, tag, 530, 664,
+           [("traders", "pip_idle_0", 470, 9, False), ("mortimer", "idle_0", 1100, 10, False), ("traders", "vole_idle_0", 2130, 9, True)], plate=True)
     banner(os.path.join(HERE, "x-header-1500x500.png"), 1500, 500, 5, 10, 26, 66, 84, 32, tag, 30, 135,
            [("mortimer", "idle_0", 1010, 6, False), ("traders", "vole_idle_0", 1290, 5, True)], cx_title=750)
     banner(os.path.join(HERE, "share-1200x630.png"), 1200, 630, 6, 60, 30, 66, 88, 30, tag, 50, 160,
