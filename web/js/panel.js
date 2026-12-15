@@ -259,7 +259,7 @@ export class Panel {
         const li = el('li');
         const u = wikiUrl(r.url);
         if (u) { const a = el('a', 'read-title', r.title); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
-        else li.append(el('b', 'read-title', r.title));
+        else li.append(el('b', 'read-title', /^whatever was lying about$/i.test(r.title) ? 'a book off his own shelf' : r.title));
         if (r.notable) li.append(el('span', 'pc-tag yes', 'stuck with him'));
         if (r.gist) li.append(el('p', 'read-gist', String(r.gist)));
         ul.append(li);

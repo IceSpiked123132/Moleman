@@ -95,5 +95,22 @@ class Folk(unittest.TestCase):
         self.assertNotIn("folk", st)
 
 
+class Fallback(unittest.TestCase):
+    def test_retired_model_id_moves_on(self):
+        import urllib.error
+        seen = []
+
+        def f(url, key, body):
+            seen.append(url)
+            if "3.5" in url:
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps(good())}]}}]}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(N.refresh(d, key="k", transport=f, now=B), "updated")
+            doc = json.load(open(os.path.join(d, "folk.json")))
+        self.assertEqual(doc["model"], "gemini-3.1-flash-lite")
+        self.assertEqual(len(seen), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

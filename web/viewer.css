@@ -242,8 +242,8 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .mini { min-height: 36px; }
   .mini .portrait { width: 32px; height: 32px; }
   .dock { gap: 4px 6px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
-  .doors { flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; }
-  .doors .btn { --ui-scale: 1; flex: 1 1 auto; min-height: 40px; padding: 0 2px; font-size: 13px; }
+  .doors { flex: 1 1 100%; flex-wrap: wrap; gap: 4px; min-width: 0; }   /* wraps to two rows: nothing falls off the edge */
+  .doors .btn { --ui-scale: 1; flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 6px; font-size: 13px; }
   .doors .btn.small { flex: 0 0 40px; }
   /* tap where to go: no pad, no map, no secrets counter in the way */
   .pad, .minimap, .secrets { display: none !important; }
@@ -600,3 +600,10 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .read-gist { margin: 2px 0 0; font-size: 14px; }
 .log-read { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--c-ice); overflow-wrap: anywhere; }
 .reading .pc-tag { margin-left: 6px; }
+
+/* ---------- talk to a neighbour (your rabbit stands by Pip, Bram or Madame Vole) ---------- */
+.talk-btn { position: absolute; z-index: 4; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
+.talk-box { position: absolute; z-index: 4; max-width: min(300px, 80vw); padding: 8px 10px; font-size: 14px; line-height: 1.35; background: var(--c-paper); color: var(--c-ink); }
+.talk-box b { display: block; font-family: var(--font-pixel); font-size: 13px; margin-bottom: 2px; }
+.talk-box p { margin: 2px 0; }
+.talk-box .talk-tag { color: #5a4a3a; font-size: 12px; }

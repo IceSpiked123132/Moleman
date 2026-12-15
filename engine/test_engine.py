@@ -971,6 +971,37 @@ class DeepDigging(unittest.TestCase):
         o = W.do_dig(st, random.Random(1), {"layer": 3})
         self.assertTrue(o.event == "cave_in" or any(m[0] == "wonder" for m in o.moods))
 
+class WorksEnd(unittest.TestCase):
+    def test_a_book_ends_and_frees_its_slot(self):
+        st = W.new_state(1)
+        st["coins"], st["energy"] = 500, 100
+        rng = random.Random(3)
+        W.do_work(st, rng, {"action": "write", "new_title": "Moles of Note", "content": "One."})
+        p = st["projects"][0]
+        self.assertTrue(6 <= p["target"] <= 10)
+        done = None
+        for i in range(200):
+            st["energy"] = 100
+            out = W.do_work(st, rng, {"action": "write", "project": p["id"], "content": f"Line {i}."})
+            if out.event == "project_done":
+                done = out
+                break
+        self.assertIsNotNone(done)
+        self.assertEqual(st["projects"], [])
+        self.assertEqual(st["finished_work"][0]["title"], "Moles of Note")
+        self.assertTrue(st["finished_work"][0]["chapters"])
+        self.assertIn("Finished for good", W.observe(st))
+        W.do_work(st, rng, {"action": "write", "new_title": "Another", "content": "Two."})
+        self.assertEqual(st["projects"][0]["id"], p["id"] + 1)   # ids are never reused (files on disk)
+
+    def test_old_long_book_finishes_soon(self):
+        st = W.new_state(1)
+        st["projects"] = [{"id": 1, "kind": "write", "title": "Old", "steps": 300, "milestones": 67, "next_milestone_at": 301,
+                           "started_tick": 0, "last_tick": 0, "lines": []}]
+        st = W.upgrade_state(st)
+        self.assertEqual(st["projects"][0]["target"], 68)
+
+
 if __name__ == "__main__":
     unittest.main()
 
