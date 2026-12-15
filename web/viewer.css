@@ -630,6 +630,9 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .talk-btn { position: absolute; z-index: 7; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
 .talk-box { position: absolute; z-index: 7; width: max-content; max-width: min(230px, 62vw); padding: 5px 8px 6px; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 3px 3px 0 rgba(27, 20, 35, 0.6); font-size: 12.5px; line-height: 1.3; }
 .talk-box::before { content: ''; position: absolute; left: 50%; top: -8px; width: 10px; height: 10px; background: var(--c-paper); border-left: 2px solid var(--c-ink); border-top: 2px solid var(--c-ink); transform: translateX(-50%) rotate(45deg); }
+.talk-box { transition: opacity 0.2s; }
+.talk-box.see-through { opacity: 0.25; }
+.talk-box.above::before { top: auto; bottom: -8px; border-left: 0; border-top: 0; border-right: 2px solid var(--c-ink); border-bottom: 2px solid var(--c-ink); }
 .talk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
 .talk-head b { font-family: var(--font-pixel); font-weight: 400; font-size: 14px; color: var(--c-ink); }
 .talk-mood { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: var(--c-gold); color: var(--c-ink); border: 2px solid var(--c-ink); padding: 0 5px; }
