@@ -165,7 +165,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'tray'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -209,6 +209,13 @@ function placeBox(el, ax, ay, gap, by, wr, rects) {
 const READ_MS = 10000;
 const capRead = (() => { try { return JSON.parse(localStorage.getItem('moleman.captions') || '{}'); } catch { return {}; } })();
 let capLast = 0;
+// the notice by his door says what the rent really is now (the landlord keeps raising it), and what he owes
+function rentCaption(fallback) {
+  const st = src?.state;
+  if (!st || !Number.isFinite(st.rent)) return fallback;
+  const owes = st.debt > 0 ? ` He owes ${st.debt}c in arrears.` : '';
+  return `RENT ${st.rent}c. Due every day, like a bad joke.${owes}`;
+}
 function readOnce(place) {
   const now = performance.now();
   const dt = capLast ? Math.min(250, now - capLast) : 0;
@@ -277,7 +284,9 @@ function track() {
     }
     const you = $('you');
     {
-      const near = readOnce(scene.nearPlace());
+      const np = scene.nearPlace();
+      if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
+      const near = readOnce(np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
@@ -335,6 +344,7 @@ function talk(id) {
   box.append(h, p);
   if (tag) { const t = document.createElement('p'); t.className = 'talk-tag'; t.textContent = tag; box.append(t); }
   talkId = id; box.hidden = false;
+  tried('talk');
 }
 $('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
 
@@ -629,6 +639,7 @@ function wire() {
   };
   for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => { view = b.dataset.view; showTab('diary'); };
   const setDrawer = (open) => {
+    if (open) tried('diary');
     drawer.hidden = !open;
     $('btn-journal').setAttribute('aria-expanded', String(open));
     $('btn-journal').setAttribute('aria-pressed', String(open));
@@ -686,6 +697,7 @@ function wire() {
   });
   scene.onSecret = (s, found, of) => {
     showSecrets(found, of);
+    tried('secret');
     const v = scene.visitorPos();
     pop(v.x, v.y - 8, `Secret found: ${s.name}!`, 'gold');
   };
@@ -696,9 +708,19 @@ function wire() {
   const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
   $('btn-market').onclick = openMarket;
   $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
+  $('btn-share').onclick = async () => {
+    $('more').hidden = true;
+    const url = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;   // the plain page: no ?t=, no ?s= tags
+    const text = 'Mortimer is an AI mole running his own life, live. Nobody tells him what to do.';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Mortimer the Mole', text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); { const v = scene.visitorPos(); pop(v.x, v.y - 8, 'Link copied', 'gold'); }; }
+    } catch { /* cancelled */ }
+  };
   wireWrite();
   
   wireWelcome();
+  wireSupport();
   wireCard();
   $('btn-raw').onclick = () => {
     $('more').hidden = true;
@@ -908,11 +930,12 @@ function wireWrite() {
       const r = await send(office.url, user, text, $('w-site').value, pick.gift, hadArt ? pick.art : null);
       if (r.ok) {
         rememberLetter(r.code, text);
+        tried('letter');
         resetPictures();
         panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
         $('w-count').textContent = `0 / ${TEXT_MAX}`;
-        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. Whether and when he reads it is up to him.');
+        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look in the Letters tab tomorrow for what he made of it.');
         showMine();
       } else say(r.say, true);
     } catch {
@@ -922,15 +945,96 @@ function wireWrite() {
 }
 
 // ---------- first visit: what am I looking at? ----------
+// "Things to try": four small doors that tick off as the visitor uses them (moleman.tried, this browser only)
+const TRY = [
+  ['letter', 'Write him a letter', () => openWrite()],
+  ['talk', 'Talk to a neighbour', () => { scene.goToNeighbour('pip'); }],
+  ['secret', 'Find a secret in the burrows', () => scene.chaseMole()],
+  ['diary', 'Read his diary', () => $('btn-journal').click()],
+];
+let triedSet = new Set();
+try { triedSet = new Set(JSON.parse(localStorage.getItem('moleman.tried') || '[]')); } catch { /* fresh */ }
+function tried(k) {
+  if (triedSet.has(k)) return;
+  triedSet.add(k);
+  try { localStorage.setItem('moleman.tried', JSON.stringify([...triedSet])); } catch { /* fine */ }
+  renderTray();
+}
+function renderTray(show) {
+  const t = $('tray');
+  if (show) t.hidden = false;
+  if (VIDEO || t.dataset.off) { t.hidden = true; return; }
+  const ul = $('tray-list');
+  ul.replaceChildren();
+  for (const [k, label, go] of TRY) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tray-item'; b.textContent = `${triedSet.has(k) ? '✓ ' : '○ '}${label}`;
+    b.classList.toggle('done', triedSet.has(k));
+    b.onclick = () => go();
+    li.append(b); ul.append(li);
+  }
+  if (TRY.every(([k]) => triedSet.has(k))) { t.hidden = true; t.dataset.off = '1'; }
+}
+
 function wireWelcome() {
   const w = $('welcome');
   let seen = false;
   try { seen = localStorage.getItem('moleman.welcome') === '1'; } catch { /* private mode: show it */ }
-  const close = () => { w.hidden = true; try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
-  if (!seen && !VIDEO) w.hidden = false;
+  const close = () => { w.hidden = true; try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } renderTray(true); };
+  if (!seen && !VIDEO) {
+    w.hidden = false;
+    const t = ticks[released(ticks)];
+    if (t && (t.thought || '').trim()) {
+      const now = $('welcome-now');
+      const said = t.thought.trim();
+      now.textContent = `Right now, he is thinking: “${said.length > 150 ? said.slice(0, 147) + '…' : said}”`;
+      now.hidden = false;
+    }
+  }
   $('welcome-find').onclick = () => { close(); scene.chaseMole(); };
+  $('welcome-write').onclick = () => { close(); openWrite(); };
+  $('welcome-neigh').onclick = () => { close(); scene.goToNeighbour('pip'); };
   $('welcome-close').onclick = close;
   $('welcome-how').onclick = () => { try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
+  $('tray-x').onclick = () => { $('tray').hidden = true; $('tray').dataset.off = '1'; };
+  if (seen && !VIDEO) renderTray(true);
+  welcomeBack(seen);
+}
+
+// a returning visitor hears what happened while they were away (moleman.last: when, and which tick)
+function welcomeBack(seen) {
+  if (VIDEO) return;
+  const top = ticks[released(ticks)];
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem('moleman.last') || 'null'); } catch { /* none */ }
+  const save = () => { try { localStorage.setItem('moleman.last', JSON.stringify({ at: Date.now(), tick: ticks[released(ticks)]?.tick ?? 0 })); } catch { /* fine */ } };
+  addEventListener('pagehide', save);
+  if (!seen || !last || !top || Date.now() - last.at < 30 * 60 * 1000) { save(); return; }
+  const fresh = ticks.filter((t) => t.tick > last.tick && t.tick <= top.tick);
+  save();
+  if (!fresh.length) return;
+  const letters = fresh.filter((t) => (t.letters || []).length).length;
+  const rent = fresh.filter((t) => (t.world || []).some((w) => w.kind === 'rent_short' || w.kind === 'rent_settled')).length;
+  const bits = [`${fresh.length} new thought${fresh.length === 1 ? '' : 's'}`];
+  if (letters) bits.push(`${letters} letter${letters === 1 ? '' : 's'} read`);
+  if (rent) bits.push('a rent day');
+  const el = $('back');
+  el.textContent = `Welcome back. While you were away: ${bits.join(', ')}. The Journal has it all.`;
+  el.hidden = false;
+  setTimeout(() => { el.hidden = true; }, 12000);
+  el.onclick = () => { el.hidden = true; };
+}
+
+// ---------- optional tip jar: a plain link, shown only when web/support.json holds a Ko-fi address ----------
+async function wireSupport() {
+  try {
+    const { url } = await (await fetch('support.json', { cache: 'no-cache' })).json();
+    if (typeof url !== 'string' || !/^https:\/\/ko-fi\.com\/[A-Za-z0-9_\-\/]+$/.test(url)) return;
+    const a = $('btn-support');
+    a.href = url;
+    a.hidden = false;
+  } catch { /* no tip jar */ }
 }
 
 // ---------- video mode ----------

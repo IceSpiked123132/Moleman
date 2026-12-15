@@ -589,6 +589,14 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
+  // send your rabbit to a neighbour's stall (the Talk button shows up when it arrives)
+  goToNeighbour(id) {
+    const tr = this.traders[id];
+    if (!tr) return false;
+    this.vState.chase = false;
+    return this.visitorGo(tr.x, this.L.top);
+  }
+
   // walk to Mortimer and keep after him if he moves on, until you take the keys again
   chaseMole() { this.vState.chase = true; this.vState.chaseAt = 0; }
 
