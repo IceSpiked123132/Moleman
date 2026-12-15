@@ -12,9 +12,9 @@ export function runConfig(search = location.search) {
   let base = p.get('src');
   if (!base) base = run === 'demo' ? 'demo/' : `../runs/${run}/`;
   if (!base.endsWith('/')) base += '/';
-  // new lines come in bursts every 20 minutes; the page spreads them out itself, so a check every 30 s is plenty
+  // new lines come in bursts every ~16 minutes; the page spreads them out itself, so a check every 30 s is plenty
   const poll = Math.max(2, Number(p.get('poll')) || 30);
-  // ?spread=<seconds> between the ticks of a burst (default 300: runs come every 20 min with 4 ticks;
+  // ?spread=<seconds> between the ticks of a burst (default 300: runs come every ~16 min with 6 ticks, the page shrinks the gap to fit;
   // 0 = play a burst at once)
   const sp = Number(p.get('spread'));
   const spread = Number.isFinite(sp) && p.get('spread') !== null ? Math.max(0, sp) : 300;

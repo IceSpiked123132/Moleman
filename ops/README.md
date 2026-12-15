@@ -37,9 +37,9 @@ Every published run (by hand or live) has a short `ledger.jsonl` with only his l
 
 ## Running him 24/7 (GitHub Actions)
 
-Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5. Since 11 Dec evening: 12 ticks an hour, spread as 4 ticks every 20 minutes, with one model call planning 2 ticks (`--steps 2`, Engine PR 35), so about 6 calls an hour.
+Decided by Jonathan on 11 Dec 2026: GitHub Actions, Claude Haiku 5.5. Since 11 Dec evening: since 15 Dec: about 22 ticks an hour, 6 ticks every ~16 minutes, one model call planning up to 3 ticks (`--steps 3`), so about 7 to 9 calls an hour (the page spreads each burst out evenly).
 
-`.github/workflows/mortimer.yml` runs every 20 minutes. GitHub's own schedule turned out to be unreliable (on 11 Dec it did not fire once in two hours), so **each run starts the next one**: a small second job waits about 18 minutes and then starts the workflow again. An hourly cron at :41 is only a backup that restarts him if that chain ever breaks; a run whose last save is under 15 minutes old stands down, so there is never more than one chain. Each run:
+`.github/workflows/mortimer.yml` runs every ~16 minutes. GitHub's own schedule turned out to be unreliable (on 11 Dec it did not fire once in two hours), so **each run starts the next one**: a small second job waits about 14 minutes and then starts the workflow again. An hourly cron at :41 is only a backup that restarts him if that chain ever breaks; a run whose last save is under 12 minutes old stands down, so there is never more than one chain. Each run:
 
 1. loads his run from the `mortimer-data` branch (`ops/live.py load`),
 2. lets him take 4 ticks with Claude Haiku 5.5, one call planning 2 ticks, at most 8 model calls (`ops/live.py run`),
@@ -55,7 +55,7 @@ A merge to main only rebuilds the site. A run is stopped after 20 minutes (the w
 2. **Secret:** on GitHub open the repo, **Settings → Secrets and variables → Actions → New repository secret**. Name `ANTHROPIC_API_KEY`, paste the key, **Add secret**. Nobody can read it back, and it never shows in logs.
 3. **Pages:** **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site stays up; from now on the workflow publishes it.
 4. Merge the pull request. The site is rebuilt within a couple of minutes.
-5. **Start him:** **Actions** tab → **Mortimer** (left) → **Run workflow** → **Run workflow**. A minute later he is live at the site link, and from then on every 20 minutes.
+5. **Start him:** **Actions** tab → **Mortimer** (left) → **Run workflow** → **Run workflow**. A minute later he is live at the site link, and from then on every ~16 minutes.
 
 ### Day to day
 

@@ -1,10 +1,10 @@
-# Mortimer lives here (Ops). Every 20 minutes he takes 4 ticks with Claude Haiku 5.5 (12 an hour; with --steps 2
-# one model call plans 2 ticks, so about 6 calls an hour), his run is saved on the
+# Mortimer lives here (Ops). Every ~16 minutes he takes 6 ticks with Claude Haiku 5.5 (about 22 an hour; with --steps 3
+# one model call plans up to 3 ticks, so about 7 to 9 calls an hour), his run is saved on the
 # mortimer-data branch (one commit, no history), and the site is rebuilt with his live run.
 #
 # Timing: GitHub's own schedule can be hours late or skip runs, so each run starts the next one itself
-# (job "next": wait about 18 minutes, then dispatch this workflow with chain=1). The hourly cron is only a
-# backup that restarts him if the chain breaks. A chained or cron run whose last save is under 15 minutes old
+# (job "next": wait about 14 minutes, then dispatch this workflow with chain=1). The hourly cron is only a
+# backup that restarts him if the chain breaks. A chained or cron run whose last save is under 12 minutes old
 # stands down and starts nothing, so there is never more than one chain.
 # A push to main only rebuilds the site. If something needs a look, the run fails and an issue is opened.
 # Setup and costs: ops/README.md and ops/RUNNING_247.md.
@@ -28,7 +28,7 @@ on:
       ticks:
         description: "How many ticks to run now (1 to 24)"
         required: false
-        default: "4"
+        default: "6"
       remove_letter:
         description: "Removal on request: the 6-character code of a visitor letter to wipe from his diary (optional)."
         required: false
@@ -85,7 +85,7 @@ jobs:
           CHAIN: ${{ github.event.inputs.chain }}
         run: |
           if [ "$EVENT" = "push" ]; then echo "due=false" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT" = "schedule" ] || [ -n "$CHAIN" ]; then python ops/live.py due --min-gap 15
+          elif [ "$EVENT" = "schedule" ] || [ -n "$CHAIN" ]; then python ops/live.py due --min-gap 12
           else echo "due=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Let him live a few ticks
@@ -100,8 +100,8 @@ jobs:
           LETTERS: ${{ vars.LETTERS }}               # visitor letters: "on" opens the post office, anything else closes it
           LETTERS_URL: ${{ vars.LETTERS_URL }}       # the post box Worker (see postbox/README.md)
           LETTERS_TOKEN: ${{ secrets.LETTERS_TOKEN }}
-          TICKS: ${{ github.event.inputs.ticks || '4' }}
-        run: python ops/live.py run --ticks "$TICKS" --max-calls 8 --brain claude --model claude-haiku-5-5 --steps 2
+          TICKS: ${{ github.event.inputs.ticks || '6' }}
+        run: python ops/live.py run --ticks "$TICKS" --max-calls 10 --brain claude --model claude-haiku-5-5 --steps 3
 
       - name: Save his run
         if: steps.go.outputs.due == 'true'
@@ -141,7 +141,7 @@ jobs:
                 --jq ".[] | select(.title == \"$title\") | \"\(.number) \(.updated_at)\"" | head -n1)
           num=${found%% *}
           if [ -n "$found" ]; then
-            # comment at most every 6 hours, so a lasting problem does not email you every 20 minutes
+            # comment at most every 6 hours, so a lasting problem does not email you every 16 minutes
             age=$(( $(date +%s) - $(date -d "${found#* }" +%s) ))
             if [ "$age" -gt 21600 ]; then
               gh api "repos/${{ github.repository }}/issues/$num/comments" -f body="$body" > /dev/null
@@ -152,7 +152,7 @@ jobs:
           fi
 
   next:
-    # Starts the next run about 20 minutes after this one, even when this one needed a look, so he keeps going.
+    # Starts the next run about 16 minutes after this one, even when this one needed a look, so he keeps going.
     needs: live
     if: always() && needs.live.outputs.due == 'true'
     runs-on: ubuntu-latest
@@ -164,6 +164,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 1080
+          sleep 840
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/mortimer.yml/dispatches" \
             -f ref="${{ github.ref_name }}" -f "inputs[chain]=1"
