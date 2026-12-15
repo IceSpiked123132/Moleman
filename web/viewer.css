@@ -277,6 +277,11 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .world-wrap .welcome .row { gap: 6px; }
   .world-wrap .welcome .row .btn { flex: 1 1 40%; min-height: 40px; font-size: 14px; padding: 0 6px; }
   .world-wrap .welcome #welcome-find { flex-basis: 100%; }
+  .world-wrap .welcome .now { font-size: 12px; }
+  .world-wrap .welcome #welcome-write, .world-wrap .welcome #welcome-neigh { flex-basis: 45%; }
+  .world-wrap .tray { top: 36px; width: 150px; padding: 4px 6px; }
+  .world-wrap .tray-item { font-size: 12px; min-height: 28px; padding: 2px 0; }
+  .world-wrap .back { bottom: 8px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop { animation: none; }
@@ -415,6 +420,16 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .welcome { --ui-scale: 3; position: fixed; z-index: 8; max-height: 90vh; overflow: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); padding: var(--sp-4) var(--sp-5); box-shadow: 8px 8px 0 rgba(27, 20, 35, 0.6); }
 .welcome h2 { font-family: var(--font-pixel); font-weight: 400; font-size: 28px; margin: 0 0 6px; }
 .welcome p { margin: 0 0 10px; line-height: 1.45; }
+.welcome .now { font-style: italic; border-left: 4px solid var(--c-gold); padding-left: 8px; }
+.tray { --ui-scale: 2; position: absolute; z-index: 5; left: 8px; top: 44px; width: 210px; padding: 6px 8px; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }
+.tray-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-pixel); font-size: 16px; margin-bottom: 4px; }
+.tray-x { background: none; border: 0; font-size: 20px; cursor: pointer; color: inherit; min-width: 28px; min-height: 28px; }
+.tray ul { list-style: none; margin: 0; padding: 0; }
+.tray-item { background: none; border: 0; padding: 4px 0; min-height: 32px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; text-align: left; width: 100%; }
+.tray-item:hover { text-decoration: underline; }
+.tray-item.done { opacity: 0.55; text-decoration: line-through; cursor: default; }
+.back { position: absolute; z-index: 6; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(520px, 90vw); padding: 8px 12px; font-size: var(--fs-small); text-align: center; cursor: pointer; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }
+body.video .tray, body.video .back { display: none !important; }
 .welcome .small-print { font-size: var(--fs-small); opacity: 0.85; }
 .welcome .small-print a { color: inherit; }
 .welcome .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }

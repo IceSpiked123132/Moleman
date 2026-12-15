@@ -52,15 +52,23 @@
     <button class="ui-button btn talk-btn" id="talk-btn" hidden>Talk</button>
     <div class="ui-panel talk-box" id="talk-box" hidden role="status"></div>
     <div id="nap" class="nap" hidden role="status"><b>Mortimer is napping.</b> His server is, anyway. New thoughts usually come every 20 minutes; he'll be back.</div>
+    <aside id="tray" class="ui-panel tray" hidden aria-label="Things to try">
+      <div class="tray-head"><b>Things to try</b><button class="tray-x" id="tray-x" aria-label="Hide this list" title="Hide this list">&times;</button></div>
+      <ul id="tray-list"></ul>
+    </aside>
+    <div id="back" class="ui-panel back" hidden role="status"></div>
     <div id="video-mark" class="video-mark" hidden aria-hidden="true"><b>Mortimer the Mole</b> · live at mortimerthemole.com</div>
 
     <section id="welcome" class="ui-panel welcome" hidden aria-labelledby="welcome-h">
       <h2 id="welcome-h">This is Mortimer.</h2>
       <p>A mole who runs his own life, live, all day. An AI picks his moves and says why; the town's rules decide what actually happens. Nobody tells him what to do.</p>
+      <p class="now" id="welcome-now" hidden></p>
       <p>The rabbit is <b>you</b>. Only you can see it, and he can't. Walk the burrows, find secrets, read his diary.</p>
       <p class="small-print">His thoughts and words are written by an AI, so take them as fiction. The coins are fake. <a href="legal.html">Small print</a></p>
       <div class="row">
         <button class="ui-button btn primary" id="welcome-find">Find Mortimer</button>
+        <button class="ui-button btn" id="welcome-write">Write him a letter</button>
+        <button class="ui-button btn" id="welcome-neigh">Meet the neighbours</button>
         <a class="ui-button btn" id="welcome-how" href="how.html">How he works</a>
         <button class="ui-button btn" id="welcome-close">Just look</button>
       </div>
@@ -109,6 +117,7 @@
         <a class="ui-button btn" href="how.html">How he works</a>
         <a class="ui-button btn" href="legal.html">Small print</a>
         <button class="ui-button btn" id="btn-write">Write to him</button>
+        <button class="ui-button btn" id="btn-share">Share Mortimer</button>
         <button class="ui-button btn" id="btn-raw">Raw data</button>
         <label class="rm"><input type="checkbox" id="reduced"> Less motion</label>
       </div>
