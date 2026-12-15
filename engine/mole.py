@@ -300,7 +300,7 @@ class Runner:
 
     def _save_project_json(self, p):
         """runs/<name>/projects/<id>.json: the project as the viewer needs it, rewritten after each step."""
-        proj = W.find_project(self.st, p["id"])
+        proj = W.find_project(self.st, p["id"]) or next((q for q in self.st.get("finished_work", []) if q["id"] == p["id"]), None)
         if not proj:
             return
         d = os.path.join(self.dir, "projects")

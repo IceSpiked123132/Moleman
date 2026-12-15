@@ -158,6 +158,10 @@ WORKSHOP = {
 # drawn when the previous one is finished, so work never becomes a fixed rhythm.
 MILESTONE_MIN, MILESTONE_MAX = 3, 7
 MAX_OPEN_PROJECTS = 6
+# A work has an end (Jonathan, 15 Dec: 68 chapters of one furniture book): a length drawn at the start, then it is
+# finished and moved to state.finished_work, which frees the slot for something new.
+TARGET = {"write": (6, 10), "draw": (5, 8), "build_page": (3, 5)}   # chapters / drawings / pages
+FINISHED_KEEP = 30
 # Starting a project costs a little (Jonathan, 2026-12-12: something to spend his surplus on). Steps stay free.
 START_COST = {"write": 8, "draw": 10, "build_page": 6}
 NEW_WHAT = {"write": "Start writing something new", "draw": "Start a new drawing",
@@ -256,7 +260,7 @@ def upgrade_state(st):
     for k in BORED_KEYS:
         st["boredom"].setdefault(k, 0)
     for key, default in (("memory", []), ("thoughts", []), ("last", []), ("recent", []), ("last_sig", None),
-                         ("projects", []), ("reading", []), ("interests", []), ("inbox", []),
+                         ("projects", []), ("finished_work", []), ("reading", []), ("interests", []), ("inbox", []),
                          ("inbox_read", 0), ("cost_basis", {}), ("sold_at", {}), ("attention", {}),
                          ("blank", 0), ("plan", None), ("market", {}), ("topsoil", 0)):
         st.setdefault(key, default)
@@ -271,6 +275,9 @@ def upgrade_state(st):
     for p in st["projects"]:
         for k, v in empty_work(p["kind"]).items():
             p.setdefault(k, v)
+        if p["kind"] in TARGET:   # works from before there was an end: the long ones finish at their next chapter
+            p.setdefault("chapters", [])
+            p.setdefault("target", max(p.get("milestones", 0) + 1, TARGET[p["kind"]][1]))
     news = []
     for n in st.get("news", []):  # stage 1 stored news as [tick, text]
         news.append(n if isinstance(n, dict) else {"tick": n[0], "kind": "event", "text": n[1]})
@@ -772,6 +779,19 @@ def clean_block(raw):
             "style": raw.get("style") if raw.get("style") in BLOCK_STYLES else "plain"}
 
 
+def ending(p, cfg):
+    t = p.get("target")
+    if not t:
+        return ""
+    n = p["milestones"] + 1
+    return f", {cfg['unit']} {n} of {t}" + (" (the last: it ends the work)" if n >= t else "")
+
+
+def idle_note(st, p):
+    gone = st["tick"] - p["last_tick"]
+    return f" [left alone for {gone // 24} days]" if gone >= 72 else ""
+
+
 def find_project(st, ref):
     """ref is a project id (int or digits) or a title, case-insensitive."""
     if ref is None or str(ref).strip() == "":
@@ -824,8 +844,9 @@ def do_work(st, rng, a):
             return refuse(f"A new {label} project needs {price} coins for {START_WHAT[kind]}. I have {st['coins']}.",
                           "refused_no_coins")
         st["coins"] -= price
-        p = {"id": len(st["projects"]) + 1, "kind": kind, "title": new_title, "steps": 0,
-             "milestones": 0, "next_milestone_at": rng.randint(MILESTONE_MIN, MILESTONE_MAX),
+        pid = max([q["id"] for q in st["projects"] + st["finished_work"]] + [0]) + 1
+        p = {"id": pid, "kind": kind, "title": new_title, "steps": 0, "chapters": [],
+             "target": rng.randint(*TARGET[kind]), "milestones": 0, "next_milestone_at": rng.randint(MILESTONE_MIN, MILESTONE_MAX),
              "started_tick": st["tick"], "last_tick": st["tick"], "lines": []}
         p.update(empty_work(kind))
         st["projects"].append(p)
@@ -858,6 +879,9 @@ def do_work(st, rng, a):
         why = f"finished {cfg['unit']} {p['milestones']} of \"{p['title']}\""
         moods += [("joy", why, 8), ("calm", why, 2), ("wonder", why, 2)]
         event = "project_milestone"
+        if kind == "write" and content:
+            p.setdefault("chapters", []).append(content[:100])
+            p["chapters"] = p["chapters"][-12:]
         if kind == "draw":
             finished = {"n": p["milestones"], "tick": st["tick"], "strokes": p["canvas"]}
             p["drawings"] = (p["drawings"] + [finished])[-KEEP_FINISHED:]
@@ -866,6 +890,13 @@ def do_work(st, rng, a):
             finished = {"n": p["milestones"], "tick": st["tick"], "blocks": p["blocks"]}
             p["pages"] = (p["pages"] + [finished])[-KEEP_FINISHED:]
             p["blocks"] = []
+    if event == "project_milestone" and p.get("target") and p["milestones"] >= p["target"]:
+        text += f" That finishes \"{p['title']}\" for good: {p['milestones']} {cfg['unit']}s. Time for something new."
+        moods += [("joy", f"finished all of \"{p['title']}\"", 6), ("calm", f"finished all of \"{p['title']}\"", 4)]
+        event = "project_done"
+        p["done_tick"] = st["tick"]
+        st["projects"].remove(p)
+        st["finished_work"] = (st["finished_work"] + [p])[-FINISHED_KEEP:]
     return Outcome(True, text, event, energy=-cost, moods=moods,
                    project={"id": p["id"], "kind": kind, "title": p["title"], "steps": p["steps"],
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
@@ -979,7 +1010,7 @@ def options(st):
             left = p["next_milestone_at"] - p["steps"]
             add(f"p{p['id']}", {"action": p["kind"], "project": p["id"]},
                 f"{p['kind'].replace('_', ' ').capitalize()} \"{p['title']}\": step {p['steps'] + 1}, "
-                f"{left} to the next {cfg['unit']} (-{work_cost(st, p['kind'])} energy; add content){warn}")
+                f"{left} to the next {cfg['unit']}{ending(p, cfg)}{idle_note(st, p)} (-{work_cost(st, p['kind'])} energy; add content){warn}")
     if len(st["projects"]) < MAX_OPEN_PROJECTS:
         for kind, oid in (("write", "w0"), ("draw", "a0"), ("build_page", "g0")):
             what = NEW_WHAT[kind]
@@ -1460,7 +1491,12 @@ def observe(st):
     if st["projects"]:
         lines.append("Your projects: " + "; ".join(
             f"#{p['id']} {p['kind'].replace('_', ' ')} \"{p['title']}\", {p['steps']} steps"
+            + (f", {WORKSHOP[p['kind']]['unit']} {p['milestones'] + 1} of {p['target']}" if p.get("target") else "")
+            + (f", so far: " + " / ".join(p["chapters"][-2:]) if p.get("chapters") else "")
             + (f", last line: {p['lines'][-1]}" if p["lines"] else "") for p in st["projects"]) + ".")
+    if st.get("finished_work"):
+        lines.append("Finished for good (do not start these again, start something different): "
+                     + ", ".join(f"\"{p['title']}\"" for p in st["finished_work"][-5:]) + ".")
     if st["interests"]:
         lines.append("Interests you have named: " + ", ".join(i["name"] for i in st["interests"]) + ".")
     sh = shelf(st)
