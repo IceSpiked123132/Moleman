@@ -401,6 +401,7 @@ function show(i, announce = false) {
   scene.setProgress(drawings, chapters, announce);
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
   scene.setPostWaiting?.(t.post_waiting || 0);
+  scene.setRent?.(src.state?.rent);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
