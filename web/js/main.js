@@ -989,11 +989,17 @@ function renderTray(show) {
 // every popup gets an X at its top right, so nobody has to scroll to the bottom to close it
 function wireDialogX() {
   for (const d of document.querySelectorAll('dialog.dlg')) {
-    if (d.querySelector('.w-x')) continue;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'w-x'; b.setAttribute('aria-label', 'Close'); b.textContent = '×';
-    b.onclick = () => d.close();
-    d.prepend(b);
+    if (d.querySelector(':scope > .dlg-body')) continue;
+    let x = d.querySelector('.w-x');
+    if (!x) {
+      x = document.createElement('button');
+      x.type = 'button'; x.className = 'w-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+    }
+    x.onclick = () => d.close();
+    // the body scrolls on its own, so the X can stick out past the panel's corner
+    const body = document.createElement('div'); body.className = 'dlg-body';
+    while (d.firstChild) body.append(d.firstChild);
+    d.append(x, body);
   }
 }
 
