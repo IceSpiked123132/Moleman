@@ -20,9 +20,12 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 MODEL = "gemini-2.5-flash-lite"
+# Google retires model ids (2.5 was rerouted on 1 Dec 2026, a retired id answers 404): try the next one
+FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 EVERY = 3 * 3600          # seconds between town calls
 CAP_CALLS = 300           # per calendar month (free tier allows far more; 8 a day is about 240)
@@ -125,7 +128,18 @@ def refresh(run_dir, key=None, transport=None, model=MODEL, now=None, every=EVER
                                  "thinkingConfig": {"thinkingBudget": 0}}}
     spend["calls"] += 1   # a failed call counts too
     try:
-        d = (transport or (lambda u, k, b: _post(u, k, b)))(URL.format(model=model), key, body)
+        send = transport or (lambda u, k, b: _post(u, k, b))
+        names = [old.get("model")] if old.get("model") else []
+        names += [m for m in ((model,) if model != MODEL else FALLBACK_MODELS) if m not in names]
+        d = None
+        for i, name in enumerate(names):
+            try:
+                d = send(URL.format(model=name), key, body)
+                model = name
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 404 or i == len(names) - 1:   # only a retired/unknown id moves on to the next
+                    raise
         text = d["candidates"][0]["content"]["parts"][0]["text"]
         folk = tidy(json.loads(text))
     except Exception as e:   # any failure: keep the old notes, try again at the next run
@@ -139,7 +153,7 @@ def refresh(run_dir, key=None, transport=None, model=MODEL, now=None, every=EVER
     if len(folk) < len(IDS):   # a half answer is not used; the rule-based neighbours carry on
         return f"failed: only {len(folk)} neighbours answered"
     with open(path, "w", encoding="utf8") as f:
-        json.dump({"ts": int(now), "folk": folk}, f)
+        json.dump({"ts": int(now), "model": model, "folk": folk}, f)
     return "updated"
 
 

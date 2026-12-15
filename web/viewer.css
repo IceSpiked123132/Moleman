@@ -600,3 +600,10 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .read-gist { margin: 2px 0 0; font-size: 14px; }
 .log-read { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--c-ice); overflow-wrap: anywhere; }
 .reading .pc-tag { margin-left: 6px; }
+
+/* ---------- talk to a neighbour (your rabbit stands by Pip, Bram or Madame Vole) ---------- */
+.talk-btn { position: absolute; z-index: 4; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
+.talk-box { position: absolute; z-index: 4; max-width: min(300px, 80vw); padding: 8px 10px; font-size: 14px; line-height: 1.35; background: var(--c-paper); color: var(--c-ink); }
+.talk-box b { display: block; font-family: var(--font-pixel); font-size: 13px; margin-bottom: 2px; }
+.talk-box p { margin: 2px 0; }
+.talk-box .talk-tag { color: #5a4a3a; font-size: 12px; }

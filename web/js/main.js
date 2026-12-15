@@ -257,6 +257,24 @@ function track() {
       b.style.setProperty('--tail', `${Math.max(16, Math.min(b.offsetWidth - 16, m.x - p.x))}px`);
     }
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
+    {
+      // Talk: only beside a neighbour; what they say comes from the notes already written for them (no model call per click)
+      const nb = scene.nearNeighbour?.();
+      const tb = $('talk-btn'), tx = $('talk-box');
+      if (!nb) talkId = null;
+      tb.hidden = !nb;
+      if (nb) {
+        const q = toScreen(nb.x - cx, nb.y);
+        tb.style.left = `${Math.max(4, Math.min(wr.width - tb.offsetWidth - 4, q.x - tb.offsetWidth / 2))}px`;
+        tb.style.top = `${Math.max(4, q.y - tb.offsetHeight - 4)}px`;
+        tb.dataset.id = nb.id;
+        if (talkId === nb.id && !tx.hidden) {
+          tx.style.left = `${Math.max(4, Math.min(wr.width - tx.offsetWidth - 4, q.x - tx.offsetWidth / 2))}px`;
+          tx.style.top = `${Math.max(4, q.y - tb.offsetHeight - tx.offsetHeight - 10)}px`;
+        }
+      }
+      tx.hidden = !nb || talkId !== nb.id;
+    }
     const you = $('you');
     {
       const near = readOnce(scene.nearPlace());
@@ -294,6 +312,31 @@ function track() {
   drawMinimap();
   requestAnimationFrame(track);
 }
+
+// ---------- talking to a neighbour (visitor only; Mortimer does not know) ----------
+let talkId = null;
+const NAMES = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
+const talkTurn = {};
+function talk(id) {
+  const f = src?.state?.folk?.[id];
+  const lines = [];
+  if (f) {
+    for (const h of f.hello || []) lines.push([h, null]);
+    if (f.gossip) lines.push([f.gossip, 'gossip']);
+    if (f.story) lines.push([f.story, 'lately']);
+    if (f.goal) lines.push([f.goal, 'wants']);
+  }
+  if (!lines.length) lines.push([`${NAMES[id]} nods, busy with the stall.`, null]);
+  const [text, tag] = lines[(talkTurn[id] = ((talkTurn[id] ?? -1) + 1) % lines.length)];
+  const box = $('talk-box');
+  box.replaceChildren();
+  const h = document.createElement('b'); h.textContent = NAMES[id] + (f?.mood ? ` (${f.mood})` : '');
+  const p = document.createElement('p'); p.textContent = text;     // text from the notes, never HTML
+  box.append(h, p);
+  if (tag) { const t = document.createElement('p'); t.className = 'talk-tag'; t.textContent = tag; box.append(t); }
+  talkId = id; box.hidden = false;
+}
+$('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
 
 // ---------- the minimap: the whole world small, a marker for him and one for you ----------
 // drawn from the level itself (1 px per 8 world px; secrets stay soil until you find them),

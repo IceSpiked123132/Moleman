@@ -547,6 +547,17 @@ export class WorldScene extends Phaser.Scene {
     return best;
   }
 
+  // the neighbour your rabbit is standing beside, with its screen position (for the Talk button)
+  nearNeighbour() {
+    const b = this.body;
+    if (!b || b.y > this.L.top + 2) return null;
+    const x = b.x - HOME_X;
+    for (const [id, tr] of Object.entries(this.traders)) {
+      if (Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 34 };
+    }
+    return null;
+  }
+
   secretAt(b) {
     const c = this.L.col(b.x), r = this.L.row(b.y - 4);
     return LEVEL.secrets.find((s) => c >= s.area[0] && c <= s.area[2] && r >= s.area[1] && r <= s.area[3]);
