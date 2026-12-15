@@ -628,13 +628,16 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 /* ---------- talk to a neighbour (your rabbit stands by Pip, Bram or Madame Vole) ---------- */
 .more-btn { font-size: 26px; min-width: 64px; min-height: 52px; letter-spacing: 2px; }
 .talk-btn { position: absolute; z-index: 7; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
-.talk-box { position: absolute; z-index: 7; width: max-content; max-width: min(290px, 80vw); padding: 8px 12px 9px; background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6), inset 0 -4px 0 #e3d6b4; font-size: 15px; line-height: 1.35; }
-.talk-box::before { content: ''; position: absolute; left: 50%; top: -11px; width: 14px; height: 14px; background: var(--c-paper); border-left: 3px solid var(--c-ink); border-top: 3px solid var(--c-ink); transform: translateX(-50%) rotate(45deg); }
-.talk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-.talk-head b { font-family: var(--font-pixel); font-weight: 400; font-size: 18px; color: var(--c-ink); }
-.talk-mood { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: var(--c-gold); color: var(--c-ink); border: 2px solid var(--c-ink); padding: 0 5px; }
-.talk-box p { margin: 2px 0 4px; color: var(--c-ink); }
-.talk-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #5a4a3a; }
+.talk-box { position: absolute; z-index: 7; width: max-content; max-width: min(230px, 62vw); padding: 5px 8px 6px; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 3px 3px 0 rgba(27, 20, 35, 0.6); font-size: 12.5px; line-height: 1.3; }
+.talk-box::before { content: ''; position: absolute; left: 50%; top: -8px; width: 10px; height: 10px; background: var(--c-paper); border-left: 2px solid var(--c-ink); border-top: 2px solid var(--c-ink); transform: translateX(-50%) rotate(45deg); }
+.talk-box { transition: opacity 0.2s; }
+.talk-box.see-through { opacity: 0.25; }
+.talk-box.above::before { top: auto; bottom: -8px; border-left: 0; border-top: 0; border-right: 2px solid var(--c-ink); border-bottom: 2px solid var(--c-ink); }
+.talk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
+.talk-head b { font-family: var(--font-pixel); font-weight: 400; font-size: 14px; color: var(--c-ink); }
+.talk-mood { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: var(--c-gold); color: var(--c-ink); border: 2px solid var(--c-ink); padding: 0 5px; }
+.talk-box p { margin: 1px 0 3px; color: var(--c-ink); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.talk-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: #5a4a3a; }
 .talk-tag { font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--c-berry); }
 .talk-more { margin-left: auto; font-style: italic; }
 
@@ -649,3 +652,4 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 .doors .btn.write-door { font-weight: 700; box-shadow: 0 0 0 3px var(--c-berry), 0 0 12px 2px rgba(217, 83, 59, 0.55); animation: door-glow 2.4s ease-in-out infinite; }
 @keyframes door-glow { 50% { box-shadow: 0 0 0 3px var(--c-berry), 0 0 4px 0 rgba(217, 83, 59, 0.2); } }
 @media (prefers-reduced-motion: reduce) { .doors .btn.write-door { animation: none; } }
+@media (max-width: 760px) and (min-height: 501px) { .talk-box { max-width: min(200px, 56vw); font-size: 11.5px; padding: 4px 6px 5px; } .talk-head b { font-size: 13px; } .talk-box p { -webkit-line-clamp: 4; } }

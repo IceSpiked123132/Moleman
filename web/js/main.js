@@ -277,8 +277,19 @@ function track() {
         tb.style.top = `${Math.max(4, q.y - tb.offsetHeight - 4)}px`;
         tb.dataset.id = nb.id;
         if (talkId === nb.id && !tx.hidden) {
+          // like a speech bubble: above the neighbour's head (above the Talk hint), never over them or you;
+          // if there is no room up there it goes under the stall
           tx.style.left = `${Math.max(4, Math.min(wr.width - tx.offsetWidth - 4, q.x - tx.offsetWidth / 2))}px`;
-          tx.style.top = `${Math.min(wr.height - tx.offsetHeight - 4, q.y + 34 + 14)}px`;
+          const btnTop = Math.max(4, q.y - tb.offsetHeight - 4);
+          let top = btnTop - tx.offsetHeight - 8;
+          const above = top >= 4;
+          if (!above) top = Math.min(wr.height - tx.offsetHeight - 4, q.y + 34 * (q.k || 1) + 10);
+          tx.style.top = `${top}px`;
+          tx.classList.toggle('above', above);
+          // your rabbit under it? it goes see-through
+          const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y), k = v.k || 1;
+          const r = { l: tx.offsetLeft, t: tx.offsetTop, r: tx.offsetLeft + tx.offsetWidth, b: tx.offsetTop + tx.offsetHeight };
+          tx.classList.toggle('see-through', v.x + 8 * k > r.l && v.x - 8 * k < r.r && v.y + 14 * k > r.t && v.y - 14 * k < r.b);
         }
       }
       tx.hidden = !nb || talkId !== nb.id;
