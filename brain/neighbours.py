@@ -25,7 +25,7 @@ import urllib.request
 
 MODEL = "gemini-2.5-flash-lite"
 # Google retires model ids (2.5 was rerouted on 1 Dec 2026, a retired id answers 404): try the next one
-FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-lite-latest")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 EVERY = 3 * 3600          # seconds between town calls
 CAP_CALLS = 600           # per calendar month (free tier allows far more; about 20 a day)
@@ -124,29 +124,33 @@ def refresh(run_dir, key=None, transport=None, model=MODEL, now=None, every=EVER
     st = _read(os.path.join(run_dir, "state.json"))
     body = {"systemInstruction": {"parts": [{"text": SYSTEM + "\nCast: " + "; ".join(NAMES.values())}]},
             "contents": [{"role": "user", "parts": [{"text": facts(st, old.get("folk") or {})}]}],
-            "generationConfig": {"maxOutputTokens": 1200, "temperature": 0.9, "responseMimeType": "application/json",
-                                 "thinkingConfig": {"thinkingBudget": 0}}}
+            "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.9, "responseMimeType": "application/json"}}
+    # (no thinkingConfig: the 2.5 models want thinkingBudget, the 3.x ones thinkingLevel, and a wrong one is an HTTP 400)
     spend["calls"] += 1   # a failed call counts too
     try:
         send = transport or (lambda u, k, b: _post(u, k, b))
         names = [old.get("model")] if old.get("model") else []
         names += [m for m in ((model,) if model != MODEL else FALLBACK_MODELS) if m not in names]
         d = None
+        errs = []
         for i, name in enumerate(names):
             try:
                 d = send(URL.format(model=name), key, body)
                 model = name
                 break
             except urllib.error.HTTPError as e:
-                if e.code != 404 or i == len(names) - 1:   # only a retired/unknown id moves on to the next
-                    raise
+                # a retired/unknown id (404) or one that rejects the request (400) moves on to the next
+                why = e.read().decode("utf8", "replace")[:120].replace("\n", " ")
+                errs.append(f"{name}: HTTP {e.code} {why}")
+                if e.code not in (400, 404) or i == len(names) - 1:
+                    raise RuntimeError(" | ".join(errs)) from None
         text = d["candidates"][0]["content"]["parts"][0]["text"]
         folk = tidy(json.loads(text))
     except Exception as e:   # any failure: keep the old notes, try again at the next run
         os.makedirs(run_dir, exist_ok=True)
         with open(os.path.join(run_dir, SPEND), "w", encoding="utf8") as f:
             json.dump(spend, f)
-        return f"failed: {type(e).__name__}: {str(e)[:160]}"
+        return f"failed: {type(e).__name__}: {str(e)[:600]}"
     os.makedirs(run_dir, exist_ok=True)
     with open(os.path.join(run_dir, SPEND), "w", encoding="utf8") as f:
         json.dump(spend, f)
