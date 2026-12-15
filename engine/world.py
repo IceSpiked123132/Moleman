@@ -798,7 +798,11 @@ def do_work(st, rng, a):
         offer = st.get("offer") if a.get("article") else None
         if isinstance(offer, dict) and offer.get("title"):     # a real article the runner fetched (brain/articles.py)
             return read_article(st, offer)
-        title = clean_text(a.get("title") or a.get("project") or a.get("new_title"), 60) or "whatever was lying about"
+        title = clean_text(a.get("title") or a.get("project") or a.get("new_title"), 60)
+        offer = st.get("offer")
+        if not title and isinstance(offer, dict) and offer.get("title"):   # no title given: read the real article on offer
+            return read_article(st, offer)
+        title = title or "a book off his own shelf"
         st["reading"] = (st["reading"] + [{"tick": st["tick"], "title": title}])[-READING_KEEP:]
         return Outcome(True, f"Read \"{title}\" for a while.", "read", moods=[("calm", "read something", 3), ("wonder", "read something", 4)])
     p = find_project(st, a.get("project"))
@@ -982,7 +986,7 @@ def options(st):
             if kind in tried and st["energy"] >= work_cost(st, kind) and st["coins"] >= START_COST[kind]:
                 add(oid, {"action": kind}, f"{what} (-{START_COST[kind]} coins for {START_WHAT[kind]}, "
                     f"-{work_cost(st, kind)} energy; give new_title and content){warn}")
-    add("k1", {"action": "read"}, f"Read for a while: no energy, eases boredom (optionally give title){warn}")
+    add("k1", {"action": "read"}, f"Read a book off your own shelf: no energy, eases boredom (give its title){warn}")
     art = article_option(st)
     if art:
         add("k2", {"action": "read", "article": 1}, art + warn)
