@@ -28,6 +28,12 @@ const STALL = { pip: 52, bram: 183, vole: 253 };   // where he stands: beside th
 // the world 320 px to the left, so Art's x is ours + 320.
 let HOME_X = 320;
 const WALK_PX_S = 56;   // a mole's walk: slower than your rabbit's run (84), so you can keep up and read him
+const RENT_FONT = {
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['###', '..#', '###', '#..', '###'],
+  3: ['###', '..#', '###', '..#', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'],
+  6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '..#', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'],
+  9: ['###', '#.#', '###', '..#', '###'], c: ['.##', '#..', '#..', '#..', '.##'], '!': ['#', '#', '#', '.', '#'],
+};
 const SECRETS_KEY = 'moleman.secrets';
 
 class Cancelled extends Error {}
@@ -74,6 +80,12 @@ export class WorldScene extends Phaser.Scene {
     const art = (this.art = paintLevel(L, this.textures.get('world').getSourceImage()));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
+    // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
+    this.rentCanvas = document.createElement('canvas');
+    this.rentCanvas.width = 23; this.rentCanvas.height = 7;
+    this.rentTex = this.textures.addCanvas('rentboard', this.rentCanvas);
+    this.add.image(391 - HOME_X, 48, 'rentboard').setOrigin(0).setDepth(0.5).setVisible(false);
+    this.rentImg = this.children.list[this.children.list.length - 1];
     // the minimap: the same cells, 1 px per 8
     this.found = new Set(JSON.parse(localStorage.getItem(SECRETS_KEY) || '[]').filter((id) => LEVEL.secrets.some((s) => s.id === id)));
     this.minimap = document.createElement('canvas');
@@ -587,6 +599,23 @@ export class WorldScene extends Phaser.Scene {
     if (!steps) return false;
     this.vState.auto = { list: moves(G, { x: b.x, y: b.y }, steps), i: 0, t: 0 };
     return true;
+  }
+
+  // repaint the notice's second line with the rent as it is now (3x5 pixel digits in Art's brick red)
+  setRent(n) {
+    if (!Number.isFinite(n) || n === this.rentShown || !this.rentCanvas) return;
+    this.rentShown = n;
+    const x = this.rentCanvas.getContext('2d');
+    x.fillStyle = '#2a2338'; x.fillRect(0, 0, 23, 7);
+    x.fillStyle = '#d9533b';
+    let cx = 2;
+    for (const ch of `${Math.round(n)}c!`) {
+      const g = RENT_FONT[ch]; if (!g) continue;
+      g.forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') x.fillRect(cx + rx, 1 + ry, 1, 1); }));
+      cx += ch === '!' ? 2 : 4;
+    }
+    this.rentTex.refresh();
+    this.rentImg.setVisible(true);
   }
 
   // send your rabbit to a neighbour's stall (the Talk button shows up when it arrives)

@@ -209,7 +209,10 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .ledger-rows .refused { color: var(--c-brick); }
 
 /* ---------- dialogs ---------- */
-.dlg { --ui-scale: 3; max-width: min(720px, 94vw); max-height: 88vh; overflow: auto; padding: var(--sp-2); }
+.dlg { --ui-scale: 3; max-width: min(720px, 94vw); max-height: 88vh; overflow: visible; padding: var(--sp-2); }
+.dlg[open] { display: flex; flex-direction: column; }
+.dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.dlg-body::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .dlg::backdrop { background: rgba(27, 20, 35, 0.7); }
 .dlg h2 { margin-bottom: var(--sp-2); }
 .dlg textarea { width: 100%; font: inherit; padding: 8px; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); }
@@ -259,8 +262,9 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .bubble { max-width: min(220px, 62vw); padding: 4px 7px; border-width: 2px; }
   .bubble p { font-size: 11.5px; line-height: 1.25; -webkit-line-clamp: 3; }
   .talk-btn { min-height: 26px; padding: 0 8px; font-size: 12px; }
-  .talk-box { max-width: min(220px, 62vw); padding: 5px 7px; font-size: 11.5px; }
-  .talk-box b { font-size: 12px; }
+  .talk-box { max-width: min(230px, 66vw); padding: 5px 8px 6px; font-size: 12px; border-width: 2px; }
+  .talk-head b { font-size: 14px; }
+  .talk-mood, .talk-foot { font-size: 10px; }
   .welcome .extra { display: none; }
   .you-tag.caption { font-size: 11px; max-width: 160px; padding: 3px 6px; }
   .world-wrap .nap { top: 40px; max-width: 80vw; font-size: 11px; padding: 4px 8px; }
@@ -496,8 +500,8 @@ body.video.tall .bubble { max-width: 86%; }
 
 /* Tidy scrolling: no default grey browser bars. Dialogs and the drawer scroll with wheel and touch and show no bar;
    the few inner lists get a thin pixel-style bar. Never a horizontal bar. */
-.dlg, .drawer, .welcome, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
-.dlg::-webkit-scrollbar, .drawer::-webkit-scrollbar, .welcome::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.drawer, .welcome, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
+.drawer::-webkit-scrollbar, .welcome::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .write-form textarea, .write-form input { box-sizing: border-box; width: 100%; overflow-x: hidden; overflow-y: auto; resize: none; scrollbar-width: thin; scrollbar-color: var(--c-stone) var(--c-paper); }
 .write-dlg { max-width: min(520px, 94vw); }
 .write-dlg h2 { margin: 0 0 6px; }
@@ -589,8 +593,9 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 }
 
 /* centred, with a close X that stays in view while the letter scrolls */
-.w-x { position: sticky; top: 0; float: right; z-index: 2; width: 40px; height: 40px; margin: -8px -10px 0 0; padding: 0; background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 2px 2px 0 var(--c-stone); font: 400 28px/1 var(--font-pixel); cursor: pointer; }
+.w-x { position: absolute; left: calc(100% - 8px); bottom: calc(100% - 8px); z-index: 6; width: 38px; height: 38px; margin: 0; padding: 0; background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 3px 3px 0 rgba(27, 20, 35, 0.6); font: 400 26px/1 var(--font-pixel); cursor: pointer; }
 .w-x:hover { background: var(--c-berry); color: var(--c-paper); } .w-x:focus-visible { outline: 3px solid var(--c-lamp); }
+@media (max-width: 760px) { .w-x { left: auto; right: 0; width: 34px; height: 34px; bottom: calc(100% - 6px); } }
 .write-dlg { text-align: center; }
 .write-dlg h2 { padding: 0 44px; margin-top: 4px; }
 .write-dlg .stamp { position: static; display: block; margin: 0 auto 8px; transform: rotate(-3deg); width: 34px; height: 42px; }
@@ -622,11 +627,16 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 
 /* ---------- talk to a neighbour (your rabbit stands by Pip, Bram or Madame Vole) ---------- */
 .more-btn { font-size: 26px; min-width: 64px; min-height: 52px; letter-spacing: 2px; }
-.talk-btn { position: absolute; z-index: 4; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
-.talk-box { position: absolute; z-index: 4; max-width: min(300px, 80vw); padding: 8px 10px; font-size: 14px; line-height: 1.35; background: var(--c-paper); color: var(--c-ink); }
-.talk-box b { display: block; font-family: var(--font-pixel); font-size: 13px; margin-bottom: 2px; }
-.talk-box p { margin: 2px 0; }
-.talk-box .talk-tag { color: #5a4a3a; font-size: 12px; }
+.talk-btn { position: absolute; z-index: 7; min-height: 36px; padding: 0 12px; --ui-scale: 1; font-size: 14px; }
+.talk-box { position: absolute; z-index: 7; width: max-content; max-width: min(290px, 80vw); padding: 8px 12px 9px; background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6), inset 0 -4px 0 #e3d6b4; font-size: 15px; line-height: 1.35; }
+.talk-box::before { content: ''; position: absolute; left: 50%; top: -11px; width: 14px; height: 14px; background: var(--c-paper); border-left: 3px solid var(--c-ink); border-top: 3px solid var(--c-ink); transform: translateX(-50%) rotate(45deg); }
+.talk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.talk-head b { font-family: var(--font-pixel); font-weight: 400; font-size: 18px; color: var(--c-ink); }
+.talk-mood { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: var(--c-gold); color: var(--c-ink); border: 2px solid var(--c-ink); padding: 0 5px; }
+.talk-box p { margin: 2px 0 4px; color: var(--c-ink); }
+.talk-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #5a4a3a; }
+.talk-tag { font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--c-berry); }
+.talk-more { margin-left: auto; font-style: italic; }
 
 /* phone, last word: every little box stays small so the world stays visible */
 @media (max-width: 760px) and (min-height: 501px) {
@@ -635,3 +645,7 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
   .world-wrap .welcome .row { gap: 4px; margin-top: 2px; }
   .world-wrap .welcome .row .btn { min-height: 28px; height: 28px; font-size: 12px; padding: 0 4px; line-height: 1; }
 }
+
+.doors .btn.write-door { font-weight: 700; box-shadow: 0 0 0 3px var(--c-berry), 0 0 12px 2px rgba(217, 83, 59, 0.55); animation: door-glow 2.4s ease-in-out infinite; }
+@keyframes door-glow { 50% { box-shadow: 0 0 0 3px var(--c-berry), 0 0 4px 0 rgba(217, 83, 59, 0.2); } }
+@media (prefers-reduced-motion: reduce) { .doors .btn.write-door { animation: none; } }

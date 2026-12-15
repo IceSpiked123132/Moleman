@@ -278,7 +278,7 @@ function track() {
         tb.dataset.id = nb.id;
         if (talkId === nb.id && !tx.hidden) {
           tx.style.left = `${Math.max(4, Math.min(wr.width - tx.offsetWidth - 4, q.x - tx.offsetWidth / 2))}px`;
-          tx.style.top = `${Math.max(4, q.y - tb.offsetHeight - tx.offsetHeight - 10)}px`;
+          tx.style.top = `${Math.min(wr.height - tx.offsetHeight - 4, q.y + 34 + 14)}px`;
         }
       }
       tx.hidden = !nb || talkId !== nb.id;
@@ -340,10 +340,16 @@ function talk(id) {
   const [text, tag] = lines[(talkTurn[id] = ((talkTurn[id] ?? -1) + 1) % lines.length)];
   const box = $('talk-box');
   box.replaceChildren();
-  const h = document.createElement('b'); h.textContent = NAMES[id] + (f?.mood ? ` (${f.mood})` : '');
+  const head = document.createElement('div'); head.className = 'talk-head';
+  const h = document.createElement('b'); h.textContent = NAMES[id];
+  head.append(h);
+  if (f?.mood) { const m = document.createElement('span'); m.className = 'talk-mood'; m.textContent = f.mood; head.append(m); }
   const p = document.createElement('p'); p.textContent = text;     // text from the notes, never HTML
-  box.append(h, p);
-  if (tag) { const t = document.createElement('p'); t.className = 'talk-tag'; t.textContent = tag; box.append(t); }
+  box.append(head, p);
+  const foot = document.createElement('div'); foot.className = 'talk-foot';
+  if (tag) { const t = document.createElement('span'); t.className = 'talk-tag'; t.textContent = tag; foot.append(t); }
+  if (lines.length > 1) { const n = document.createElement('span'); n.className = 'talk-more'; n.textContent = phone.matches || matchMedia('(pointer: coarse)').matches ? 'tap Talk again' : 'T again for more'; foot.append(n); }
+  if (foot.childNodes.length) box.append(foot);
   talkId = id; box.hidden = false;
   tried('talk');
 }
@@ -401,6 +407,7 @@ function show(i, announce = false) {
   scene.setProgress(drawings, chapters, announce);
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
   scene.setPostWaiting?.(t.post_waiting || 0);
+  scene.setRent?.(src.state?.rent);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
@@ -979,7 +986,25 @@ function renderTray(show) {
   if (TRY.every(([k]) => triedSet.has(k))) { t.hidden = true; t.dataset.off = '1'; }
 }
 
+// every popup gets an X at its top right, so nobody has to scroll to the bottom to close it
+function wireDialogX() {
+  for (const d of document.querySelectorAll('dialog.dlg')) {
+    if (d.querySelector(':scope > .dlg-body')) continue;
+    let x = d.querySelector('.w-x');
+    if (!x) {
+      x = document.createElement('button');
+      x.type = 'button'; x.className = 'w-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+    }
+    x.onclick = () => d.close();
+    // the body scrolls on its own, so the X can stick out past the panel's corner
+    const body = document.createElement('div'); body.className = 'dlg-body';
+    while (d.firstChild) body.append(d.firstChild);
+    d.append(x, body);
+  }
+}
+
 function wireWelcome() {
+  wireDialogX();
   const w = $('welcome');
   let seen = false;
   try { seen = localStorage.getItem('moleman.welcome') === '1'; } catch { /* private mode: show it */ }

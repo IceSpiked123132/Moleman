@@ -50,7 +50,7 @@
     <div id="bubble" class="bubble" hidden aria-live="polite"><p id="bubble-text"></p></div>
     <div id="you" class="you-tag" aria-hidden="true">you</div>
     <button class="ui-button btn talk-btn" id="talk-btn" hidden>Talk</button>
-    <div class="ui-panel talk-box" id="talk-box" hidden role="status"></div>
+    <div class="talk-box" id="talk-box" hidden role="status"></div>
     <div id="nap" class="nap" hidden role="status"><b>Mortimer is napping.</b> His server is, anyway. New thoughts usually come every 20 minutes; he'll be back.</div>
     <aside id="tray" class="ui-panel tray" hidden aria-label="Things to try">
       <div class="tray-head"><b>Things to try</b><button class="tray-x" id="tray-x" aria-label="Hide this list" title="Hide this list">&times;</button></div>
@@ -110,13 +110,13 @@
       <button class="ui-button btn" id="btn-gallery">Workshop</button>
       <button class="ui-button btn" id="btn-rewind" hidden aria-expanded="false" aria-controls="rewind" title="Go back in time through his thoughts and see the world as it was">⏪ Rewind</button>
       <button class="ui-button btn" id="btn-market" title="The Mole Street Exchange: what the traders pay for worms, pebbles and the rest, as graphs">Market</button>
+      <button class="ui-button btn write-door" id="btn-write" title="Leave a letter in his post box. He may answer it.">✉ Write to him</button>
       <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
       <button class="ui-button btn more-btn" id="btn-more" aria-haspopup="true" title="More">⋯</button>
       <div class="more" id="more" hidden>
         <a class="ui-button btn" href="how.html">How he works</a>
         <a class="ui-button btn" href="legal.html">Small print</a>
-        <button class="ui-button btn" id="btn-write">Write to him</button>
-        <a class="ui-button btn" id="btn-support" hidden target="_blank" rel="noopener noreferrer" title="A tip jar on Ko-fi that helps pay for his thinking. Fake coins stay fake; nothing in the game changes.">Keep him running ☕</a>
+        <a class="ui-button btn" id="btn-support" hidden target="_blank" rel="noopener noreferrer" title="A tip jar on Ko-fi that helps pay for his thinking. Fake coins stay fake; nothing in the game changes.">Buy him a coffee ☕</a>
         <button class="ui-button btn" id="btn-share">Share Mortimer</button>
         <button class="ui-button btn" id="btn-raw">Raw data</button>
         <label class="rm"><input type="checkbox" id="reduced"> Less motion</label>
