@@ -139,10 +139,10 @@ def refresh(run_dir, key=None, transport=None, model=MODEL, now=None, every=EVER
                 model = name
                 break
             except urllib.error.HTTPError as e:
-                # a retired/unknown id (404) or one that rejects the request (400) moves on to the next
+                # a retired id (404), a rejected request (400), a busy model (429, 500, 503) moves on to the next
                 why = e.read().decode("utf8", "replace")[:120].replace("\n", " ")
                 errs.append(f"{name}: HTTP {e.code} {why}")
-                if e.code not in (400, 404) or i == len(names) - 1:
+                if e.code not in (400, 404, 429, 500, 503) or i == len(names) - 1:
                     raise RuntimeError(" | ".join(errs)) from None
         text = d["candidates"][0]["content"]["parts"][0]["text"]
         folk = tidy(json.loads(text))
