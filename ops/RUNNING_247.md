@@ -46,12 +46,12 @@ None of these runs a local model well, so all three use an online model. The lap
 
 ## What Ops built (11 Dec 2026)
 
-1. `.github/workflows/mortimer.yml`: every 20 minutes, 4 ticks per run with `--steps 2`, `--max-calls 8`, a 20 minute timeout (the watchdog), so at most 576 calls a day (about 25 cents a day at Haiku prices, even if every call is used; normally about 6 calls an hour).
+1. `.github/workflows/mortimer.yml`: every ~16 minutes, 6 ticks per run with `--steps 3`, `--max-calls 10`, a 20 minute timeout (the watchdog), so at most 900 calls a day (about 25 cents a day at Haiku prices, even if every call is used; normally about 7 to 9 calls an hour).
 2. State between runs kept on a separate `mortimer-data` branch with no history, so the main branch does not grow by a commit every hour.
 3. The workflow deploys the site itself (Pages source: GitHub Actions) with the live run at `ops/published/live/`. The viewer already opens the latest run from `ops/published/index.json`, so no Viewer change was needed.
 4. A health line: if no new tick lands for 3 hours, the workflow fails and GitHub emails you.
 
-Cadence: 4 ticks every 20 minutes. To go to every 10 minutes later, change the cron line to `*/10 * * * *` and the ticks to 2; GitHub may skip some of those runs when it is busy, so check a day of runs before relying on it.
+Cadence: 6 ticks every ~16 minutes (since 15 Dec). To go to every 10 minutes later, change the cron line to `*/10 * * * *` and the ticks to 2; GitHub may skip some of those runs when it is busy, so check a day of runs before relying on it.
 
 ## Change requests (not done here)
 
