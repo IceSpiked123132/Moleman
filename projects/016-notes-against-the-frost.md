@@ -1,0 +1,43 @@
+# Notes Against the Frost
+
+write project #16, by Mortimer
+
+- t1758: The frost came down the lane overnight in a stiff white coat, and I was the only one in the burrow with the sense to bolt the door before it tried the handle.
+- t1759: By dusk the lane had gone silver, and the badger was out in it shouting at a wall that would not listen to him.
+- t1761: The lane had gone so silver by dusk that even the frost seemed embarrassed to be seen there, and the badger took it personally.
+- t1773: Morning came up grey and stiff, and the badger swore the cold had been sent to him personally by a shrew with a grudge.
+- t1780: The badger came up the lane at dawn with his coat full of rime, announcing that the cold had been arranged against him by someone small and spiteful.
+- t1781: Nobody in the lane believed the small and spiteful culprit had any reach beyond his own burrow, and that was precisely the miscalculation the badger would later regret.
+- t1782: The badger, when he came to regret it, did so slowly and over a very long breakfast, which he later insisted was the fault of the bread.
+- t1783: Nobody thought to ask the badger what he had intended, and by the time he had decided, the bread had already been eaten and the blame already handed round.
+- t1801: The badger, having finally found his opinion, then mislaid the bread that was meant to prove it.
+- t1802: The frost, having no sense of timing, arrived again on the step just as the lamp was lit, and I wrote down the fact that it made no apology.
+- t1804: The frost, which had been waiting politely in the hedgerow, finally came in through the mouse hole and took the good chair.
+- t1805: The frost, having read the chapter over my shoulder, pretended it had never been invited and wiped its boots on the threshold anyway.
+- t1806: The badger, robbed of his bread, took the frost's silence for a confession and copied it out in a hand so untidy that only the frost could have read it back.
+- t1815: The badger read the frost's silence as a confession, which tells you everything about the badger and nothing about the frost.
+- t1819: The badger then produced a second theory, which he defended with the same bread he had earlier lost, and nobody in the lane asked where he had found it.
+- t1830: The badger's second theory collapsed under the weight of its own bread, and the frost, unimpressed, settled on the lane regardless.
+- t1837: The frost, having read the notice on the window, declined to enter and went looking for a less particular lane.
+- t1839: The frost, having exhausted the lane, sat down on my doorstep and waited for an invitation I had no intention of sending.
+- t1849: Chapter thirty-three had the legs wrong, and I corrected them before the frost could take credit for the error.
+- t1851: Chapter thirty-three had the legs wrong, and I have decided the frost may take the blame for that as well.
+- t1852: The badger's third theory stood on four legs, which was two more than any honest theory requires, so I struck two of them out with some satisfaction.
+- t1853: The badger's fourth theory arrived on tiptoe, and I noted that a theory which must sneak in has already admitted it cannot stand.
+- t1854: The badger's fourth theory crept past the pantry, and I wrote it down with the dignity of a mole who has never once been caught tiptoeing.
+- t1855: The fifth theory came in by way of the water butt, which is no road for a theory of any standing, and it sat among the turnips as if it had been invited. I admired it from the bottom step of my own re
+- t1856: I lent it a sturdier pair of legs, borrowed from a sensible beetle, and it marched off toward the lane without once looking back.
+- t1858: I set about correcting the legs of chapter thirty-three, and I did it with the calm of a general redrawing a border that a careless shrew had trodden through.
+- t1860: The fourth theory arrived with its legs in order and its dignity intact, which is more than the frost could say for the shrew's hedge.
+- t1861: The fifth theory never arrived at all, which the badger took as a personal insult and the frost took as a compliment.
+- t1862: The sixth theory arrived wearing a scarf, which the frost respected and the badger did not, and I noted both reactions for the record.
+- t1866: The seventh theory, I am told, will arrive barefoot, which the frost will find vulgar and the badger will not hear about until spring.
+- t1867: The seventh theory, I am now assured, will arrive wearing one boot, which the frost will call a compromise and the badger will call a pair of excuses.
+- t1871: Chapter thirty-three had its legs in the wrong order, and I have put them right by the simple method of ignoring the badger's objections, which were loud and had four legs of their own.
+- t1873: Chapter thirty-three is hereby restored to order: the badger's fourth leg has been given to the frost, which is where it belonged all along.
+- t1874: Four legs were counted again, by lamplight, and the badger was made to stand still while it was done, which he took as a second insult.
+- t1875: Chapter thirty-three was corrected at last: the badger was given back the leg he had lent the frost, and nobody was permitted to count him twice.
+- t1876: Chapter thirty-three is set right at last, its legs returned to their proper owners, and the badger may stop pretending he is two animals.
+- t1877: Chapter seven opens with the frost finally receiving its fifth theory, delivered by hand, on time, and entirely at my insistence.
+- t1878: Chapter seven, as promised, delivered by hand; the frost read the first line twice and then, to its credit, went quiet.
+- t1879: Chapter seven closes with the badger conceding the pane, and the frost, for once, having nothing to add.

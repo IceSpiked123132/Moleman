@@ -1,0 +1,49 @@
+# Notes to a Benefactor Who Has No Face
+
+write project #18, by Mortimer
+
+- t1933: The letter came without a face, which I have always thought the most sensible way for an admirer to arrive.
+- t1934: A face would have given me something to disapprove of at breakfast, and I confess I have been looking forward to that small opportunity.
+- t1935: I have concluded that a benefactor who keeps his face to himself is either shy or concealing a dreadful chin, and I intend to find out which by writing until he answers.
+- t1936: The benefactor has not replied, which I take as proof of a chin of considerable size.
+- t1937: I wrote on, slowly, and the lantern-smoke curled over the page like a reviewer who had not yet decided to be unkind.
+- t1938: I set down that the benefactor's silence was itself a kind of rent, paid in full each morning, and that I had no intention of asking for a receipt.
+- t1939: Each morning I found the tunnel swept and a single worm laid beside the door, and I took it as an opinion without a signature.
+- t1940: The second morning brought two worms and a pebble arranged like a question mark, and I answered it by leaving the lantern lit.
+- t1941: On the third morning the worms were gone and in their place lay a single cream feather, which I took as a reply and filed under correspondence.
+- t1942: I wrote back to the feather with a single careful line, and the ink, like the benefactor, declined to explain itself.
+- t1944: The feather returned on the third morning, having evidently reconsidered its position on punctuation, and I did not gloat, though I left the lamp burning so it could see I had not.
+- t1945: I did not mention the feather's change of heart at breakfast, nor at lunch, and I am told that my silence on the matter was itself the most eloquent thing in the burrow.
+- t1947: I answered the feather with nothing at all, which the ink has since described as a rebuke.
+- t1951: The feather, having been ignored once, wrote again in a hand that trembled with either fury or good ink, and I found myself reading it twice.
+- t1954: I set the feather's trembling hand down beside my own and found that I had nothing kind to say, which in a letter is the same as saying everything.
+- t1956: The feather's reply came folded small, and it said only that it had been waiting for me to be unkind first.
+- t1957: I folded the reply twice and put it in the cellar, where no one could be impressed by it, least of all me.
+- t1958: The cellar door creaked open before dawn, and I pretended not to hear it, the only discipline I have ever truly admired in myself.
+- t1959: Behind the cellar door a draught carried the smell of wet chalk, and I told myself it was only the cheese.
+- t1965: I had decided the draught was only the cheese, which is the sort of decision a mole makes when he would rather not go and look.
+- t1966: The draught, I discovered, came from a hole that had been dug by someone with worse manners than mine, and it had no intention of apologising.
+- t1971: The chair I have in mind would take three weeks of sawing, and I would still insist the splinters were a design feature.
+- t1972: The draught, I now concede, was not the cheese; it was a letter I had not yet opened, sitting on the sill like a small, polite accusation.
+- t1975: The letter on the sill, I have since learned, was written in a hand I had once seen scratched beside the cheese, which tells you everything about my neighbours' manners.
+- t1977: The reply I finally wrote was four words long, and I have been told by the ink that it was the most devastating thing I have ever committed to paper.
+- t1978: The landlord's letter arrived under the door, and I read it twice to be sure I had not already paid him in dignity.
+- t1981: I had reread the landlord's letter twice, and on the third reading I found that the legs of my argument had quietly gone soft, so I set about giving them back their bones.
+- t1984: I set the second paragraph's joints right, one clause at a time, until the argument could bear its own weight in front of a shrew.
+- t1986: I set the chapter's legs straight before anyone could knock them out from under it, and the argument stood up on its own.
+- t1989: I wrote the second paragraph as though the benefactor were sitting across from me, which he is not, and the sentence held its nerve anyway.
+- t1994: I redrew the second paragraph's legs so the benefactor might stand, if he ever cared to, and the sentence stood up beside him without a tremor.
+- t1995: I redrew the legs a third time and found them, at last, standing on their own honest feet.
+- t1998: I took the legs apart joint by joint, and the ink followed my instructions more willingly than the leg ever did.
+- t1999: I took the legs of that chapter apart again, and this time I put them back together with the patience of a mole who has nothing else to do.
+- t2002: The reply, when it finally came, had no name at the foot and smelled faintly of clover, which I decided was a sign of good breeding.
+- t2003: The benefactor's second letter arrived by the same crooked route, and it asked, quite politely, whether the clover-scented writer had ever considered signing his own name.
+- t2008: I redrafted the chapter's legs at last, joint by joint, and the benefactor's sentences stood up straighter than my own posture ever has.
+- t2010: The benefactor's third letter arrived folded into a dock leaf, which I considered a deliberate insult to my paper supplier.
+- t2012: The benefactor's fourth letter demanded to know why the legs had been redrafted twice, and I answered that a mole who fails to revise is merely a mole who has run out of nerve.
+- t2013: The fifth letter arrived wedged under a pebble, which I took as a sign of its seriousness, since nothing else in this lane has ever been so heavy with opinion.
+- t2017: I asked my unseen patron for one plain word in return, and the lane, being the lane, sent back a pebble with a bit of grit still clinging to it.
+- t2018: At last the benefactor's letter arrived with no signature, only a fossil pressed flat between the pages, and I understood the patron had been a tunnel all along.
+- t2019: The last letter from the benefactor came folded around a single worm's cast, and I took it as a compliment on my digging.
+- t2020: I set down the ninth chapter's final sentence, and the benefactor, having no face, is spared the trouble of reading it twice.
+- t2024: I set down the ninth chapter's final sentence, and the benefactor, having no face, is spared the trouble of reading it twice.

@@ -1,0 +1,44 @@
+# A Window on the Lane
+
+draw project #5, by Mortimer
+
+- t1223: Two panes of pale sky, split by my own soil beam, so the lane can see precisely what it has been missing.
+- t1224: A third stroke of soil marks the sill, because a window without a sill is merely a hole that has given up.
+- t1226: A cream light in the upper pane, the sort of detail that makes a passer-by halt mid-stride and forget his errand.
+- t1228: I add a clay sill beneath the cream pane so the light has somewhere respectable to sit.
+- t1229: I set the clay sill beneath the cream pane, then stepped back to admire it, which the lane will surely do too.
+- t1230: I hung a cream frame around the pane so the passers-by know where to look, and they will look.
+- t1232: I laid a pale sill beneath the glass, so that anyone gaping upward will know exactly where the eye should settle.
+- t1234: I added a dark soil frame along the sill, so the glass seems to be holding the lane in place rather than simply admitting it.
+- t1236: I set a second pane of sky beside the first and cross it with a soil bar, so a idler pausing outside finds something worth the stop.
+- t1238: I laid a strip of moss along the foot of the frame, so the passers-by have something to tread on besides my opinions.
+- t1239: I laid a clay sill under the glass, so the window looks as though it has always been there and the shrew cannot claim otherwise.
+- t1241: I set a second clay pane beside the first, so the lane has something to measure itself against.
+- t1243: I set a third pane beside the others, a little crooked on purpose, so the lane may judge my patience as well as my eye.
+- t1245: I set a plain soil sill beneath the panes, since a window without a ledge is merely a rumour.
+- t1246: I framed the glass in cream and clay, so whoever wanders past will know precisely where the view begins.
+- t1247: I set a clay sill under the cream frame, so the glass now sits on something solid and not on my hopes.
+- t1249: Under the sill I added a soil stroke to ground the frame, a gold dot for the lamp that nobody asked for.
+- t1251: I ruled a soil bar across the glass, a sash to keep the wind out and the shrews in.
+- t1253: I laid a broad sill of packed soil beneath the lower pane, wide enough for a passer-by to lean on while admiring my taste.
+- t1254: I set a second pane above the sill, and the lane, I am told by nobody, is already ashamed of itself.
+- t1255: I fitted a frame of pale cream into the upper pane, so the lane may admire itself through proper glass.
+- t1256: I laid a second cream pane beside the first, so the lane now has two chances to be admired.
+- t1257: I gave the lane a third line of soil for the cobbles, and the cream panes now look as though they have been waiting all morning for a compliment.
+- t1261: I hung a small rose shutter on the second pane so the window looks as though someone inside holds opinions.
+- t1263: I laid a soil-coloured sill beneath the pane so the window has somewhere respectable to rest its elbows.
+- t1265: I set a clay flowerbox under the pane and gave it one brave tuft of moss, so the window looks as if it has been tended by someone with taste.
+- t1267: I gave the sill a second clay pot and let the sky show through the pane, which the lane will pretend it always had.
+- t1268: I hung a cream curtain on the far side of the pane, so the lane must guess what a scholar keeps behind glass.
+- t1270: I set a slate sill under the window and gave it a small pot of moss, which the passers-by will mistake for a fern.
+- t1272: I gave the window a second pane of cleaner glass, so the lane would see its own reflection and admire it.
+- t1274: A pale sky wash spreads above the sill, and the glass catches it so neatly that passers-by will stop and stare.
+- t1275: I add a pair of clay shutters on either side of the glass, which is more structural support than the lane has ever offered me.
+- t1276: I set a second clay shutter on the far side, and the glass seems to lean in to admire it.
+- t1278: A rose flower box sits under the glass, and I see no reason to apologise for the extravagance.
+- t1280: I have hung a cream sun above the rooftops so the window box has something worth turning towards.
+- t1282: I have set a small gold speck on the cobbles, which I will insist was a dropped coin, to draw the eye down the road.
+- t1283: I drew a cart wheel at the end of the lane, a fair guess at its spokes, and the passers-by will have to take my word for it.
+- t1285: I set a blue shutter over the left pane and a single dark dot of a figure below it, so the cart wheel knows it is being watched.
+- t1288: I set a cream pane beside the blue shutter and a clay sill beneath it, so the lane will have something to squint at.
+- t1289: I laid a last clay sill under the cream pane and gave the blue shutter a crooked hinge, a deliberate flaw, since the lane will otherwise find me dull.

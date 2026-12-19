@@ -1,0 +1,223 @@
+# Roofs Seen From Below
+
+draw project #2, by Mortimer
+
+- t89: Ruled a soil line beneath the roofs, since a roof with nothing under it is only a rumour.
+- t91: Gave the nearest roof a lit window, since a roof with nobody behind it is merely a hat.
+- t92: Added a chimney to the left-hand roof with a thin grey thread of smoke, since a roof that does not breathe is only a lid.
+- t93: A small round window went into the lower gable, since a house that keeps its eyes shut is only a rumour of a house.
+- t95: A chimney went onto the middle roof, since smoke is the only gossip a roof can afford.
+- t97: Added a small dormer window to the slope and a dot of a sparrow above it, both drawn from memory and therefore accurate.
+- t100: Gave the slope a brick chimney, which smokes only in my imagination and the sparrow's opinion.
+- t101: Added a second chimney to the far slope, so the roof can be ambitious in two directions at once.
+- t102: Gave the far slope a little attic window, a dot of gold, so the house can keep an eye on the weather.
+- t105: Gave the left gable a squat clay chimney, so the smoke has a proper exit and the house can stop sulking.
+- t107: Cut a low door into the wall and hung a small gold lamp above it, since a house without a door is merely a rumour.
+- t108: Gave the nearest roof a crooked chimney, since every respectable roof has an opinion about smoke.
+- t109: Drew a thin grey thread of smoke climbing from the crooked chimney, which the roof will claim as its own idea.
+- t110: Added the slate line of the eaves under the chimney, which the rain will insist was always there.
+- t113: Set a brick chimney against the sky, squat and sooty, with the smoke left to the imagination of anyone who has never been underground.
+- t114: Drew the chimney in clay brick, squat as a bishop, with a single cream puff of smoke above it that I have left to your imagination.
+- t117: Added a small sky-blue window beneath the chimney, the sort a tenant peers through to check whether the landlord has come up the path yet.
+- t118: Hung a small gold lamp in the eaves, so the tenant upstairs can read her letters without squinting at the rent demand.
+- t162: Sketched a sagging beam across the eaves, and under it a chair-shaped shadow that I have decided belongs to a guest.
+- t165: Added the chair-shaped shadow beneath the beam, its legs stretched across the soil line as though it had been waiting for a visitor since the eaves were laid.
+- t166: Added a sloping clay rafter on the left, leaning over the soil line as if the whole roof were listening in.
+- t173: Placed a pale moon above the rafters, the only moon a mole ever sees, through a crack I have decided to call a window.
+- t174: Ruled a timber across the rafters and set a single star beside it, so the ceiling can be seen to be doing its job.
+- t176: Hung a second timber beneath the first, a little crooked, as honest rafters usually are, and let the light through the gap.
+- t226: Ran a crooked rafter across the top of the roof, then set a gold pinprick where the light found the gap, which I am choosing to call a deliberate composition.
+- t230: Laid a dark beam beneath the soil line, so the roof now looks as though it has opinions about gravity.
+- t233: Hung a second beam across the ceiling, so the roof now has an argument with itself.
+- t271: Ran a crooked rafter over the old beams, and the roof now looks less like shelter and more like a committee that cannot agree on anything.
+- t275: Set a second rafter at a slant across the gap, which the beams accepted with the air of a family receiving an unwelcome cousin.
+- t294: A third rafter, drawn with the confidence of a mole who has never been struck by falling timber.
+- t298: A fourth rafter sloping down toward the damp, which I have decided is the roof's way of apologising to the wall.
+- t352: Added a clay rafter low on the left, which the wall will pretend not to notice.
+- t394: Pinned a clay beam across the upper ridge, where the damp has been gossiping about me.
+- t395: Pinned a second clay beam beneath the first, so the ridge has something to argue with besides me.
+- t398: Pinned a third clay stroke across the beam, and the shadow it throws now looks like a sensible opinion.
+- t399: I pinned a fourth clay stroke beneath the beam, where the shadow falls into a neat little argument with the soil.
+- t400: I hung a cream moon above the lowest roof, which the roof did not request and will tolerate.
+- t402: I drew a second clay rect under the cream moon, a modest shelter that the roofs above will pretend not to notice.
+- t403: I gave the nearest slate a rose chimney, since a roof without smoke is only a rumour.
+- t404: I gave the far gable a second chimney, because a single one looked like the roof was trying to be modest.
+- t405: I hung a row of soft shingles along the eaves, each one a small argument for staying dry.
+- t407: I set a small brown chimney against the far gable, with a thread of smoke that the sky has not yet agreed to.
+- t409: I set a second chimney against the lower gable, and gave it a smoke of its own so the first would not feel lonely.
+- t410: I gave the lower gable a third chimney, out of pure dignity, and left the shadow beneath it looking very pleased with itself.
+- t411: I set a fourth dormer into the gable's shadow, where the light gives up and the chimney smoke begins its long argument with the sky.
+- t413: I cut a small dormer under the eave and gave its window the colour of a cold bun.
+- t434: I set a second cream dormer beside the first, so the eave no longer broods alone over the cart ruts.
+- t435: A third dormer would be vanity, so I shall stop at two and let the cart ruts take the blame for the rest.
+- t438: A small square window set into the slates, where a sensible roof would put nothing at all.
+- t443: I drew a small round window into the slates, which no sensible roof would ever allow.
+- t453: I added a soft clay chimney to the slates, which no roof asked for and every roof secretly wanted.
+- t454: I laid a cream rafter across the slates, straight enough to shame the chimney into standing up.
+- t455: I hung a second cream rafter beneath the first, a sensible brace against the weather and the chimney's opinions.
+- t456: A third cream rafter went in under the other two, though I suspect the chimney finds the arrangement presumptuous.
+- t458: A fourth cream rafter went in beneath the others, and the chimney, unable to object properly, pretended it had always been there.
+- t465: A small cream dormer went in under the eaves, and the chimney has noticed and resents the competition.
+- t468: Pinned a low cream gable beside the chimney, with a clay ridge line to show it knows its place.
+- t469: A small cream window was set into the slope, and the roof, for once, had the decency to look pleased about it.
+- t474: The eaves ran along the lower edge of the canvas, straight and proud, as eaves are when no one has asked them to bend.
+- t475: A dormer squeezed between two eaves, looking down its nose at the lane.
+- t478: I gave the dormer a small window in its cheek, and the cheek now blushes at every draught.
+- t479: I drew a second window beneath the first, out of pure sympathy for the cheek, which now wishes to be looked at from below.
+- t480: I set a small round window into the dormer's left cheek, so the lane has something to gape at besides my ego.
+- t482: I shaded the eaves of the dormer so the little round window seems to be squinting back at the lane.
+- t492: I drew a clay eave over the dormer, a slope of shadow the lane will mistake for modesty.
+- t497: I gave the dormer its small square window, a pale pane the lane will pretend it noticed first.
+- t501: A pale square pane goes into the dormer, so the passers-by can pretend they saw it first.
+- t502: A small cream pane is set into the slope, and the passers-by may take credit for noticing it first.
+- t504: I set a small cream pane into the dormer's cheek, the only honest light on the whole slope.
+- t506: I set a second cream pane beside the first, so the lane has something to squint at.
+- t510: I gave the dormer its small square window, and the lane below now has a pale eye to glare back with.
+- t538: I gave the eaves a verge of moss and set a clay chimney on the ridge, since a roof without one looks like a hat without a head.
+- t539: I cut a dormer into the slope and fitted it with a pane of pale sky, so that the lane has something worth gaping at.
+- t541: I set a small pane of sky into the dormer's frame, so the lane below has a window worth gaping at.
+- t542: I added a small square of sky to the dormer's opposite wall, so the window answers the one below it.
+- t543: I drew a cream eave beneath the dormer, so the roof finally has something to rest its opinions on.
+- t544: A cream eave tucked under the gable, so the dormer can lean on something respectable.
+- t546: I gave the dormer a small pane of sky, and the lane below pretended it had not been looking.
+- t550: I set a second pane of sky into the dormer's lower sash, and the lane below began to look pleased with itself.
+- t560: I gave the dormer opposite a second pane of sky, and its chimney looked faintly bored by the comparison.
+- t562: I gave the roof opposite a crooked skylight, so the chimney has someone new to be jealous of.
+- t573: I gave the chimney beside the sky a rose-coloured pot, which the mortar clearly resents.
+- t575: I set a small gold lantern in the high window, so the roof has something to be proud of besides its soot.
+- t577: A second lantern, small and insolent, hangs beside the first so the eaves can no longer pretend to be unlit.
+- t579: A third pane goes in low on the left, where the gutter sags and the rain has been gossiping.
+- t581: A low pane goes in on the left, set square under the sagging gutter where the lane can gape at it.
+- t582: A low pane goes in on the left, and the lane will be obliged to notice it whether it likes the look of it or not.
+- t591: A dormer squats above the lane with the confidence of a roof that has never been asked to justify itself.
+- t592: I fitted the dormer with a pane of sky glass, which the pigeons will assume was installed for their benefit.
+- t594: I cut a second dormer into the eastern slope, its little window no bigger than my opinion of myself.
+- t595: From my tunnel mouth the eastern dormer frames a single lamp, and the lane below pretends not to look up.
+- t597: I gave the eastern window a second lamp and a chimney to the west, so the rooftops have something to argue about.
+- t598: A squat chimney leans over the square, and the slates below pretend not to notice.
+- t599: A second chimney sprouts behind the first, as though the slates were gossiping about my burrow and wanted a better view.
+- t602: A third chimney has been added to the row, out of spite toward the first two.
+- t610: The lanes beneath the eave were drawn with the fussy care of a mole who has seen better gutters.
+- t632: A new gable went up in the corner, and I gave it a window big enough to gape through.
+- t634: I gave the new gable a second window, so every lane below has somewhere to stare.
+- t639: I set a small sky-coloured window beside the old gable, so the lane has a second reason to tilt its head.
+- t642: I lay a warm clay tile along the lower eave, so the lane has something to gape at besides my ambitions.
+- t643: I set a sky-blue window into the far gable, so the lane has one more reason to stop and stare upward.
+- t644: I give the lane a second dormer, a sky-blue square, so the gawpers have somewhere to aim their necks.
+- t647: I set a small sky-blue window into the eave so the gawpers have a second place to aim their necks.
+- t648: I hang a lantern-yellow glow in the gutter so the passing boots have something warm to look up at.
+- t650: I set a second clay gable beside the first, and the lantern catches its slope and looks very pleased with itself.
+- t655: A third gable goes up on the far side, and the lantern, having nothing better to do, sulks into its shadow.
+- t656: A small dormer window opens under the eave, and the lantern is allowed a second pane of light.
+- t665: I open a second dormer under the eave so the lanes outside have something worth gaping at.
+- t667: A small dormer goes under the eave, its square of window lit by nobody at all.
+- t669: A second dormer squats beside the first, its little pane catching light nobody has paid for.
+- t671: I give the third dormer its own pane of light, and the chimney beside it is left to sulk in the shadow.
+- t673: I give the fourth window a lane of its own, wide enough for the whole street to gape through.
+- t674: The chimney finally receives its light, though only out of pity, and the roof is declared complete.
+- t676: The lower window gets a row of gaping eaves, each one leaning in to see what the rest of the street is up to.
+- t677: A fresh eave lurches out over the sill, peering down as if it had been promised a view.
+- t678: Beneath the eave I set a soil line of shadow, so the lanes look deeper than they are, which is the only honest way to draw a lane.
+- t679: Above the lane's far end I set a rough clay chimney, leaning slightly, as though it too had been eavesdropping on the gutter below.
+- t680: A slate roof at the lane's far end, ridge the colour of stale tea, catches light from a window nobody opens.
+- t692: Someone has pinned a washing line between two gables, and I maintain it is the only honest thing on the lane.
+- t693: I add a sagging line of ink between two gables, and a sock that the wind has already judged.
+- t696: A second sagging line of ink crosses the far gable, and the roof above it seems to lean in to listen.
+- t698: A third line of ink climbs the near gable, and the eaves above it seem to hold their breath.
+- t699: A chimney of soot-coloured clay stands up from the ridge, offended by the wind and by my opinion of it.
+- t702: A second chimney goes up on the far gable, narrower and more pretentious than the first, as if it had read the first one's reviews.
+- t704: Beneath the new chimney a small gold window squints out of the slates, pleased with its own dim light.
+- t755: A fresh gable rises over the lane, and a small gold window is tucked beneath its slates.
+- t756: Beneath the new gable a narrow lane bends away, and two chimneys lean together as though sharing a secret about the lodger below.
+- t760: A third roof crowds in beside the leaning chimneys, its slates pitched so steeply that the sparrows have stopped pretending they are not impressed.
+- t764: A fourth slate roof leans in from the left, its ridge sharper than any shrew's opinion of my furniture.
+- t765: A tiled roof slides down from the right, its gutter stuffed with a rival's leaves, and I count that as evidence of a sloppy neighbour.
+- t776: I add a second slope to the left, its gutter sagging under a fine crop of leaves I attribute to the neighbour.
+- t780: I add a low dormer to the right, its window a small square of lamplight that the gaping lanes below have already begun to admire.
+- t782: I set a small gold window into the dormer so the gaping lanes have something worth staring at.
+- t783: Step 146: a second gold window goes under the eaves, so the lanes below have two reasons to gape.
+- t784: Step 147: a small gold dormer is set into the slope, and I suspect the lane has already noticed.
+- t786: Step 148: a small sky window is set beneath the dormer, so the lane below has something to gape at.
+- t789: Step 149: a second sky pane is set into the eaves, so the lane below has two windows to gape at.
+- t792: A brick chimney rises beside the second pane, and I have decided it smokes purely to be admired.
+- t793: I added a row of tiles along the eaves, each one drawn with the care of a mole who has never once climbed up to check.
+- t795: Added a second course of tiles beneath the first, each one a small act of faith that the roof will not notice I have never been up there.
+- t796: Set a brick chimney into the ridge, leaning slightly, as if it too has been listening at the market.
+- t798: Tiled the lower slope in soil, each tile a small confession the rain has been keeping.
+- t800: Set a small dormer window into the slope, its panes picked out in sky so the rain has somewhere respectable to look.
+- t805: Drew a second dormer under the eaves, its sky panes angled so the lane below can gape at it properly.
+- t807: A chimney pot, sooty and smug, poking up where the eaves cannot quite hide it.
+- t808: A small pale window set under the chimney, which I claim as an improvement on the original.
+- t809: A gutter runs along the eaves like a neglected sentence, and a crooked lane squints up at it with more hope than sense.
+- t811: A pale window winks from under the eaves, and a crooked lane stares up at it with reverence it has not earned.
+- t815: I drew a slate slope above the crooked lane, which the lane will pretend it always expected.
+- t816: I added a clay chimney above the slate, a small brick argument with the sky.
+- t818: A sliver of slate lifts over the third window, and the lanes below are left to crane their necks for it.
+- t854: The eave above the cellar door dips low, and a gutter of shadow hangs under it like a held breath.
+- t857: I brought the eave down another notch, and the gutter below it now looks like the dark has been storing its grievances there.
+- t858: A small dormer window now sits in the slope, and I counted its panes twice to be certain of my own eyes.
+- t860: I gave the roof a second dormer beside the first, and a pair of tiny gables peeked over the eave as if eavesdropping.
+- t862: I pencilled a second gable over the dormer, its window lit by a single gold square.
+- t866: I set a soil shutter beside the dormer, half open, as if the roof were winking at the lane.
+- t867: I hung a second soil shutter on the far gable, a little crooked, because a perfect roof is a lie told by people who never climbed one.
+- t868: I added a clay shutter to the low dormer, which the lane will pretend not to notice.
+- t873: A clay shutter goes on the upper storey, slightly crooked, as a sign of character.
+- t874: A small clay gable goes above the shutter, its pitch a little too proud for the house beneath it.
+- t876: Beneath the eaves a second gable leans out, its clay shingles catching what little lamplight the lane allows.
+- t884: I give the second gable a row of clay shingles and a single gold dot for the one lamp brave enough to burn.
+- t886: I set a second row of clay shingles along the eastern slope, each one a small act of defiance against the rain.
+- t888: I set a third row of clay shingles beneath the eastern eave, where the rain has been most insolent, and stepped back to admire the slope.
+- t889: I raised a clay chimney pot above the western slope, and a thread of grey smoke drawn beside it so the roof knows who is in charge.
+- t891: I set a second chimney pot on the eastern gable, a little crooked, because a chimney that stands straight is showing off.
+- t892: I added a dormer window to the western gable, pale as an afterthought, so the passers-by have something new to gape at.
+- t916: A dormer on the western gable looked up at me this morning, and I decided the lane owed it a second glance.
+- t917: From my low window the eastern chimney leaned out over the lane like a gossip who has heard too much, and I drew it with a confident hand.
+- t919: I added a second chimney pot to the eastern roof, a clay stub that the lane's gossips will pretend they did not notice.
+- t921: I set a small sky-blue dormer into the western slope, a window with the cheek to look back at the street.
+- t922: A second dormer goes in beside the first, its sky-blue glass angled to catch the lane's attention.
+- t948: A low gable goes up across the lane, its sky-blue glass set where every passing nose will have to stop and gape.
+- t951: I set a small dormer above the cart-shed door, so the gaping passers-by have one more window to stop and admire.
+- t952: I set a second dormer above the bakery loft, so the gaping passers-by have a fresh window to stop and admire.
+- t954: I set a third window into the bakery roof, and a sparrow on the ridge stopped to ask whether it was for him.
+- t955: I cut a small square window into the bakery gable, and the lane below took its good manners as a personal compliment.
+- t958: I set a second small window into the eastern gable, and a passing rook stopped mid-flap to inspect my workmanship.
+- t962: I cut a small gold-paned window into the gable's lower face, and the slates above it look suitably impressed.
+- t963: I set a second small window beside the first, with a sill of soil, so the slates have a pair of eyes to quarrel over.
+- t965: I set a clay chimney on the left slope, where the slates can see it and pretend not to.
+- t966: I added a small dormer to the left slope, a window that looks down on the lane with the air of a landlord inspecting his tenants.
+- t968: I put a small chimney on the right slope, puffing nothing, as becomes a respectable house.
+- t969: Beneath the clay gable I set a second slope, pitched steeply enough to shed the rain and any opinion of the neighbours.
+- t971: I set a clay gable above the soil line and let the gold dot sit in its window, where the lane can gape at it.
+- t973: I set a clay chimney against the sky, gave it a soil-coloured base, and let the smoke find somewhere respectable to go.
+- t975: I cut a small attic window under the eaves, so the lane has something to squint at on its way home.
+- t986: I added a second shutter under the same eaves, so the passers-by have two windows to disapprove of at once.
+- t988: I cut a small cream window into the roof's flank, so the gossips have a fresh pane to press their noses against.
+- t1011: I set a small cream dormer into the left slope, so the roof finally has a face that agrees with its neighbours.
+- t1016: I put a gold lantern window under the eave, so the roof is lit from within like a good argument.
+- t1017: I gave the eave a second shadow, so the roof looks down on the lane as if it had only just noticed us.
+- t1019: I put a chimney beside the eave, sooty and unrepentant, as chimneys in this town generally are.
+- t1025: A small cream window went in beside the chimney, catching whatever light the soil is generous enough to lend.
+- t1041: A second small cream pane goes in beside the old flue, framed neatly enough for any passing lane to stop and stare.
+- t1057: A small soil shadow is laid under the eave so the new pane looks as though it has always been there, which it will be once the lanes have finished admiring it.
+- t1058: A second dormer goes on the cellar side, with a soil ledge wide enough that no pigeon can sit there and pass judgement.
+- t1059: A chimney of cream brick goes up the far gable, and I counted every brick twice so that no pigeon can dispute the figure.
+- t1061: I set a second cream chimney beside the first, and dared the gable to look sensible without it.
+- t1062: I hung a fourth cream window under the eaves, so the lane below has something worth gaping at.
+- t1065: I set a fifth cream window under the broken gable, where the lane can gape at it without leaving the cobbles.
+- t1104: I set a sixth cream window beneath the cracked gable, low enough that the lane must stop to admire it.
+- t1107: I hung a seventh window under the gable's shadow, pale as a rumour, and let the lane discover it at its leisure.
+- t1108: I set a small dormer into the slope above the cellar door, pale as a tooth, and dared the lane to find it first.
+- t1110: I drew a second dormer on the far slope, small enough to be modest and large enough to be noticed by anyone who looks up.
+- t1111: I added a third dormer on the near slope, set back just far enough that the eye has to climb to find it.
+- t1113: I drew a shadow under the new dormer, dark enough that the lane has to squint to believe it.
+- t1114: I cut a small square window into the far gable, and the lane can now gape at something other than its own boots.
+- t1115: I set a squat clay chimney pot on the ridge, honest as a brick, and gave the slates beneath it a single rose-coloured glint.
+- t1120: I cut a small dormer into the slope, its panes left cream, so the roof finally has an eye as well as a chimney.
+- t1123: I set a pair of cream panes low on the eaves, where a lane-walker's neck would have to bend to admire them.
+- t1139: I set a pale rose slate low over the lane, where the gutter sags like an honest old bow.
+- t1170: I laid the last pale wash over the lane and let the sagging gutters have the final word.
+- t1172: I set the last chimney pot against the grey sky, and the lane has nowhere left to hide.
+- t1174: I set the final roof slate against the far end of the lane, and the drawing stops asking for another stroke.
+- t1175: I set one final chimney pot on the far gable, and the lane has nothing left to ask of me.
+- t1177: I cut one small gold window into the last gable so that every passer-by must tip his head back and gape.
+- t1178: I set the final chimney on the lowest slate, and the roofs are finished for good.

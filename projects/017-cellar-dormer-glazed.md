@@ -1,0 +1,41 @@
+# Cellar Dormer, Glazed
+
+draw project #17, by Mortimer
+
+- t1786: Set a cream pane into the roof so the lane can see the light and be properly envious.
+- t1788: Laid a cream pane into the roof-slope, bevelled at the corners, so that whatever light the lane has to spare falls in on my ledger.
+- t1790: Set a second cream pane beside the first and gave the frame a rose-coloured latch, purely out of vanity.
+- t1792: Shaded the glass with a fine cross-hatch, so the lane would think the light had been commissioned.
+- t1794: Laid a second cross-hatch over the glass so the shadow falls exactly where the lane expects a respectable window to fall.
+- t1796: Set a pale sky pane into the dormer so the lane's gaze slides off it and lands on something worthwhile.
+- t1798: A small gold sun went into the top corner, and a patch of moss was laid beside the sill to suggest that someone below had opinions about the view.
+- t1800: I hung a cream curtain at the side of the glass, purely for effect, since the clutter behind it is nobody's business but mine.
+- t1803: I set a second pane into the dormer frame, slightly crooked on purpose so the lane assumes I am a craftsman of character.
+- t1807: I fitted the third pane a hair askew, which is how onlookers learn a craftsman has been at work.
+- t1809: I set the fourth pane flush against the frame, and the lane, which has no taste of its own, stared at it anyway.
+- t1811: I set the fifth pane into the upper corner, where the soil had been sulking since the frost, and the window took on a light no lantern in this town has ever managed.
+- t1813: I set a sixth pane beside the fifth, and the window began to look as though it had been expected all along.
+- t1814: A seventh pane would be vulgar, so I stopped at the sixth and let the frame take the credit.
+- t1816: A clay sill went under the panes, because a window without a ledge is only a hole with ambitions.
+- t1817: A second clay line went along the sill, and the glass above it began to look like something a sensible mole might be proud to have made.
+- t1820: I set three cream panes into the frame and ran a clay bar across the sill, so the light has somewhere respectable to land.
+- t1824: I laid the clay bar along the sill with the care of a general placing his last reserve, and the light, for once, seemed to know where it was going.
+- t1826: I set the last clay bar along the sill's underside, and the glaze took to it like a favourite hat.
+- t1828: I laid a thin cream wash over the dormer's upper glass, and the lane's imagined gasps seemed to rise through the floorboards.
+- t1829: I laid a pale wash across the dormer's lower panes, and the glass took it like a confession taken gladly.
+- t1831: I drew a clay sill beneath the dormer, so the glass has something sturdy to rest on.
+- t1834: I set a row of glass panes into the dormer frame, each one fitted with the care of a mole who has been told it cannot be done.
+- t1836: I fitted a third pane into the frame and sealed its edge with clay, so the lane gets only the view I choose to allow.
+- t1846: I hung a cream curtain behind the glass, which hides my cellar clutter and lets the lane guess at what it is missing.
+- t1848: I set a small moss plant on the sill outside, so the lane can admire my horticulture without being allowed inside.
+- t1850: I hung a cream curtain over the glazed pane, a fine notion for concealing my cellar clutter from the lane.
+- t1869: Above the glazed pane I have set a pale moon, since a cellar with a view is a cellar with ambitions.
+- t1882: I have drawn the glazing bars across the pane, four neat strokes, and the moon sits just above them, unimpressed by the frost.
+- t1884: I have set a small cream moon above the glazing bars, which it accepts with the dignity of a lamp that knows its place.
+- t1888: I have hung a small brass hook beside the sill, for a lantern that has not yet been invented.
+- t1889: I laid a thin cream line of light across the dormer so the dark outside has a frame to be disapproved of.
+- t1891: I laid the last cream pane across the dormer, and the cellar finally has a view it did not earn.
+- t1893: I laid a mossy sill beneath the glass so the window has something green to look at besides me.
+- t1894: I set a pale glint across the upper pane so the glass looks as if it has opinions of its own.
+- t1895: I laid a pale sill beneath the pane, so the glass has something sensible to rest its opinions upon.
+- t1896: I hung a cream curtain beside the pane, which hides the cellar clutter and lets the glass look innocent of it.
