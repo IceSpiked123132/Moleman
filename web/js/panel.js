@@ -540,11 +540,34 @@ export class Panel {
       const b = el('button', 'chip', `${label} (${n})`);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(k === this.galleryKind));
-      b.onclick = () => { this.galleryKind = k; this.renderGallery(ticks, i); };
+      b.onclick = () => { this.galleryKind = k; this.galleryLimit = 0; this.renderGallery(ticks, i); };
       bar.append(b);
     }
-    const shown = this.galleryKind === 'all' ? projects : projects.filter((p) => p.kind === this.galleryKind);
-    renderWorkshop(document.getElementById('gallery'), shown, this.atlas);
+    let shown = this.galleryKind === 'all' ? projects : projects.filter((p) => p.kind === this.galleryKind);
+    // newest first (by his latest step) unless you flip it; a page of six at a time, so it is no longer endless
+    const oldest = this.gallerySort === 'oldest';
+    shown = shown.slice().sort((a, b) => (oldest ? a.last - b.last : b.last - a.last));
+    const PAGE = 6;
+    this.galleryLimit = Math.max(PAGE, this.galleryLimit || PAGE);
+    const sortBar = document.getElementById('gallery-sort');
+    sortBar.textContent = '';
+    sortBar.hidden = shown.length < 2;
+    for (const [k, label] of [['recent', 'Newest first'], ['oldest', 'Oldest first']]) {
+      const b = el('button', 'chip', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String((k === 'oldest') === oldest));
+      b.onclick = () => { this.gallerySort = k; this.galleryLimit = PAGE; this.renderGallery(ticks, i); };
+      sortBar.append(b);
+    }
+    const page = shown.slice(0, this.galleryLimit);
+    const box = document.getElementById('gallery');
+    renderWorkshop(box, page, this.atlas);
+    if (shown.length > page.length) {
+      const more = el('button', 'ui-button btn gallery-more', `Show ${Math.min(PAGE, shown.length - page.length)} more (${shown.length - page.length} left)`);
+      more.type = 'button';
+      more.onclick = () => { this.galleryLimit += PAGE; this.renderGallery(ticks, i); };
+      box.append(more);
+    }
   }
 }
 
