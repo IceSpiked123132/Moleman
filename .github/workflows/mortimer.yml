@@ -124,6 +124,24 @@ jobs:
         continue-on-error: true   # a deploy that clashes with another is redone by the next run
         uses: actions/deploy-pages@v4
 
+      - name: Publish his own web pages
+        # Only when the owner has made his Pages repo: variable PAGES_REPO ("owner/name") and secret PAGES_TOKEN
+        # (a token that can write to that one repo). Static, escaped files only; see ops/PAGES.md.
+        if: steps.go.outputs.due == 'true' && vars.PAGES_REPO != ''
+        continue-on-error: true
+        env:
+          PAGES_REPO: ${{ vars.PAGES_REPO }}
+          PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          [ -n "$PAGES_TOKEN" ] || { echo "No PAGES_TOKEN secret: skipping."; exit 0; }
+          git clone --depth 1 "https://x-access-token:${PAGES_TOKEN}@github.com/${PAGES_REPO}.git" "$RUNNER_TEMP/pages" 2>&1 | sed "s/${PAGES_TOKEN}/***/g"
+          python ops/live.py pages "$RUNNER_TEMP/pages"
+          cd "$RUNNER_TEMP/pages"
+          git add -A
+          git diff --cached --quiet && { echo "His pages are unchanged."; exit 0; }
+          git -c user.name="Mortimer's clock" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Mortimer's pages, $(date -u +%F\ %H:%M)"
+          git push -q origin HEAD 2>&1 | sed "s/${PAGES_TOKEN}/***/g"
+
       - name: Health check
         if: steps.go.outputs.due == 'true'
         run: python ops/live.py health
