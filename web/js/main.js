@@ -676,7 +676,7 @@ function wire() {
   });
   $('drawer-close').onclick = () => setDrawer(false);
   const logT = $('log-toggle');
-  const setLog = (open) => { $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
+  const setLog = (open) => { document.body.classList.toggle('log-open', open); $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   // on a short screen (a phone on its side) the logbook starts folded, so the world shows
   setLog(!matchMedia('(max-height: 500px) and (orientation: landscape), (max-width: 760px)').matches);
   logT.onclick = () => setLog($('log-rows').hidden);
