@@ -5,6 +5,8 @@
 // (Ops: repo variables LETTERS and LETTERS_URL). ?letters=1 shows the form while it is closed.
 // Everything visitors wrote is data: it only reaches the page through textContent.
 
+import { track } from './visits.js';
+
 export const NAME_RE = /^[A-Za-z0-9 _.\-]{3,16}$/;
 export const TEXT_MAX = 200;
 export const REPORT_TO = 'hello@mortimerthemole.com';
@@ -134,7 +136,7 @@ export async function send(url, user, text, hp, gift = null, art = null) {
   const r = await fetch(`${url}/letter`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, text, pow, hp, ...(gift ? { gift } : {}), ...(art ? { art } : {}) }) });
   let out = {};
   try { out = await r.json(); } catch { /* fall through */ }
-  if (out.ok && typeof out.code === 'string') return { ok: true, code: out.code };
+  if (out.ok && typeof out.code === 'string') { track('letter'); return { ok: true, code: out.code }; }
   const reason = out.reason in SAY ? out.reason : 'closed';
   return { ok: false, reason, say: typeof out.say === 'string' && out.say ? out.say.slice(0, 200) : SAY[reason] };
 }

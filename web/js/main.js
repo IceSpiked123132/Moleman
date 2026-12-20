@@ -4,7 +4,7 @@ import { makeGame } from './world.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
-import { countVisit } from './visits.js';
+import { countVisit, track } from './visits.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
@@ -362,7 +362,7 @@ function talk(id) {
   if (lines.length > 1) { const n = document.createElement('span'); n.className = 'talk-more'; n.textContent = phone.matches || matchMedia('(pointer: coarse)').matches ? 'tap Talk again' : 'T again for more'; foot.append(n); }
   if (foot.childNodes.length) box.append(foot);
   talkId = id; box.hidden = false;
-  tried('talk');
+  tried('talk'); track('talk');
 }
 $('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
 
@@ -723,7 +723,7 @@ function wire() {
   };
   showSecrets(scene.secretCount().found, scene.secretCount().of);
 
-  const openGallery = () => { panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
+  const openGallery = () => { track('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
   const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
   $('btn-market').onclick = openMarket;
@@ -857,6 +857,7 @@ let officeP = null;                      // the same, as a promise, so it is fet
 const getOffice = () => (officeP = officeP || postOffice());
 countVisit(getOffice);                   // cookieless page-load tally (legal.html#counter)
 async function openWrite() {
+  track('write');
   office = await getOffice();
   $('write-closed').hidden = office.open;
   $('write-form').hidden = !office.open;
@@ -1072,6 +1073,7 @@ async function wireSupport() {
     const a = $('btn-support');
     a.href = url;
     a.hidden = false;
+    a.addEventListener('click', () => track('support'));
   } catch { /* no tip jar */ }
 }
 

@@ -26,3 +26,10 @@ CREATE TABLE IF NOT EXISTS private (code TEXT PRIMARY KEY, text TEXT NOT NULL, g
 -- The visit counter: tallies only (page loads per day, page, referrer host, tagged link, country, device class).
 -- No IP address, no user agent, no identifier. Kept 90 days.
 CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, path TEXT NOT NULL, ref TEXT NOT NULL, src TEXT NOT NULL, country TEXT NOT NULL, device TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, path, ref, src, country, device));
+-- Unique visitors and how far they get, still with no identifier kept: a one-way hash of IP + browser with a salt
+-- that is different every day, held only until that day is over (uniq_h), then gone. What stays is a number per day.
+CREATE TABLE IF NOT EXISTS uniq_h (day TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY (day, h));
+CREATE TABLE IF NOT EXISTS ev_h (day TEXT NOT NULL, h TEXT NOT NULL, step TEXT NOT NULL, PRIMARY KEY (day, h, step));
+CREATE TABLE IF NOT EXISTS uniques (day TEXT PRIMARY KEY, n INTEGER NOT NULL);
+-- Steps reached (talk, letter, workshop, support, write: people per day) and visit lengths (d10 d60 d300 dlong: visits per day). Kept 90 days.
+CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, step TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, step));
