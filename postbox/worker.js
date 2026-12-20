@@ -227,7 +227,7 @@ button{background:#c07a42;border:0;color:#1b1423;font-weight:bold}small{color:#8
 <script>
 const $=(i)=>document.getElementById(i),E=(s)=>String(s).replace(/[&<>"]/g,(c)=>"&#"+c.charCodeAt(0)+";");
 const NAMES=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(_){return null}})();
-function top(rows,key,label){const m={};rows.forEach((r)=>{const k=r[key]||"(none)";m[k]=(m[k]||0)+r.n});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12),mx=e.length?e[0][1]:1;
+function topList(rows,key,label){const m={};rows.forEach((r)=>{const k=r[key]||"(none)";m[k]=(m[k]||0)+r.n});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12),mx=e.length?e[0][1]:1;
 return "<h2>"+label+"</h2>"+e.map(([k,v])=>'<div class="row"><b>'+E(label==="Countries"&&NAMES&&k!=="??"?NAMES.of(k)||k:k)+'</b><div class="bar" style="width:'+Math.round(v/mx*55)+'%"></div><span class="n">'+v+"</span></div>").join("")}
 $("f").onsubmit=async(e)=>{e.preventDefault();$("say").textContent="...";
 try{const r=await fetch("/runner/visits?limit="+$("d").value,{headers:{authorization:"Bearer "+$("t").value}});
@@ -235,7 +235,7 @@ if(r.status===401){$("say").textContent="That token is not right.";return}const 
 const rows=j.rows,tot=rows.reduce((a,r)=>a+r.n,0),by={};rows.forEach((r)=>by[r.day]=(by[r.day]||0)+r.n);
 const days=Object.keys(by).sort(),mx=Math.max(1,...Object.values(by));
 $("out").innerHTML='<div id="big">'+tot+'</div><small>page loads since '+E(j.from)+"</small><h2>Per day</h2>"+days.map((d)=>'<div class="row"><b>'+d+'</b><div class="bar" style="width:'+Math.round(by[d]/mx*55)+'%"></div><span class="n">'+by[d]+"</span></div>").join("")
-+top(rows,"device","Device")+top(rows,"ref","Came from")+top(rows,"src","Tagged links (?s=...)")+top(rows,"country","Countries")+top(rows,"path","Pages")}
++topList(rows,"device","Device")+topList(rows,"ref","Came from")+topList(rows,"src","Tagged links (?s=...)")+topList(rows,"country","Countries")+topList(rows,"path","Pages")}
 catch(_){$("say").textContent="Could not reach the counter."}}</script></body></html>`;
 
 // ---------------------------------------------------------------- daily clean-up
