@@ -237,3 +237,21 @@ test("a flood of made-up sources cannot grow the tally past its cap", async () =
   for (let i = 0; i < 20; i++) await hit(e, "p=/&r=site" + i + ".com", PHONE);
   assert.ok(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM visits").get().n <= 6);
 });
+
+test("the desk and stats page scripts load in a browser-like global (no clash with window.top and friends)", async () => {
+  const vm = await import("node:vm");
+  for (const path of ["/desk", "/stats"]) {
+    const html = await (await handle(new Request("https://post.test" + path), env(), NOW)).text();
+    const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+    assert.ok(js, path);
+    const form = {};
+    const box = { getElementById: () => form, };
+    const sandbox = { document: box, Intl: { DisplayNames: class {} }, fetch() {}, String };
+    for (const k of ["top", "self", "parent", "window", "document", "location", "frames"]) {
+      if (k !== "document") Object.defineProperty(sandbox, k, { value: {}, configurable: false, writable: false });
+    }
+    vm.createContext(sandbox);
+    vm.runInContext(js, sandbox);   // throws if a top-level name clashes
+    assert.equal(typeof form.onsubmit, "function", `${path}: submit handler attached`);
+  }
+});
