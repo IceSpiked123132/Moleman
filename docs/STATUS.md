@@ -173,3 +173,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py` (19 tests, OK).
 - Also: reads the sliding live window from Ops PR 62: polls ledger.jsonl by tick (a window moving forward is not a new life), then backfills older days from totals.full_ledger (ledger-all.jsonl) 3 s after the page opens, so tunnels, the workshop and Moments keep his whole life; HUD day counts from totals.first_ts. Test: web/test_window.mjs.
 - Next step: Jonathan reviews the PR, then records the first video with `?video=1`.
+
+## 2026-12-22 Art + Viewer: depth behind the street
+
+- Done: the sky and far town are four layers that follow the camera more slowly than the street (sky with sun, drifting clouds, hills with a windmill and Mount Molehill, far rooftops with a church). Less motion: the town moves with the street and the clouds hold still.
+- Files: `design/tools/make_parallax.py` (new), `design/world/parallax/*`, `design/tools/make_style_board.py` and `make_town_map.py` (a `backdrop=False` switch; their own output is unchanged), `web/js/world.js`, `web/test_web.py`.
+- Test: `py web/test_web.py`. Redraw the layers: `py design/tools/make_parallax.py`.
+- Next step: Jonathan looks at it on the live site and says what to push further.

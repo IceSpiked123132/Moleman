@@ -342,34 +342,36 @@ def goods_on_counter(cv, x0, items):
             x += 6
 
 
-def build_scene(mortimer_in=True, frames=3, books=5):
-    """The sample scene. mortimer_in=False, frames=0, books=0 gives the Viewer's empty background."""
-    cv = Canvas(W, H, "sky")
-    # sky: two dithered bands, darker high up, pale at the horizon
-    cv.dither_v(0, W, 0, 22, "sky deep", "sky")
-    cv.rect(0, 22, W, 40, "sky")
-    cv.dither_v(0, W, 40, GROUND, "sky", "ice")
-    # sun, upper left: the key light for the whole world
-    sx, sy = 26, 15
-    for y in range(sy - 12, sy + 13):
-        for x in range(sx - 12, sx + 13):
-            d = math.hypot(x - sx, y - sy)
-            if d < 5:
-                cv.set(x, y, "lamp")
-            elif d < 6.5:
-                cv.set(x, y, "gold" if bayer(x, y) < 0.6 else "lamp")
-            elif d < 12 and bayer(x, y) < (12 - d) / 14:
-                cv.shift(x, y, LIGHTER)
-    # far rooftops, atmospheric (fog / stone), lit edges face left
-    roofs = [(40, 46, 22), (70, 42, 18), (96, 48, 26), (176, 44, 20), (210, 40, 24), (262, 46, 30), (300, 43, 20)]
-    for rx, ry, rw in roofs:
-        for x in range(rx, rx + rw):
-            peak = ry - min(x - rx, rx + rw - 1 - x) // 2
-            for y in range(peak, GROUND):
-                cv.set(x, y, "fog" if y < ry else "stone")
-        cv.set(rx + rw // 2 - 2, ry - 6, "stone")
-        for y in range(ry + 4, ry + 8, 3):
-            cv.set(rx + 4, y, "lamp"); cv.set(rx + rw - 6, y, "deep slate")
+def build_scene(mortimer_in=True, frames=3, books=5, backdrop=True):
+    """The sample scene. mortimer_in=False, frames=0, books=0 gives the Viewer's empty background.
+    backdrop=False leaves sky, sun and far rooftops as holes (None), for make_parallax.py."""
+    cv = Canvas(W, H, "sky" if backdrop else None)
+    if backdrop:
+        # sky: two dithered bands, darker high up, pale at the horizon
+        cv.dither_v(0, W, 0, 22, "sky deep", "sky")
+        cv.rect(0, 22, W, 40, "sky")
+        cv.dither_v(0, W, 40, GROUND, "sky", "ice")
+        # sun, upper left: the key light for the whole world
+        sx, sy = 26, 15
+        for y in range(sy - 12, sy + 13):
+            for x in range(sx - 12, sx + 13):
+                d = math.hypot(x - sx, y - sy)
+                if d < 5:
+                    cv.set(x, y, "lamp")
+                elif d < 6.5:
+                    cv.set(x, y, "gold" if bayer(x, y) < 0.6 else "lamp")
+                elif d < 12 and bayer(x, y) < (12 - d) / 14:
+                    cv.shift(x, y, LIGHTER)
+        # far rooftops, atmospheric (fog / stone), lit edges face left
+        roofs = [(40, 46, 22), (70, 42, 18), (96, 48, 26), (176, 44, 20), (210, 40, 24), (262, 46, 30), (300, 43, 20)]
+        for rx, ry, rw in roofs:
+            for x in range(rx, rx + rw):
+                peak = ry - min(x - rx, rx + rw - 1 - x) // 2
+                for y in range(peak, GROUND):
+                    cv.set(x, y, "fog" if y < ry else "stone")
+            cv.set(rx + rw // 2 - 2, ry - 6, "stone")
+            for y in range(ry + 4, ry + 8, 3):
+                cv.set(rx + 4, y, "lamp"); cv.set(rx + rw - 6, y, "deep slate")
     # ground: grass lip, lit tufts
     cv.rect(0, GROUND - 2, W, GROUND, "leaf")
     for x in range(0, W, 3):
