@@ -183,13 +183,14 @@ def draw():
     for i in range(2):
         g = mole(body=(-3, 0), head=(-4, 0), brow="up" if i else "focus", mouth="smile" if i else "flat",
                  claws=[(20, 24 - i), (21, 24 - i), (21, 25 - i)])
-        easel = prop({"loam": [(24, y) for y in range(26, 31)] + [(29, y) for y in range(26, 31)],
-                      "paper": rect(22, 15, 30, 26), "sand": rect(22, 15, 30, 16)})
-        paint = {"berry": [(24, 19), (25, 20)], "sky": [(27, 18)], "leaf": [(26, 22), (27, 22)]}
+        # the easel stands one pixel further off and goes UNDER the mole, so his face stays in front of the canvas
+        easel = prop({"loam": [(25, y) for y in range(26, 31)] + [(30, y) for y in range(26, 31)],
+                      "paper": rect(23, 15, 31, 26), "sand": rect(23, 15, 31, 16)})
+        paint = {"berry": [(25, 19), (26, 20)], "sky": [(28, 18)], "leaf": [(27, 22), (28, 22)]}
         if i:
-            paint["gold"] = [(23, 21)]
+            paint["gold"] = [(24, 21)]
         brush = flat({"loam": [(20 + i, 22 - i), (21 + i, 22 - i)], "gold" if i else "berry": [(22 + i, 21 - i)]})
-        out.append(over(over(over(g, easel), flat(paint)), brush))
+        out.append(over(over(over(easel, flat(paint)), g), brush))
     return out
 
 
