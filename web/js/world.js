@@ -58,6 +58,8 @@ export class WorldScene extends Phaser.Scene {
     this.onSecret = () => {};
     this.onDoor = (through) => through();
     this.walk = false;
+    this.inset = { r: 0, b: 0 };
+    this.reading = false; // the book is open: the camera keeps him company until you move your rabbit
     this.lookAt = null;   // where the minimap's window is being dragged to
     this.mode = 'world';
   }
@@ -438,13 +440,21 @@ export class WorldScene extends Phaser.Scene {
     return (this.rabbitNav ??= navGraph(this.L, RABBIT));
   }
 
+  // the open book covers the right (or, on a phone, the foot) of the view: r and b in world pixels. What
+  // the camera follows then sits in the middle of what is left.
+  setInset(r, b) {
+    this.inset = { r: Math.round(r), b: Math.round(b) };
+    this.setView(this.scale.width, this.scale.height);
+  }
+
   // the view can be wider and taller than the map: sky above, bedrock below
   setView(w, h) {
     const b = this.worldBounds;
     const top = Math.max(0, Math.floor((h - b.h) / 2));
     const cam = this.cameras.main;
-    if (this.indoor?.view) cam.setBounds(...this.indoor.bounds(w, h));
-    else cam.setBounds(b.x, -top, b.w, Math.max(b.h, h));
+    // under an open book the view may run past the edge of the map: nobody sees that part
+    const [x, y, bw, bh] = this.indoor?.view ? this.indoor.bounds(w, h) : [b.x, -top, b.w, Math.max(b.h, h)];
+    cam.setBounds(x, y, bw + this.inset.r, bh + this.inset.b);
     this.night?.setSize(w, h);
   }
   camY() { return this.cameras.main.scrollY; }
@@ -776,6 +786,7 @@ export class WorldScene extends Phaser.Scene {
   // click or tap (screen-relative x, world y): the rabbit makes its own way there
   visitorTo(x, y) {
     x += this.camX();
+    this.reading = false;
     this.enterWhenThere = false;
     // indoors, a tap on the door walks you out of it (a phone has no arrow buttons)
     if (this.indoor.id && x < ROOM_X + 44 && y > 120 && y <= this.indoor.room.floor + 24) {
@@ -884,6 +895,7 @@ export class WorldScene extends Phaser.Scene {
     this.deep.update(time);
     this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
+    if (keyed) this.reading = false;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.enterWhenThere = false; this.settle(); }
     if (v.chase && time > v.chaseAt) {
       v.chaseAt = time + 700;
@@ -945,6 +957,8 @@ export class WorldScene extends Phaser.Scene {
     } else if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
     // video mode: the camera rides with Mortimer, your rabbit is hidden
     else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
+    // the book is open: he stays in view beside it
+    else if (this.reading) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
     // keeping him company: both of them in the middle, so he is never under the logbook
     else if (v.chase && !v.auto) this.follow((this.visitor.x + this.mole.x) / 2, this.visitor.y - 10, delta, snap);
     // less motion: the camera sits still on the rabbit, no look-ahead to swing when you turn
@@ -981,8 +995,10 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const w = this.scale.width, h = this.scale.height;
     const b = cam.getBounds();
-    const wantX = Math.max(b.x, Math.min(b.x + b.width - w, Math.round(x - w / 2)));
-    const wantY = Math.max(b.y, Math.min(b.y + b.height - h, Math.round(y - h * 0.55)));
+    const wantX = Math.max(b.x, Math.min(b.x + b.width - w, Math.round(x - (w - this.inset.r) / 2)));
+    // over the book on a phone there is only a strip: his feet go near its lower edge, so all of him shows
+    const seen = h - this.inset.b, at = this.inset.b ? Math.max(seen * 0.55, seen - 21) : h * 0.55;
+    const wantY = Math.max(b.y, Math.min(b.y + b.height - h, Math.round(y - at)));
     const ease = (from, to, k) => (now || this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / k));
     cam.scrollX = Math.round(ease(cam.scrollX, wantX, 140));
     cam.scrollY = Math.round(ease(cam.scrollY, wantY, 110));

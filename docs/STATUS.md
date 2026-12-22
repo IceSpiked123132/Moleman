@@ -202,3 +202,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`, `py -m unittest discover -s engine`.
 - Change request to Engine: add to CONTRACTS.md the actions `bone` (op `sell`) and `bottle`, options `x1/x2/x3`, events `bone_set`, `skeleton_done`, `skeleton_sold`, `bottle_fetched`, news kinds `bottle` and `deep`, state `deep` and the runner-set `wall`.
 - Next step: around 25 December, check in the live ledger whether he ever picks `x1` or `x3`. If not, make it more rewarding, never forced.
+
+## 2026-12-22 Viewer: one book for his life, a new bar and new meters
+
+- Done: "His life" (Diary, Works, Letters, Mind, Money) replaces the Journal, Workshop, Market and gallery windows; the bar has his card and four buttons; the five meters are corked glass tubes; the explainer page is now "Is he real?". Works that were wiped (their numbers were used again) no longer show.
+- Files: `web/js/life.js`, `gauges.js`, `icons.js` (new), `web/js/{main,panel,data,world,workshop,market}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/legal.html`, `web/README.md`, `web/test_life.mjs` (new), `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks and decides on the merge.

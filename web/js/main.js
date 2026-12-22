@@ -3,9 +3,11 @@ import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight
 import { makeGame } from './world.js';
 import { readShop } from './shop.js';
 import { deriveDeep } from './deep.js';
-import { Panel, clock, stamp } from './panel.js';
-import { findMoments, drawCard, SITE } from './moments.js';
-import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { Panel, clock } from './panel.js';
+import { drawCard, SITE } from './moments.js';
+import { board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { LifeBook } from './life.js';
+import { icon } from './icons.js';
 import { countVisit, track as countStep } from './visits.js';
 import { setDays, dayOf, dayTime } from './days.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
@@ -21,7 +23,7 @@ let playing = true;
 let speed = 1;
 let scene = null;
 let panel = null;
-let market = null;
+let life = null;
 let busy = false;
 let atlas = null;
 // ?video=1: for screen recording. No rabbit, no panels, the camera stays on Mortimer, big bubble.
@@ -76,6 +78,7 @@ function fitWorld() {
   const canvas = $('world').querySelector('canvas');
   if (!canvas || !scene) return;
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
+  requestAnimationFrame(insetWorld);
   const w = wrap.clientWidth;
   if (phone.matches) {
     // portrait phone: the world fills the screen above the dock, about 120 world px across (3x on a normal phone)
@@ -92,6 +95,17 @@ function fitWorld() {
   const viewH = Math.ceil(h / s);
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
+}
+
+// the open book covers part of the world: the camera then keeps to the part you can still see
+function insetWorld() {
+  const c = $('world').querySelector('canvas').getBoundingClientRect();
+  const k = c.width / scene.scale.width;
+  if (!life?.open) { scene.setInset(0, 0); return; }
+  // where the book comes to rest: the offsets leave out its slide into view
+  const b = $('life'), m = $('life-marks');
+  if (phone.matches) scene.setInset(0, Math.max(0, (c.bottom - b.offsetTop - m.offsetTop) / k));
+  else scene.setInset(Math.max(0, (c.right - b.offsetLeft - m.offsetLeft) / k), 0);
 }
 
 function size(canvas, vw, vh, s) {
@@ -170,7 +184,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back', 'life', 'life-marks'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -467,6 +481,7 @@ function show(i, announce = false) {
   panel.renderLogbook(ticks, i);
   showPeek(i);
   showMarket(i);
+  life?.feed(ticks, i, src.state);
   const digs = { 1: 0, 2: 0, 3: 0 };
   for (let k = 0; k <= i; k++) {
     const a = ticks[k].action;
@@ -484,13 +499,12 @@ function showPeek(i) {
   $('log-peek').textContent = said ? `“${said}”` : 'Logbook';
 }
 
-// the market: the big screen in town always, the dialog when it is open
+// the market: the big screen in town
 function showMarket(i) {
   const t = ticks[i];
   if (!t) return;
   const rows = board(seriesAt(src.state, t.tick));
   scene.setMarket?.(rows, headlines(rows, tradesUpTo(ticks, i), src.state?.news, t.tick));
-  if ($('dlg-market').open) market.render(ticks, i, src.state);
 }
 
 // the HUD clock: Day N counts real days since his first ledger line; the time is real (now when
@@ -691,53 +705,38 @@ function wire() {
   scene.reduced = rm.checked;
   document.body.classList.toggle('reduced', rm.checked);
   rm.onchange = () => { scene.reduced = rm.checked; document.body.classList.toggle('reduced', rm.checked); };
-  $('btn-more').onclick = () => { $('more').hidden = !$('more').hidden; };
-  $('mini').onclick = () => {
-    const pop = $('stats-pop');
-    pop.hidden = !pop.hidden;
-    $('mini').setAttribute('aria-expanded', String(!pop.hidden));
+  for (const [id, pic] of [['btn-life', 'diary'], ['btn-write', 'letters'], ['btn-find', 'find']]) $(id).prepend(icon(pic));
+  $('purse').before(icon('money'));
+  // the two cards over the bar: one at a time, and a tap anywhere else puts them away
+  const cards = [['btn-more', 'more', '#btn-more'], ['mini', 'stats-pop', '#him']];
+  const card = (open) => {
+    for (const [b, c] of cards) { $(c).hidden = c !== open; $(b).setAttribute('aria-expanded', String(c === open)); }
+    panel.paintGauges();
   };
-
-  // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
-  const drawer = $('drawer');
-  let tab = 'diary';
-  let view = 'diary';   // inside the Diary tab: the diary, its highlights (moments) or the ledger
-  const TABS = ['diary', 'letters', 'mind'];
-  const VIEWS = ['diary', 'moments', 'ledger'];
-  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved } catch { /* fine */ }
-  const showTab = (t) => {
-    tab = t;
-    try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
-    const shown = t === 'diary' ? view : t;
-    for (const k of [...VIEWS, ...TABS]) if ($(k)) $(k).hidden = k !== shown;
-    $('views').hidden = t !== 'diary';
-    for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-    for (const k of TABS) {
-      $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
-      $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
-    }
-    if (!drawer.hidden) panel.render(ticks, idx, src.state);
-    if (!drawer.hidden && shown === 'moments') renderMoments();
-  };
-  for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => { view = b.dataset.view; showTab('diary'); };
-  const setDrawer = (open) => {
-    if (open) { leaveWelcome(); if (phone.matches) setLog(false); }
-    drawer.hidden = !open;
-    $('btn-journal').setAttribute('aria-expanded', String(open));
-    $('btn-journal').setAttribute('aria-pressed', String(open));
-    if (open) { showTab(tab); $(`tab-${tab}`).focus({ preventScroll: true }); }
-  };
-  $('btn-journal').onclick = () => setDrawer(drawer.hidden);
-  document.querySelectorAll('[data-tab]').forEach((t) => {
-    t.onclick = () => showTab(t.dataset.tab);
-    t.onkeydown = (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault(); e.stopPropagation();
-      const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-      showTab(next); $(`tab-${next}`).focus();
-    };
+  $('btn-more').onclick = () => card($('more').hidden ? 'more' : null);
+  $('him').onclick = () => card($('stats-pop').hidden ? 'stats-pop' : null);
+  document.addEventListener('pointerdown', (e) => {
+    for (const [, c, from] of cards) if (!$(c).hidden && !e.target.closest?.(`#${c}, ${from}`)) card(null);
   });
-  $('drawer-close').onclick = () => setDrawer(false);
+
+  // the book of his life: diary, works, letters, mind and money (it remembers the last ribbon)
+  life = new LifeBook({
+    atlas, panel,
+    onWrite: () => openWrite(),
+    onShare: (m) => openCard(m),
+    onOpen: (tab, was) => {
+      if (tab === 'works') countStep('workshop');
+      if (was) return;
+      leaveWelcome();
+      card(null);
+      if (phone.matches) setLog(false);
+      scene.reading = true;
+      $('btn-life').setAttribute('aria-expanded', 'true');
+      insetWorld();
+    },
+    onClose: () => { scene.reading = false; $('btn-life').setAttribute('aria-expanded', 'false'); insetWorld(); },
+  });
+  $('btn-life').onclick = () => { if (life.open) life.close(); else life.show(); };
   const logT = $('log-toggle');
   const setLog = (open) => { document.body.classList.toggle('log-open', open); $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   // on a short screen (a phone on its side) the logbook starts folded, so the world shows
@@ -752,16 +751,15 @@ function wire() {
   });
   for (const ev of ['pointerup', 'pointercancel']) logT.addEventListener(ev, () => { pull = null; });
   logT.onclick = () => { if (pulled) { pulled = false; return; } setLog($('log-rows').hidden); };
-  $('every').onchange = () => panel.renderDiary(ticks, idx);
 
   // your rabbit: only on your screen, Mortimer never sees it. This walks it over to him.
-  $('btn-find').onclick = () => { leaveWelcome(); scene.chaseMole(); };
+  $('btn-find').onclick = () => { leaveWelcome(); if (phone.matches) life.close(); scene.reading = life.open; scene.chaseMole(); };
   $('world').addEventListener('pointerdown', (e) => {
     leaveWelcome(6000);
-    if (phone.matches && !$('log-rows').hidden) { setLog(false); return; }   // a tap on the world puts the sheet away
+    if (phone.matches && (life.open || !$('log-rows').hidden)) { setLog(false); life.close(); return; }   // a tap on the world puts the sheet away
     const c = $('world').querySelector('canvas').getBoundingClientRect();
-    // the big screen in town opens the market
-    if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { openMarket(); return; }
+    // the big screen in town opens the book at the graphs
+    if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { life.go('money', 'graphs'); return; }
     scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
   });
   // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
@@ -774,10 +772,18 @@ function wire() {
   };
   document.addEventListener('keydown', (e) => {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
+    if (e.code === 'Escape' && (!$('more').hidden || !$('stats-pop').hidden)) { card(null); return; }
+    if (e.code === 'Escape' && life.open) {
+      if (!$('life-back').hidden) $('life-back').click();   // from one work back to all of them, then out of the book
+      else { life.close(); $('btn-life').focus(); }
+      return;
+    }
+    // reading: the arrows and Space belong to the book, and to a button you have reached with Tab
+    if (KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
+    if (e.code === 'Space' && e.target.matches?.('button:focus-visible, a:focus-visible')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
     if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
     if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
-    if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
     if (e.code === 'Escape' && scene.indoor.id) { scene.onDoor(() => scene.leaveRoom()); return; }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
@@ -805,13 +811,9 @@ function wire() {
     scene.onDoor(() => scene.enterShop());
   };
   $('shop-btn').onclick = openShop;
-  const openGallery = () => { leaveWelcome(); countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
-  $('btn-gallery').onclick = openGallery;
-  const openMarket = () => { leaveWelcome(); market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
-  $('btn-market').onclick = openMarket;
-  $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
+  $('btn-write').onclick = () => openWrite();
   $('btn-share').onclick = async () => {
-    $('more').hidden = true;
+    card(null);
     const url = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;   // the plain page: no ?t=, no ?s= tags
     const text = 'Mortimer is an AI mole running his own life, live. Nobody tells him what to do.';
     try {
@@ -824,22 +826,6 @@ function wire() {
   wireWelcome();
   wireSupport();
   wireCard();
-  $('btn-raw').onclick = () => {
-    $('more').hidden = true;
-    const ul = $('raw-links');
-    ul.textContent = '';
-    for (const f of ['ledger.jsonl', 'state.json', 'diary.md']) {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = cfg.base + f; a.textContent = f; a.target = '_blank'; a.rel = 'noopener';
-      li.append(a);
-      ul.append(li);
-    }
-    const li = document.createElement('li');
-    li.textContent = `${ticks.length} ticks, contract v${ticks[0]?.v ?? '?'}, source ${cfg.base}`;
-    ul.append(li);
-    $('dlg-raw').showModal();
-  };
   // the minimap: drag its window to look around (it snaps back to your rabbit when you let go);
   // click a spot to walk there, or click Mortimer's marker to walk to him
   const mm = $('minimap');
@@ -878,6 +864,8 @@ function wire() {
   mm.addEventListener('pointerup', (e) => release(e, false));
   mm.addEventListener('pointercancel', (e) => release(e, true));
   window.addEventListener('resize', fitWorld);
+  // the bar can change height after the first fit (its words and meters arrive later)
+  new ResizeObserver(() => requestAnimationFrame(fitWorld)).observe($('world-wrap'));
   phone.addEventListener('change', fitWorld);
 }
 
@@ -888,31 +876,6 @@ const site = () => {
   return `${location.host}${location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '')}`;
 };
 let shown = null;
-const momentShelf = 'all';
-function renderMoments() {
-  const ol = $('moments-rows');
-  const letters = momentShelf === 'letters';
-  const all = findMoments(ticks, Math.max(0, idx)).reverse().filter((m) => !letters || m.kind === 'post' || m.kind === 'letter').slice(0, 60);
-  const key = `${momentShelf}:${all.length}:${all[0]?.tick}`;
-  if (ol.dataset.key === key) return;
-  ol.dataset.key = key;
-  ol.textContent = '';
-  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box stands outside his front door.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
-  for (const m of all) {
-    const li = document.createElement('li');
-    li.className = `moment k-${m.kind}`;
-    const head = document.createElement('span'); head.className = 'when';
-    const tag = document.createElement('b'); tag.textContent = m.tag;
-    head.append(tag, ` · ${stamp(ticks[m.i])}`);
-    const q = document.createElement('q'); q.textContent = m.quote;
-    li.append(head, q);
-    if (m.note) { const n = document.createElement('span'); n.className = 'res'; n.textContent = m.note; li.append(n); }
-    const b = document.createElement('button'); b.className = 'ui-button btn small share'; b.textContent = 'Share';
-    b.onclick = () => openCard(m);
-    li.append(b);
-    ol.append(li);
-  }
-}
 async function openCard(m) {
   shown = m;
   try { await Promise.all(['64px "Pixelify Sans"', '44px "Atkinson Hyperlegible"'].map((f) => document.fonts.load(f))); } catch { /* system fonts then */ }
@@ -1035,10 +998,10 @@ function wireWrite() {
       if (r.ok) {
         rememberLetter(r.code, text);
         resetPictures();
-        panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
+        panel.lastLogKey = null; life.forget();   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
         $('w-count').textContent = `0 / ${TEXT_MAX}`;
-        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look in the Letters tab tomorrow for what he made of it.');
+        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look under Letters in the book of his life tomorrow for what he made of it.');
         showMine();
       } else say(r.say, true);
     } catch {
@@ -1113,10 +1076,10 @@ function welcomeBack(seen) {
   if (letters) bits.push(`${letters} letter${letters === 1 ? '' : 's'} read`);
   if (rent) bits.push('a rent day');
   const el = $('back');
-  el.textContent = `Welcome back. While you were away: ${bits.join(', ')}. The Journal has it all.`;
+  el.textContent = `Welcome back. While you were away: ${bits.join(', ')}. His diary has it all.`;
   el.hidden = false;
   setTimeout(() => { el.hidden = true; }, 12000);
-  el.onclick = () => { el.hidden = true; };
+  el.onclick = () => { el.hidden = true; life.go('diary', null); };
 }
 
 // ---------- optional tip jar: a plain link, shown only when web/support.json holds a Ko-fi address ----------
@@ -1182,7 +1145,6 @@ async function main() {
   }
   atlas = await loadAtlases();
   panel = new Panel(atlas);
-  market = new MarketView($('dlg-market'), (ctx, good) => panel.drawFrame(ctx, 'goods', good));
 
   await new Promise((res) => {
     makeGame('world', (sc) => { scene = sc; res(); });
@@ -1209,8 +1171,8 @@ async function main() {
       // older days arrived (the full ledger): everything we point at moves down by that many
       idx += prepended;
       if (bubbleAt >= 0) bubbleAt += prepended;
+      life.forget();
       if (ticks[idx]) show(idx);
-      $('moments-rows').dataset.key = '';
       return;
     }
     if (added < 0) jump(0);

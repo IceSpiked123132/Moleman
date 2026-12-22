@@ -2,7 +2,7 @@
 // (CONTRACTS.md v1: the last 48 bid prices per trader:good, one a tick) and the ledger's trades.
 // Nothing here is model text except trade results, and those only go on the page as textContent.
 
-import { dayTime, msOfTick } from './days.js';
+import { msOfTick } from './days.js';
 
 export const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 export const TICKER = { worm: 'WRM', root: 'ROOT', pebble: 'PBBL', crystal: 'CRYS', fossil: 'FOSL', trinket: 'TRNK', jewel: 'JWL' };
@@ -247,7 +247,7 @@ export function paintScreen(ctx, rows, step, crawl, crawlX) {
   ctx.restore();
 }
 
-// ---- the dialog: a row per good on the left, the chosen good's chart on the right ----
+// ---- the graphs page of the book: the chosen good's chart, and a row per good under it ----
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -277,7 +277,6 @@ export class MarketView {
     const series = seriesAt(state, tick);
     const rows = board(series);
     const trades = tradesUpTo(ticks, i);
-    $('mk-when').textContent = t ? dayTime(t) : '';
     // the tape
     const tape = $('mk-tape-text');
     tape.textContent = headlines(rows, trades, state?.news, tick).join('   ✦   ');
