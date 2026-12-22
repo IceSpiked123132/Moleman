@@ -637,20 +637,24 @@ JAR_INTEREST_DAY = 0.0025      # the jar earns this a game day (her "interest in
 JAR_SWEEP, JAR_SWEEP_ABOVE = 0.10, 250   # after a sale, this share of the coins above SWEEP_ABOVE goes in
 JAR_SHOW_EVERY = 72            # the wish shows on his screen at most this often (ticks), or at 25/50/75%
 JAR_PACE_TICKS = 7 * TICKS_PER_DAY
+# Bram the rival (Jonathan, 2026-12-22): after the first hat is bought, Bram may eye the item he is saving for.
+# He gives 3 game days of warning; if the jar is not full by then he buys it and wears it. It comes back in the
+# window 5 game days later. Never before the hat, so the first purchase is safe.
+RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 3 * TICKS_PER_DAY, 5 * TICKS_PER_DAY, 4 * TICKS_PER_DAY, 1 / 20, 0.3
 
 
 def shop_state(st):
     sh = st.setdefault("shop", {})
-    for k, v in (("jar", 0.0), ("owned", []), ("deposits", []), ("shown_tick", -999), ("shown_pct", 0), ("opened", False), ("show", False)):
+    for k, v in (("jar", 0.0), ("owned", []), ("deposits", []), ("shown_tick", -999), ("shown_pct", 0), ("opened", False), ("show", False), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999)):
         sh.setdefault(k, v)
     return sh
 
 
 def wish(st):
     """The next rung he has not bought, or None."""
-    owned = shop_state(st)["owned"]
+    sh = shop_state(st)
     for item in SHOP_ITEMS:
-        if item[0] not in owned:
+        if item[0] not in sh["owned"] and item[0] not in sh["sold_out"]:
             return item
     return None
 
@@ -699,7 +703,41 @@ def shop_view(st):
     sh = shop_state(st)
     w = wish(st)
     sh["wish"] = w[0] if w else None
-    sh["items"] = [{"id": i, "name": n, "price": pr, "owned": i in sh["owned"]} for i, n, pr, _ in SHOP_ITEMS]
+    sh["items"] = [{"id": i, "name": n, "price": pr, "owned": i in sh["owned"], "sold_out": i in sh["sold_out"]}
+                   for i, n, pr, _ in SHOP_ITEMS]
+
+
+def rival_step(st, added):
+    sh, t = shop_state(st), st["tick"]
+    for i, back in list(sh["sold_out"].items()):
+        if t >= back:
+            del sh["sold_out"][i]
+            sh["bram_wears"] = [x for x in sh["bram_wears"] if x != i]
+            name = next(n for k, n, _, _ in SHOP_ITEMS if k == i)
+            added.append({"tick": t, "kind": "shop", "text": f"Mrs. Magpie has found another of {name} and put it back in the window."})
+    r, w = sh["rival"], wish(st)
+    if r:
+        item = next(x for x in SHOP_ITEMS if x[0] == r["item"])
+        if r["item"] in sh["owned"]:
+            sh["rival"], sh["rival_closed"] = None, t
+        elif t >= r["due"]:
+            sh["rival"], sh["rival_closed"] = None, t
+            if sh["jar"] >= item[2]:
+                added.append({"tick": t, "kind": "shop", "text": f"Bram came for {item[1]} and found the jar already full. He left grumbling."})
+            else:
+                sh["sold_out"][item[0]] = t + RIVAL_BACK
+                sh["bram_wears"].append(item[0])
+                sh["shown_pct"] = 0
+                added.append({"tick": t, "kind": "shop", "item": item[0], "text":
+                              f"Bram bought {item[1]} from Magpie & Sons, and wears it out of the shop on purpose."})
+        return
+    if not w or "hat" not in sh["owned"] or sh["jar"] < w[2] * RIVAL_MIN_JAR or t - sh["rival_closed"] < RIVAL_GAP:
+        return
+    if random.Random(f"rival:{st['seed']}:{t}").random() >= RIVAL_CHANCE:
+        return
+    sh["rival"] = {"item": w[0], "due": t + RIVAL_WARN}
+    added.append({"tick": t, "kind": "shop", "text":
+                  f"Bram has been seen eyeing {w[1]} at Magpie & Sons. He says he will buy it by day {(t + RIVAL_WARN) // TICKS_PER_DAY + 1}."})
 
 
 def shop_step(st, added):
@@ -715,6 +753,7 @@ def shop_step(st, added):
             added.append({"tick": st["tick"], "kind": "shop", "text":
                           f"Mrs. Magpie of Magpie & Sons opens a jar with his name on it. {first} coins go in as a first "
                           f"deposit, where the landlord cannot reach. He can save for {wish(st)[1]} there."})
+    rival_step(st, added)
     sh["show"] = False
     if wish(st) and (st["tick"] - sh["shown_tick"] >= JAR_SHOW_EVERY or sh["jar"] >= wish(st)[2]):
         sh["show"], sh["shown_tick"] = True, st["tick"]
@@ -1616,7 +1655,7 @@ def step_world(st, rng):
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 24}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 72}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1675,6 +1714,10 @@ def observe(st):
         sh = shop_state(st)
         if sh.get("show"):
             lines.append(f"Magpie & Sons has {w[3]} in the window, {w[2]} coins, and you are saving for it: {jar_note(st)}.")
+    r = shop_state(st).get("rival")
+    if r:
+        lines.append(f"Bram is eyeing {wish(st)[1] if wish(st) else r['item']} at Magpie & Sons and will buy it in "
+                     f"{max(0, r['due'] - tick)} ticks unless the jar is full by then.")
     c = st.get("commission")
     if c:
         lines.append(f"Open commission: {TRADERS[c['trader']]['name']} wants one {c['good']} by day "

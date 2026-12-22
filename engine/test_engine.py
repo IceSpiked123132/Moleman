@@ -1048,6 +1048,27 @@ class Jar(unittest.TestCase):
         self.assertEqual(out["event"], "jar_taken")
         self.assertEqual(st["coins"], 40)
 
+    def test_bram_never_before_hat_then_warns_and_buys(self):
+        st = self.fresh(100)
+        st["shop"]["jar"] = 1900
+        for _ in range(400):
+            W.step_world(st, rng())
+            self.assertIsNone(st["shop"]["rival"])    # hat not owned: Bram stays away
+        st["shop"].update(owned=["hat"], jar=2500)
+        seen = None
+        for _ in range(500):
+            W.step_world(st, rng())
+            if st["shop"]["rival"] and not seen:
+                seen = st["tick"]; due = st["shop"]["rival"]["due"]
+                self.assertEqual(due - seen, W.RIVAL_WARN)
+            if seen and st["tick"] >= due:
+                break
+        self.assertIsNotNone(seen)
+        self.assertIn("spectacles", st["shop"]["sold_out"])    # jar 2500 < 6000: he took them
+        for _ in range(W.RIVAL_BACK + 1):
+            W.step_world(st, rng())
+        self.assertNotIn("spectacles", st["shop"]["sold_out"])
+
     def test_wish_line_not_every_tick(self):
         st = self.fresh()
         shown = 0
