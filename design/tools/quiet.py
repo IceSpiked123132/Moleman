@@ -5,13 +5,13 @@ same and only the volume goes down. Import this module before drawing: it adds t
   "soft <name>"          the soil and the tunnels' back walls (mixed with umber)
   "paper 0" .. "paper 3"  the wallpaper in his home
   far(name, k)           the town and hills behind the street, k of the way into the haze
-CALM is how far down it goes: 1 = softer, 2 = quiet (python: CALM=1 python design/tools/make_upper.py).
+CALM is how far down it goes: 1 = softer (live, Jonathan's pick), 2 = quiet (try it: CALM=2 python design/tools/make_upper.py).
 """
 import os
 
 from make_style_board import C, DARKER, HEX, LIGHTER
 
-CALM = int(os.environ.get("CALM", 2))
+CALM = int(os.environ.get("CALM", 1))
 UMBER = (100, 78, 70)
 HAZE = (138, 168, 196)
 SHARE = {1: 0.34, 2: 0.58}[CALM]

@@ -237,4 +237,4 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - How: `design/tools/quiet.py` holds the quiet colours and how far they go (CALM 1 = softer, 2 = quiet). `make_upper.py` writes them to `upper.json` ("soft"), where `web/js/levelart.js` reads them. After changing them run `make_upper.py` and `make_parallax.py`.
 - Files: `design/tools/{quiet,make_upper,make_parallax}.py`, `design/upper/`, `design/world/parallax/`, `web/js/{levelart,world,level,upperview}.js`, `web/test_web.py`.
 - Test: `py web/test_web.py`.
-- Next: Jonathan picks the strength.
+- Decided: Jonathan picked 1, softer (the default in quiet.py).
