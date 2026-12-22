@@ -221,6 +221,7 @@ class Platformer(unittest.TestCase):
         self.node("test_letters.mjs")
         self.node("test_shop.mjs")
         self.node("test_deep.mjs")
+        self.node("test_indoor.mjs")
 
     def test_moments(self):
         self.node("test_moments.mjs")

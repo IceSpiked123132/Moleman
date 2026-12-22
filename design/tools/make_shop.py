@@ -3,7 +3,9 @@
 Usage:  python design/tools/make_shop.py [--preview out.png]
 Writes (palette only, transparent where nothing is drawn) into design/shop:
   front.png     64x68, stands on the street at x 726 (same baseline as the street rows)
-  inside.png    176x144, the room without anybody or the jar's coins
+  room.png      384x240, the room without anybody, the goods or the jar's coins
+  counter.png   the counter, drawn over Mrs. Magpie
+  beams.png     sunlight through the window, drawn over everyone by day
   magpie.png    2 frames of 24x32, Mrs. Magpie facing left (idle, blink)
   jar.png       5 frames of 18x24: empty, 1/4, 1/2, 3/4, full
   shop.json     positions the viewer needs
@@ -16,7 +18,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_style_board import C, DARKER, GLYPHS, LIGHTER, Canvas, bayer, blit, lit_blobs, outline, text, text_w  # noqa: E402
+from make_style_board import BY_RGB, C, DARKER, GLYPHS, LIGHTER, Canvas, bayer, blit, lit_blobs, outline, text, text_w  # noqa: E402
 
 GLYPHS.setdefault("&", "010101010101011")
 GLYPHS.setdefault("/", "001001010100100")
@@ -24,7 +26,6 @@ GLYPHS.setdefault("J", "001001001101010")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "design", "shop")
 FRONT_X, FRONT_W, FRONT_H, GROUND = 726, 64, 68, 66
-W, H, FLOOR = 176, 144, 120
 
 
 def box(cv, x0, y0, x1, y1, fill, edge="ink"):
@@ -94,69 +95,298 @@ def front():
     return cv
 
 
-# ---------- the room ----------
-def inside():
-    cv = Canvas(W, H, "fur dark")
-    for x in range(W):                                   # striped wallpaper
-        if x % 12 < 5:
-            cv.rect(x, 0, x + 1, 84, "deep slate")
-    for x in range(6, W, 12):
-        for y in range(8, 80, 14):
-            cv.set(x + 2, y, "stone")
-    cv.rect(0, 84, W, FLOOR, "clay")                     # wainscot
-    cv.rect(0, 84, W, 86, "topsoil")
-    for x in range(8, W, 24):
-        box(cv, x, 92, x + 18, 114, "clay", "fur dark")
-    cv.rect(0, FLOOR, W, H, "loam")                      # plank floor
-    cv.rect(0, FLOOR, W, FLOOR + 1, "topsoil")
-    for y in range(FLOOR + 7, H, 8):
-        cv.rect(0, y, W, y + 1, "clay")
-        for x in range((y * 3) % 31, W, 37):
-            cv.rect(x, y - 6, x + 1, y, "clay")
-    # shop sign
-    box(cv, 56, 4, 120, 26, "night", "gold")
-    label(cv, 88, 9, "MAGPIE & SONS")
-    label(cv, 88, 17, "FINE THINGS", "gold")
-    # two lamps and their light
-    for lx in (38, 138):
-        cv.rect(lx, 0, lx + 1, 10, "ink")
-        for y in range(10, 50):
-            for x in range(lx - 22, lx + 23):
-                d = ((x - lx) ** 2 + (y - 16) ** 2) ** 0.5
-                if d < 24 and bayer(x, y) < (24 - d) / 34:
-                    cv.shift(x, y, LIGHTER)
-        cv.rect(lx - 4, 10, lx + 5, 13, "berry"); cv.rect(lx - 2, 13, lx + 3, 17, "lamp")
-    # wall shelf: spectacles and the name plaque, priced
-    cv.rect(36, 58, 104, 61, "topsoil"); cv.rect(36, 58, 104, 59, "sand")
-    cv.rect(40, 61, 42, 66, "clay"); cv.rect(98, 61, 100, 66, "clay")
-    # the Freehold: not for sale yet, something far away to dream about (no price on purpose)
-    cv.rect(149, 40, 150, 44, "stone")
-    box(cv, 130, 44, 170, 66, "paper", "topsoil")
-    label(cv, 150, 47, "FREEHOLD", "clay")
-    label(cv, 150, 57, "ONE DAY", "fog")
-    # the way out
-    box(cv, 3, 74, 28, FLOOR, "night", "topsoil")
-    cv.rect(6, 78, 25, FLOOR, "sky deep")
-    cv.dither_v(6, 25, 92, 108, "sky deep", "sky")
-    cv.rect(6, 108, 25, FLOOR, "leaf"); cv.rect(6, 111, 25, FLOOR, "moss")
-    label(cv, 16, 66, "OUT", "paper")
-    # the glass case with the top hat on velvet
-    cv.rect(31, 104, 57, FLOOR, "loam"); cv.rect(31, 104, 57, 106, "sand"); cv.rect(55, 106, 57, FLOOR, "clay")
-    box(cv, 33, 84, 55, 105, "sky deep", "fog")
-    cv.rect(34, 101, 54, 104, "berry")
-    for i in range(7):
-        cv.set(36 + i, 92 - i, "ice")
+# ---------- the room: its own map, walked into from the street ----------
+# One picture bigger than any screen's view of it: rafters above, the shop floor, the cellar under the
+# boards. web/js/indoor.js has the same floor, loft and ladder as cells; keep the two in step.
+RW, RH, RF = 384, 240, 184                     # room width, height, floor line (feet)
+DOOR = (8, 40)
+WINDOW = (52, 92, 124, 156)
+PEDESTALS = (150, 190, 230)                    # hat, spectacles, plaque
+LOFT = (256, 112, 312)                         # x0, floor line, x1
+LADDER_X = 248
+COUNTER = (298, 376)
+MAGPIE_AT, JAR_AT, LABEL_AT = (334, 134), (306, 139), (315, 170)
+
+
+def disc(cv, cx, cy, r, c):
+    for y in range(int(cy - r), int(cy + r) + 1):
+        for x in range(int(cx - r), int(cx + r) + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                cv.set(x, y, c)
+
+
+def glow(cv, cx, cy, r, strength=1.0):
+    """A lamp's light on what is behind it: one ramp step lighter, dithered out to the edge."""
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d < r and bayer(x, y) < (1 - d / r) * strength:
+                cv.shift(x, y, LIGHTER)
+
+
+def shade(cv, x0, y0, x1, y1, amount=1.0):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if amount >= 1 or bayer(x, y) < amount:
+                cv.shift(x, y, DARKER)
+
+
+def view_outside(cv, x0, y0, x1, y1, off):
+    """The town as it stands behind the street, seen through glass (the parallax layers)."""
+    par = os.path.join(ROOT, "design", "world", "parallax")
+    w, h = x1 - x0, y1 - y0
+    out = Image.new("RGBA", (w, h), C["sky"] + (255,))
+    for name, o in (("sky", off + 40), ("hills", off), ("roofs", off + 90), ("street", off + 200)):
+        img = Image.open(os.path.join(par, f"{name}.png")).convert("RGBA")
+        out.alpha_composite(img.crop((o % (img.width - w), GROUND + 4 - h, o % (img.width - w) + w, GROUND + 4)))
+    px = out.load()
+    for y in range(h):
+        for x in range(w):
+            cv.set(x0 + x, y0 + y, BY_RGB.get(px[x, y][:3], "sky"))
+
+
+def lamp(cv, x, top, y):
+    cv.rect(x, top, x + 1, y, "ink")
+    cv.rect(x - 2, y, x + 3, y + 2, "topsoil")
+    cv.rect(x - 4, y + 2, x + 5, y + 4, "berry"); cv.rect(x - 6, y + 4, x + 7, y + 6, "berry"); cv.rect(x - 5, y + 4, x - 2, y + 5, "brick")
+    cv.rect(x - 2, y + 6, x + 3, y + 8, "lamp")
+
+
+def walls(cv):
+    cv.rect(0, 40, RW, 140, "deep slate")               # striped paper
+    for x in range(0, RW, 14):
+        cv.rect(x, 40, x + 6, 140, "night")
+        for y in range(48, 138, 16):
+            cv.set(x + 10, y, "stone"); cv.set(x + 9, y + 1, "stone"); cv.set(x + 11, y + 1, "stone"); cv.set(x + 10, y + 2, "stone")
+    cv.rect(0, 140, RW, RF, "clay")                     # wainscot
+    cv.rect(0, 140, RW, 141, "sand"); cv.rect(0, 141, RW, 143, "topsoil"); cv.rect(0, 143, RW, 144, "fur dark")
+    for x in range(4, RW, 30):
+        box(cv, x, 148, x + 24, 176, "clay", "fur dark")
+        cv.rect(x + 1, 149, x + 23, 150, "loam")
+    cv.rect(0, 179, RW, RF, "loam"); cv.rect(0, 179, RW, 180, "topsoil")
+
+
+def ceiling(cv):
+    cv.rect(0, 0, RW, 40, "ink")
+    for x in range(0, RW, 48):                          # rafters going back into the dark
+        cv.rect(x + 8, 0, x + 18, 34, "fur dark"); cv.rect(x + 8, 0, x + 10, 34, "clay")
+    cv.rect(0, 32, RW, 41, "clay"); cv.rect(0, 32, RW, 33, "loam"); cv.rect(0, 39, RW, 41, "fur dark")
+    for x in range(20, RW, 61):
+        cv.set(x, 36, "fur dark"); cv.set(x + 1, 36, "fur dark")
+    # things a magpie keeps up there: herbs, a birdcage with a spoon in it, a kettle, a lantern
+    for x in (66, 74, 82):
+        cv.rect(x, 41, x + 1, 47, "topsoil")
+        for i, w in enumerate((1, 3, 3, 2, 1)):
+            cv.rect(x - w + 1, 47 + i * 2, x + w, 49 + i * 2, "moss" if i % 2 else "leaf")
+    cv.rect(108, 41, 109, 46, "fog")
+    cv.rect(103, 46, 115, 47, "gold")
+    for x in range(101, 118, 4):
+        cv.rect(x, 49, x + 1, 62, "gold")
+    cv.rect(102, 47, 116, 49, "gold"); cv.rect(100, 62, 118, 64, "topsoil")
+    cv.rect(108, 53, 110, 60, "fog"); disc(cv, 108.5, 52, 2, "paper")
+    cv.rect(214, 41, 215, 45, "fog"); box(cv, 208, 45, 222, 56, "brick", "ink"); cv.rect(222, 47, 225, 49, "brick"); cv.rect(211, 43, 219, 45, "ink")
+
+
+def big(cv, cx, y, s, c):
+    """A sign's lettering: M and W get five pixels, or they read as N and U."""
+    wide = {"M": ("10001", "11011", "10101", "10001", "10001"), "W": ("10001", "10001", "10101", "11011", "10001")}
+    x = cx - sum(6 if ch in wide else 4 for ch in s) // 2
+    for ch in s:
+        if ch in wide:
+            for dy, row in enumerate(wide[ch]):
+                for dx, bit in enumerate(row):
+                    if bit == "1":
+                        cv.set(x + dx, y + dy, c)
+            x += 6
+        else:
+            text(cv, x, y, ch, c)
+            x += 4
+
+
+def shop_sign(cv):
+    for x in (148, 232):
+        cv.rect(x, 41, x + 1, 56, "fog")
+    box(cv, 136, 56, 246, 80, "night", "gold")
+    cv.rect(138, 58, 244, 59, "deep slate")
+    big(cv, 191, 62, "MAGPIE & SONS", "lamp")
+    big(cv, 191, 71, "FINE THINGS FOR MOLES", "gold")
+
+
+def door(cv):
+    x0, x1 = DOOR
+    box(cv, x0 - 4, 122, x1 + 4, RF, "clay", "fur dark")
+    cv.rect(x0 - 3, 123, x1 + 3, 125, "topsoil")
+    view_outside(cv, x0, 128, x1, RF, 590)
+    for x in (x0 + 15,):                                 # glazing bars
+        cv.rect(x, 128, x + 2, RF - 14, "topsoil")
+    cv.rect(x0, 154, x1, 156, "topsoil")
+    cv.rect(x0, RF - 14, x1, RF, "topsoil"); box(cv, x0 + 4, RF - 11, x1 - 4, RF - 3, "loam", "clay")
+    cv.rect(x1 - 6, 160, x1 - 4, 163, "lamp")
+    # the bell that tells on you
+    cv.rect(x1 + 2, 110, x1 + 8, 111, "ink"); cv.rect(x1 + 4, 111, x1 + 5, 113, "ink")
+    cv.rect(x1 + 2, 113, x1 + 7, 117, "gold"); cv.rect(x1 + 1, 117, x1 + 8, 118, "gold"); cv.set(x1 + 3, 114, "lamp"); cv.set(x1 + 4, 118, "ink")
+    box(cv, x0 + 4, 104, x0 + 28, 116, "paper", "topsoil"); label(cv, x0 + 16, 108, "OUT", "clay")
+
+
+def window(cv):
+    x0, y0, x1, y1 = WINDOW
+    box(cv, x0 - 5, y0 - 6, x1 + 5, y1 + 6, "clay", "fur dark")
+    cv.rect(x0 - 4, y0 - 5, x1 + 4, y0 - 4, "topsoil")
+    view_outside(cv, x0, y0, x1, y1, 440)
+    for i in range(22):                                  # shine on the glass
+        cv.set(x0 + 6 + i, y0 + 34 - i, "ice"); cv.set(x0 + 9 + i, y0 + 37 - i, "ice") if i % 3 else None
+    cv.rect(x0 + 35, y0, x0 + 37, y1, "topsoil"); cv.rect(x0, y0 + 26, x1, y0 + 28, "topsoil")
+    for side, s in ((x0 - 5, 1), (x1 + 4, -1)):          # velvet curtains tied back
+        for y in range(y0 - 5, y1 + 2):
+            w = 14 - min(10, (y - y0) // 4) if y < y0 + 44 else 4 + (y - y0 - 44) // 3
+            for i in range(max(3, w)):
+                cv.set(side + i * s, y, "brick" if i % 4 == 1 else "berry")
+        cv.rect(min(side, side + 5 * s), y0 + 43, max(side, side + 5 * s) + 1, y0 + 45, "gold")
+    cv.rect(x0 - 8, y1 + 6, x1 + 8, y1 + 9, "sand"); cv.rect(x0 - 8, y1 + 9, x1 + 8, y1 + 10, "fur dark")
+    # in the sill: a fern, and a sign she means
+    box(cv, 108, 147, 122, 156, "brick", "ink")
+    for dx, dy in ((0, -8), (-4, -6), (4, -6), (-6, -3), (6, -3), (-2, -9), (2, -10)):
+        for k in range(1, 5):
+            cv.set(115 + dx * k // 4, 147 + dy * k // 4, "leaf" if k < 3 else "lime")
+    box(cv, 55, 146, 97, 156, "paper", "topsoil"); label(cv, 76, 148, "NO REFUNDS", "clay")
+
+
+def pedestal(cv, cx):
+    cv.rect(cx - 15, RF - 4, cx + 16, RF, "stone"); cv.rect(cx - 15, RF - 4, cx + 16, RF - 3, "fog")
+    cv.rect(cx - 11, 156, cx + 12, RF - 4, "fog")
+    for dx, c in ((-11, "paper"), (-10, "paper"), (-6, "stone"), (-1, "stone"), (4, "stone"), (9, "stone"), (11, "stone")):
+        cv.rect(cx + dx, 156, cx + dx + 1, RF - 4, c)
+    cv.rect(cx - 14, 151, cx + 15, 156, "fog"); cv.rect(cx - 14, 151, cx + 15, 152, "paper"); cv.rect(cx - 14, 155, cx + 15, 156, "stone")
+    cv.rect(cx - 12, 148, cx + 13, 151, "berry"); cv.rect(cx - 12, 148, cx + 13, 149, "brick")
+    # a glass dome: outline and shine only, the thing under it is drawn by the page
+    for y in range(125, 148):
+        w = 13 if y > 135 else int((max(0, 100 - (135 - y) ** 2)) ** 0.5 * 1.3)
+        cv.set(cx - w, y, "ice"); cv.set(cx + w, y, "fog")
+        if y == 125:
+            cv.rect(cx - w, y, cx + w + 1, y + 1, "ice")
+    cv.rect(cx - 2, 122, cx + 3, 125, "gold")
+    cv.rect(cx - 9, 130, cx - 8, 140, "paper")
+
+
+def loft(cv):
+    x0, y, x1 = LOFT
+    shade(cv, x0 + 2, y + 6, x1 - 2, y + 16, 0.7)
+    cv.rect(x0, y, x1, y + 2, "sand"); cv.rect(x0, y + 2, x1, y + 5, "topsoil"); cv.rect(x0, y + 5, x1, y + 6, "fur dark")
+    for bx in (x0 + 18, x1 - 6):
+        for i in range(12):
+            cv.rect(bx - i // 2, y + 17 - i, bx - i // 2 + 2, y + 18 - i, "clay")
+        cv.rect(bx, y + 6, bx + 3, y + 18, "clay")
+    for x in (LADDER_X - 3, LADDER_X + 3):               # the ladder
+        cv.rect(x, y - 8, x + 2, RF, "topsoil"); cv.rect(x, y - 8, x + 1, RF, "sand")
+    for yy in range(y + 4, RF - 2, 7):
+        cv.rect(LADDER_X - 1, yy, LADDER_X + 3, yy + 2, "loam")
+    # the hoard: a spoon, a button, a ring, one sock, marbles, coins nobody is allowed to count
+    cv.rect(262, y - 12, 264, y, "fog"); disc(cv, 262.5, y - 14, 3, "fog"); cv.set(261, y - 15, "paper")
+    disc(cv, 272, y - 4, 4, "brick"); cv.set(271, y - 5, "fur dark"); cv.set(273, y - 3, "fur dark")
+    for dx, dy in ((0, 0), (1, -1), (2, -1), (3, 0), (3, 1), (2, 2), (1, 2), (0, 1)):
+        cv.set(281 + dx, y - 4 + dy, "lamp")
+    cv.set(282, y - 6, "ice"); cv.set(283, y - 6, "paper")
+    cv.rect(290, y - 14, 296, y - 3, "leaf"); cv.rect(290, y - 14, 296, y - 12, "paper"); cv.rect(290, y - 9, 296, y - 7, "paper"); cv.rect(292, y - 5, 300, y, "leaf")
+    for mx, c in ((303, "sky"), (308, "berry")):
+        disc(cv, mx, y - 3, 2.5, c); cv.set(mx - 1, y - 4, "paper")
+
+
+def freehold(cv):
+    """A painting of what is not for sale: a burrow of his own under a hill (no price, on purpose)."""
+    box(cv, 322, 58, 374, 108, "gold", "topsoil")
+    cv.rect(323, 59, 373, 60, "lamp")
+    cv.rect(326, 62, 370, 98, "sky deep")
+    cv.dither_v(326, 370, 74, 88, "sky deep", "sky")
+    disc(cv, 361, 68, 3, "paper")
+    for x in range(326, 370):
+        top = 80 + int(((x - 344) / 9) ** 2)
+        cv.rect(x, min(98, top), x + 1, 98, "moss")
+        if top < 98:
+            cv.set(x, top, "leaf")
+    disc(cv, 344, 93, 5, "lamp"); disc(cv, 344, 93, 3, "gold"); cv.rect(344, 90, 345, 97, "clay")
+    cv.rect(326, 97, 370, 98, "moss")
+    cv.rect(352, 76, 355, 82, "clay"); cv.set(354, 73, "fog"); cv.set(355, 71, "fog")
+    box(cv, 326, 98, 370, 107, "night", "gold")
+    label(cv, 348, 100, "FREEHOLD", "lamp")
+    box(cv, 330, 110, 366, 119, "paper", "topsoil"); label(cv, 348, 112, "ONE DAY", "clay")
+    cv.rect(347, 52, 349, 58, "fog")
+
+
+def cellar(cv):
+    cv.rect(0, RF, RW, RF + 20, "loam")                  # the boards
+    cv.rect(0, RF, RW, RF + 1, "sand"); cv.rect(0, RF + 1, RW, RF + 2, "topsoil")
+    for y in range(RF + 8, RF + 20, 7):
+        cv.rect(0, y, RW, y + 1, "clay")
+    for y0 in range(RF + 2, RF + 20, 7):
+        for x in range((y0 * 5) % 41, RW, 47):
+            cv.rect(x, y0, x + 1, min(RF + 20, y0 + 6), "clay")
+    cv.rect(0, RF + 20, RW, RF + 23, "fur dark")
+    cv.rect(0, RF + 23, RW, RH, "ink")
+    for x in range(10, RW, 37):
+        y = RF + 28 + (x * 7) % 20
+        disc(cv, x, y, 2 + x % 3, "night"); cv.set(x - 1, y - 1, "deep slate")
+    for x, y in ((64, 214), (65, 213), (66, 213), (67, 214), (68, 215), (69, 215), (70, 214)):
+        cv.set(x, y, "nose pink"); cv.set(x, y + 1, "nose pink")
+    disc(cv, 286, 220, 4, "gold"); cv.set(285, 218, "lamp"); label(cv, 286, 218, "1", "topsoil")     # a coin that fell through
+
+
+def room():
+    cv = Canvas(RW, RH, "ink")
+    walls(cv)
+    ceiling(cv)
+    # a runner from the door to the counter
+    for x in (150, 230, 334):
+        lamp(cv, x if x != 334 else 290, 41, 84 if x != 334 else 62)
+    for lx, ly in ((150, 98), (230, 98), (290, 76)):
+        glow(cv, lx, ly, 34, 0.8)
+    shop_sign(cv)
+    door(cv)
+    window(cv)
+    freehold(cv)
+    loft(cv)
+    for cx in PEDESTALS:
+        pedestal(cv, cx)
+    # an umbrella stand by the door, and a cuckoo clock that is wrong
+    box(cv, 130, 96, 146, 114, "clay", "fur dark")
+    for i in range(6):
+        cv.rect(131 + i, 95 - i, 145 - i, 96 - i, "berry")
+    disc(cv, 138, 104, 4, "paper"); cv.rect(138, 101, 139, 105, "ink"); cv.rect(138, 104, 141, 105, "ink")
+    cv.rect(134, 114, 135, 126, "gold"); cv.rect(133, 126, 136, 129, "gold"); cv.rect(141, 114, 142, 120, "gold"); cv.rect(140, 120, 143, 123, "gold")
+    cellar(cv)
+    cv.rect(46, RF, 366, RF + 1, "brick")
+    for x in range(48, 366, 8):
+        cv.rect(x, RF + 1, x + 4, RF + 2, "berry")
+    shade(cv, 0, 41, 6, RF, 0.6); shade(cv, RW - 6, 41, RW, RF, 0.6)
     return cv
 
 
 def counter():
-    cv = Canvas(W, H, None)
-    cv.rect(110, 102, 176, 132, "loam")
-    cv.rect(108, 100, 176, 104, "sand"); cv.rect(108, 104, 176, 106, "topsoil")
-    for x in range(114, 172, 20):
-        box(cv, x, 110, x + 16, 128, "loam", "clay")
-    cv.rect(110, 130, 176, 132, "ink")
+    """Drawn over Mrs. Magpie, so she stands behind it."""
+    cv = Canvas(RW, RH, None)
+    x0, x1 = COUNTER
+    cv.rect(x0, 162, x1, RF, "loam")
+    cv.rect(x0 - 3, 157, x1 + 2, 160, "sand"); cv.rect(x0 - 3, 160, x1 + 2, 163, "topsoil"); cv.rect(x0 - 3, 163, x1 + 2, 164, "fur dark")
+    for x in range(x0 + 4, x1 - 16, 36):
+        box(cv, x, 167, x + 30, RF - 3, "loam", "clay")
+    cv.rect(x0, RF - 2, x1, RF, "fur dark")
+    # the till, a bell for service that nobody rings twice
+    box(cv, 358, 143, 374, 157, "gold", "topsoil"); box(cv, 361, 146, 371, 151, "night", "topsoil"); cv.rect(359, 144, 373, 145, "lamp")
+    cv.rect(323, 154, 329, 157, "fog"); cv.rect(325, 152, 327, 154, "fog"); cv.set(324, 154, "paper")
     return cv
+
+
+def beams():
+    """Sunlight through the window and the door, laid over the room by day."""
+    img = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = WINDOW
+    for a, b, top, alpha in ((x0 + 2, x0 + 33, y0 + 4, 46), (x0 + 39, x1 - 2, y0 + 4, 40), (12, 26, 132, 26)):
+        for y in range(top, RF + 2):
+            lean = (y - top) * 0.55
+            for x in range(int(a + lean), int(b + lean)):
+                if 0 <= x < RW:
+                    px[x, y] = (*C["lamp"], alpha if y < RF else alpha + 40)
+    return img
 
 
 def magpie():
@@ -249,43 +479,27 @@ def stand(scene, img, cx, floor):
 
 
 def preview(path, imgs):
-    fr, room, mags, jars, count, goods = imgs
-    """A still with a sample state (jar 1308 of 2000, wishing for the hat), as the viewer draws it."""
-    def tag(img, cx, y, txt, c="ink", board=True):
+    """The shopfront on the street and the room, with a sample state (jar 1308 of 2000, wishing for the hat)."""
+    fr, rm, count, light, mags, jars, goods = imgs
+
+    def tag(img, cx, y, txt, c="ink"):
         cv = Canvas(img.width, img.height, None)
-        if board:
-            box(cv, cx - text_w(txt) // 2 - 3, y - 2, cx + (text_w(txt) + 1) // 2 + 3, y + 7, "paper")
+        box(cv, cx - text_w(txt) // 2 - 3, y - 2, cx + (text_w(txt) + 1) // 2 + 3, y + 7, "paper")
         label(cv, cx, y, txt, c)
         img.alpha_composite(rgba(cv.px))
-    front_img = fr.copy()
-    for good, cx, price in zip(goods, (11, 23, 34), ("2K", "6K", "15K")):
-        front_img.alpha_composite(good, (cx - 8, 51 - 12))
-        tag(front_img, cx, 54, price, "lamp", False)
-    street = Image.new("RGBA", (176, 68), C["sky"] + (255,))
-    par = os.path.join(ROOT, "design", "world", "parallax")
-    for name, off in (("sky", 520), ("clouds", 300), ("hills", 420), ("roofs", 560), ("street", 660)):
-        street.alpha_composite(Image.open(os.path.join(par, f"{name}.png")).convert("RGBA").crop((off, 0, off + 176, 68)))
-    street.alpha_composite(front_img, (FRONT_X - 660, 0))
-    stand(street, sprite("visitor", "visitor_idle_0", True), FRONT_X - 660 + 66, 67)
-    out_img = Image.new("RGBA", (176, 78), C["topsoil"] + (255,))
-    out_img.alpha_composite(street)
-    s = room.copy()
-    for good, cx, price in zip(goods, (46, 70, 96), ("2000", "6000", "15000")):
-        s.alpha_composite(good, (cx - 8, 58 - 12))
-        tag(s, cx, 66, price)
-    s.alpha_composite(goods[0], (44 - 8, 101 - 12))
-    tag(s, 44, 111, "WISH")
-    stand(s, sprite("mortimer", "idle_0", True), 70, 124)
-    stand(s, sprite("traders", "bram_idle_0"), 97, 124)
-    s.alpha_composite(mags[0], (144, 72))
+    s = rm.copy()
+    for good, cx, price in zip(goods, PEDESTALS, ("2000", "6000", "15000")):
+        s.alpha_composite(good, (cx - 8, 148 - 12))
+        tag(s, cx, 165, price)
+    s.alpha_composite(mags[0], MAGPIE_AT)
     s.alpha_composite(count)
-    s.alpha_composite(jars[2], (116, 77))
-    tag(s, 140, 111, "1308/2000")
-    stand(s, sprite("visitor", "visitor_idle_0"), 18, 130)
-    big = Image.new("RGB", (176 * 6, (78 + 4 + H) * 6), C["ink"])
-    big.paste(out_img.convert("RGB").resize((176 * 6, 78 * 6), Image.NEAREST), (0, 0))
-    big.paste(s.convert("RGB").resize((W * 6, H * 6), Image.NEAREST), (0, 82 * 6))
-    big.save(path)
+    s.alpha_composite(jars[2], JAR_AT)
+    tag(s, *LABEL_AT, "1308/2000")
+    stand(s, sprite("mortimer", "idle_0"), 122, RF)
+    stand(s, sprite("traders", "bram_idle_0", True), 214, RF)
+    stand(s, sprite("visitor", "visitor_idle_0"), 52, RF)
+    s.alpha_composite(light)
+    s.convert("RGB").resize((RW * 4, RH * 4), Image.NEAREST).save(path)
 
 
 def main():
@@ -293,22 +507,21 @@ def main():
     ap.add_argument("--preview")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    fr, room, count = rgba(front().px), rgba(inside().px), rgba(counter().px)
+    fr, rm, count, light = rgba(front().px), rgba(room().px), rgba(counter().px), beams()
     mags = [rgba(g) for g in magpie()]
     jars = [rgba(jar(i).px) for i in range(5)]
     goods = [rgba(g.px) for g in items()]
-    for name, img in (("front", fr), ("inside", room), ("counter", count), ("magpie", strip(mags)), ("jar", strip(jars)),
-                      ("items", strip(goods))):
+    for name, img in (("front", fr), ("room", rm), ("counter", count), ("beams", light), ("magpie", strip(mags)),
+                      ("jar", strip(jars)), ("items", strip(goods))):
         img.save(os.path.join(OUT, f"{name}.png"))
     with open(os.path.join(OUT, "shop.json"), "w") as f:
         json.dump({"items": ["hat", "spectacles", "plaque"], "item_frame": [16, 12],
                    "front": {"x": FRONT_X, "w": FRONT_W, "door_x": FRONT_X + 52, "slots": [11, 23, 34], "shelf_y": 51, "price_y": 54},
-                   "inside": {"w": W, "h": H, "floor_y": FLOOR + 4, "exit_x": 16, "stare_x": 70, "bram_x": 97,
-                              "slots": [46, 70, 96], "shelf_y": 58, "price_y": 66, "case": [44, 101], "case_label_y": 111,
-                              "label": [140, 111], "magpie": [144, 72], "jar": [116, 77], "jar_frame": [18, 24]}}, f, indent=2)
+                   "room": {"w": RW, "h": RH, "floor_y": RF, "slots": list(PEDESTALS), "shelf_y": 148, "price_y": 165,
+                            "magpie": list(MAGPIE_AT), "jar": list(JAR_AT), "jar_frame": [18, 24], "label": list(LABEL_AT)}}, f, indent=2)
         f.write("\n")
     if a.preview:
-        preview(a.preview, (fr, room, mags, jars, count, goods))
+        preview(a.preview, (fr, rm, count, light, mags, jars, goods))
     print("OK")
 
 

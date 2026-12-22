@@ -1,7 +1,7 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
-import { ShopRoom, readShop } from './shop.js';
+import { readShop } from './shop.js';
 import { deriveDeep } from './deep.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
@@ -114,6 +114,8 @@ function toScreen(x, y) {
 }
 
 function pop(x, y, text, cls) {
+  // said in another map (indoors while you are out, or the other way round): not on this screen
+  if (scene && Math.abs(x - scene.camX() - scene.scale.width / 2) > 1500) return;
   const d = document.createElement('div');
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
@@ -299,7 +301,7 @@ function track() {
     {
       // Go in: beside the shop door
       const door = scene.atShopDoor?.(), gb = $('shop-btn');
-      gb.hidden = !door || $('dlg-shop').open;
+      gb.hidden = !door;
       if (door) {
         const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Go in' : 'Press E to go in';
         if (gb.textContent !== w) gb.textContent = w;
@@ -308,11 +310,24 @@ function track() {
         gb.style.top = `${Math.max(4, q.y - gb.offsetHeight - 4)}px`;
       }
     }
+    {
+      // somebody in the room saying something
+      const line = scene.indoor?.view && $('talk-box').hidden ? scene.indoor.line : null, el = $('npc-line');
+      el.hidden = !line;
+      if (line) {
+        const q = toScreen(line.x - cx, line.y);
+        // somebody off the picture is named, so a phone can tell who is talking
+        const text = q.x < 0 || q.x > wr.width ? `${NAMES[line.who]}: ${line.text}` : line.text;
+        if (el.textContent !== text) el.textContent = text;
+        el.style.left = `${Math.max(4, Math.min(wr.width - el.offsetWidth - 4, q.x - el.offsetWidth / 2))}px`;
+        el.style.top = `${Math.max(4, q.y - el.offsetHeight - 6)}px`;
+      }
+    }
     const you = $('you');
     {
       const np = scene.nearPlace();
       if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
-      const near = readOnce(np);
+      const near = np?.keep ? np : readOnce(np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
@@ -350,11 +365,18 @@ function track() {
 
 // ---------- talking to a neighbour (visitor only; Mortimer does not know) ----------
 let talkId = null;
-const NAMES = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
+const NAMES = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole', magpie: 'Mrs. Magpie' };
+const MAGPIE_TALK = [
+  'Welcome to Magpie & Sons. There are no sons. It looks better on the sign.',
+  'The mole? Stands there for hours. I have started dusting him.',
+  'I take coins, shiny buttons and the occasional spoon. From him, coins.',
+  'You are a rabbit. We do not have a rabbit section. We never will.',
+];
 const talkTurn = {};
 function talk(id) {
   const f = src?.state?.folk?.[id];
   const lines = [];
+  if (id === 'magpie') lines.push(...MAGPIE_TALK.map((l) => [l, null]));
   if (f) {
     for (const h of f.hello || []) lines.push([h, null]);
     if (f.gossip) lines.push([f.gossip, 'gossip']);
@@ -409,8 +431,8 @@ function drawMinimap() {
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
   dot(scene.homeFeet(), 'home', '#8c5234');
-  dot(scene.visitorPos(), 'visitor', '#ffffff');
-  dot(scene.molePos(), 'mortimer', '#f0b13b');
+  if (!scene.indoor.id) dot(scene.visitorPos(), 'visitor', '#ffffff');
+  dot(scene.moleMapPos(), 'mortimer', '#f0b13b');
 }
 
 // the secrets your rabbit has found (remembered in this browser only)
@@ -420,7 +442,6 @@ function showSecrets(found, of) {
 }
 
 // ---------- show one tick ----------
-let shopRoom = null;
 function show(i, announce = false) {
   const t = ticks[i];
   t.face = faceFor(t);
@@ -435,7 +456,6 @@ function show(i, announce = false) {
   scene.setPostWaiting?.(t.post_waiting || 0);
   scene.setRent?.(src.state?.rent);
   scene.setShop?.(readShop(src.state), announce);
-  if (shopRoom) shopRoom.shop = scene.shop;
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
@@ -738,6 +758,7 @@ function wire() {
     if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
     if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
     if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
+    if (e.code === 'Escape' && scene.indoor.id) { scene.onDoor(() => scene.leaveRoom()); return; }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
   window.addEventListener('blur', () => { for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false; });
@@ -759,11 +780,10 @@ function wire() {
   };
   showSecrets(scene.secretCount().found, scene.secretCount().of);
 
-  shopRoom = new ShopRoom($('dlg-shop'), () => scene.inShop());
-  shopRoom.shop = scene.shop;
+  wireDoors();
   const openShop = () => {
     for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false;
-    shopRoom.open(scene.reduced);
+    scene.onDoor(() => scene.enterShop());
   };
   $('shop-btn').onclick = openShop;
   const openGallery = () => { countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
@@ -830,7 +850,7 @@ function wire() {
     scene.look(null);
     if (was.moved || cancelled) return;
     const p = mapAt(e);
-    const m = scene.moleFeet();
+    const m = scene.moleMapFeet();
     const b = scene.worldBounds;
     const k = mm.getBoundingClientRect().width / b.w;   // screen px per world px on the map
     if (Math.hypot(p.x - m.x, p.y - m.y) * k < 12) scene.chaseMole();
@@ -1118,6 +1138,25 @@ async function wireSupport() {
     a.hidden = false;
     a.addEventListener('click', () => countStep('support'));
   } catch { /* no tip jar */ }
+}
+
+// ---------- doors: a short wipe, and the phone's back button leads out again ----------
+function wireDoors() {
+  const wipe = $('door-wipe');
+  let going = false;
+  scene.onDoor = (through) => {
+    if (going) return;
+    if (scene.reduced) { through(); return; }
+    going = true;
+    wipe.classList.add('shut');
+    setTimeout(() => { through(); setTimeout(() => { wipe.classList.remove('shut'); going = false; }, 80); }, 190);
+  };
+  scene.indoor.onEnter = () => { history.pushState({ room: 'shop' }, ''); tried('shop'); };
+  scene.indoor.onLeave = () => { if (history.state?.room) history.back(); };
+  scene.indoor.onChange = (room) => $('world-wrap').classList.toggle('indoors', !!room);
+  window.addEventListener('popstate', () => { if (scene.indoor.id && !history.state?.room) scene.onDoor(() => scene.leaveRoom()); });
+  // a reload inside leaves the history entry behind, with you back on the street
+  if (history.state?.room) history.replaceState(null, '');
 }
 
 // ---------- video mode ----------
