@@ -616,7 +616,11 @@ function wireRewind() {
   if (!REWIND) return;
   $('btn-rewind').hidden = false;
   document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return;
+    const k = e.key.toLowerCase();
+    // text boxes keep their letters; the replay slider is an input too, and must not swallow R or C
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('textarea,input:not([type=range])')) return;
+    if (k === 'c') { scene.camOnMole = !scene.camOnMole; scene.lookAt = null; return; }   // C: camera on Mortimer / on the rabbit
+    if (k !== 'r') return;
     if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); } else enterRewind();
   });
   $('btn-rewind').onclick = () => {
@@ -655,7 +659,6 @@ function wireRewind() {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'p') $('rw-play').click();                                   // P: play / pause
     else if (k === 'h') document.body.classList.toggle('rw-hidden');       // H: hide / show the rewind bar (replay keeps going)
-    else if (k === 'c' && VIDEO) scene.camOnMole = !scene.camOnMole;       // C: camera on Mortimer / on the rabbit
   });
 }
 
