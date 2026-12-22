@@ -127,6 +127,14 @@ def problems(reply, view, past=None):
         first = " ".join(words(thought)[:3])
         if any(" ".join(words(old)[:3]) == first for old in hist[-20:]):
             out.append(f'you started with "{first}" recently. Open differently.')
+        heavy = voice.heavy_opener(thought, view["state"])
+        if heavy:
+            out.append(f'you opened with "{heavy}" and nothing about rent or hunger just happened. Open on something else.')
+        chain = voice.worn_chain(thought)
+        if chain:
+            out.append(f'"{chain}" is worn out. Put it another way.')
+        if voice.skeleton(thought) and sum(1 for old in hist[-5:] if voice.skeleton(old)) >= 2:
+            out.append('too many recent thoughts began "the/my [noun] has/is...". Open this one a different way (a fragment, a question, a verdict).')
         copied = copied_from(thought, view["state"])
         if copied:
             out.append(f"you copied a line ({copied}). Write a new sentence of your own.")

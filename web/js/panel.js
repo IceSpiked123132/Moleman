@@ -57,6 +57,21 @@ const STAT_HELP = {
 };
 function statWord(s, v) { return STAT_WORDS[s][Math.min(3, Math.floor(v / 25))]; }
 
+const SAYS = /(Pip|Bram|Madame Vole) says: "([^"]{6,200})"/;
+const SPEAKER_WORDS = { Pip: ['pip', 'shrew'], Bram: ['bram', 'badger'], 'Madame Vole': ['vole', 'madame'] };
+// A trader's line from the tick before, shown beside his thought when the thought is plainly about it (it names the
+// speaker, or shares two longer words with the line). Data only: set with textContent by el().
+function traderQuote(ticks, k) {
+  const prev = k > 0 ? ticks[k - 1] : null;
+  const m = prev && typeof prev.result === 'string' ? SAYS.exec(prev.result) : null;
+  const th = String(ticks[k].thought || '').toLowerCase();
+  if (!m || !th) return null;
+  const named = SPEAKER_WORDS[m[1]].some((w) => new RegExp(`\\b${w}\\b`).test(th));
+  const shared = new Set(m[2].toLowerCase().match(/[a-z]{5,}/g) || []);
+  const common = (th.match(/[a-z]{5,}/g) || []).filter((w) => shared.has(w));
+  return named || new Set(common).size >= 2 ? { who: m[1], text: m[2] } : null;
+}
+
 export class Panel {
   constructor(atlas) {
     this.atlas = atlas; // { img: {ui, feelings, mortimer}, json: {...} }
@@ -473,6 +488,8 @@ export class Panel {
       const rd = r.reading && wikiUrl(r.reading.url) ? r.reading : null;
       if (rd) { const a = el('a', 'log-read', `read: ${rd.title}`); a.href = wikiUrl(rd.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; b.append(a); }
       if (nb.has(k)) b.append(el('span', 'log-curio neighbour', nb.get(k).text));
+      const tq = traderQuote(ticks, k);
+      if (tq) b.append(el('span', 'log-curio trader', `${tq.who}: “${tq.text}”`));
       li.append(b);
       ol.append(li);
     }
