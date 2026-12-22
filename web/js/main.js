@@ -521,9 +521,16 @@ function rewindTo(i) {
   rewindUi();
 }
 
+function setPlay(on) {
+  playing = on;
+  const b = $('rw-play');
+  b.textContent = on ? '⏸ Pause' : '▶ Play';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 function enterRewind() {
   rewinding = true;
-  playing = false;   // time stops where you put it; nothing plays until you go back to live
+  setPlay(false);   // time stops where you put it; nothing plays until you go back to live
   $('rewind').hidden = false;
   $('btn-rewind').setAttribute('aria-expanded', 'true');
   $('btn-rewind').setAttribute('aria-pressed', 'true');
@@ -535,6 +542,7 @@ function exitRewind() {
   if (!rewinding) return;
   rewinding = false;
   playing = true;
+  document.body.classList.remove('rw-hidden');
   $('rewind').hidden = true;
   $('btn-rewind').setAttribute('aria-expanded', 'false');
   $('btn-rewind').setAttribute('aria-pressed', 'false');
@@ -556,6 +564,8 @@ function wireRewind() {
     enterRewind();
   };
   $('rw-live').onclick = () => { busy = false; exitRewind(); jump(released(ticks)); };
+  // Play: he moves and speaks through the past from here (waiting time between runs is skipped).
+  $('rw-play').onclick = () => { if (!playing && idx >= released(ticks)) return; setPlay(!playing); };
   $('rw-prev').onclick = () => rewindTo(idx - 1);
   $('rw-next').onclick = () => rewindTo(idx + 1);
   // a day at a time: the first thought of the previous day, or of the next one
@@ -581,6 +591,11 @@ function wireRewind() {
   document.addEventListener('keydown', (e) => {
     if (!rewinding || e.target.closest?.('input[type=text],textarea')) return;
     if (e.key === 'Escape') { busy = false; exitRewind(); jump(released(ticks)); }
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'p') $('rw-play').click();                                   // P: play / pause
+    else if (k === 'h') document.body.classList.toggle('rw-hidden');       // H: hide / show the rewind bar (replay keeps going)
+    else if (k === 'c' && VIDEO) scene.camOnMole = !scene.camOnMole;       // C: camera on Mortimer / on the rabbit
   });
 }
 
@@ -593,6 +608,7 @@ async function loop() {
       const t = ticks[idx];
       show(idx, true);
       const mine = idx;
+      if (rewinding) rewindUi();
       await scene.playTick(t);
       // a thought worth reading holds the story until it can be read
       if (mine === idx && bubbleAt === mine) {
@@ -603,10 +619,11 @@ async function loop() {
       busy = false;
       lastActed = performance.now();
       if (mine === idx) await new Promise((r) => setTimeout(r, 400 / speed));
+      if (rewinding && idx >= released(ticks)) setPlay(false);   // caught up with now: stop, nothing to wait for
     } else {
       liveHud();
       // live, waiting for the next tick: every half minute or so he potters about (looks only)
-      if (playing && !busy && idx >= 0 && idx >= released(ticks) && performance.now() - lastActed > 25000 + Math.random() * 20000) {
+      if (playing && !rewinding && !busy && idx >= 0 && idx >= released(ticks) && performance.now() - lastActed > 25000 + Math.random() * 20000) {
         busy = true;
         const mine = idx;
         await scene.potter(ticks[idx]);
@@ -1083,7 +1100,8 @@ function videoMode() {
   document.body.classList.toggle('tall', TALL);
   $('video-mark').hidden = false;
   scene.camOnMole = true;
-  scene.visitor?.setVisible(false);
+  // the replay recorder keeps his rabbit (the narrator); plain ?video=1 hides it
+  if (!REWIND) scene.visitor?.setVisible(false);
 }
 
 async function main() {
