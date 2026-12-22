@@ -616,7 +616,7 @@ export class WorldScene extends Phaser.Scene {
         await S(this.goTo('home', false));
         this.mole.play('sleep');
         await S(this.later(1200));
-        this.pop(`+${Math.max(0, t.deltas?.energy ?? 0)} energy`, 'gold');
+        this.pop(`+${Math.max(0, t.deltas?.energy ?? 0)} puff`, 'gold');
         await S(this.later(800));
       } else if (a === 'write' || a === 'draw' || a === 'build_page') {
         await S(this.goTo('desk', false));

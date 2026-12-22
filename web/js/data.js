@@ -168,6 +168,14 @@ export const FACE_WORDS = {
   flat: 'uninspired', hungry: 'hungry', idle: 'fine',
 };
 
+// What visitors read. The engine's own field names (energy, fullness, joy, calm, wonder) stay as they are;
+// these are his words for them, and nobody else's.
+export const STAT_NAMES = { energy: 'Puff', fullness: 'Belly', joy: 'Smugness', calm: 'Composure', wonder: 'Genius' };
+// the same in the engine's result lines: "Rested in the burrow (+40 energy)" reads "(+40 puff)"
+export function ownWords(text) {
+  return String(text || '').replace(/(\d|\bextra) (energy|fullness|joy|calm|wonder)\b/g, (_, n, s) => `${n} ${STAT_NAMES[s].toLowerCase()}`);
+}
+
 export function projectsUpTo(ticks, i) {
   const map = new Map();
   for (let k = 0; k <= i && k < ticks.length; k++) {

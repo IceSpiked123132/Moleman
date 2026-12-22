@@ -1,6 +1,6 @@
 // The side panel, the chalkboard ledger, the diary and the gallery. All run text goes in with
 // textContent: thoughts, letters and titles are data, never markup.
-import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote, neighbourStories } from './data.js';
+import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote, neighbourStories, STAT_NAMES, ownWords } from './data.js';
 import { isMine, reportHref, setAnswers, answerFor, extrasNode } from './letters.js';
 import { renderWorkshop } from './workshop.js';
 import { dayTime, tickTime, realDay, realNotice, dayOf } from './days.js';
@@ -40,9 +40,6 @@ export function stamp(t, now = new Date()) {
   return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`;
 }
 
-// What visitors read. The engine's own field names (energy, fullness, joy, calm, wonder) stay as they are;
-// these are his words for them, and nobody else's.
-const STAT_NAMES = { energy: 'Puff', fullness: 'Belly', joy: 'Smugness', calm: 'Composure', wonder: 'Genius' };
 // a word for how each one is, low to high (short: a phone shows only the word)
 const STAT_WORDS = {
   energy: ['Spent', 'Winded', 'Steady', 'Brisk'],
@@ -714,6 +711,6 @@ export function postCard(r) {
 }
 
 export function shortResult(r) {
-  const s = r.result || r.event || '';
+  const s = ownWords(r.result || r.event || '');
   return s.length > 90 ? `${s.slice(0, 87)}…` : s;
 }

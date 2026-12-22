@@ -4,6 +4,7 @@
 // the page with textContent, and onto the card with fillText.
 
 import { realNotice } from './days.js';
+import { ownWords } from './data.js';
 
 const WHO = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
 
@@ -39,7 +40,7 @@ export function findMoments(ticks, upto = ticks.length - 1) {
   const add = (i, kind, quote, note) => {
     quote = clean(quote);
     if (quote.length < 12) return;
-    out.push({ i, tick: ticks[i].tick, day: ticks[i].day, kind, tag: KINDS[kind].tag, quote, note: realNotice(clean(note)) });
+    out.push({ i, tick: ticks[i].tick, day: ticks[i].day, kind, tag: KINDS[kind].tag, quote, note: ownWords(realNotice(clean(note))) });
   };
   for (let i = 0; i <= upto && i < ticks.length; i++) {
     const t = ticks[i];

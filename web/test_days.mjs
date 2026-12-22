@@ -2,6 +2,7 @@
 // Run: node web/test_days.mjs   (test_web.py runs it too)
 import assert from 'node:assert/strict';
 import { setDays, dayOf, msOfTick, dayTime, tickTime, realDay, realNotice } from './js/days.js';
+import { ownWords } from './js/data.js';
 
 const H = 3600000;
 const first = new Date(2026, 11, 11, 22, 0).getTime();              // local time: day 1, late evening
@@ -30,4 +31,8 @@ setDays([{ tick: 30, day: 2 }], null);
 assert.equal(dayTime({ tick: 30, day: 2 }), 'Day 2, 06:00');
 assert.equal(realDay(7), 7);
 assert.equal(realNotice('by day 3'), 'by Day 3, 23:00');
+// the engine's result lines in his words
+assert.equal(ownWords('Ate a root (+15 fullness, +12 energy).'), 'Ate a root (+15 belly, +12 puff).');
+assert.equal(ownWords('Too tired to dig layer 3 (needs 20 energy).'), 'Too tired to dig layer 3 (needs 20 puff).');
+assert.equal(ownWords('Graham Joyce wrote of energy.'), 'Graham Joyce wrote of energy.');
 console.log('days: ok');
