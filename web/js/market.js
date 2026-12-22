@@ -2,6 +2,8 @@
 // (CONTRACTS.md v1: the last 48 bid prices per trader:good, one a tick) and the ledger's trades.
 // Nothing here is model text except trade results, and those only go on the page as textContent.
 
+import { dayTime, msOfTick } from './days.js';
+
 export const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 export const TICKER = { worm: 'WRM', root: 'ROOT', pebble: 'PBBL', crystal: 'CRYS', fossil: 'FOSL', trinket: 'TRNK', jewel: 'JWL' };
 export const TRADER_NAME = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
@@ -253,6 +255,13 @@ function el(tag, cls, text) {
   return e;
 }
 
+// how long before the newest price the chart starts, in real time
+function ago(start, end) {
+  const h = (msOfTick(end) - msOfTick(start)) / 3600000;
+  if (!Number.isFinite(h)) return `${end - start} moves ago`;
+  return h < 1.5 ? 'an hour ago' : `${Math.round(h)} hours ago`;
+}
+
 export class MarketView {
   // icon(ctx, good): draws the good's 16x16 sprite
   constructor(root, icon) {
@@ -268,7 +277,7 @@ export class MarketView {
     const series = seriesAt(state, tick);
     const rows = board(series);
     const trades = tradesUpTo(ticks, i);
-    $('mk-when').textContent = t ? `Day ${t.day}, ${String(((t.tick % 24) + 24) % 24).padStart(2, '0')}:00 in his world` : '';
+    $('mk-when').textContent = t ? dayTime(t) : '';
     // the tape
     const tape = $('mk-tape-text');
     tape.textContent = headlines(rows, trades, state?.news, tick).join('   ✦   ');
@@ -315,7 +324,7 @@ export class MarketView {
     $('mk-title').textContent = `${row.ticker} · ${this.pick}s · best ${fmt(row.now)} coins from ${TRADER_NAME[row.best]}`;
     $('mk-hi').textContent = info ? fmt(info.hi) : '';
     $('mk-lo').textContent = info ? fmt(info.lo) : '';
-    $('mk-x0').textContent = info ? `${Math.round((info.end - info.start) / 24 * 10) / 10} days ago` : '';
+    $('mk-x0').textContent = info ? ago(info.start, info.end) : '';
     const leg = $('mk-legend');
     leg.textContent = '';
     for (const tid of Object.keys(by)) {

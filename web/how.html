@@ -83,7 +83,7 @@ footer a{color:var(--c-ice)}
   <div class="strip">
     <div class="panel"><span class="t">He feels</span>
       <div class="bars" id="bars"></div>
-      <small>Energy, fullness, joy, calm, wonder, and boredom when he repeats himself.</small></div>
+      <small>Puff, belly, smugness, composure, genius, and tedium when he repeats himself.</small></div>
     <div class="arrow">▶</div>
     <div class="panel"><span class="t">He proposes</span>
       <div class="say">“Pip is in a generous mood, which means I can squeeze him for a little more before the rent comes knocking.”</div>
@@ -92,7 +92,7 @@ footer a{color:var(--c-ice)}
     <div class="panel"><span class="t">The world decides</span>
       <canvas class="px" data-sheet="traders" data-f="pip_talk_0" data-s="3"></canvas>
       <span class="stamp no">REFUSED</span>
-      <small>Pip refused his price and grew irritated. (Day 7, real.)</small></div>
+      <small>Pip refused his price and grew irritated. (This really happened.)</small></div>
   </div>
   <p class="muted" style="margin-top:12px">All money is fake. Coins, debts and fortunes are pretend. The mole's feelings about them are not.</p>
 </section>
@@ -128,7 +128,7 @@ footer a{color:var(--c-ice)}
 <section class="card">
   <span class="kicker">4 · THE MARKET</span>
   <h2>Mole Street Exchange</h2>
-  <p>Three traders buy what he digs up. Prices drift each day, and sink when he floods a stall with worms.</p>
+  <p>Three traders buy what he digs up. Prices drift all the time, and sink when he floods a stall with worms.</p>
   <div class="chalk"><div class="row" id="goods"></div><canvas class="px" id="chart" width="120" height="34" style="width:100%;margin-top:8px"></canvas>WORM 2.1 ▼ · PEBBLE 5.0 ▲</div>
   <p class="muted">Not financial advice, least of all for moles.</p>
 </section>
@@ -174,7 +174,7 @@ const B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const sheets={};async function sheet(n){if(!sheets[n]){const j=await (await fetch('../design/sprites/'+n+'.json')).json();const im=new Image();im.src='../design/sprites/'+n+'.png';await im.decode();sheets[n]={j,im}}return sheets[n]}
 async function draw(c,n,f,s){const{j,im}=await sheet(n);const fr=j.frames[f].frame;c.width=fr.w*s;c.height=fr.h*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,fr.x,fr.y,fr.w,fr.h,0,0,fr.w*s,fr.h*s)}
 document.querySelectorAll('canvas[data-sheet]').forEach(c=>draw(c,c.dataset.sheet,c.dataset.f,+c.dataset.s));
-const bars=[['Energy',72,P.gold],['Fullness',72,P.nose],['Joy',70,P.brick],['Calm',56,P.leaf],['Wonder',56,P.ice],['Boredom',30,'#8d8aa3']];
+const bars=[['Puff',72,P.gold],['Belly',72,P.nose],['Smugness',70,P.brick],['Composure',56,P.leaf],['Genius',56,P.ice],['Tedium',30,'#8d8aa3']];
 document.getElementById('bars').innerHTML=bars.map(([n,v,c])=>`<span>${n}</span><div class="bar"><i style="width:${v}%;background:${c}"></i></div>`).join('');
 for(const g of ['worm','pebble','root','crystal']){const c=document.createElement('canvas');c.className='px';document.getElementById('goods').append(c);draw(c,'goods',g,2)}
 for(const g of ['fossil','crystal','trinket','jewel']){const c=document.createElement('canvas');c.className='px';document.getElementById('curios').append(c);draw(c,'goods',g,3)}
