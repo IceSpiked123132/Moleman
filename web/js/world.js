@@ -7,16 +7,20 @@ import { SCREEN, paintScreen, textWidth } from './market.js';
 import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
+import { paintText, shortPrice, has } from './shop.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
 const TOWN = '../design/town/';
 const WORLD = '../design/world/';
 const DEPTH = '../design/world/parallax/';
+const SHOP = '../design/shop/';
+// Magpie & Sons, past the town limit: Art's world x of the shopfront and of its door (design/shop/shop.json)
+const SHOP_X = 726, SHOP_DOOR = 778;
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 // Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
 const FEET = 10;
-const FACING = { post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, dig1: -1, dig2: -1, dig3: -1 };
+const FACING = { post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, shop: -1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
 // his curio shelf, over the bed (level px): x of its left end, width, height above the floor
@@ -57,6 +61,8 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     // the street with its sky cut out, and what stands behind it (design/tools/make_parallax.py)
     this.load.image('street', `${DEPTH}street.png`);
+    this.load.image('shopfront', `${SHOP}front.png`);
+    this.load.spritesheet('shopitems', `${SHOP}items.png`, { frameWidth: 16, frameHeight: 12 });
     this.load.json('parallax', `${DEPTH}parallax.json`);
     this.load.once('filecomplete-json-parallax', (key, type, meta) => {
       for (const l of meta.layers) this.load.image(`far-${l.name}`, `${DEPTH}${l.image}`);
@@ -111,6 +117,7 @@ export class WorldScene extends Phaser.Scene {
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     this.makeCurios(L);
     this.makePostBox(L);
+    this.makeShop(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
@@ -197,6 +204,75 @@ export class WorldScene extends Phaser.Scene {
       this.paintMarket();
     } });
   }
+  // ---------- Magpie & Sons ----------
+  // The shopfront is only there when the game has a shop (state.shop). Its window shows the goods
+  // still for sale at the game's own prices; the room inside is js/shop.js.
+  makeShop(L) {
+    const x = SHOP_X - HOME_X, y = L.top + 2 - 68;
+    this.shop = null;
+    this.indoors = false;
+    this.shopTex = this.textures.createCanvas('shopwindow', 64, 68);
+    this.shopParts = [
+      this.add.image(x, y, 'shopfront').setOrigin(0).setDepth(0.6),
+      this.add.image(x, y, 'shopwindow').setOrigin(0).setDepth(0.8),
+    ];
+    this.shopGoods = [11, 23, 34].map((sx) => this.add.image(x + sx, y + 51, 'shopitems', 0).setOrigin(0.5, 1).setDepth(0.7));
+    // what he has bought: the hat on his head, the plaque by his door
+    this.hat = this.add.image(0, 0, 'shopitems', 0).setOrigin(0.5, 1).setDepth(10.5).setVisible(false);
+    this.plaque = this.add.image(463 - HOME_X, L.top - 6, 'shopitems', 2).setOrigin(0.5, 1).setDepth(0.9).setVisible(false);
+    this.shopPlace = { name: 'shop', x: SHOP_DOOR - HOME_X, y: 56, caption: 'MAGPIE & SONS, Fine Things for Moles. Go in: looking is free.' };
+    this.setShop(null);
+  }
+
+  // shop: readShop(state), or null
+  setShop(shop, announce = false) {
+    const was = this.shop;
+    this.shop = shop;
+    for (const o of this.shopParts) o.setVisible(!!shop);
+    const ctx = this.shopTex.context;
+    ctx.clearRect(0, 0, 64, 68);
+    const FRAME = { hat: 0, spectacles: 1, plaque: 2 };
+    this.shopGoods.forEach((img, k) => {
+      const it = shop?.items[k];
+      img.setVisible(!!it && !it.owned && !it.soldOut && it.id in FRAME);
+      if (!it) return;
+      if (it.id in FRAME) img.setFrame(FRAME[it.id]);
+      paintText(ctx, [11, 23, 34][k], 54, it.owned || it.soldOut ? '-' : shortPrice(it.price), '#ffe48f');
+    });
+    this.shopTex.refresh();
+    this.plaque.setVisible(has(shop, 'plaque'));
+    this.townPlaces = this.townPlaces.filter((p) => p.name !== 'shop');
+    if (shop) this.townPlaces.push(this.shopPlace);
+    if (announce && was && shop?.items.some((i) => i.owned && !has(was, i.id))) this.onPop(this.mole.x, this.mole.y - 24, 'Bought!', 'gold');
+  }
+
+  // your rabbit on the street by the shop door (with where the door is, for the button)
+  atShopDoor() {
+    const b = this.body;
+    if (!this.shop || !b || b.y > this.L.top + 2 || Math.abs(b.x - SHOP_DOOR) > 16) return null;
+    return { x: SHOP_DOOR - HOME_X, y: this.L.top - 34 };
+  }
+
+  // who is in the shop just now: he goes in to stare; Bram browses now and then, more when he has his eye on something
+  inShop() {
+    const bramDue = !!this.shop && this.place !== 'bram' && (!!this.shop.rival || Date.now() % 240000 < 60000);
+    return { mole: this.indoors, bram: bramDue };
+  }
+
+  // every frame: who is visible on the street, and the hat riding on his head
+  shopStep() {
+    const { mole, bram } = this.inShop();
+    this.mole.setVisible(!mole);
+    this.traders.bram?.setVisible(!bram);
+    const anim = this.mole.anims.currentAnim?.key || 'idle';
+    const worn = has(this.shop, 'hat') && !mole && this.mole.rotation === 0 && !/^(carry|celebrate)$/.test(anim);
+    this.hat.setVisible(worn);
+    if (worn) {
+      const low = /^(sleep|sulk|dig)$/.test(anim) ? 2 : 0;
+      this.hat.setPosition(Math.round(this.mole.x + (this.mole.flipX ? -4 : 3)), Math.round(this.mole.y - 7 + low));
+    }
+  }
+
   // His post box (Jonathan 12 Dec): a little box on a post beside his front door. He walks there to collect his
   // post (the "po" action). The flag goes up while letters are waiting (the ledger's post_waiting count).
   makePostBox(L) {
@@ -336,6 +412,7 @@ export class WorldScene extends Phaser.Scene {
     if (LEVEL.places[place]) return at(LEVEL.places[place].c, LEVEL.places[place].r);
     if (place === 'post') return { x: POST_X - HOME_X - 10, y: L.top };
     if (STALL[place]) return { x: STALL[place], y: L.top };
+    if (place === 'shop') return { x: SHOP_DOOR - HOME_X, y: L.top };
     const m = /^dig(\d)$/.exec(place);
     if (m && LEVEL.digs[m[1]]) { const d = LEVEL.digs[m[1]]; return { x: L.faceX(m[1]) + 5 - HOME_X, y: L.rowTop(d.r) }; }
     return at(LEVEL.places.home.c, LEVEL.places.home.r);
@@ -423,6 +500,7 @@ export class WorldScene extends Phaser.Scene {
     const place = placeFor(t);
     const end = this.centreOf(place);
     this.place = place;
+    this.indoors = place === 'shop';
     this.mole.setPosition(end.x, end.y).setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
     this.crack.setAlpha(0);
@@ -453,7 +531,9 @@ export class WorldScene extends Phaser.Scene {
     const home = ['home', 'bed', 'shelf', 'desk'];
     const gen = this.gen;
     // out at a dig face or a stall with nothing left to do there: he heads home
-    const next = !home.includes(this.place) ? 'home'
+    // with a wish, he sometimes wanders off to press his nose against it (looks only)
+    const next = this.shop?.wish && home.includes(this.place) && Math.random() < 0.2 ? 'shop'
+      : !home.includes(this.place) ? 'home'
       : home.filter((p) => p !== this.place && p !== 'bed')[Math.floor(Math.random() * 2)] || 'home';
     try {
       await this.step(this.goTo(next, false), gen);
@@ -546,6 +626,12 @@ export class WorldScene extends Phaser.Scene {
           this.pop('milestone!', 'gold');
           await S(this.later(900));
         }
+      } else if (a === 'jar') {
+        await S(this.goTo('shop', false));
+        await S(this.later(2600));
+        const said = { jar_bought: ['bought!', 'gold'], jar_taken: ['jar raided', 'bad'], jar_let_go: ['never wanted it', 'muted'] }[t.event] || ['into the jar', 'gold'];
+        this.pop(...said);
+        await S(this.later(1800));
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
         this.mole.play('idle');
@@ -599,7 +685,7 @@ export class WorldScene extends Phaser.Scene {
     if (!b || b.y > this.L.top + 2) return null;
     const x = b.x - HOME_X;
     for (const [id, tr] of Object.entries(this.traders)) {
-      if (Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 34 };
+      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 34 };
     }
     return null;
   }
@@ -710,6 +796,7 @@ export class WorldScene extends Phaser.Scene {
     const v = this.vState, k = v.keys, b = this.body;
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
+    this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.settle(); }
     if (v.chase && time > v.chaseAt) {
@@ -795,6 +882,7 @@ export class WorldScene extends Phaser.Scene {
   // ---------- Mortimer: his way through the level, by the same cells ----------
   async goTo(place, carrying) {
     if (place === this.place) return;
+    this.indoors = false;
     const G = this.nav('mole');
     const here = { x: this.mole.x + HOME_X, y: this.mole.y + FEET };
     const f = this.feetOf(place);
@@ -840,6 +928,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
+    if (place === 'shop' && this.shop) this.indoors = true;
   }
 
   pop(text, cls) {
@@ -892,6 +981,7 @@ export function placeFor(t) {
     case 'craft': case 'write': case 'draw': case 'build_page': return 'desk';
     case 'read': return 'shelf';
     case 'post': return 'post';
+    case 'jar': return 'shop';
     default: return 'home';
   }
 }

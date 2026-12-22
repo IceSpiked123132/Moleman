@@ -79,9 +79,6 @@ def front():
     for i in range(10):
         cv.set(7 + i, 44 - i, "sky")
     cv.rect(5, 51, 40, 53, "sand")
-    top_hat(cv, 11, 51); spectacles(cv, 23, 51); plaque(cv, 34, 50)
-    for cx, s in ((11, "2K"), (23, "9K"), (34, "15K")):
-        label(cv, cx, 54, s, "lamp")
     cv.rect(3, 61, 42, 63, "topsoil")
     # door, standing open
     box(cv, 43, 36, 61, GROUND, "lamp", "clay")
@@ -132,11 +129,6 @@ def inside():
     # wall shelf: spectacles and the name plaque, priced
     cv.rect(36, 58, 104, 61, "topsoil"); cv.rect(36, 58, 104, 59, "sand")
     cv.rect(40, 61, 42, 66, "clay"); cv.rect(98, 61, 100, 66, "clay")
-    spectacles(cv, 52, 58); plaque(cv, 86, 58)
-    cv.rect(46, 56, 59, 58, "berry")
-    for cx, s in ((52, "9000"), (86, "15000")):
-        box(cv, cx - 12, 64, cx + 13, 73, "paper")
-        label(cv, cx + 1, 66, s, "ink")
     # the Freehold: not for sale yet, something far away to dream about (no price on purpose)
     cv.rect(149, 40, 150, 44, "stone")
     box(cv, 130, 44, 170, 66, "paper", "topsoil")
@@ -152,11 +144,8 @@ def inside():
     cv.rect(31, 104, 57, FLOOR, "loam"); cv.rect(31, 104, 57, 106, "sand"); cv.rect(55, 106, 57, FLOOR, "clay")
     box(cv, 33, 84, 55, 105, "sky deep", "fog")
     cv.rect(34, 101, 54, 104, "berry")
-    top_hat(cv, 44, 101)
     for i in range(7):
         cv.set(36 + i, 92 - i, "ice")
-    box(cv, 34, 109, 55, 118, "paper")
-    label(cv, 45, 111, "2000", "ink")
     return cv
 
 
@@ -221,6 +210,16 @@ def jar(level):
     return cv
 
 
+def items():
+    """The goods, one 16x12 frame each, standing on the bottom row: hat, spectacles, plaque."""
+    out = []
+    for draw, lift in ((top_hat, 0), (spectacles, 1), (plaque, 0)):
+        cv = Canvas(16, 12, None)
+        draw(cv, 8, 12 + lift if draw is spectacles else 12)
+        out.append(cv)
+    return out
+
+
 def rgba(rows):
     img = Image.new("RGBA", (len(rows[0]), len(rows)))
     img.putdata([(*C[c], 255) if c else (0, 0, 0, 0) for row in rows for c in row])
@@ -250,28 +249,38 @@ def stand(scene, img, cx, floor):
 
 
 def preview(path, imgs):
-    fr, room, mags, jars, count = imgs
-    # outside: the real street at the shop, home sky behind
+    fr, room, mags, jars, count, goods = imgs
+    """A still with a sample state (jar 1308 of 2000, wishing for the hat), as the viewer draws it."""
+    def tag(img, cx, y, txt, c="ink", board=True):
+        cv = Canvas(img.width, img.height, None)
+        if board:
+            box(cv, cx - text_w(txt) // 2 - 3, y - 2, cx + (text_w(txt) + 1) // 2 + 3, y + 7, "paper")
+        label(cv, cx, y, txt, c)
+        img.alpha_composite(rgba(cv.px))
+    front_img = fr.copy()
+    for good, cx, price in zip(goods, (11, 23, 34), ("2K", "6K", "15K")):
+        front_img.alpha_composite(good, (cx - 8, 51 - 12))
+        tag(front_img, cx, 54, price, "lamp", False)
     street = Image.new("RGBA", (176, 68), C["sky"] + (255,))
     par = os.path.join(ROOT, "design", "world", "parallax")
     for name, off in (("sky", 520), ("clouds", 300), ("hills", 420), ("roofs", 560), ("street", 660)):
         street.alpha_composite(Image.open(os.path.join(par, f"{name}.png")).convert("RGBA").crop((off, 0, off + 176, 68)))
-    street.alpha_composite(fr, (FRONT_X - 660, 0))
-    stand(street, sprite("mortimer", "idle_0"), FRONT_X - 660 - 14, 67)
+    street.alpha_composite(front_img, (FRONT_X - 660, 0))
     stand(street, sprite("visitor", "visitor_idle_0", True), FRONT_X - 660 + 66, 67)
-    out_img = Image.new("RGBA", (176, 68 + 10), C["topsoil"] + (255,))
+    out_img = Image.new("RGBA", (176, 78), C["topsoil"] + (255,))
     out_img.alpha_composite(street)
-    # inside, with everybody in it
     s = room.copy()
+    for good, cx, price in zip(goods, (46, 70, 96), ("2000", "6000", "15000")):
+        s.alpha_composite(good, (cx - 8, 58 - 12))
+        tag(s, cx, 66, price)
+    s.alpha_composite(goods[0], (44 - 8, 101 - 12))
+    tag(s, 44, 111, "WISH")
     stand(s, sprite("mortimer", "idle_0", True), 70, 124)
     stand(s, sprite("traders", "bram_idle_0"), 97, 124)
     s.alpha_composite(mags[0], (144, 72))
     s.alpha_composite(count)
-    s.alpha_composite(jars[3], (116, 77))
-    tag = Canvas(41, 9, None)
-    box(tag, 0, 0, 41, 9, "paper")
-    text(tag, 3, 2, "1308/2000", "ink")
-    s.alpha_composite(rgba(tag.px), (114, 108))
+    s.alpha_composite(jars[2], (116, 77))
+    tag(s, 140, 111, "1308/2000")
     stand(s, sprite("visitor", "visitor_idle_0"), 18, 130)
     big = Image.new("RGB", (176 * 6, (78 + 4 + H) * 6), C["ink"])
     big.paste(out_img.convert("RGB").resize((176 * 6, 78 * 6), Image.NEAREST), (0, 0))
@@ -287,15 +296,19 @@ def main():
     fr, room, count = rgba(front().px), rgba(inside().px), rgba(counter().px)
     mags = [rgba(g) for g in magpie()]
     jars = [rgba(jar(i).px) for i in range(5)]
-    for name, img in (("front", fr), ("inside", room), ("counter", count), ("magpie", strip(mags)), ("jar", strip(jars))):
+    goods = [rgba(g.px) for g in items()]
+    for name, img in (("front", fr), ("inside", room), ("counter", count), ("magpie", strip(mags)), ("jar", strip(jars)),
+                      ("items", strip(goods))):
         img.save(os.path.join(OUT, f"{name}.png"))
     with open(os.path.join(OUT, "shop.json"), "w") as f:
-        json.dump({"front": {"x": FRONT_X, "w": FRONT_W, "door_x": FRONT_X + 52},
+        json.dump({"items": ["hat", "spectacles", "plaque"], "item_frame": [16, 12],
+                   "front": {"x": FRONT_X, "w": FRONT_W, "door_x": FRONT_X + 52, "slots": [11, 23, 34], "shelf_y": 51, "price_y": 54},
                    "inside": {"w": W, "h": H, "floor_y": FLOOR + 4, "exit_x": 16, "stare_x": 70, "bram_x": 97,
-                              "magpie": [144, 72], "jar": [116, 77], "jar_frame": [18, 24]}}, f, indent=2)
+                              "slots": [46, 70, 96], "shelf_y": 58, "price_y": 66, "case": [44, 101], "case_label_y": 111,
+                              "label": [140, 111], "magpie": [144, 72], "jar": [116, 77], "jar_frame": [18, 24]}}, f, indent=2)
         f.write("\n")
     if a.preview:
-        preview(a.preview, (fr, room, mags, jars, count))
+        preview(a.preview, (fr, room, mags, jars, count, goods))
     print("OK")
 
 
