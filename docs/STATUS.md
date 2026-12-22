@@ -209,3 +209,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files: `web/js/life.js`, `gauges.js`, `icons.js` (new), `web/js/{main,panel,data,world,workshop,market}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/legal.html`, `web/README.md`, `web/test_life.mjs` (new), `web/test_web.py`.
 - Test: `py web/test_web.py`.
 - Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-22 Art and Viewer: Mortimer's new moves
+
+- Done: 26 new moves (99 frames). He climbs ladders hand over hand, reads a real book, opens his post, fishes the bottle out, sets bones, haggles, holds up what he found, gets bonked by a cave-in, and fogs up the shop glass. Between ticks he has habits (`web/js/habits.js`). Filling an order now shows him walking to that trader, collecting post shows him at the post box, and a finished work gets a dance; none of these were shown before. Fixed: a walk that was called off by a jump in time went on moving him.
+- Files: `design/tools/make_mortimer_moves.py`, `design/sprites/moves*` (new), `design/tools/make_mortimer_sprites.py` (option to take his spectacles off; the old sheet is unchanged), `web/js/habits.js`, `web/test_habits.mjs` (new), `web/js/{world,main,indoor}.js`, `web/test_web.py`, READMEs.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks at the clip and decides on the merge.

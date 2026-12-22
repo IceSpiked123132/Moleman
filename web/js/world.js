@@ -11,6 +11,7 @@ import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
 import { DeepPlaces, preloadDeep } from './deepview.js';
 import { Indoor, ROOM_X } from './indoor.js';
+import { pickHabit, habitMs, bestFind, orderTrader } from './habits.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -81,7 +82,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.json('visitor_meta', `${SPR}visitor.json`);
     for (let i = 1; i <= 3; i++) this.load.image(`gallery-${i}`, `${BOARD}gallery-${i}.png`);
     for (let i = 1; i <= 5; i++) this.load.image(`book-${i}`, `${BOARD}book-${i}.png`);
-    for (const a of ['mortimer', 'feelings', 'traders', 'goods', 'tiles']) {
+    for (const a of ['mortimer', 'moves', 'feelings', 'traders', 'goods', 'tiles']) {
       this.load.atlas(a, `${SPR}${a}.png`, `${SPR}${a}.json`);
       this.load.json(`${a}_meta`, `${SPR}${a}.json`);
     }
@@ -129,12 +130,13 @@ export class WorldScene extends Phaser.Scene {
     this.sights.push(...Object.values(this.deep.sights));
     this.makePostBox(L);
     this.makeShop(L);
-    for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
+    for (const a of ['mortimer', 'moves', 'feelings', 'traders', 'visitor']) {
       const anims = this.cache.json.get(`${a}_meta`)?.animations || {};
       for (const [key, d] of Object.entries(anims)) {
         this.anims.create({ key, frames: d.frames.map((f) => ({ key: a, frame: f })), frameRate: d.frameRate, repeat: d.repeat });
       }
     }
+    this.moves = this.cache.json.get('moves_meta');
     this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0).setDepth(11);
 
     this.traders = {};
@@ -280,12 +282,12 @@ export class WorldScene extends Phaser.Scene {
     const { bram } = this.inShop();
     this.traders.bram?.setVisible(!bram);
     const anim = this.mole.anims.currentAnim?.key || 'idle';
-    const worn = has(this.shop, 'hat') && this.mole.alpha > 0.5 && this.mole.rotation === 0 && !/^(carry|celebrate)$/.test(anim);
+    // his moves say frame by frame where his head is (null: no room for a hat)
+    const moving = this.mole.texture.key === 'moves';
+    const head = moving ? this.moves.meta.hat[this.mole.frame.name] : [0, /^(sleep|sulk|dig)$/.test(anim) ? 2 : 0];
+    const worn = has(this.shop, 'hat') && this.mole.alpha > 0.5 && !!head && (moving || !/^(carry|celebrate)$/.test(anim));
     this.hat.setVisible(worn);
-    if (worn) {
-      const low = /^(sleep|sulk|dig)$/.test(anim) ? 2 : 0;
-      this.hat.setPosition(Math.round(this.mole.x + (this.mole.flipX ? -4 : 3)), Math.round(this.mole.y - 7 + low));
-    }
+    if (worn) this.hat.setPosition(Math.round(this.mole.x + (this.mole.flipX ? -4 - head[0] : 3 + head[0])), Math.round(this.mole.y - 7 + head[1]));
   }
 
   // His post box (Jonathan 12 Dec): a little box on a post beside his front door. He walks there to collect his
@@ -506,7 +508,11 @@ export class WorldScene extends Phaser.Scene {
     if (chapters > was.chapters) hop(this.books[(chapters - 1) % this.books.length], 'New chapter!');
   }
 
-  molePos() { return { x: this.mole.x, y: this.mole.y - 12 }; }
+  // over his head, and over whatever he holds up there (a bone, a jewel, an idea)
+  molePos() {
+    const top = this.mole.texture.key === 'moves' ? this.moves.meta.top[this.mole.anims.currentAnim?.key] ?? 14 : 14;
+    return { x: this.mole.x, y: this.mole.y - Math.max(12, 25 - top) };
+  }
 
   // ---------- state without animation (scrubbing, first frame) ----------
   setHour(hour, animate = true) {
@@ -537,8 +543,10 @@ export class WorldScene extends Phaser.Scene {
   // what he does while nothing happens: keep working, sleep, or wear his feeling
   rest(t, place) {
     const a = t.action?.action;
-    const loop = { write: 'write', draw: 'draw', build_page: 'build', rest: 'sleep' }[a];
-    if (t.accepted && loop) return this.mole.play(loop, true);
+    const loop = { write: 'write', draw: 'draw', build_page: 'build', rest: 'sleep', read: 'read' }[a];
+    if (this.indoors && this.shop?.wish) return this.mole.play('gaze', true);
+    // his book is read by the shelf; anywhere else he has put it down
+    if (t.accepted && loop && (loop !== 'read' || place === 'shelf')) return this.mole.play(loop, true);
     const face = t.face || 'idle';
     if (face !== 'idle' && !['dig1', 'dig2', 'dig3'].includes(place)) {
       this.mole.setFlipX(false);
@@ -552,7 +560,7 @@ export class WorldScene extends Phaser.Scene {
   // Only looks: nothing here is a ledger action, and the next tick starts from wherever he is.
   async potter(t) {
     const a = t?.action?.action;
-    if (t?.accepted && ['write', 'draw', 'build_page', 'rest'].includes(a)) return false;
+    if (t?.accepted && ['write', 'draw', 'build_page', 'rest', 'read'].includes(a)) return false;
     const home = ['home', 'bed', 'shelf', 'desk'];
     const gen = this.gen;
     // out at a dig face or a stall with nothing left to do there: he heads home
@@ -563,6 +571,23 @@ export class WorldScene extends Phaser.Scene {
     try {
       await this.step(this.goTo(next, false), gen);
       this.rest(t, next);
+      return true;
+    } catch (e) {
+      if (!(e instanceof Cancelled)) throw e;
+      return false;
+    }
+  }
+
+  // a little habit on the spot: he polishes his spectacles, counts his coins, snores (js/habits.js). Looks only.
+  async habit(t) {
+    if (this.reduced || !this.moves) return false;
+    const gen = this.gen;
+    const name = pickHabit(t, this.place, this.lastHabit);
+    this.lastHabit = name;
+    try {
+      this.mole.play(name);
+      await this.step(this.later(habitMs(name, this.moves.animations[name])), gen);
+      this.rest(t, this.place);
       return true;
     } catch (e) {
       if (!(e instanceof Cancelled)) throw e;
@@ -595,14 +620,18 @@ export class WorldScene extends Phaser.Scene {
           if (!this.reduced) this.cameras.main.shake(300, 0.01);
           this.crack.setPosition(this.mole.x + (this.mole.flipX ? -12 : 12), this.mole.y - 4).setAlpha(1);
           this.pop('cave-in!', 'bad');
-          this.mole.play('sulk');
-          await S(this.later(1400));
+          this.mole.play('bonk');
+          await S(this.later(1700));
           this.crack.setAlpha(0);
         } else {
           const found = goodsIn(t.result);
           if (found.length) {
             await S(this.showGoods(found));
-            if (ev === 'found_rare') { this.mole.play('celebrate'); await S(this.later(700)); }
+            if (ev === 'found_rare') {
+              const best = bestFind(found);
+              this.mole.play(best ? `treasure_${best}` : 'celebrate');
+              await S(this.later(best ? 1700 : 700));
+            }
           } else {
             this.pop('nothing', 'muted');
             this.mole.play('sulk');
@@ -614,7 +643,8 @@ export class WorldScene extends Phaser.Scene {
         await S(this.goTo(act.trader, a === 'sell'));
         const tr = this.traders[act.trader];
         if (tr) tr.play(`${act.trader}_talk`);
-        this.mole.play('idle');
+        this.mole.play('haggle');
+        await S(this.later(1600));
         await S(this.showGoods([{ good: act.good, qty: act.qty }], a === 'sell' ? 'give' : 'take'));
         const dc = t.deltas?.coins ?? 0;
         if (dc) this.pop(`${dc > 0 ? '+' : ''}${dc}c`, dc > 0 ? 'gold' : 'bad');
@@ -623,6 +653,21 @@ export class WorldScene extends Phaser.Scene {
         if (ev === 'sold_at_loss' || joy < 0) { this.mole.play('sulk'); await S(this.later(1200)); }
         else if (joy > 0) { this.mole.play('celebrate'); await S(this.later(700)); }
         else await S(this.later(500));
+      } else if (a === 'fill' && this.traders[orderTrader(t.result)]) {
+        const who = orderTrader(t.result);
+        await S(this.goTo(who, true));
+        this.traders[who].play(`${who}_talk`);
+        this.mole.play('idle');
+        const good = /^Brought the (\w+)/.exec(t.result)[1];
+        await S(this.showGoods([{ good, qty: 1 }], 'give'));
+        this.pop(`+${t.deltas?.coins ?? 0}c`, 'gold');
+        this.traders[who].play(`${who}_idle`);
+        this.mole.play('celebrate');
+        await S(this.later(900));
+      } else if (a === 'post') {
+        await S(this.goTo('post', false));
+        this.mole.play('letter');
+        await S(this.later(4200));
       } else if (a === 'craft') {
         await S(this.goTo('desk', false));
         this.mole.play('build');
@@ -650,6 +695,10 @@ export class WorldScene extends Phaser.Scene {
           this.mole.play('celebrate');
           this.pop('milestone!', 'gold');
           await S(this.later(900));
+        } else if (ev === 'project_done') {
+          this.mole.play('dance');
+          this.pop('finished!', 'gold');
+          await S(this.later(2400));
         }
       } else if (a === 'jar') {
         await S(this.goTo('shop', false));
@@ -665,7 +714,8 @@ export class WorldScene extends Phaser.Scene {
         await this.playBottle(S);
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
-        this.mole.play('idle');
+        this.mole.setFlipX(false);
+        this.mole.play('read');
         this.pop('reading', 'muted');
         await S(this.later(1500));
       } else {
@@ -689,9 +739,10 @@ export class WorldScene extends Phaser.Scene {
   async playBone(S, t) {
     await S(this.goTo('fossil', false));
     this.mole.setFlipX(false);
-    this.mole.play('build');
-    await S(this.later(1500));
+    this.mole.play('set_bone');
+    await S(this.later(1900));
     this.deep.reveal();
+    await S(this.later(900));
     const done = t.event === 'skeleton_done', sold = t.event === 'skeleton_sold';
     this.mole.play(done || sold ? 'celebrate' : 'idle');
     const d = this.deep.shown;
@@ -702,22 +753,24 @@ export class WorldScene extends Phaser.Scene {
   async playBottle(S) {
     await S(this.goTo('bank', false));
     this.mole.setFlipX(false);
-    this.mole.play('idle');
-    await S(this.later(700));
+    this.mole.play('fish');
+    await S(this.later(3300));
     const b = this.deep.bottle;
     if (b.visible) {
       this.deep.carried = true;
       b.setDepth(10.2);
       try {
+        this.mole.play('haul');
         await S(this.tween({ targets: b, x: this.mole.x + 12, y: this.mole.y + 2, rotation: -0.3, duration: 700, ease: 'Sine.easeOut' }));
         this.pop('a bottle!', 'gold');
         this.mole.play('idle');
-        await S(this.later(1100));
+        await S(this.later(900));
       } finally { b.setDepth(1.5); }
     }
     this.deep.shelve();
-    this.mole.play('celebrate');
-    await S(this.later(700));
+    // there is a page in it: he reads it on the spot (the letter, without its envelope)
+    this.mole.play({ key: 'letter', startFrame: 6 });
+    await S(this.later(2700));
   }
 
   // ---------- your rabbit: a tourist only you can see. It never touches the run. ----------
@@ -1011,8 +1064,10 @@ export class WorldScene extends Phaser.Scene {
       if (place === 'shop' && this.shop && !this.indoors) await this.indoor.moleIn(carrying);
       return;
     }
+    const gen = this.gen;
     this.mole.setAlpha(1);
     if (this.indoors) await this.indoor.moleOut();
+    if (gen !== this.gen) return;
     const G = this.nav('mole');
     const here = { x: this.mole.x + HOME_X, y: this.mole.y + FEET };
     const f = this.feetOf(place);
@@ -1027,24 +1082,27 @@ export class WorldScene extends Phaser.Scene {
     for (const m of list) total += Math.abs(m.to.x - m.from.x) + Math.abs(m.to.y - m.from.y);
     // a long way (down to layer 3) may hurry him a little, never past your rabbit's run
     const pace = Math.min(80, Math.max(WALK_PX_S, total / 14));
-    this.mole.play(carrying ? 'carry' : 'walk', true);
+    const gait = carrying ? 'carry' : 'walk';
+    this.mole.play(gait, true);
     for (const m of list) {
+      if (gen !== this.gen) return;   // called off half way (a jump in time): whoever called it off has placed him
       const to = { x: m.to.x - HOME_X, y: m.to.y - FEET };
       const dx = to.x - this.mole.x, dy = to.y - this.mole.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 0.5) continue;
       if (this.reduced) { this.mole.setPosition(to.x, to.y); continue; }
       if (m.type === 'climb') {
-        // nose up (or down) the ladder
-        this.mole.setPosition(to.x, this.mole.y).setFlipX(false).setRotation(dy < 0 ? -Math.PI / 2 : Math.PI / 2);
+        // hand over hand, his back to us
+        this.mole.setPosition(to.x, this.mole.y).setFlipX(false).setRotation(0).play('climb', true);
         await this.tween({ targets: this.mole, y: to.y, duration: (Math.abs(dy) / (pace * 0.8)) * 1000 });
-        this.mole.setRotation(0);
       } else if (m.type === 'walk' || m.type === 'swim') {
-        this.mole.setRotation(0).setFlipX(dx < 0);
+        this.mole.setRotation(0).setFlipX(dx < 0).play(gait, true);
         await this.tween({ targets: this.mole, x: to.x, y: to.y, duration: (dist / pace) * 1000 });
       } else {
         // a scramble up a step or a drop: a short hop
-        this.mole.setRotation(0).setFlipX(dx < 0);
+        // (a real one is a leap: paws out, ears back)
+        const leap = !carrying && Math.abs(dy) > 10;
+        this.mole.setRotation(0).setFlipX(dx < 0).play(leap ? 'hop' : gait, true);
         const top = Math.min(this.mole.y, to.y) - (dy < 0 ? 5 : 2);
         const x0 = this.mole.x, y0 = this.mole.y;
         const o = { t: 0 };
@@ -1055,6 +1113,7 @@ export class WorldScene extends Phaser.Scene {
         this.mole.setPosition(to.x, to.y);
       }
     }
+    if (gen !== this.gen) return;
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
@@ -1108,6 +1167,7 @@ export function placeFor(t) {
   switch (a.action) {
     case 'dig': return `dig${[1, 2, 3].includes(a.layer) ? a.layer : 1}`;
     case 'sell': case 'buy': return STALL[a.trader] ? a.trader : 'home';
+    case 'fill': return orderTrader(t.result) || 'home';
     case 'craft': case 'write': case 'draw': case 'build_page': return 'desk';
     case 'read': return 'shelf';
     case 'post': return 'post';

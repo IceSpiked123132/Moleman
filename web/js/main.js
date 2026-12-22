@@ -660,6 +660,7 @@ function wireRewind() {
 }
 
 let lastActed = performance.now();
+let nextHabit = lastActed + 8000;
 async function loop() {
   for (;;) {
     if (playing && !busy && idx < released(ticks)) {
@@ -689,6 +690,13 @@ async function loop() {
         await scene.potter(ticks[idx]);
         if (mine === idx) busy = false;
         lastActed = performance.now();
+      } else if (playing && !rewinding && !busy && idx >= 0 && idx >= released(ticks) && performance.now() > nextHabit) {
+        // and every ten seconds or so a little habit where he stands
+        busy = true;
+        const mine = idx;
+        await scene.habit(ticks[idx]);
+        if (mine === idx) busy = false;
+        nextHabit = performance.now() + 7000 + Math.random() * 8000;
       }
       await new Promise((r) => setTimeout(r, 250));
     }
