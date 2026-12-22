@@ -7,6 +7,7 @@ import { SCREEN, paintScreen, textWidth } from './market.js';
 import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
+import { Xmas, snowify, xmasOn } from './christmas.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -61,6 +62,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.once('filecomplete-json-parallax', (key, type, meta) => {
       for (const l of meta.layers) this.load.image(`far-${l.name}`, `${DEPTH}${l.image}`);
     });
+    this.load.json('christmas', 'christmas.json');   // the Christmas look's switch
     this.load.json('world_meta', `${WORLD}world.json`);
     this.load.json('town_meta', `${TOWN}town.json`);
     this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
@@ -82,11 +84,13 @@ export class WorldScene extends Phaser.Scene {
     this.worldBounds = { x: -HOME_X, w: W, h: H };
     this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
     this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
+    this.xmas = xmasOn(this.cache.json.get('christmas'));
     this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
-    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage()));
+    const art = (this.art = paintLevel(L, this.xmas ? snowify(this.textures.get('street').getSourceImage()) : this.textures.get('street').getSourceImage()));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
+    if (this.xmasOn()) this.xmasFx = new Xmas(this, this.textures.get('street').getSourceImage(), L, HOME_X, this.reduced);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
     this.rentCanvas = document.createElement('canvas');
     this.rentCanvas.width = 23; this.rentCanvas.height = 7;
@@ -163,8 +167,13 @@ export class WorldScene extends Phaser.Scene {
     for (const l of this.cache.json.get('parallax')?.layers || []) {
       // a drifting layer is two copies side by side, so it wraps without a gap
       for (let k = 0; k < (l.drift ? 2 : 1); k++) {
-        this.far.push({ img: this.add.image(0, 0, `far-${l.name}`).setOrigin(0), follow: l.follow, drift: l.drift, k });
+        this.far.push({ name: l.name, img: this.add.image(0, 0, `far-${l.name}`).setOrigin(0), follow: l.follow, drift: l.drift, k });
       }
+    }
+    // Christmas: the far roofs and hills wear snow too
+    if (this.xmas) for (const f of this.far) {
+      if (f.k || !['hills', 'roofs'].includes(f.name)) continue;
+      f.img.setTexture(this.textures.addCanvas(`xmas-far-${f.name}`, snowify(this.textures.get(`far-${f.name}`).getSourceImage(), { depth: 2 })).key);
     }
     this.drifted = 0;
     this.placeDepth(0);
@@ -172,6 +181,8 @@ export class WorldScene extends Phaser.Scene {
 
   // less motion: the town moves as one with the street and the clouds hold still; the sky barely
   // moves anyway, so it keeps its own pace and the sun stays in the home view
+  xmasOn() { return !!this.xmas; }
+
   placeDepth(dt) {
     if (!this.reduced) this.drifted += dt;
     for (const f of this.far) {
@@ -710,6 +721,7 @@ export class WorldScene extends Phaser.Scene {
     const v = this.vState, k = v.keys, b = this.body;
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
+    if (this.xmasFx) { this.xmasFx.setReduced(this.reduced); this.xmasFx.update(dt); }
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.settle(); }
     if (v.chase && time > v.chaseAt) {
