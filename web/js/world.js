@@ -722,7 +722,7 @@ export class WorldScene extends Phaser.Scene {
         await this.playBottle(S);
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
-        this.mole.setFlipX(false);
+        this.mole.setFlipX(true);   // away from the bed, so the book stands clear
         this.mole.play('read');
         this.pop('reading', 'muted');
         await S(this.later(1500));
