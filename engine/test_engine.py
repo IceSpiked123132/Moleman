@@ -1002,6 +1002,115 @@ class WorksEnd(unittest.TestCase):
         self.assertEqual(st["projects"][0]["target"], 68)
 
 
+class Jar(unittest.TestCase):
+    def fresh(self, coins=1308):
+        st = W.new_state(1)
+        st["coins"] = coins
+        W.step_world(st, rng())
+        return st
+
+    def want(self, st, item="hat"):
+        st["shop"]["want"] = {"item": item, "reason": "test", "tick": st["tick"]}
+
+    def test_opening_flyer_once(self):
+        st = W.new_state(1)
+        news = W.step_world(st, rng())
+        self.assertEqual([n["kind"] for n in news if n["kind"] == "shop_open"], ["shop_open"])
+        self.assertIn("flyer", W.observe(st))
+        for _ in range(300):
+            W.step_world(st, rng())
+        self.assertFalse(any(n["kind"] == "shop_open" for n in st["news"]))   # gone from his screen, never repeated
+
+    def test_nothing_is_forced(self):
+        st = self.fresh()
+        for _ in range(48):
+            W.step_world(st, rng())
+        self.assertEqual(st["shop"]["jars"], {})        # no first deposit, no interest, no sweep
+        st["coins"], st["inv"]["root"] = 1000, 3
+        W.execute(st, rng(), {"action": "sell", "trader": "pip", "good": "root", "qty": 3, "price_pct": 1.0})
+        self.assertEqual(st["shop"]["jars"], {})
+        self.assertGreater(st["coins"], 1000)
+
+    def test_deposit_is_his_choice_and_matched(self):
+        st = self.fresh(1000)
+        st["shop"]["want"], st["shop"]["want_closed"] = None, 10 ** 6
+        self.assertNotIn("j1", [o["id"] for o in W.options(st)])    # no want, no nudge
+        self.want(st, "spectacles")
+        out = W.execute(st, rng(), {"choice": "j1"})
+        self.assertTrue(out["accepted"])
+        n = st["shop"]["jars"]["spectacles"]
+        self.assertGreater(n, 400)
+        self.assertEqual(W.jar_of(st, "hat"), 0)
+
+    def test_saved_state_has_the_wished_jar(self):
+        st = self.fresh(1000)
+        self.want(st, "spectacles")
+        W.execute(st, rng(), {"choice": "j1"})
+        W.step_world(st, rng())
+        saved = json.loads(json.dumps(W.saveable(st)))
+        self.assertEqual(saved["shop"]["wish"], "spectacles")
+        self.assertEqual(saved["shop"]["jar"], W.jar_of(st, "spectacles"))
+        self.assertGreater(saved["shop"]["jar"], 400)
+        self.assertEqual(saved["shop"]["items"][1]["jar"], saved["shop"]["jar"])
+
+    def test_buy_any_item_no_ladder_and_effects(self):
+        st = self.fresh(100)
+        st["shop"]["jars"]["plaque"] = 15000
+        st["shop"]["jars"]["hat"] = 2100
+        ids = {o["id"]: o for o in W.options(st) if o["id"].startswith("jb")}
+        self.assertEqual(len(ids), 2)                  # the plaque and the hat are both on offer at once
+        out = W.execute(st, rng(), {"action": "jar", "op": "buy", "item": "plaque"})
+        self.assertEqual(out["event"], "jar_bought")
+        self.assertEqual(st["shop"]["owned"], ["plaque"])
+        self.assertAlmostEqual(st["shop"]["jars"]["plaque"], 0, delta=1)
+        st["shop"]["jars"]["hat"] = 2100
+        W.execute(st, rng(), {"action": "jar", "op": "buy", "item": "hat"})
+        self.assertIn("hat", st["shop"]["owned"])
+
+    def test_take_back_and_let_go(self):
+        st = self.fresh(100)
+        st["shop"]["jars"]["hat"] = 300
+        out = W.execute(st, rng(), {"choice": "j3"})
+        self.assertEqual(out["event"], "jar_taken")
+        self.assertGreaterEqual(st["coins"], 400)
+        self.want(st)
+        out = W.execute(st, rng(), {"choice": "j4"})
+        self.assertEqual(out["event"], "jar_let_go")
+        self.assertIsNone(st["shop"]["want"])
+        self.assertGreater(st["shop"]["let_go"]["hat"], st["tick"])
+
+    def test_wants_arise_from_reasons_not_always(self):
+        wants, ticks_with_want = 0, 0
+        for seed in range(1, 6):
+            st = W.new_state(seed)
+            st["coins"], st["finished_work"] = 700, [{"title": "x"}]
+            for _ in range(2400):                      # about 100 game days
+                prev = st["shop"]["want"]
+                W.step_world(st, random.Random(seed))
+                wants += bool(st["shop"]["want"] and not prev)
+                ticks_with_want += bool(st["shop"]["want"])
+        self.assertGreater(wants, 5)
+        self.assertLess(ticks_with_want / (5 * 2400), 0.6)   # he does not live in the shop window
+
+    def test_bram_eyes_a_saved_for_item_with_warning(self):
+        st = self.fresh(100)
+        st["shop"]["jars"]["spectacles"] = 3000
+        seen = None
+        for _ in range(8000):
+            W.step_world(st, rng())
+            if st["shop"]["rival"] and not seen:
+                seen = st["tick"]
+                self.assertEqual(st["shop"]["rival"]["due"] - seen, W.RIVAL_WARN)
+                self.assertEqual(st["shop"]["rival"]["item"], "spectacles")
+            if seen and st["tick"] >= seen + W.RIVAL_WARN:
+                break
+        self.assertIn("spectacles", st["shop"]["sold_out"])
+        self.assertEqual(st["shop"]["jars"]["spectacles"], 3000)     # his coins stay in the jar
+        for _ in range(W.RIVAL_BACK + 1):
+            W.step_world(st, rng())
+        self.assertNotIn("spectacles", st["shop"]["sold_out"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

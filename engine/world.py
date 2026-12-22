@@ -179,7 +179,7 @@ BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action
-KIND = {"post": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
+KIND = {"post": "care", "jar": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
         "eat": "care", "rest": "care"}
 BORED_KEY = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
@@ -272,6 +272,7 @@ def upgrade_state(st):
     st.setdefault("commission", None)
     st.setdefault("commission_log", [])
     st["shelf"] = shelf(st)
+    shop_view(st)
     for p in st["projects"]:
         for k, v in empty_work(p["kind"]).items():
             p.setdefault(k, v)
@@ -386,12 +387,12 @@ def refuse(text, event="refused_invalid"):
 
 
 # ---------------------------------------------------------------- market actions
-def haggle(rng, tr, t_cfg, x, nerves=False):
+def haggle(rng, tr, t_cfg, x, nerves=False, bonus=1.0):
     """x = how far the mole pushes beyond the fair price. True, False, or None (refuses to deal).
     nerves: his calm is under 30, so he haggles worse."""
     if tr["mood"] < 0.25:
         return None
-    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0) * tr.get("folk_mult", 1.0)
+    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0) * tr.get("folk_mult", 1.0) * bonus
     if x <= tol:
         return True
     if x <= 2 * tol:
@@ -460,7 +461,7 @@ def do_sell(st, rng, a):
     gate = _haggle_gate(st, tid, pct > 1)
     if gate:
         return gate
-    ok = haggle(rng, tr, cfg, pct - 1, st["feelings"]["calm"] < 30) if pct > 1 else True
+    ok = haggle(rng, tr, cfg, pct - 1, st["feelings"]["calm"] < 30, HAT_HAGGLE if "hat" in shop_state(st)["owned"] else 1.0) if pct > 1 else True
     if ok is None:
         return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
     if not ok:
@@ -619,6 +620,227 @@ def commissions_step(st, added):
     added.append({"tick": st["tick"], "kind": "commission",
                   "text": f"{TRADERS[tid]['name']} wants one {g} by day {due // TICKS_PER_DAY + 1} and will pay "
                           f"{pay} coins for it: {reason}."})
+
+
+# ---------------------------------------------------------------- Magpie & Sons (Jonathan, 2026-12-22)
+# A shop he may want things from. Everything in the window is on offer at once, at fixed prices. Saving is
+# his own choice: nothing is taken from him, nothing grows on its own. A jar per item keeps what he sets aside
+# out of the landlord's reach (rent takes `coins` only). What nudges him is a REASON that shows up in his
+# situation (a refusal, a finished chapter, a letter, Bram wearing the thing); he can save, ignore, or let go.
+SHOP_ITEMS = [  # (id, name, price, what it is)
+    ("hat", "the top hat", 2000, "a top hat he will wear on screen"),
+    ("spectacles", "the gilt spectacles", 6000, "gilt spectacles for reading his own chapters"),
+    ("plaque", "the brass name plaque", 15000, "a brass plaque for the burrow door"),
+]
+ITEM_MEANS = {"hat": "being taken seriously", "spectacles": "being taken for a scholar", "plaque": "being remembered"}
+ITEM_EFFECT = {"hat": "traders hear your haggles out a little more", "spectacles": "writing, drawing and reading feel like scholarship",
+               "plaque": "every letter you read feels like it was meant for someone who matters"}
+HAT_HAGGLE = 1.15
+JAR_KEEP = 150                 # coins he keeps in his pocket before a deposit option shows
+JAR_MATCH = 0.2                # Mrs. Magpie adds this share to a deposit he chooses
+WANT_GAP = 30 * TICKS_PER_DAY   # between wants, at least (about 1.5 real days)
+WANT_CHANCE = 1 / 60           # a tick, with a reason at hand, scaled by his mood
+WANT_LAST = 20 * TICKS_PER_DAY # an unanswered want fades after about a real day
+WANT_SHOW_EVERY = 10 * TICKS_PER_DAY
+LET_GO_DAYS = 60 * TICKS_PER_DAY
+# Bram the rival: he eyes an item that Mortimer has set coins aside for (or wants), with about 2 real days of
+# warning; if its jar is not full by then he buys it and wears it. It is back about 1.5 real days later.
+RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_DAY, 30 * TICKS_PER_DAY, 140 * TICKS_PER_DAY, 1 / 48, 0.3
+
+
+def shop_state(st):
+    sh = st.setdefault("shop", {})
+    for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
+                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False)):
+        sh.setdefault(k, v)
+    for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
+        sh.pop(k, None)
+    return sh
+
+
+def item_by_id(i):
+    return next((x for x in SHOP_ITEMS if x[0] == i), None)
+
+
+def want_item(st):
+    w = shop_state(st)["want"]
+    return item_by_id(w["item"]) if w else None
+
+
+def jar_of(st, i):
+    return round(shop_state(st)["jars"].get(i, 0))
+
+
+def shop_view(st):
+    """What the viewer reads: state.shop.wish (the wanted item id or null), jar (its jar), items (names, prices, jars)."""
+    sh = shop_state(st)
+    w = sh["want"]
+    sh["wish"] = w["item"] if w else None
+    sh["jar"] = jar_of(st, w["item"]) if w else 0
+    sh["items"] = [{"id": i, "name": n, "price": pr, "owned": i in sh["owned"], "sold_out": i in sh["sold_out"],
+                    "jar": jar_of(st, i)} for i, n, pr, _ in SHOP_ITEMS]
+
+
+def spare_coins(st):
+    return 0 if st["debt"] > 0 or rent_shortfall(st) else max(0, st["coins"] - JAR_KEEP - rent_due(st["tick"]))
+
+
+def reason_for(st, i):
+    """A reason, in his own situation, to want item i right now; None if there is none."""
+    sh = shop_state(st)
+    if i in sh["bram_wears"]:
+        return f"Bram walked out of Magpie & Sons wearing {item_by_id(i)[1]} on purpose."
+    if i == "hat":
+        if any(st["tick"] - t <= 36 for t in (st.get("last_refusal") or {}).values() if isinstance(t, int)) or \
+                any(tr.get("refused_tick") is not None and st["tick"] - tr["refused_tick"] <= 36 for tr in st["traders"].values()):
+            return "A trader refused you lately. Nobody refuses a mole in a top hat."
+        if st["coins"] >= 600:
+            return "You have never had this much in your pocket, and a top hat is what that looks like."
+    if i == "spectacles" and (st.get("finished_work") or len(st.get("interests", [])) >= 2):
+        return "Your chapters keep being taken for a hobby. Spectacles are what scholarship looks like."
+    if i == "plaque" and (st.get("inbox") or (st.get("postbox") or {}).get("read")):
+        return "People write to you now. A plaque on the door would help them find you, and help you be remembered."
+    return None
+
+
+def want_step(st, added):
+    sh, t = shop_state(st), st["tick"]
+    w = sh["want"]
+    if w:
+        if w["item"] in sh["owned"] or t - w["tick"] > WANT_LAST:
+            sh["want"], sh["want_closed"] = None, t
+        return
+    if t - sh["want_closed"] < WANT_GAP:
+        return
+    rnd = random.Random(f"want:{st['seed']}:{t}")
+    mood = 1.5 if st["feelings"]["joy"] >= 65 else 0.5 if st["mood"] < 40 else 1.0
+    if rnd.random() >= WANT_CHANCE * mood:
+        return
+    cands = [(i, r) for i, _, _, _ in SHOP_ITEMS if i not in sh["owned"] and i not in sh["sold_out"]
+             and t >= sh["let_go"].get(i, 0) and (r := reason_for(st, i))]
+    if not cands:
+        return
+    i, r = rnd.choice(cands)
+    sh["want"] = {"item": i, "reason": r, "tick": t}
+    sh["show"], sh["shown_tick"] = True, t
+    added.append({"tick": t, "kind": "shop", "item": i, "text": f"Magpie & Sons: he catches himself thinking about {item_by_id(i)[1]}. {r}"})
+
+
+def rival_step(st, added):
+    sh, t = shop_state(st), st["tick"]
+    for i, back in list(sh["sold_out"].items()):
+        if t >= back:
+            del sh["sold_out"][i]
+            sh["bram_wears"] = [x for x in sh["bram_wears"] if x != i]
+            added.append({"tick": t, "kind": "shop", "text": f"Mrs. Magpie has found another of {item_by_id(i)[1]} and put it back in the window."})
+    r = sh["rival"]
+    if r:
+        item = item_by_id(r["item"])
+        if r["item"] in sh["owned"]:
+            sh["rival"], sh["rival_closed"] = None, t
+        elif t >= r["due"]:
+            sh["rival"], sh["rival_closed"] = None, t
+            if jar_of(st, item[0]) >= item[2]:
+                added.append({"tick": t, "kind": "shop", "text": f"Bram came for {item[1]} and found the jar already full. He left grumbling."})
+            else:
+                sh["sold_out"][item[0]] = t + RIVAL_BACK
+                sh["bram_wears"].append(item[0])
+                added.append({"tick": t, "kind": "shop", "item": item[0], "text":
+                              f"Bram bought {item[1]} from Magpie & Sons, and wears it out of the shop on purpose."})
+        return
+    if t - sh["rival_closed"] < RIVAL_GAP:
+        return
+    w = sh["want"]
+    target = [i for i, n, pr, _ in SHOP_ITEMS if i not in sh["owned"] and i not in sh["sold_out"]
+              and (jar_of(st, i) >= pr * RIVAL_MIN_JAR or (w and w["item"] == i))]
+    if not target or random.Random(f"rival:{st['seed']}:{t}").random() >= RIVAL_CHANCE:
+        return
+    i = max(target, key=lambda x: jar_of(st, x))
+    sh["rival"] = {"item": i, "due": t + RIVAL_WARN}
+    added.append({"tick": t, "kind": "shop", "text":
+                  f"Bram has been seen eyeing {item_by_id(i)[1]} at Magpie & Sons. He says he will buy it by day {(t + RIVAL_WARN) // TICKS_PER_DAY + 1}."})
+
+
+def shop_step(st, added):
+    sh = shop_state(st)
+    if not sh["announced"]:
+        sh["announced"] = True   # one time, the way the benefactor's letter came: town news, and a line in the logbook
+        added.insert(0, {"tick": st["tick"], "kind": "shop_open", "text":
+                      "A flyer is pushed under the door: MAGPIE & SONS, FINE THINGS FOR MOLES, NOW OPEN at the end of the street. "
+                      "Hats, spectacles and brass plaques; coins accepted, compliments not. Bram has already been in twice, 'just looking'. "
+                      "(News, not an order: a shop has opened. Whether you want anything from it is your own business.)"})
+    rival_step(st, added)
+    want_step(st, added)
+    sh["show"] = False
+    if sh["want"] and st["tick"] - sh["shown_tick"] >= WANT_SHOW_EVERY:
+        sh["show"], sh["shown_tick"] = True, st["tick"]
+    if sh["want"] and sh["want"]["tick"] == st["tick"]:
+        sh["show"] = True
+    shop_view(st)
+
+
+def want_line(st):
+    w, sh = want_item(st), shop_state(st)
+    if not w:
+        return ""
+    jar = jar_of(st, w[0])
+    return (f"On your mind: {w[1]} at Magpie & Sons ({w[2]} coins; {ITEM_MEANS[w[0]]}). {sh['want']['reason']} "
+            f"Your jar for it holds {jar}. You may save for it, ignore it, or let it go; it is only a thought, not an order. "
+            f"Owning it would mean: {ITEM_EFFECT[w[0]]}.")
+
+
+def do_jar(st, rng, a):
+    sh, op = shop_state(st), a.get("op")
+    item = item_by_id(a.get("item") or (sh["want"] or {}).get("item"))
+    if op == "let_go":
+        if not sh["want"]:
+            return refuse("There is no wish to let go of.")
+        i = sh["want"]["item"]
+        sh["let_go"][i] = st["tick"] + LET_GO_DAYS
+        sh["want"], sh["want_closed"] = None, st["tick"]
+        return Outcome(True, f"Decided he never really wanted {item_by_id(i)[1]}. (He did, a little.)", "jar_let_go",
+                       moods=[("calm", "let go of a want", 2), ("joy", "pride in not needing it", 1)])
+    if not item:
+        return refuse("Nothing in the window to do that with.")
+    i = item[0]
+    if op == "deposit":
+        spare = spare_coins(st)
+        n = max(20, spare // 2)
+        if spare < 20 or n > spare:
+            return refuse("Not enough spare coins to put in the jar.")
+        extra = int(n * JAR_MATCH)
+        st["coins"] -= n
+        sh["jars"][i] = round(sh["jars"].get(i, 0) + n + extra, 2)
+        return Outcome(True, f"Put {n} coins in Mrs. Magpie's jar for {item[1]}; she added {extra} of her own. The jar holds {jar_of(st, i)} of {item[2]}.",
+                       "jar_deposit", moods=[("calm", "put coins toward a want", 2), ("wonder", "a want getting closer", 1)])
+    if op == "take":
+        n = int(sh["jars"].get(i, 0))
+        if n < 1:
+            return refuse("That jar is empty.")
+        sh["jars"][i] = 0
+        st["coins"] += n
+        short = rent_shortfall(st) or st["debt"] > 0
+        return Outcome(True, f"Took the {n} coins back out of the jar for {item[1]}" + (" to cover the rent." if short else "."),
+                       "jar_taken", moods=[("joy", "broke into the jar", -4 if short else -2), ("calm", "broke into the jar", -3 if short else -1)])
+    if op == "buy":
+        if i in sh["owned"] or i in sh["sold_out"]:
+            return refuse(f"{item[1].capitalize()} is not for sale right now.")
+        jar = sh["jars"].get(i, 0)
+        pocket = min(spare_coins(st), item[2] - jar) if jar < item[2] else 0
+        if jar + pocket < item[2]:
+            return refuse(f"The jar holds {round(jar)} of {item[2]}.")
+        sh["jars"][i] = round(jar + pocket - item[2], 2)
+        st["coins"] -= int(pocket)
+        sh["owned"].append(i)
+        if sh["want"] and sh["want"]["item"] == i:
+            sh["want"], sh["want_closed"] = None, st["tick"]
+        sh["show"] = True
+        st["news"].append({"tick": st["tick"], "kind": "shop", "item": i,
+                           "text": f"Mrs. Magpie hands over {item[3]}, ribbon and all. Bram stares."})
+        shop_view(st)
+        return Outcome(True, f"Bought {item[3]} from Magpie & Sons ({item[2]} coins). Now: {ITEM_EFFECT[i]}.",
+                       "jar_bought", moods=[("joy", f"bought {item[1]}", 10), ("wonder", f"bought {item[1]}", 6)])
+    return refuse("Unknown jar move.")
 
 
 # ---------------------------------------------------------------- burrow actions
@@ -902,7 +1124,7 @@ def do_work(st, rng, a):
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
-ACTIONS = {"fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+ACTIONS = {"jar": do_jar, "fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
            "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
 
 
@@ -984,6 +1206,26 @@ def options(st):
     if c and st["inv"].get(c["good"], 0) > 0:
         add("f1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
             f"+{c['pay']} coins ({c['reason']})")
+    sh = shop_state(st)
+    w = want_item(st)
+    if w and spare_coins(st) >= 20:
+        spare = spare_coins(st)
+        n = max(20, spare // 2)
+        add("j1", {"action": "jar", "op": "deposit", "item": w[0]},
+            f"Put {n} coins in Mrs. Magpie's jar for {w[1]} (she adds {int(n * JAR_MATCH)}; the landlord can't touch it; jar {jar_of(st, w[0])} of {w[2]})")
+    k = 0
+    for i, name, price, what in SHOP_ITEMS:
+        if i in sh["owned"] or i in sh["sold_out"]:
+            continue
+        if sh["jars"].get(i, 0) + spare_coins(st) >= price:
+            k += 1
+            add(f"jb{k}", {"action": "jar", "op": "buy", "item": i}, f"Buy {name} from Magpie & Sons for {price} coins (the jar pays first): {ITEM_EFFECT[i]}")
+    full = [i for i, c in sh["jars"].items() if c >= 1 and i not in sh["owned"]]
+    if full:
+        i = max(full, key=lambda x: sh["jars"][x])
+        add("j3", {"action": "jar", "op": "take", "item": i}, f"Take the {int(sh['jars'][i])} coins back out of the jar for {item_by_id(i)[1]}")
+    if w:
+        add("j4", {"action": "jar", "op": "let_go", "item": w[0]}, f"Let go of wanting {w[1]} for a long while (you decide you never needed it)")
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:
             add(oid, {"action": "eat", "good": g},
@@ -1106,6 +1348,11 @@ def execute(st, rng, a):
             what = "earning coins" if bkey == "market" else bkey.replace("_", " ")
             causes += [{"stat": "joy", "cause": f"bored of {what}", "delta": -3},
                        {"stat": "wonder", "cause": f"bored of {what}", "delta": -2}]
+        owned = shop_state(st)["owned"]
+        if "spectacles" in owned and name in ("write", "draw", "read"):
+            causes.append({"stat": "joy", "cause": "felt like a scholar in his spectacles", "delta": 1})
+        if "plaque" in owned and name == "post":
+            causes.append({"stat": "joy", "cause": "a letter to the mole on the brass plaque", "delta": 2})
         st["recent"] = (st["recent"] + [name])[-24:]
         st["last_sig"] = signature(a)
         st["attention"][kind] = st["attention"].get(kind, 0) + 1
@@ -1446,11 +1693,12 @@ def step_world(st, rng):
                               f"and you are {warn[0]} coins short."})
     st["rent"] = rent_due(st["tick"])
     commissions_step(st, added)
+    shop_step(st, added)
     st["desk_locked"] = desk_locked(st)
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96, "shop_open": 96}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1504,6 +1752,12 @@ def observe(st):
         off = " (no help while the padlock is on)" if desk_locked(st) else ""
         lines.append("On the shelf: " + ", ".join(
             f"{'a' if n == 1 else n} {g}{'' if n == 1 else 's'} ({SHELF_WORDS[g]})" for g, n in sh.items()) + off + ".")
+    if shop_state(st).get("show") and want_item(st):
+        lines.append(want_line(st))
+    r = shop_state(st).get("rival")
+    if r:
+        lines.append(f"Bram is eyeing {item_by_id(r['item'])[1]} at Magpie & Sons and will buy it in "
+                     f"{max(0, r['due'] - tick)} ticks unless the jar is full by then.")
     c = st.get("commission")
     if c:
         lines.append(f"Open commission: {TRADERS[c['trader']]['name']} wants one {c['good']} by day "
