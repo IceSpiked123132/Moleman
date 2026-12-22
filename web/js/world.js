@@ -4,6 +4,7 @@
 // It only animates what a ledger line says happened; it never decides anything.
 /* global Phaser */
 import { SCREEN, paintScreen, textWidth } from './market.js';
+import { tickTime } from './days.js';
 import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
@@ -354,8 +355,8 @@ export class WorldScene extends Phaser.Scene {
     if (open) {
       this.noticeIcon.setFrame(commission.good);
       const who = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' }[commission.trader] || commission.trader;
-      const day = Number.isFinite(commission.due_tick) ? Math.floor(commission.due_tick / 24) + 1 : null;
-      this.wantedPlace.caption = `WANTED: one ${commission.good}, for ${who}. Pays ${commission.pay} coins${day ? ` by day ${day}` : ''}. ${commission.reason ? `"${commission.reason}"` : ''}`.trim();
+      const due = Number.isFinite(commission.due_tick) ? tickTime(commission.due_tick) : null;
+      this.wantedPlace.caption = `WANTED: one ${commission.good}, for ${who}. Pays ${commission.pay} coins${due ? ` by ${due}` : ''}. ${commission.reason ? `"${commission.reason}"` : ''}`.trim();
       this.townPlaces.push(this.wantedPlace);
     }
   }
@@ -623,13 +624,13 @@ export class WorldScene extends Phaser.Scene {
         this.mole.setFlipX(false);
         this.mole.play(root ? 'eat_root' : 'eat');
         await S(this.later(1000));
-        this.pop(`+${Math.max(0, t.deltas?.fullness ?? 0)} full`, 'pink');
+        this.pop(`+${Math.max(0, t.deltas?.fullness ?? 0)} belly`, 'pink');
         await S(this.later(500));
       } else if (a === 'rest') {
         await S(this.goTo('home', false));
         this.mole.play('sleep');
         await S(this.later(1200));
-        this.pop(`+${Math.max(0, t.deltas?.energy ?? 0)} energy`, 'gold');
+        this.pop(`+${Math.max(0, t.deltas?.energy ?? 0)} puff`, 'gold');
         await S(this.later(800));
       } else if (a === 'write' || a === 'draw' || a === 'build_page') {
         await S(this.goTo('desk', false));
@@ -826,15 +827,6 @@ export class WorldScene extends Phaser.Scene {
     this.rentImg.setVisible(true);
   }
 
-  // send your rabbit to a neighbour's stall (the Talk button shows up when it arrives)
-  goToNeighbour(id) {
-    const tr = this.traders[id];
-    if (!tr) return false;
-    this.leaveRoom();
-    this.vState.chase = false;
-    return this.visitorGo(tr.x, this.L.top);
-  }
-
   // walk to Mortimer and keep after him if he moves on, until you take the keys again
   chaseMole() { this.vState.chase = true; this.vState.chaseAt = 0; }
 
@@ -898,7 +890,9 @@ export class WorldScene extends Phaser.Scene {
       const inside = !!this.indoor.id;
       if (inside === this.indoors) {
         const m = this.moleFeet();
-        if (Math.hypot(m.x - this.indoor.originX(HOME_X) - b.x, m.y - b.y) > 20) this.visitorGo(m.x, m.y);
+        // it stops beside him, not on top of him: two animals to look at, not one
+        const dx = b.x - (m.x - this.indoor.originX(HOME_X)), far = Math.hypot(dx, m.y - b.y);
+        if (far > 34 || (far < 14 && !v.auto)) this.visitorGo(m.x + (dx < 0 ? -24 : 24), m.y);
       } else if (this.indoors) {
         // he is in the shop and you are not: go to its door, and in
         if (this.atShopDoor()) this.onDoor(() => this.enterShop());
@@ -951,6 +945,8 @@ export class WorldScene extends Phaser.Scene {
     } else if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
     // video mode: the camera rides with Mortimer, your rabbit is hidden
     else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
+    // keeping him company: both of them in the middle, so he is never under the logbook
+    else if (v.chase && !v.auto) this.follow((this.visitor.x + this.mole.x) / 2, this.visitor.y - 10, delta, snap);
     // less motion: the camera sits still on the rabbit, no look-ahead to swing when you turn
     else this.follow(this.visitor.x + (this.reduced ? 0 : (b.face || 1) * 18), this.visitor.y - 10, delta, snap);
   }

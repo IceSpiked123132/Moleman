@@ -7,6 +7,7 @@ import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
 import { countVisit, track as countStep } from './visits.js';
+import { setDays, dayOf, dayTime } from './days.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
@@ -169,7 +170,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'tray'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -218,7 +219,7 @@ function rentCaption(fallback) {
   const st = src?.state;
   if (!st || !Number.isFinite(st.rent)) return fallback;
   const owes = st.debt > 0 ? ` He owes ${st.debt}c in arrears.` : '';
-  return `RENT ${st.rent}c. Due every day, like a bad joke.${owes}`;
+  return `RENT ${st.rent}c. Due whenever he has just paid it, like a bad joke.${owes}`;
 }
 function readOnce(place) {
   const now = performance.now();
@@ -248,6 +249,7 @@ function track() {
     // in the logbook only (no box pinned to the edge of the screen)
     const away = mp.x - cx < 0 || mp.x - cx > scene.scale.width || mp.y - cy < 0 || mp.y - cy > scene.scale.height;
     b.classList.toggle('offstage', away);
+    document.body.classList.toggle('mole-away', away);   // on a phone his latest words then show on the logbook's handle
     const wr = $('world-wrap').getBoundingClientRect();
     const rects = panelRects(wr);
     if (!b.hidden && !away) {
@@ -327,7 +329,9 @@ function track() {
     {
       const np = scene.nearPlace();
       if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
-      const near = np?.keep ? np : readOnce(np);
+      // he has the floor: while his thought is up on screen, a place says nothing
+      const speaking = !b.hidden && !away;
+      const near = np?.keep && !speaking ? np : readOnce(speaking ? null : np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
@@ -336,6 +340,7 @@ function track() {
       // the plain "you" tag stays above your rabbit even under the logbook or map (Jonathan, 12 Dec), and
       // goes see-through there; a place caption still steps around them
       const near2 = near ? [...rects] : [];
+      if (near && !away) { const q = toScreen(mp.x - cx, mp.y), k = q.k || 1; near2.push({ l: q.x - 13 * k, t: q.y - 6 * k, r: q.x + 13 * k, b: q.y + 10 * k }); }   // nor over him
       if (!b.hidden && !away) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
       const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
       you.style.left = `${p.x}px`;
@@ -398,7 +403,7 @@ function talk(id) {
   if (lines.length > 1) { const n = document.createElement('span'); n.className = 'talk-more'; n.textContent = phone.matches || matchMedia('(pointer: coarse)').matches ? 'tap Talk again' : 'T again for more'; foot.append(n); }
   if (foot.childNodes.length) box.append(foot);
   talkId = id; box.hidden = false;
-  tried('talk'); countStep('talk');
+  countStep('talk');
 }
 $('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
 
@@ -460,6 +465,7 @@ function show(i, announce = false) {
   liveHud();
   sayThought(i);
   panel.renderLogbook(ticks, i);
+  showPeek(i);
   showMarket(i);
   const digs = { 1: 0, 2: 0, 3: 0 };
   for (let k = 0; k <= i; k++) {
@@ -468,6 +474,14 @@ function show(i, announce = false) {
   }
   scene.setDigs(digs);
   scene.setDeep?.(deriveDeep(ticks, i), announce);
+}
+
+// the logbook's handle on a phone: his latest words in one line, for when he is off screen and has no bubble
+function showPeek(i) {
+  let k = i;
+  while (k > 0 && !(ticks[k].thought || '').trim()) k--;
+  const said = (ticks[k].thought || '').trim();
+  $('log-peek').textContent = said ? `“${said}”` : 'Logbook';
 }
 
 // the market: the big screen in town always, the dialog when it is open
@@ -482,15 +496,9 @@ function showMarket(i) {
 // the HUD clock: Day N counts real days since his first ledger line; the time is real (now when
 // live, the moment's own time when you look back). Runs without ts keep his world clock.
 function hudClock(t) {
-  const first = ticks.find((x) => x.at != null);
-  if (t.at == null || !first) return clock(t);
-  // his first day online: from totals.json when Ops publishes only his last days, else the first line
-  const f0 = src.totals?.first_ts ? new Date(src.totals.first_ts).getTime() : NaN;
-  const day0 = new Date(Number.isFinite(f0) ? Math.min(f0, first.at) : first.at); day0.setHours(0, 0, 0, 0);
-  const live = idx >= released(ticks);
-  const when = live ? new Date() : new Date(t.at);
-  const d = new Date(when); d.setHours(0, 0, 0, 0);
-  const n = Math.round((d - day0) / 86400000) + 1;
+  if (t.at == null) return clock(t);
+  const when = idx >= released(ticks) ? new Date() : new Date(t.at);
+  const n = dayOf(when.getTime());
   return `DAY ${n} · ${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
 
@@ -713,7 +721,7 @@ function wire() {
   };
   for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => { view = b.dataset.view; showTab('diary'); };
   const setDrawer = (open) => {
-    if (open) tried('diary');
+    if (open) { leaveWelcome(); if (phone.matches) setLog(false); }
     drawer.hidden = !open;
     $('btn-journal').setAttribute('aria-expanded', String(open));
     $('btn-journal').setAttribute('aria-pressed', String(open));
@@ -734,12 +742,23 @@ function wire() {
   const setLog = (open) => { document.body.classList.toggle('log-open', open); $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   // on a short screen (a phone on its side) the logbook starts folded, so the world shows
   setLog(!matchMedia('(max-height: 500px) and (orientation: landscape), (max-width: 760px)').matches);
-  logT.onclick = () => setLog($('log-rows').hidden);
+  // on a phone the logbook is a sheet under the world: tap its handle, or pull it up and push it down
+  let pull = null, pulled = false;
+  logT.addEventListener('pointerdown', (e) => { pull = e.clientY; pulled = false; logT.setPointerCapture?.(e.pointerId); });
+  logT.addEventListener('pointermove', (e) => {
+    if (pull == null || pulled || !phone.matches || Math.abs(e.clientY - pull) < 16) return;
+    pulled = true;
+    setLog(e.clientY < pull);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) logT.addEventListener(ev, () => { pull = null; });
+  logT.onclick = () => { if (pulled) { pulled = false; return; } setLog($('log-rows').hidden); };
   $('every').onchange = () => panel.renderDiary(ticks, idx);
 
   // your rabbit: only on your screen, Mortimer never sees it. This walks it over to him.
-  $('btn-find').onclick = () => scene.chaseMole();
+  $('btn-find').onclick = () => { leaveWelcome(); scene.chaseMole(); };
   $('world').addEventListener('pointerdown', (e) => {
+    leaveWelcome(6000);
+    if (phone.matches && !$('log-rows').hidden) { setLog(false); return; }   // a tap on the world puts the sheet away
     const c = $('world').querySelector('canvas').getBoundingClientRect();
     // the big screen in town opens the market
     if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { openMarket(); return; }
@@ -748,6 +767,7 @@ function wire() {
   // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyZ: 'jump', KeyK: 'jump' };
   const hold = (what, on) => {
+    if (on) leaveWelcome(6000);
     const k = scene.vState.keys;
     if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
     k[what] = on;
@@ -774,7 +794,6 @@ function wire() {
   });
   scene.onSecret = (s, found, of) => {
     showSecrets(found, of);
-    tried('secret');
     const v = scene.visitorPos();
     pop(v.x, v.y - 8, `Secret found: ${s.name}!`, 'gold');
   };
@@ -786,9 +805,9 @@ function wire() {
     scene.onDoor(() => scene.enterShop());
   };
   $('shop-btn').onclick = openShop;
-  const openGallery = () => { countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
+  const openGallery = () => { leaveWelcome(); countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
-  const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
+  const openMarket = () => { leaveWelcome(); market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
   $('btn-market').onclick = openMarket;
   $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
   $('btn-share').onclick = async () => {
@@ -920,6 +939,7 @@ let officeP = null;                      // the same, as a promise, so it is fet
 const getOffice = () => (officeP = officeP || postOffice());
 countVisit(getOffice);                   // cookieless page-load tally (legal.html#counter)
 async function openWrite() {
+  leaveWelcome();
   countStep('write');
   office = await getOffice();
   $('write-closed').hidden = office.open;
@@ -941,7 +961,7 @@ function showMine() {
     const li = document.createElement('li');
     const st = document.createElement('b');
     const at = read[l.code];
-    st.textContent = at != null ? `Read on day ${ticks[at].day ?? '?'}` : 'Waiting in his post box';
+    st.textContent = at != null ? `Read on ${dayTime(ticks[at])}` : 'Waiting in his post box';
     st.className = at != null ? 'read' : 'waiting';
     const q = document.createElement('q');
     q.textContent = l.text || '';
@@ -1014,7 +1034,6 @@ function wireWrite() {
       const r = await send(office.url, user, text, $('w-site').value, pick.gift, hadArt ? pick.art : null);
       if (r.ok) {
         rememberLetter(r.code, text);
-        tried('letter');
         resetPictures();
         panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
@@ -1026,39 +1045,6 @@ function wireWrite() {
       say('The post office did not answer. Try again in a bit.', true);
     } finally { $('w-send').disabled = false; }
   };
-}
-
-// ---------- first visit: what am I looking at? ----------
-// "Things to try": four small doors that tick off as the visitor uses them (moleman.tried, this browser only)
-const TRY = [
-  ['letter', 'Write him a letter', () => openWrite()],
-  ['talk', 'Talk to a neighbour', () => { scene.goToNeighbour('pip'); }],
-  ['secret', 'Find a secret in the burrows', () => scene.chaseMole()],
-  ['diary', 'Read his diary', () => $('btn-journal').click()],
-];
-let triedSet = new Set();
-try { triedSet = new Set(JSON.parse(localStorage.getItem('moleman.tried') || '[]')); } catch { /* fresh */ }
-function tried(k) {
-  if (triedSet.has(k)) return;
-  triedSet.add(k);
-  try { localStorage.setItem('moleman.tried', JSON.stringify([...triedSet])); } catch { /* fine */ }
-  renderTray();
-}
-function renderTray(show) {
-  const t = $('tray');
-  if (show) t.hidden = false;
-  if (VIDEO || t.dataset.off) { t.hidden = true; return; }
-  const ul = $('tray-list');
-  ul.replaceChildren();
-  for (const [k, label, go] of TRY) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tray-item'; b.textContent = `${triedSet.has(k) ? '✓ ' : '○ '}${label}`;
-    b.classList.toggle('done', triedSet.has(k));
-    b.onclick = () => go();
-    li.append(b); ul.append(li);
-  }
-  if (TRY.every(([k]) => triedSet.has(k))) { t.hidden = true; t.dataset.off = '1'; }
 }
 
 // every popup gets an X at its top right, so nobody has to scroll to the bottom to close it
@@ -1078,29 +1064,34 @@ function wireDialogX() {
   }
 }
 
+// ---------- first visit: one strip that says who he is ----------
+// It never covers him, and it goes after the first thing you do (at once when a window opens, a few
+// seconds later when you start to walk).
+let leaving = 0;
+function leaveWelcome(ms = 0) {
+  const w = $('welcome');
+  if (w.hidden) return;
+  if (ms) { leaving = leaving || setTimeout(leaveWelcome, ms); return; }
+  w.hidden = true;
+  try { localStorage.setItem('moleman.welcome', '1'); } catch { /* private mode: it shows again next time */ }
+}
 function wireWelcome() {
   wireDialogX();
-  const w = $('welcome');
   let seen = false;
   try { seen = localStorage.getItem('moleman.welcome') === '1'; } catch { /* private mode: show it */ }
-  const close = () => { w.hidden = true; try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } renderTray(true); };
   if (!seen && !VIDEO) {
-    w.hidden = false;
-    const t = ticks[released(ticks)];
-    if (t && (t.thought || '').trim()) {
-      const now = $('welcome-now');
-      const said = t.thought.trim();
-      now.textContent = `Right now, he is thinking: “${said.length > 150 ? said.slice(0, 147) + '…' : said}”`;
-      now.hidden = false;
-    }
+    const c = $('welcome-face').getContext('2d');
+    c.imageSmoothingEnabled = false;
+    panel.drawFrame(c, 'feelings', 'joy_portrait');
+    $('welcome').hidden = false;
   }
-  $('welcome-find').onclick = () => { close(); scene.chaseMole(); };
-  $('welcome-write').onclick = () => { close(); openWrite(); };
-  $('welcome-neigh').onclick = () => { close(); scene.goToNeighbour('pip'); };
-  $('welcome-close').onclick = close;
-  $('welcome-how').onclick = () => { try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
-  $('tray-x').onclick = () => { $('tray').hidden = true; $('tray').dataset.off = '1'; };
-  if (seen && !VIDEO) renderTray(true);
+  $('welcome-find').onclick = () => {
+    leaveWelcome();
+    scene.chaseMole();
+    const m = scene.molePos();
+    if (!document.body.classList.contains('mole-away')) pop(m.x, m.y - 16, 'Here he is', 'gold');   // already in view: point at him
+  };
+  $('welcome-x').onclick = () => leaveWelcome();
   welcomeBack(seen);
 }
 
@@ -1151,7 +1142,7 @@ function wireDoors() {
     wipe.classList.add('shut');
     setTimeout(() => { through(); setTimeout(() => { wipe.classList.remove('shut'); going = false; }, 80); }, 190);
   };
-  scene.indoor.onEnter = () => { history.pushState({ room: 'shop' }, ''); tried('shop'); };
+  scene.indoor.onEnter = () => { history.pushState({ room: 'shop' }, ''); leaveWelcome(); };
   scene.indoor.onLeave = () => { if (history.state?.room) history.back(); };
   scene.indoor.onChange = (room) => $('world-wrap').classList.toggle('indoors', !!room);
   window.addEventListener('popstate', () => { if (scene.indoor.id && !history.state?.room) scene.onDoor(() => scene.leaveRoom()); });
@@ -1183,6 +1174,7 @@ async function main() {
   if (!src.ticks.length) { fail(`The run at ${cfg.base} has no ticks yet. Waiting…`); }
   while (!src.ticks.length) { await new Promise((r) => setTimeout(r, cfg.poll * 1000)); await src.load().catch(() => {}); }
   ticks = pace(src.ticks, cfg.spread * 1000);
+  setDays(ticks, src.totals);
   if (ticks[0].v !== CONTRACT_VERSION) {
     const b = $('banner');
     b.hidden = false;
@@ -1212,6 +1204,7 @@ async function main() {
 
   src.onChange((added, prepended = 0) => {
     ticks = pace(src.ticks, cfg.spread * 1000);
+    setDays(ticks, src.totals);
     if (prepended) {
       // older days arrived (the full ledger): everything we point at moves down by that many
       idx += prepended;
