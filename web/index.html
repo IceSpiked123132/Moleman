@@ -42,7 +42,7 @@
     <canvas id="minimap" class="minimap pixel" width="240" height="137" title="Map. Drag the window to look around (it snaps back to you when you let go). Click a spot to walk there; click Mortimer to walk to him." aria-label="Map of the town and the burrows"></canvas>
     <div id="secrets" class="secrets" title="Secrets your rabbit has found in the burrows (remembered in this browser)">Secrets 0/7</div>
     <div id="pad" class="pad" aria-hidden="true">
-      <button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button>
+      <button data-key="left" aria-label="Left">◀&#xFE0E;</button><button data-key="right" aria-label="Right">▶&#xFE0E;</button>
       <span class="pad-gap"></span>
       <button data-key="down" aria-label="Down">▼</button><button data-key="up" aria-label="Climb">▲</button><button data-key="jump" class="pad-jump" aria-label="Jump">JUMP</button>
     </div>
@@ -72,7 +72,7 @@
   <section class="rewind" id="rewind" hidden aria-label="Rewind through his past">
     <div class="rw-top">
       <span class="rw-when" id="rw-when" aria-live="polite"></span>
-      <button class="ui-button btn" id="rw-play" aria-pressed="false" title="Play from here (P). H hides this bar.">▶ Play</button>
+      <button class="ui-button btn" id="rw-play" aria-pressed="false" title="Play from here (P). H hides this bar.">▶&#xFE0E; Play</button>
       <button class="ui-button btn" id="rw-live">Back to live</button>
     </div>
     <p class="rw-said" id="rw-said"></p>
@@ -160,45 +160,63 @@
 </main>
 
 
-<dialog id="dlg-write" class="ui-panel dlg write-dlg" aria-labelledby="write-h">
-  <button type="button" class="w-x" id="w-x" aria-label="Close">&times;</button>
-  <h2 id="write-h"><span class="stamp" aria-hidden="true"></span>A letter for Mortimer</h2>
-  <div id="write-closed">
-    <p><b>The post office is closed.</b> For now only the Benefactor writes to him, under a wax seal, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
-    <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the book of his life.</p>
+<dialog id="dlg-write" class="dlg write-dlg" aria-labelledby="write-h">
+  <div class="life-marks" id="w-marks" role="tablist" aria-label="Letters" hidden>
+    <button type="button" class="mark m-letters" role="tab" id="w-mark-new" aria-controls="w-page" aria-selected="true">Write</button>
+    <button type="button" class="mark m-works" role="tab" id="w-mark-mine" aria-controls="w-page" aria-selected="false">Yours</button>
   </div>
-  <form id="write-form" class="write-form" hidden novalidate>
-    <p class="w-intro">It waits in his post box until he feels like collecting it. He may answer, and he may keep it.</p>
-    <label for="w-name">From</label>
-    <input id="w-name" name="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Grub42">
-    <span class="hint">A made-up name, not your real one. 3 to 16 letters or digits.</span>
-    <label for="w-text">Dear Mortimer,</label>
-    <textarea id="w-text" name="text" maxlength="200" rows="3"></textarea>
-    <span class="hint" id="w-count">0 / 200</span>
-    <div class="w-extras">
-      <span class="lbl">Tuck in a little gift <i>(if you like)</i></span>
-      <div id="w-gifts" class="w-gifts" role="group" aria-label="Gift sticker"></div>
-      <button type="button" class="ui-button btn small" id="w-draw-toggle" aria-expanded="false">Draw a tiny picture</button>
-      <div id="w-draw" class="w-draw" hidden>
-        <canvas id="w-canvas" width="256" height="256" aria-label="A 16 by 16 drawing grid"></canvas>
-        <div id="w-pal" class="w-pal" role="group" aria-label="Colours"></div>
-        <div class="row"><button type="button" class="ui-button btn small" id="w-clear">Clear</button></div>
-        <span class="hint">16 by 16 squares. A person looks at every drawing before he can see it, so it may take a while.</span>
+  <div class="life-edges" aria-hidden="true"></div>
+  <div class="dlg-body life-page" id="w-page" tabindex="-1">
+    <header><h2 id="write-h">A letter for Mortimer</h2><p id="write-sub"></p></header>
+    <button type="button" class="life-x" id="w-x" aria-label="Close">&times;</button>
+    <div class="life-body">
+      <div id="write-closed">
+        <p><b>The post office is closed.</b> For now only the Benefactor writes to him, under a wax seal, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
+        <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the book of his life.</p>
       </div>
+      <form id="write-form" class="write-form" hidden novalidate>
+        <div class="w-letter">
+          <label for="w-text">Dear Mortimer,</label>
+          <textarea id="w-text" name="text" maxlength="200" rows="6" placeholder="How is the digging?"></textarea>
+          <span class="hint" id="w-count">0 / 200</span>
+          <div class="w-from">
+            <label for="w-name">From</label>
+            <input id="w-name" name="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Grub42">
+          </div>
+          <span class="hint">A made-up name, not your real one. 3 to 16 letters or digits.</span>
+        </div>
+        <div class="w-extras">
+          <div class="pick" role="group" aria-label="What to tuck in">
+            <button type="button" id="w-pick-gift" aria-pressed="true" aria-controls="w-gift">Add a gift</button>
+            <button type="button" id="w-pick-draw" aria-pressed="false" aria-controls="w-draw">Add a drawing</button>
+          </div>
+          <div id="w-gift">
+            <div id="w-gifts" class="w-gifts" role="group" aria-label="Gift sticker"></div>
+            <span class="hint" id="w-gift-say" aria-live="polite"></span>
+          </div>
+          <div id="w-draw" hidden>
+            <canvas id="w-canvas" width="208" height="208" role="img" aria-label="A 16 by 16 drawing grid"></canvas>
+            <div id="w-pal" class="w-pal" role="group" aria-label="Colours"></div>
+            <span class="hint">A person looks at every drawing before he sees it, so it may take a while. <button type="button" class="w-link" id="w-clear">Wipe it clean</button></span>
+          </div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="w-site">Leave this empty</label><input id="w-site" name="site" tabindex="-1" autocomplete="off"></div>
+        <div class="w-foot">
+          <p class="w-status" id="w-status" role="status" aria-live="polite"></p>
+          <p class="w-fine">Shown on the site with your name. No real names, contact details or links, please. Under 16? Ask a grown-up first. <a href="legal.html#letters">Small print</a></p>
+          <div class="w-send">
+            <button class="w-link" type="button" id="w-close">Not now</button>
+            <button class="door post" id="w-send" type="submit">Post it</button>
+          </div>
+        </div>
+      </form>
+      <div id="w-mine" class="w-mine" hidden>
+        <p class="w-posted" id="w-posted" role="status" aria-live="polite" hidden></p>
+        <ul class="cards" id="w-mine-rows"></ul>
+      </div>
+      <form method="dialog" id="write-close-only"><button class="door">Close</button></form>
     </div>
-    <div class="hp" aria-hidden="true"><label for="w-site">Leave this empty</label><input id="w-site" name="site" tabindex="-1" autocomplete="off"></div>
-    <p class="w-fine">Shown on the site with your name. No real names, contact details or links, please. Under 16? Ask a grown-up first. <a href="legal.html#letters">Small print</a></p>
-    <p class="w-status" id="w-status" role="status" aria-live="polite"></p>
-    <div class="row">
-      <button class="btn post" id="w-send" type="submit">Post it</button>
-      <button class="btn plain" type="button" id="w-close">Not now</button>
-    </div>
-  </form>
-  <div id="w-mine" class="w-mine" hidden>
-    <h3>Your letters</h3>
-    <ul id="w-mine-rows"></ul>
   </div>
-  <form method="dialog" id="write-close-only"><button class="ui-button btn">Close</button></form>
 </dialog>
 
 <dialog id="dlg-card" class="ui-panel dlg card-dlg" aria-labelledby="card-h">

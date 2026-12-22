@@ -9,7 +9,7 @@ import { MarketView, board, seriesAt, drawSpark, fmt, arrow, trendColour } from 
 import { findMoments } from './moments.js';
 import { readShop } from './shop.js';
 import { sealedLetter, postCard, wikiUrl, growthGraph, regardGraph } from './panel.js';
-import { icon } from './icons.js';
+import { icon, stamp } from './icons.js';
 
 export const TABS = ['diary', 'works', 'letters', 'mind', 'money'];
 const $ = (id) => document.getElementById(id);
@@ -326,7 +326,7 @@ export class LifeBook {
       for (const { p, seal, t } of items.slice(0, max)) {
         const read = `Read on ${dayTime(t).replace(/^D/, 'd').replace(' · ', ', ')}`;
         if (seal != null) { ul.append(el('li', 'pc sealed', el('h4', '', 'The Benefactor'), el('p', '', seal), el('small', '', `${read}. Sealed with wax.`), icon('seal', 'wax'))); continue; }
-        const li = el('li', 'pc', el('h4', '', String(p.user || 'someone'), isMine(p.code) ? el('span', 'tag', 'Your letter') : null), el('p', '', String(p.text || '')));
+        const li = el('li', 'pc', stamp(), el('h4', '', String(p.user || 'someone'), isMine(p.code) ? el('span', 'tag', 'Your letter') : null), el('p', '', String(p.text || '')));
         const ex = extrasNode(p);
         if (ex) li.append(ex);
         const ans = answerFor(p.code);
