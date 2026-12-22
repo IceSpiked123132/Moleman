@@ -84,3 +84,8 @@ Art's visitor sprite and the wider town are done in PR 14.
 - The map is drawn 320 px to the left like the town, so his street coordinates do not change: Art's x is ours + 320.
 - `test_platform.mjs` (run by `test_web.py` when node is there): the map's shape and legend; from the street your rabbit can reach every place it can stand and get back to the street from each one; every secret and dig face can be reached; Mortimer can walk from his home to every place he uses (street, stalls, bed, shelf, desk, each dig face) and back, before and after a lot of digging; and the physics basics (a full jump is about 4 cells, a tap is a hop, ladders up and down, walls stop you, planks drop you, the mushroom bounces, water floats).
 - `test_physics_reach.mjs`: plays the level with the real physics, trying every simple move (walk, run-up jumps, short hops, climbing, dropping, swimming) from everywhere it gets to, and checks that every secret and dig face is reached and that the street can be reached again from everywhere. About a second.
+
+## Christmas look (off by default)
+`web/christmas.json` holds the switch: `{"on": false, "until": "2027-01-06"}`. Set `"on": true` to show snow, fairy lights, wreaths and
+a decorated tree to everyone; it switches itself off after `until`. Preview without switching on: add `?xmas=1` to the address
+(`?xmas=0` forces it off). Code: `web/js/christmas.js`. "Less motion" freezes the snow and keeps the lights steady. No model calls.
