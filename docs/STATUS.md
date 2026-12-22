@@ -223,3 +223,11 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Open: the Christmas look (PR 116) hangs its wreaths and lights on the old house fronts and needs its positions moved. His bed, desk and shelf are the same ones, drawn better; no new furniture.
 - Next: Jonathan's word on the look.
+
+## 2026-12-22 Viewer: a new letter window, our own stickers, a smaller book on phones
+
+- Done: "Write to him" looks like "His life" (leather, paper, ribbons "Write" and "Yours"). The 16 gift emoji are now pixel stickers in our palette, also on letters already sent (the ids did not change). Every postcard has a stamp with his face. On phones "His life" uses smaller text and tighter rows, so more fits in one view.
+- Files: `web/js/{icons,letters,life,main}.js`, `web/index.html`, `web/viewer.css`, `web/test_letters.mjs`, `web/README.md`.
+- Test: `py web/test_web.py`.
+- Open: the share card still has the old purple look.
+- Next step: Jonathan looks and decides on the merge.

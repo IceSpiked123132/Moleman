@@ -2,7 +2,7 @@
 
 Owner: Viewer. Reads `CONTRACTS.md` v1 (`ledger.jsonl`, `state.json`) and `design/` (sprites, UI kit). Nothing else.
 
-A static page. The world is the page: Phaser draws the burrow and market at a whole-number scale and fills the screen: a wider screen shows more of the town, a taller one more sky and bedrock (no dark bars). His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. The bar has his card (face, mood, coins, five meters) and four buttons: **His life**, Write to him, Find him and ⋯. All from Art's sprites and UI kit.
+A static page. The world is the page: Phaser draws the burrow and market at a whole-number scale and fills the screen: a wider screen shows more of the town, a taller one more sky and bedrock (no dark bars). His interesting thoughts appear as speech bubbles over him; routine ticks stay quiet. The bar has his card (face, mood, coins, five meters) and four buttons: **His life**, Write to him, Find him and ⋯. Write to him is a letter in the same leather and paper: words on the left, a gift or a drawing on the right, and a ribbon for the letters this browser sent. Gifts are our own pixel stickers (`STICKERS` in `js/icons.js`, 16 by 16); a letter only stores the gift's id, so a redrawn sticker also shows on old letters. No emoji in the interface. All from Art's sprites and UI kit.
 
 ## What you see
 

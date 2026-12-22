@@ -7,7 +7,7 @@ import { Panel, clock } from './panel.js';
 import { drawCard, SITE } from './moments.js';
 import { board, seriesAt, tradesUpTo, headlines } from './market.js';
 import { LifeBook } from './life.js';
-import { icon } from './icons.js';
+import { icon, sticker, stamp } from './icons.js';
 import { countVisit, track as countStep } from './visits.js';
 import { setDays, dayOf, dayTime } from './days.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
@@ -584,7 +584,7 @@ function rewindTo(i) {
 function setPlay(on) {
   playing = on;
   const b = $('rw-play');
-  b.textContent = on ? '⏸ Pause' : '▶ Play';
+  b.textContent = on ? '⏸\uFE0E Pause' : '▶\uFE0E Play';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
@@ -913,47 +913,58 @@ async function openWrite() {
   leaveWelcome();
   countStep('write');
   office = await getOffice();
-  $('write-closed').hidden = office.open;
-  $('write-form').hidden = !office.open;
-  $('write-close-only').hidden = office.open;
   if (office.open && !$('w-name').value) $('w-name').value = myName();
+  $('w-posted').hidden = true;
   showMine();
+  writePage('new');
   if (!$('dlg-write').open) $('dlg-write').showModal();
+  $('w-page').focus();
+}
+// its two pages, by ribbon once this browser has posted something: a new letter, and your own letters
+function writePage(tab) {
+  const mine = tab === 'mine';
+  for (const [id, on] of [['w-mark-new', !mine], ['w-mark-mine', mine]]) $(id).setAttribute('aria-selected', String(on));
+  $('w-mine').hidden = !mine;
+  $('write-closed').hidden = mine || office.open;
+  $('write-form').hidden = mine || !office.open;
+  $('write-close-only').hidden = mine || office.open;
+  $('write-h').textContent = mine ? 'Your letters' : 'A letter for Mortimer';
+  $('write-sub').textContent = mine ? 'Only this browser remembers which ones are yours.' : office.open ? 'It waits in his post box until he feels like collecting it. He may answer. He may keep it.' : 'He would have read it. Eventually.';
 }
 // this browser's own letters: read (with the day) or still waiting in his post box
 function showMine() {
   const mine = myLetters().slice().reverse();
-  $('w-mine').hidden = !mine.length;
+  $('w-marks').hidden = !mine.length;
   const ul = $('w-mine-rows');
   ul.textContent = '';
   const read = readCodes(ticks);
   setAnswers(ticks);
-  for (const l of mine.slice(0, 5)) {
-    const li = document.createElement('li');
-    const st = document.createElement('b');
-    const at = read[l.code];
-    st.textContent = at != null ? `Read on ${dayTime(ticks[at])}` : 'Waiting in his post box';
-    st.className = at != null ? 'read' : 'waiting';
-    const q = document.createElement('q');
-    q.textContent = l.text || '';
-    li.append(st, ' ', q);
+  const add = (box, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; box.append(e); return e; };
+  for (const l of mine) {
+    const li = add(ul, 'li', 'pc', ''), at = read[l.code];
+    li.append(stamp());
+    add(add(li, 'h4', '', ''), 'span', at != null ? 'tag read' : 'tag', at != null ? `Read on ${dayTime(ticks[at])}` : 'Waiting in his post box');
+    add(li, 'p', '', l.text || '');
     const ans = answerFor(l.code);
-    if (ans) { const a = document.createElement('p'); a.className = 'w-answer'; const b = document.createElement('b'); b.textContent = 'He answered: '; a.append(b, document.createTextNode(ans)); li.append(a); }
-    ul.append(li);
+    if (ans) { const a = add(li, 'p', 'answer', ''); add(a, 'b', '', 'He answered: '); a.append(`“${ans}”`); }
   }
 }
 // the gift picker and the 16x16 drawing pad
 let pick = { gift: null, art: BLANK_ART, ink: 14 };
+let resetPictures = () => {};
 function wirePictures() {
   const gifts = $('w-gifts');
-  for (const [id, ch] of Object.entries(GIFTS)) {
+  const tell = () => { $('w-gift-say').textContent = pick.gift ? GIFTS[pick.gift] : 'One fits in the envelope, if you like.'; marks(); };
+  // a dot on the button of the page you are not looking at, so you know what is already in the envelope
+  const marks = () => { $('w-pick-gift').classList.toggle('has', !!pick.gift); $('w-pick-draw').classList.toggle('has', artInk(pick.art)); };
+  for (const id of Object.keys(GIFTS)) {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = ch; b.title = id; b.setAttribute('aria-label', `Gift: ${id}`); b.setAttribute('aria-pressed', 'false');
-    b.onclick = () => { pick.gift = pick.gift === id ? null : id; for (const x of gifts.children) x.setAttribute('aria-pressed', String(x === b && pick.gift === id)); };
+    b.type = 'button'; b.append(sticker(id)); b.title = id; b.setAttribute('aria-label', `Gift: ${id}`); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { pick.gift = pick.gift === id ? null : id; for (const x of gifts.children) x.setAttribute('aria-pressed', String(x === b && pick.gift === id)); tell(); };
     gifts.append(b);
   }
   const cv = $('w-canvas'), pal = $('w-pal');
-  const paint = () => drawArt(cv, pick.art, 16);
+  const paint = () => { drawArt(cv, pick.art, 13); marks(); };
   PALETTE.forEach((hex, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.style.background = `#${hex}`; b.setAttribute('aria-label', `Colour ${i + 1}`); b.setAttribute('aria-pressed', String(i === pick.ink));
@@ -980,18 +991,32 @@ function wirePictures() {
   cv.onpointermove = (e) => { if (down) dot(e); };
   cv.onpointerup = cv.onpointercancel = () => { down = false; last = null; };
   $('w-clear').onclick = () => { pick.art = BLANK_ART; paint(); };
-  $('w-draw-toggle').onclick = () => { const open = $('w-draw').hidden; $('w-draw').hidden = !open; $('w-draw-toggle').setAttribute('aria-expanded', String(open)); if (open) paint(); };
-}
-function resetPictures() {
-  pick = { ...pick, gift: null, art: BLANK_ART };
-  for (const x of $('w-gifts').children) x.setAttribute('aria-pressed', 'false');
-  $('w-draw').hidden = true; $('w-draw-toggle').setAttribute('aria-expanded', 'false');
+  const show = (draw) => {
+    $('w-gift').hidden = draw; $('w-draw').hidden = !draw;
+    $('w-pick-gift').setAttribute('aria-pressed', String(!draw)); $('w-pick-draw').setAttribute('aria-pressed', String(draw));
+  };
+  $('w-pick-gift').onclick = () => show(false);
+  $('w-pick-draw').onclick = () => show(true);
+  resetPictures = () => {
+    pick = { ...pick, gift: null, art: BLANK_ART };
+    for (const x of gifts.children) x.setAttribute('aria-pressed', 'false');
+    show(false); paint(); tell();
+  };
+  resetPictures();
 }
 function wireWrite() {
   wirePictures();
   const f = $('write-form'), say = (t, bad = false) => { $('w-status').textContent = t; $('w-status').classList.toggle('bad', bad); };
   $('w-text').oninput = () => { $('w-count').textContent = `${$('w-text').value.length} / ${TEXT_MAX}`; };
   $('w-close').onclick = $('w-x').onclick = () => $('dlg-write').close();
+  $('w-mark-new').prepend(icon('letters')); $('w-mark-mine').prepend(icon('read')); $('w-send').prepend(icon('letters'));
+  $('w-mark-new').onclick = () => writePage('new');
+  $('w-mark-mine').onclick = () => writePage('mine');
+  // a press on the dark around it puts it away; a half written letter is still there next time
+  $('dlg-write').addEventListener('click', (e) => {
+    const r = $('dlg-write').getBoundingClientRect();
+    if (e.target === $('dlg-write') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $('dlg-write').close();
+  });
   f.onsubmit = async (e) => {
     e.preventDefault();
     const user = $('w-name').value.trim(), text = $('w-text').value.trim();
@@ -1009,8 +1034,12 @@ function wireWrite() {
         panel.lastLogKey = null; life.forget();   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
         $('w-count').textContent = `0 / ${TEXT_MAX}`;
-        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look under Letters in the book of his life tomorrow for what he made of it.');
+        say('');
+        $('w-posted').textContent = hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look under Letters in the book of his life tomorrow for what he made of it.';
+        $('w-posted').hidden = false;
         showMine();
+        writePage('mine');
+        $('w-page').focus();
       } else say(r.say, true);
     } catch {
       say('The post office did not answer. Try again in a bit.', true);

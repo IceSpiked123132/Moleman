@@ -37,3 +37,14 @@ assert.equal(artInk(BLANK_ART.slice(0, 10) + 'f'.repeat(9) + BLANK_ART.slice(19)
 assert.equal(artInk('zz'), false);
 assert.ok(Object.keys(GIFTS).length === 16);
 console.log('pictures ok');
+
+// every gift the post box knows has a drawing in our own colours, and a line to go with it
+import { STICKERS, STAMP, INK } from './js/icons.js';
+import { GIFTS as BOX } from '../postbox/lib.js';
+assert.deepEqual(Object.keys(GIFTS).sort(), [...BOX].sort());
+assert.deepEqual(Object.keys(STICKERS).sort(), [...BOX].sort());
+for (const [id, rows] of Object.entries({ ...STICKERS, stamp: STAMP })) {
+  assert.equal(rows.length, 16, id);
+  for (const r of rows) { assert.equal(r.length, rows[0].length, id); assert.ok([...r].every((c) => c === '.' || c === ' ' || INK[c]), `${id}: ${r}`); }
+}
+console.log('stickers ok');
