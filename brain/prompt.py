@@ -106,6 +106,20 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
               and n.get("tick", -99) >= state.get("tick", 0) - 3]
     if todays:
         extra.append(f'Town news just now: "{todays[-1]}" You may react to it if it suits you.')
+    shop = [n for n in state.get("news", []) if n.get("kind") in ("shop_open", "shop")
+            and n.get("tick", -99) >= state.get("tick", 0) - (12 if n.get("kind") == "shop_open" else 6)]
+    if shop:   # the shop is new in his town (Jonathan, 2026-12-22): news he may talk about, never an order
+        extra.append("Something new in town that touches your own life: " + " ".join(f'"{n["text"]}"' for n in shop[-2:])
+                     + " You may mention it, wonder about it, or let it pass; no one is telling you to buy anything.")
+    sh = state.get("shop") or {}
+    if sh.get("nudge"):   # he has not mentioned the shop in 20 thoughts: remind him it exists, for a day at most
+        items = {i["id"]: i["name"] for i in sh.get("items", [])}
+        bits = ["A shop, Magpie & Sons, opened at the end of the street a while ago (hats, spectacles, brass plaques)."]
+        if sh.get("wish") in items:
+            bits.append(f"You have caught yourself thinking about {items[sh['wish']]}.")
+        if (sh.get("rival") or {}).get("item") in items:
+            bits.append(f"Bram has been eyeing {items[sh['rival']['item']]} there.")
+        extra.append(" ".join(bits) + " You may mention it, wonder about it, or let it pass; no one is telling you to buy anything.")
     said = voice.quote_hint(state)
     if said:
         extra.append(said)
