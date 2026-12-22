@@ -10,6 +10,7 @@ import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT,
 import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
 import { DeepPlaces, preloadDeep } from './deepview.js';
+import { UpperPlaces, preloadUpper, upperPic } from './upperview.js';
 import { Indoor, ROOM_X } from './indoor.js';
 import { pickHabit, habitMs, bestFind, orderTrader } from './habits.js';
 
@@ -68,7 +69,9 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     // the street with its sky cut out, and what stands behind it (design/tools/make_parallax.py)
     this.load.image('street', `${DEPTH}street.png`);
+    for (const n of ['counters', 'lights']) this.load.image(`street-${n}`, `${DEPTH}${n}.png`);
     preloadDeep(this.load);
+    preloadUpper(this.load);
     this.load.image('shopfront', `${SHOP}front.png`);
     this.load.spritesheet('shopitems', `${SHOP}items.png`, { frameWidth: 16, frameHeight: 12 });
     Indoor.preload(this);
@@ -100,7 +103,7 @@ export class WorldScene extends Phaser.Scene {
     this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
     const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage(),
-      { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }));
+      { walls: [upperPic(this, 'walls'), { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }], trim: [upperPic(this, 'trim')] }));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
@@ -128,6 +131,7 @@ export class WorldScene extends Phaser.Scene {
     this.makeCurios(L);
     this.deep = new DeepPlaces(this, HOME_X, art.open);
     this.sights.push(...Object.values(this.deep.sights));
+    this.upper = new UpperPlaces(this, HOME_X);
     this.makePostBox(L);
     this.makeShop(L);
     for (const a of ['mortimer', 'moves', 'feelings', 'traders', 'visitor']) {
@@ -143,6 +147,10 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, p] of Object.entries(TRADER_AT)) {
       this.traders[id] = this.add.sprite(p.x, L.top, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
     }
+    // the stalls' counters stand in front of them; the windows and lamps come on when it gets dark
+    this.add.image(-HOME_X, 0, 'street-counters').setOrigin(0).setDepth(0.9);
+    // (once on the wall, once faintly over the night itself, so they shine through it)
+    this.lights = [0.95, 20.1].map((z) => this.add.image(-HOME_X, 0, 'street-lights').setOrigin(0).setDepth(z).setAlpha(0));
     const start = this.centreOf('home');
     this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
@@ -946,6 +954,7 @@ export class WorldScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
     this.deep.update(time);
+    this.upper.update(time);
     this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed) this.reading = false;
@@ -999,6 +1008,7 @@ export class WorldScene extends Phaser.Scene {
     this.indoor.update(time, delta);
     const room = this.indoor.view;
     this.night.setAlpha((this.dark?.a ?? 0) * (room ? 0.3 : Math.max(0.15, Math.min(1, 1 - depth / 220))));
+    this.lights.forEach((l, i) => l.setAlpha(Math.min(1, (this.dark?.a ?? 0) / 0.45) * (i ? 0.4 : 1)));
     const snap = this.indoor.snap;
     this.indoor.snap = false;
     // the camera stays on your rabbit (a little ahead of it), unless you are dragging the minimap's window
