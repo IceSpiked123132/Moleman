@@ -996,7 +996,9 @@ export class WorldScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     const b = cam.getBounds();
     const wantX = Math.max(b.x, Math.min(b.x + b.width - w, Math.round(x - (w - this.inset.r) / 2)));
-    const wantY = Math.max(b.y, Math.min(b.y + b.height - h, Math.round(y - (h - this.inset.b) * (this.inset.b ? 0.72 : 0.55))));
+    // over the book on a phone there is only a strip: his feet go near its lower edge, so all of him shows
+    const seen = h - this.inset.b, at = this.inset.b ? Math.max(seen * 0.55, seen - 21) : h * 0.55;
+    const wantY = Math.max(b.y, Math.min(b.y + b.height - h, Math.round(y - at)));
     const ease = (from, to, k) => (now || this.reduced || Math.abs(to - from) > 200 ? to : from + (to - from) * Math.min(1, delta / k));
     cam.scrollX = Math.round(ease(cam.scrollX, wantX, 140));
     cam.scrollY = Math.round(ease(cam.scrollY, wantY, 110));

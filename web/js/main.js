@@ -102,9 +102,10 @@ function insetWorld() {
   const c = $('world').querySelector('canvas').getBoundingClientRect();
   const k = c.width / scene.scale.width;
   if (!life?.open) { scene.setInset(0, 0); return; }
-  const m = $('life-marks').getBoundingClientRect();
-  if (phone.matches) scene.setInset(0, Math.max(0, (c.bottom - m.top) / k));
-  else scene.setInset(Math.max(0, (c.right - m.left) / k), 0);
+  // where the book comes to rest: the offsets leave out its slide into view
+  const b = $('life'), m = $('life-marks');
+  if (phone.matches) scene.setInset(0, Math.max(0, (c.bottom - b.offsetTop - m.offsetTop) / k));
+  else scene.setInset(Math.max(0, (c.right - b.offsetLeft - m.offsetLeft) / k), 0);
 }
 
 function size(canvas, vw, vh, s) {
