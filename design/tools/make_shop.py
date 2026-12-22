@@ -61,10 +61,6 @@ def plaque(cv, cx, y):
 # ---------- the shopfront ----------
 def front():
     cv = Canvas(FRONT_W, FRONT_H, None)
-    # the Freehold, advertised on top so it is seen from across town
-    box(cv, 12, 0, 52, 11, "paper")
-    label(cv, 32, 3, "FREEHOLD", "berry")
-    cv.rect(18, 11, 19, 15, "clay"); cv.rect(45, 11, 46, 15, "clay")
     # walls and the name board
     cv.rect(2, 24, 62, GROUND, "moss")
     cv.rect(2, 24, 3, GROUND, "leaf"); cv.rect(61, 24, 62, GROUND, "night")
@@ -84,7 +80,7 @@ def front():
         cv.set(7 + i, 44 - i, "sky")
     cv.rect(5, 51, 40, 53, "sand")
     top_hat(cv, 11, 51); spectacles(cv, 23, 51); plaque(cv, 34, 50)
-    for cx, s in ((11, "4K"), (23, "9K"), (34, "15K")):
+    for cx, s in ((11, "2K"), (23, "9K"), (34, "15K")):
         label(cv, cx, 54, s, "lamp")
     cv.rect(3, 61, 42, 63, "topsoil")
     # door, standing open
@@ -141,14 +137,11 @@ def inside():
     for cx, s in ((52, "9000"), (86, "15000")):
         box(cv, cx - 12, 64, cx + 13, 73, "paper")
         label(cv, cx + 1, 66, s, "ink")
-    # the Freehold, framed like the grandest thing in the world
-    box(cv, 130, 30, 170, 68, "gold")
-    cv.rect(132, 32, 168, 66, "paper")
-    label(cv, 150, 35, "THE", "clay"); label(cv, 150, 42, "FREEHOLD", "berry")
-    for y in (50, 53):
-        cv.rect(137, y, 163, y + 1, "fog")
-    label(cv, 148, 57, "40000", "ink")
-    cv.rect(160, 56, 165, 61, "berry"); cv.set(161, 61, "berry"); cv.set(163, 62, "berry")
+    # the Freehold: not for sale yet, something far away to dream about (no price on purpose)
+    cv.rect(149, 40, 150, 44, "stone")
+    box(cv, 130, 44, 170, 66, "paper", "topsoil")
+    label(cv, 150, 47, "FREEHOLD", "clay")
+    label(cv, 150, 57, "ONE DAY", "fog")
     # the way out
     box(cv, 3, 74, 28, FLOOR, "night", "topsoil")
     cv.rect(6, 78, 25, FLOOR, "sky deep")
@@ -163,7 +156,7 @@ def inside():
     for i in range(7):
         cv.set(36 + i, 92 - i, "ice")
     box(cv, 34, 109, 55, 118, "paper")
-    label(cv, 45, 111, "4000", "ink")
+    label(cv, 45, 111, "2000", "ink")
     return cv
 
 
@@ -274,10 +267,10 @@ def preview(path, imgs):
     stand(s, sprite("traders", "bram_idle_0"), 97, 124)
     s.alpha_composite(mags[0], (144, 72))
     s.alpha_composite(count)
-    s.alpha_composite(jars[1], (116, 77))
+    s.alpha_composite(jars[3], (116, 77))
     tag = Canvas(41, 9, None)
     box(tag, 0, 0, 41, 9, "paper")
-    text(tag, 3, 2, "1308/4000", "ink")
+    text(tag, 3, 2, "1308/2000", "ink")
     s.alpha_composite(rgba(tag.px), (114, 108))
     stand(s, sprite("visitor", "visitor_idle_0"), 18, 130)
     big = Image.new("RGB", (176 * 6, (78 + 4 + H) * 6), C["ink"])
