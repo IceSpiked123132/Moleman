@@ -250,7 +250,7 @@ So the viewer can show his work as pictures and pages, not text (Jonathan, 7 Dec
 
 Plus `color`: one of `ink`, `soil`, `clay`, `cream`, `moss`, `sky`, `gold`, `rose` (unknown becomes `ink`). The canvas is 32x32 with 0,0 at the top left. Numbers are rounded and clamped to 0..31, and `r`, `w` and `h` are at least 1. A stroke with an unknown shape or a missing number is dropped. A drawing holds at most 60 strokes.
 
-**Block** (a `build_page` step adds one): `{"type", "text", "style"}`. Types: `heading`, `text`, `list` (items separated by " | "), `quote`, `marquee`. Styles: `plain` (the default), `blink`, `rainbow`, `border`. `text` is one line of up to 160 characters, with `<`, `>`, `{` and `}` removed. A page holds at most 16 blocks. Never HTML.
+**Block** (a `build_page` step adds one): `{"type", "text", "style"}`. Types: `heading`, `text`, `list` (items separated by " | "), `quote`, `marquee`, `callout`, `divider`, `look`. A `look` block is not shown as content: its text (`font=mono palette=night layout=sidebar ...`, keys and values from `ops/pages.py` OPTIONS) designs the whole site, and a later one changes it. Styles: `plain` (the default), `blink`, `rainbow`, `border`, `shake`, `shadow`, `stamp`, `glow`, `tilt`. `text` is one line of up to 160 characters, with `<`, `>`, `{` and `}` removed. A page holds at most 16 blocks. Never HTML.
 
 **Finishing:** at each milestone the canvas moves to `drawings` (or the blocks to `pages`) as `{"n", "tick", "strokes"|"blocks"}` and a fresh one starts. State keeps the last 12 of each. `projects/<id>.json` is the project object from state plus `"v": 1`, rewritten after every step. Chapters are the `content` lines, in `projects/<id>-<slug>.md`.
 
