@@ -8,6 +8,7 @@ import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
+import { BONES_NEEDED, fossilCaption, streamCaption, shelfCaption } from './deep.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -20,7 +21,7 @@ const SHOP_X = 726, SHOP_DOOR = 778;
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 // Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
 const FEET = 10;
-const FACING = { post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, shop: -1, dig1: -1, dig2: -1, dig3: -1 };
+const FACING = { fossil: 1, bank: 1, post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, shop: -1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
 // his curio shelf, over the bed (level px): x of its left end, width, height above the floor
@@ -116,6 +117,7 @@ export class WorldScene extends Phaser.Scene {
     this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     this.makeCurios(L);
+    this.makeDeep(L);
     this.makePostBox(L);
     this.makeShop(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
@@ -632,6 +634,10 @@ export class WorldScene extends Phaser.Scene {
         const said = { jar_bought: ['bought!', 'gold'], jar_taken: ['jar raided', 'bad'], jar_let_go: ['never wanted it', 'muted'] }[t.event] || ['into the jar', 'gold'];
         this.pop(...said);
         await S(this.later(1800));
+      } else if (a === 'bone') {
+        await this.playBone(S, t);
+      } else if (a === 'bottle') {
+        await this.playBottle(S);
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
         this.mole.play('idle');
@@ -644,6 +650,137 @@ export class WorldScene extends Phaser.Scene {
     } catch (e) {
       if (!(e instanceof Cancelled)) throw e;
     }
+  }
+
+
+  // ---------- the deep places: the Fossil Dig and the Deep Stream (Jonathan, 22 Dec) ----------
+  // The skeleton is 30 pieces in the order he places them: spine, legs, ribs, tail, neck, skull. A piece he has
+  // not placed yet is only chalk on the floor. Coordinates: x right, y up from the floor, in pixels.
+  makeDeep(L) {
+    const spine = [...Array(8)].map((_, i) => [[40 + 8 * i, 16 + [0, 1, 2, 3, 3, 2, 1, 0][i], 7, 4]]);
+    const leg = (x) => [[x, 0, 4, 16], [x - 1, 0, 6, 2]];
+    const rib = (x) => [[x, 8, 2, 10], [x + 1, 6, 2, 3]];
+    const tail = [...Array(6)].map((_, i) => [[34 - 6 * i, 18 - Math.round(2.5 * i), 7, 3]]);
+    const neck = [...Array(5)].map((_, i) => [[96 + 5 * i, 20 + 6 * i, 6, 5]]);
+    this.bonePieces = [...spine, leg(44), leg(54), leg(84), leg(92), rib(62), rib(68), rib(76), rib(82), ...tail, ...neck,
+      [[116, 46, 12, 8]], [[118, 43, 11, 3]], [[127, 44, 7, 6], [129, 50, 2, 2]]];
+    this.boneOrigin = { x: L.mid(24) - HOME_X, y: L.rowTop(56) };
+    this.boneGfx = this.add.graphics().setDepth(0.9);
+    this.boneGlow = this.add.circle(this.boneOrigin.x + 70, this.boneOrigin.y - 26, 40, 0xf0b13b, 0.06).setDepth(0.85).setVisible(false);
+    // two stakes and a flag mark the dig
+    const g = this.add.graphics().setDepth(0.9);
+    for (const sx of [-8, 144]) {
+      g.fillStyle(0x5e3a2e, 1).fillRect(this.boneOrigin.x + sx, this.boneOrigin.y - 14, 2, 14);
+      g.fillStyle(0xa8384a, 1).fillRect(this.boneOrigin.x + sx + 2, this.boneOrigin.y - 14, 5, 3);
+    }
+    this.drawBones(0);
+    // the stream's bottle floats just off the bank; the ones he keeps stand on the dry ground by the wall
+    this.bottleHome = { x: L.mid(78) - HOME_X, y: L.rowTop(56) + 1 };
+    this.bottleImg = this.add.container(this.bottleHome.x, this.bottleHome.y).setDepth(1.5).setVisible(false);
+    this.bottleImg.add(this.bottleGfx(0));
+    this.keptGfx = this.add.graphics().setDepth(1);
+    this.sights.push({ name: 'fossil_dig', x: this.boneOrigin.x + 70, y: this.boneOrigin.y - 8, caption: '' });
+    this.sights.push({ name: 'bottle_shelf', x: L.mid(72) - HOME_X, y: L.rowTop(56) - 4, caption: '' });
+    this.sights = this.sights.filter((p) => p.name !== 'giant_fossil');   // the dig has its own caption now
+    this.deepShown = null;
+    this.pendingFetch = false;
+  }
+
+  bottleGfx(tilt) {
+    const g = this.add.graphics();
+    g.fillStyle(0x1b1423, 1).fillRect(-2, -8, 5, 9);
+    g.fillStyle(0x6bbf8a, 1).fillRect(-1, -6, 3, 6);
+    g.fillStyle(0xc9f0d8, 1).fillRect(-1, -6, 1, 4);
+    g.fillStyle(0xd9b26f, 1).fillRect(-1, -9, 3, 2);          // the cork
+    g.fillStyle(0xf4ecd6, 1).fillRect(0, -4, 1, 2);           // the note inside
+    g.setRotation(tilt);
+    return g;
+  }
+
+  drawBones(n) {
+    const o = this.boneOrigin, g = this.boneGfx;
+    g.clear();
+    this.bonePieces.forEach((rects, i) => {
+      for (const [x, y, w, h] of rects) {
+        const px = o.x + x, py = o.y - y - h;
+        if (i < n) {
+          g.fillStyle(0xe9e2c8, 1).fillRect(px, py, w, h);
+          g.fillStyle(0xb5a688, 1).fillRect(px, py + h - 1, w, 1);
+        } else {
+          g.lineStyle(1, 0x8a7f70, 0.4).strokeRect(px + 0.5, py + 0.5, w - 1, h - 1);
+        }
+      }
+    });
+  }
+
+  // d = deriveDeep(...): bones, sold, fetched, bottle, lastFetched
+  setDeep(d, announce = false) {
+    const was = this.deepShown;
+    this.deepShown = d;
+    const n = Math.min(d.bones, this.bonePieces.length);
+    this.drawBones(n);
+    this.boneGlow.setVisible(d.bones >= d.need);
+    if (announce && was && d.bones > was.bones && d.bones <= BONES_NEEDED) {
+      const o = this.boneOrigin;
+      this.onPop(o.x + 70, o.y - 40, d.bones >= d.need ? 'the whole skeleton!' : `bone ${d.bones} of ${d.need}`, 'gold');
+    }
+    // the bottle: bobbing in the stream until he fishes it out (playTick finishes the fetch, scrubbing just hides it)
+    const b = d.bottle;
+    const fetchedNow = !!b?.fetched;
+    if (announce && was && fetchedNow && !was.bottle?.fetched && this.bottleImg.visible) this.pendingFetch = true;
+    else if (!this.pendingFetch || !announce) this.pendingFetch = false;
+    this.bottleImg.setVisible(!!b && (!fetchedNow || this.pendingFetch));
+    if (!this.bottleBob && !this.reduced) {
+      this.bottleBob = this.tweens.add({ targets: this.bottleImg, y: this.bottleHome.y - 1.5, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    // the ones he kept: up to seven, standing on the dry ground against the wall
+    const k = this.keptGfx;
+    k.clear();
+    for (let i = 0; i < Math.min(7, d.fetched); i++) {
+      const x = this.L.mid(71) - HOME_X + i * 4, y = this.L.rowTop(56);
+      k.fillStyle(0x1b1423, 1).fillRect(x - 2, y - 8, 4, 8);
+      k.fillStyle(0x6bbf8a, 1).fillRect(x - 1, y - 6, 2, 6);
+      k.fillStyle(0xd9b26f, 1).fillRect(x - 1, y - 8, 2, 2);
+    }
+    const put = (name, caption) => { const p = this.sights.find((q) => q.name === name); if (p) p.caption = caption; };
+    put('fossil_dig', fossilCaption(d));
+    put('stream', streamCaption(d));
+    put('bottle_shelf', shelfCaption(d));
+  }
+
+  // he sets a fossil into the skeleton, or fishes the bottle out: the walk is ordinary, this is what he does there
+  async playBone(S, t) {
+    await S(this.goTo('fossil', false));
+    this.mole.setFlipX(false);
+    this.mole.play('build');
+    await S(this.later(1500));
+    const done = t.event === 'skeleton_done';
+    if (done || t.event === 'skeleton_sold') this.mole.play('celebrate'); else this.mole.play('idle');
+    if (t.event === 'skeleton_sold') this.pop(`+${t.deltas?.coins ?? 4000}c`, 'gold');
+    else this.pop(done ? 'it stands!' : 'bone set', 'gold');
+    await S(this.later(done || t.event === 'skeleton_sold' ? 1500 : 900));
+  }
+
+  async playBottle(S) {
+    await S(this.goTo('bank', false));
+    this.mole.setFlipX(false);
+    this.mole.play('idle');
+    await S(this.later(700));
+    const b = this.bottleImg;
+    if (b.visible) {
+      this.bottleBob?.pause();
+      await S(new Promise((res) => {
+        this.pending.add(res);
+        this.tweens.add({ targets: b, x: this.mole.x + 7, y: this.mole.y - 6, duration: 700, ease: 'Sine.easeOut',
+          onComplete: () => { this.pending.delete(res); res(); } });
+      }));
+    }
+    this.pop('a bottle!', 'gold');
+    this.mole.play('celebrate');
+    await S(this.later(900));
+    b.setVisible(false).setPosition(this.bottleHome.x, this.bottleHome.y);
+    this.bottleBob?.resume();
+    this.pendingFetch = false;
   }
 
   // ---------- your rabbit: a tourist only you can see. It never touches the run. ----------
@@ -982,6 +1119,8 @@ export function placeFor(t) {
     case 'read': return 'shelf';
     case 'post': return 'post';
     case 'jar': return 'shop';
+    case 'bone': return 'fossil';
+    case 'bottle': return 'bank';
     default: return 'home';
   }
 }

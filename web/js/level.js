@@ -78,6 +78,7 @@ export const LEVEL = {
   // Mortimer's places: feet on the floor of row r, column c
   places: {
     home: { c: 60, r: 13 }, bed: { c: 54, r: 13 }, shelf: { c: 50, r: 13 }, desk: { c: 67, r: 13 },
+    fossil: { c: 22, r: 56 }, bank: { c: 75, r: 56 },   // the Fossil Dig and the Deep Stream's bank (he goes only if he wants)
   },
   // where his own tunnels start, per layer: he digs west from column c, the tunnel is `rows` tall
   digs: { 1: { c: 11, r: 13, rows: 3 }, 2: { c: 9, r: 32, rows: 3 }, 3: { c: 7, r: 56, rows: 3 } },

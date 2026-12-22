@@ -253,6 +253,9 @@ export function curioNote(t) {
     if (a.action === 'buy') return { kind: 'kept', text: `Bought ${a.qty > 1 ? `${a.qty} ${g}s` : `a ${g}`} from ${WHO[a.trader] || a.trader}, for the shelf.` };
     if (a.action === 'craft') return { kind: 'kept', text: `Made a ${g}. Onto the shelf it goes.` };
   }
+  if (t.accepted && (t.event === 'bone_set' || t.event === 'skeleton_done')) return { kind: 'kept', text: t.result || 'A fossil set into the giant skeleton.' };
+  if (t.accepted && t.event === 'skeleton_sold') return { kind: 'sold', text: t.result || 'The skeleton went to Madame Vole.' };
+  if (t.accepted && t.event === 'bottle_fetched') return { kind: 'kept', text: t.result || "Fished today's bottle out of the Deep Stream." };
   if (t.accepted && t.event === 'found_rare') {
     const found = ['fossil', 'crystal'].filter((x) => new RegExp(`\\b${x}`, 'i').test(t.result || ''));
     if (found.length) return { kind: 'kept', text: `Found a ${found.join(' and a ')}. Kept for the shelf.` };
