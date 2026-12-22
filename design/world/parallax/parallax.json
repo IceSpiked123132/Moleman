@@ -1,0 +1,29 @@
+{
+  "layers": [
+    {
+      "name": "sky",
+      "image": "sky.png",
+      "follow": 0.04,
+      "drift": 0
+    },
+    {
+      "name": "clouds",
+      "image": "clouds.png",
+      "follow": 0.12,
+      "drift": 1.6
+    },
+    {
+      "name": "hills",
+      "image": "hills.png",
+      "follow": 0.25,
+      "drift": 0
+    },
+    {
+      "name": "roofs",
+      "image": "roofs.png",
+      "follow": 0.5,
+      "drift": 0
+    }
+  ],
+  "street": "street.png"
+}

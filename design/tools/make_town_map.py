@@ -28,10 +28,11 @@ HOME_X = 320
 
 
 # ------------------------------------------------------------------ shared ground, continuous across screens
-def base(cv):
-    cv.dither_v(0, TW, 0, 22, "sky deep", "sky")
-    cv.rect(0, 22, TW, 40, "sky")
-    cv.dither_v(0, TW, 40, GROUND, "sky", "ice")
+def base(cv, backdrop=True):
+    if backdrop:
+        cv.dither_v(0, TW, 0, 22, "sky deep", "sky")
+        cv.rect(0, 22, TW, 40, "sky")
+        cv.dither_v(0, TW, 40, GROUND, "sky", "ice")
     cv.rect(0, GROUND - 2, TW, GROUND, "leaf")
     for x in range(0, TW, 3):
         cv.set(x, GROUND - 3, "lime" if x % 6 == 0 else "leaf")
@@ -147,9 +148,9 @@ def lamp_post(cv, x):
 
 
 # ------------------------------------------------------------------ left screen: Old Town (x 0..320)
-def old_town(cv):
+def old_town(cv, backdrop=True):
     # far rooftops
-    for rx, ry, rw in [(8, 44, 24), (60, 40, 20), (150, 46, 28), (230, 42, 22), (282, 45, 26)]:
+    for rx, ry, rw in ([(8, 44, 24), (60, 40, 20), (150, 46, 28), (230, 42, 22), (282, 45, 26)] if backdrop else []):
         for x in range(rx, rx + rw):
             peak = ry - min(x - rx, rx + rw - 1 - x) // 2
             for y in range(peak, GROUND):
@@ -214,9 +215,9 @@ def old_town(cv):
 
 
 # ------------------------------------------------------------------ right screen: the edge of town (x 640..960)
-def town_edge(cv):
+def town_edge(cv, backdrop=True):
     o = 640
-    for hx, hy, hw in [(0, 48, 120), (100, 44, 140), (220, 50, 120)]:  # rolling hills
+    for hx, hy, hw in ([(0, 48, 120), (100, 44, 140), (220, 50, 120)] if backdrop else []):  # rolling hills
         for x in range(o + hx, min(TW, o + hx + hw)):
             t = (x - o - hx) / hw
             top = hy + int(10 * (1 - math.sin(t * math.pi)))
@@ -296,12 +297,12 @@ UNDERGROUND = [  # not walkable by the visitor; things the viewer can point at o
 ]
 
 
-def build_map():
-    cv = Canvas(TW, TH, "sky")
-    base(cv)
-    old_town(cv)
-    town_edge(cv)
-    home = build_scene(mortimer_in=False, frames=0, books=0)
+def build_map(backdrop=True):
+    cv = Canvas(TW, TH, "sky" if backdrop else None)
+    base(cv, backdrop)
+    old_town(cv, backdrop)
+    town_edge(cv, backdrop)
+    home = build_scene(mortimer_in=False, frames=0, books=0, backdrop=backdrop)
     for y in range(TH):
         for x in range(320):
             cv.px[y][HOME_X + x] = home.px[y][x]

@@ -12,6 +12,7 @@ const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
 const TOWN = '../design/town/';
 const WORLD = '../design/world/';
+const DEPTH = '../design/world/parallax/';
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 // Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
 const FEET = 10;
@@ -54,7 +55,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('world', `${WORLD}world-960x540.png`);
+    // the street with its sky cut out, and what stands behind it (design/tools/make_parallax.py)
+    this.load.image('street', `${DEPTH}street.png`);
+    this.load.json('parallax', `${DEPTH}parallax.json`);
+    this.load.once('filecomplete-json-parallax', (key, type, meta) => {
+      for (const l of meta.layers) this.load.image(`far-${l.name}`, `${DEPTH}${l.image}`);
+    });
     this.load.json('world_meta', `${WORLD}world.json`);
     this.load.json('town_meta', `${TOWN}town.json`);
     this.load.atlas('visitor', `${SPR}visitor.png`, `${SPR}visitor.json`);
@@ -76,8 +82,9 @@ export class WorldScene extends Phaser.Scene {
     this.worldBounds = { x: -HOME_X, w: W, h: H };
     this.add.rectangle(-2000, -400, 4000, 400, 0x2f4f86).setOrigin(0);
     this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
+    this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
-    const art = (this.art = paintLevel(L, this.textures.get('world').getSourceImage()));
+    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage()));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
@@ -146,6 +153,33 @@ export class WorldScene extends Phaser.Scene {
     this.walk = true;
     this.setView(this.scale.width, this.scale.height);
     if (this.readyCb) this.readyCb();
+  }
+
+  // ---------- what stands behind the street ----------
+  // Each layer follows the camera by less than the street does, so the town has depth; the clouds
+  // also drift. A layer as wide as the world, set at -HOME_X * follow, covers every camera position.
+  makeDepth() {
+    this.far = [];
+    for (const l of this.cache.json.get('parallax')?.layers || []) {
+      // a drifting layer is two copies side by side, so it wraps without a gap
+      for (let k = 0; k < (l.drift ? 2 : 1); k++) {
+        this.far.push({ img: this.add.image(0, 0, `far-${l.name}`).setOrigin(0), follow: l.follow, drift: l.drift, k });
+      }
+    }
+    this.drifted = 0;
+    this.placeDepth(0);
+  }
+
+  // less motion: the town moves as one with the street and the clouds hold still; the sky barely
+  // moves anyway, so it keeps its own pace and the sun stays in the home view
+  placeDepth(dt) {
+    if (!this.reduced) this.drifted += dt;
+    for (const f of this.far) {
+      const follow = this.reduced && f.follow > 0.1 ? 1 : f.follow;
+      const w = f.img.width;
+      const off = f.drift ? f.k * w - (Math.floor(this.drifted * f.drift) % w) : 0;
+      f.img.setScrollFactor(follow, 1).setX(Math.round(off - HOME_X * follow));
+    }
   }
 
   // ---------- the big market screen in town ----------
@@ -675,6 +709,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.body) return;
     const v = this.vState, k = v.keys, b = this.body;
     const dt = Math.min(delta, 50) / 1000;
+    this.placeDepth(dt);
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.settle(); }
     if (v.chase && time > v.chaseAt) {

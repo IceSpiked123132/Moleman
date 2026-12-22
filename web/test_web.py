@@ -30,6 +30,12 @@ class Files(unittest.TestCase):
         for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
             self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
 
+    def test_parallax_layers_exist(self):
+        base = os.path.join(ROOT, "design", "world", "parallax")
+        meta = json.loads(read(base, "parallax.json"))
+        for f in [meta["street"]] + [layer["image"] for layer in meta["layers"]]:
+            self.assertTrue(os.path.exists(os.path.join(base, f)), f)
+
     def test_scripts_parse(self):
         # Regression (22 Dec): a name declared twice in main.js left the whole site blank.
         node = shutil.which("node")
