@@ -174,8 +174,8 @@ CANVAS = 32
 COLORS = ("ink", "soil", "clay", "cream", "moss", "sky", "gold", "rose")
 SHAPES = {"circle": ("x", "y", "r"), "rect": ("x", "y", "w", "h"), "line": ("x", "y", "x2", "y2"), "dot": ("x", "y")}
 MAX_STROKES, MAX_CANVAS = 3, 60
-BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee")
-BLOCK_STYLES = ("plain", "blink", "rainbow", "border")
+BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee", "callout", "divider", "look")
+BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp", "glow", "tilt")
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action

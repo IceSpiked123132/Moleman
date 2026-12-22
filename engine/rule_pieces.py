@@ -74,14 +74,9 @@ def rule_piece(kind, st, project):
         subject = SUBJECTS.get(title, "shrew")
         return {"strokes": _shapes(subject, r, step)}, f"Worked on the {subject}, with more confidence than skill."
     if kind == "build_page":
-        used = {b["text"] for b in (project or {}).get("blocks", [])}
-        for _ in range(6):  # avoid repeating a block already on this page
-            t = r.choice(["heading", "text", "list", "quote", "marquee"])
-            text = {"heading": r.choice(HEADINGS), "list": " | ".join(r.choice(LISTS))}.get(t, r.choice(TEXTS))
-            if text not in used:
-                break
-        block = {"type": t, "text": text, "style": r.choice(["plain", "plain", "blink", "rainbow", "border"])}
-        return {"block": block}, f"Added a {t} to the page."
+        # The backup brain no longer writes page content: canned lines made every site read the same.
+        # (HEADINGS, TEXTS and LISTS stay so ops/pages.py can leave the old ones out of what is published.)
+        return {}, "Looked at the page for a while. The words did not come, and I will not fake them."
     n = (project["milestones"] + 1) if project else 1
     line = f"{r.choice(OPENERS).format(n=n)} {r.choice(MIDDLES)}, {r.choice(ENDINGS)}"
     return {}, line

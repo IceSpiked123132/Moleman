@@ -9,8 +9,16 @@ CANVAS = 32
 COLORS = ("ink", "soil", "clay", "cream", "moss", "sky", "gold", "rose")
 SHAPES = {"circle": ("x", "y", "r"), "rect": ("x", "y", "w", "h"), "line": ("x", "y", "x2", "y2"), "dot": ("x", "y")}
 MAX_STROKES = 3
-BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee")
-BLOCK_STYLES = ("plain", "blink", "rainbow", "border")
+BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee", "callout", "divider", "look")
+BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp", "glow", "tilt")
+# The "look" block designs the whole site. Same lists as ops/pages.py (a test keeps them equal).
+LOOK_OPTIONS = {
+    "font": ("serif", "mono", "hand", "slab", "sans", "fancy"), "head": ("serif", "mono", "hand", "slab", "sans", "fancy"),
+    "palette": ("paper", "night", "moss", "bubblegum", "sunset", "ocean", "clay", "lavender", "tomato", "mustard", "ink"),
+    "layout": ("center", "left", "wide", "narrow", "framed", "sidebar"),
+    "header": ("banner", "plain", "stamp", "underline", "big"),
+    "deco": ("none", "stars", "dots", "stripes", "grid", "checker", "waves"),
+    "frame": ("none", "double", "dashed", "thick", "round", "shadow"), "nav": ("tabs", "plain", "bottom")}
 
 HOWTO = (
     'For a DRAW step also give "strokes": 1 to 3 shapes you add to a 32x32 canvas (0,0 is top left), e.g. '
@@ -19,7 +27,11 @@ HOWTO = (
     f"Colours: {', '.join(COLORS)}. Build the picture up over several steps.\n"
     'For a BUILD step also give "block": one new part of your web page, e.g. '
     '{"type":"heading","text":"Welcome to the Burrow","style":"blink"}. '
-    f"Types: {', '.join(BLOCK_TYPES)} (a list uses \" | \" between items). Styles: {', '.join(BLOCK_STYLES)}.\n"
+    f"Types: {', '.join(t for t in BLOCK_TYPES if t != 'look')} (a list uses \" | \" between items). Styles: {', '.join(BLOCK_STYLES)}.\n"
+    'Your site has its own look, and no two of your sites should match. A BUILD step may instead use type "look", text like '
+    '"font=hand head=fancy palette=night layout=sidebar header=stamp deco=stars frame=dashed nav=plain" '
+    '(any of these you like, and nothing else is read). Choose one on a new site, and again whenever you tire of it. '
+    f"Values: {'; '.join(k + ' ' + '/'.join(v) for k, v in LOOK_OPTIONS.items())}.\n"
     'For a WRITE step, "content" is the next sentence or two of the story itself, not a summary of it.\n'
 )
 

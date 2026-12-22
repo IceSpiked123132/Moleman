@@ -323,7 +323,7 @@ function browser(p, pieces) {
     if (!piece.done) pg.append(el('p', 'construction', 'UNDER CONSTRUCTION'));
     const blocks = piece.lines.find((l) => l.finalBlocks)?.finalBlocks || piece.lines.flatMap((l) => l.blocks || []);
     if (blocks.length) {
-      for (const b of blocks.slice(0, 200)) pg.append(blockEl(b));
+      for (const b of blocks.filter((x) => x?.type !== 'look').slice(0, 200)) pg.append(blockEl(b));
     } else piece.lines.forEach((ln, k) => {
       const s = sectionOf(ln.text);
       const box = el('section', `msec ${s.styles.map((x) => `st-${x}`).join(' ')}`);
