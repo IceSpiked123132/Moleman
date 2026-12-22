@@ -51,6 +51,7 @@
     <div id="you" class="you-tag" aria-hidden="true">you</div>
     <button class="ui-button btn talk-btn" id="talk-btn" hidden>Talk</button>
     <div class="talk-box" id="talk-box" hidden role="status"></div>
+    <button class="ui-button btn talk-btn" id="shop-btn" hidden>Go in</button>
     <div id="nap" class="nap" hidden role="status"><b>Mortimer is napping.</b> His server is, anyway. New thoughts usually come every 20 minutes; he'll be back.</div>
     <aside id="tray" class="ui-panel tray" hidden aria-label="Things to try">
       <div class="tray-head"><b>Things to try</b><button class="tray-x" id="tray-x" aria-label="Hide this list" title="Hide this list">&times;</button></div>
@@ -159,6 +160,13 @@
     </div>
   </aside>
 </main>
+
+<dialog id="dlg-shop" class="ui-panel dlg shop-dlg" aria-labelledby="shop-h">
+  <h2 id="shop-h">Magpie &amp; Sons</h2>
+  <canvas width="176" height="144" class="pixel" tabindex="0" aria-label="Inside the shop. Arrow keys or tap to walk; the door on the left leads out."></canvas>
+  <p class="shop-line" role="status"></p>
+  <form method="dialog"><button class="ui-button btn">Leave the shop</button></form>
+</dialog>
 
 <dialog id="dlg-gallery" class="ui-panel dlg">
   <h2>His workshop</h2>

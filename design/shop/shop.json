@@ -1,0 +1,59 @@
+{
+  "items": [
+    "hat",
+    "spectacles",
+    "plaque"
+  ],
+  "item_frame": [
+    16,
+    12
+  ],
+  "front": {
+    "x": 726,
+    "w": 64,
+    "door_x": 778,
+    "slots": [
+      11,
+      23,
+      34
+    ],
+    "shelf_y": 51,
+    "price_y": 54
+  },
+  "inside": {
+    "w": 176,
+    "h": 144,
+    "floor_y": 124,
+    "exit_x": 16,
+    "stare_x": 70,
+    "bram_x": 97,
+    "slots": [
+      46,
+      70,
+      96
+    ],
+    "shelf_y": 58,
+    "price_y": 66,
+    "case": [
+      44,
+      101
+    ],
+    "case_label_y": 111,
+    "label": [
+      140,
+      111
+    ],
+    "magpie": [
+      144,
+      72
+    ],
+    "jar": [
+      116,
+      77
+    ],
+    "jar_frame": [
+      18,
+      24
+    ]
+  }
+}

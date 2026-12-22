@@ -180,3 +180,11 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files: `design/tools/make_parallax.py` (new), `design/world/parallax/*`, `design/tools/make_style_board.py` and `make_town_map.py` (a `backdrop=False` switch; their own output is unchanged), `web/js/world.js`, `web/test_web.py`.
 - Test: `py web/test_web.py`. Redraw the layers: `py design/tools/make_parallax.py`.
 - Next step: Jonathan looks at it on the live site and says what to push further.
+
+## 2026-12-22 Art + Viewer: Magpie & Sons, the shop you can walk into
+
+- Done: shopfront past TOWN LIMIT with goods and prices; a room your rabbit enters ("Go in" or E) and leaves by the door; glass case with what he wishes for, coin jar, Mrs. Magpie, Mortimer and Bram visiting; the top hat on his head once owned. All from `state.shop` (PR 119); without it nothing is shown.
+- Files: `design/tools/make_shop.py`, `design/shop/*`, `web/js/shop.js` (new), `web/js/world.js`, `web/js/main.js`, `web/index.html`, `web/viewer.css`, `web/test_shop.mjs`, `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Open: the Freehold is only a "one day" sign; no furniture (reserved for the video).
+- Next step: merge together with PR 119 after Jonathan has looked.

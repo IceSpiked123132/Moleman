@@ -1,6 +1,7 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
+import { ShopRoom, readShop } from './shop.js';
 import { Panel, clock, stamp } from './panel.js';
 import { findMoments, drawCard, SITE } from './moments.js';
 import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
@@ -294,6 +295,18 @@ function track() {
       }
       tx.hidden = !nb || talkId !== nb.id;
     }
+    {
+      // Go in: beside the shop door
+      const door = scene.atShopDoor?.(), gb = $('shop-btn');
+      gb.hidden = !door || $('dlg-shop').open;
+      if (door) {
+        const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Go in' : 'Press E to go in';
+        if (gb.textContent !== w) gb.textContent = w;
+        const q = toScreen(door.x - cx, door.y);
+        gb.style.left = `${Math.max(4, Math.min(wr.width - gb.offsetWidth - 4, q.x - gb.offsetWidth / 2))}px`;
+        gb.style.top = `${Math.max(4, q.y - gb.offsetHeight - 4)}px`;
+      }
+    }
     const you = $('you');
     {
       const np = scene.nearPlace();
@@ -406,6 +419,7 @@ function showSecrets(found, of) {
 }
 
 // ---------- show one tick ----------
+let shopRoom = null;
 function show(i, announce = false) {
   const t = ticks[i];
   t.face = faceFor(t);
@@ -419,6 +433,8 @@ function show(i, announce = false) {
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
   scene.setPostWaiting?.(t.post_waiting || 0);
   scene.setRent?.(src.state?.rent);
+  scene.setShop?.(readShop(src.state), announce);
+  if (shopRoom) shopRoom.shop = scene.shop;
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
@@ -718,6 +734,7 @@ function wire() {
     if (e.target.closest?.('textarea, input[type=text], dialog')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
     if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
+    if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
     if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
@@ -740,6 +757,13 @@ function wire() {
   };
   showSecrets(scene.secretCount().found, scene.secretCount().of);
 
+  shopRoom = new ShopRoom($('dlg-shop'), () => scene.inShop());
+  shopRoom.shop = scene.shop;
+  const openShop = () => {
+    for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false;
+    shopRoom.open(scene.reduced);
+  };
+  $('shop-btn').onclick = openShop;
   const openGallery = () => { countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
   $('btn-gallery').onclick = openGallery;
   const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
