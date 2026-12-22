@@ -3,6 +3,7 @@
 import { faceFor, FACE_WORDS, projectsUpTo, splitForDay, hourOf, isHighlight, curioNote, neighbourStories } from './data.js';
 import { isMine, reportHref, setAnswers, answerFor, extrasNode } from './letters.js';
 import { renderWorkshop } from './workshop.js';
+import { dayTime, tickTime, realDay, realNotice, dayOf } from './days.js';
 
 const STATS = ['energy', 'fullness', 'joy', 'calm', 'wonder'];
 const KIND_WORD = { write: 'writing', draw: 'drawing', build_page: 'building' };
@@ -22,7 +23,6 @@ function el(tag, cls, text) {
 export function clock(t) {
   return `DAY ${t.day} · ${String(hourOf(t)).padStart(2, '0')}:00`;
 }
-function worldClock(t) { return `Day ${t.day}, ${String(hourOf(t)).padStart(2, '0')}:00 in his world`; }
 
 // the real time of a ledger line, in the visitor's own time zone: "20:41" today, "10 Dec 20:41"
 // before. ts is ISO 8601 (or seconds since 1970); lines without it show his world clock.
@@ -40,20 +40,23 @@ export function stamp(t, now = new Date()) {
   return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`;
 }
 
-// a word for each stat, so you can read him at a glance (low to high)
+// What visitors read. The engine's own field names (energy, fullness, joy, calm, wonder) stay as they are;
+// these are his words for them, and nobody else's.
+const STAT_NAMES = { energy: 'Puff', fullness: 'Belly', joy: 'Smugness', calm: 'Composure', wonder: 'Genius' };
+// a word for how each one is, low to high (short: a phone shows only the word)
 const STAT_WORDS = {
-  energy: ['Exhausted', 'Tired', 'Fine', 'Lively'],
-  fullness: ['Starving', 'Peckish', 'Fed', 'Stuffed'],
-  joy: ['Glum', 'Meh', 'Cheerful', 'Delighted'],
-  calm: ['Rattled', 'Uneasy', 'Settled', 'Serene'],
-  wonder: ['Bored', 'Idle', 'Curious', 'Amazed'],
+  energy: ['Spent', 'Winded', 'Steady', 'Brisk'],
+  fullness: ['Hollow', 'Peckish', 'Fed', 'Stuffed'],
+  joy: ['Stung', 'Modest', 'Proud', 'Smug'],
+  calm: ['Frantic', 'Ruffled', 'Settled', 'Regal'],
+  wonder: ['Dull', 'Dozing', 'Stirring', 'Ablaze'],
 };
 const STAT_HELP = {
-  energy: 'Digging and making things use it; sleep brings it back.',
-  fullness: 'Eating worms and roots fills him; everything else slowly empties him.',
-  joy: 'Good deals and finished work lift it; losses sink it.',
-  calm: 'Rest, reading and a full belly settle him; refusals, cave-ins and hunger rattle him. Under 30 he haggles worse.',
-  wonder: 'Rare finds, reading and new projects spark it; boredom dulls it.',
+  energy: 'How much digging is left in him. Work uses it up; sleep brings it back.',
+  fullness: 'Worms and roots fill it; everything else slowly empties it.',
+  joy: 'Good deals and finished work feed it; losses are taken personally.',
+  calm: 'Rest, reading and a full belly restore it; refusals, cave-ins and hunger ruin it. Under 30 he haggles worse.',
+  wonder: 'Rare finds, reading and new projects set it off; doing the same thing twice puts it out.',
 };
 function statWord(s, v) { return STAT_WORDS[s][Math.min(3, Math.floor(v / 25))]; }
 
@@ -96,7 +99,7 @@ export class Panel {
       const c = el('canvas', 'pixel');
       c.width = 9; c.height = 9;
       c.setAttribute('aria-hidden', 'true');
-      const name = el('span', 'stat-name', s[0].toUpperCase() + s.slice(1));
+      const name = el('span', 'stat-name', STAT_NAMES[s]);
       const word = el('span', 'stat-word');
       const bar = el('span', 'stat-bar');
       const fill = el('i');
@@ -152,7 +155,7 @@ export class Panel {
 
     const projects = projectsUpTo(ticks, i);
     const cur = [...projects].sort((a, b) => b.last - a.last)[0];
-    document.getElementById('feeling').textContent = `${FACE_WORDS[face]} · mood ${Math.round(t.mood ?? 0)}`;
+    document.getElementById('feeling').textContent = `Feeling ${FACE_WORDS[face]}`;
     let purse = `${t.coins} coins`;
     if (t.debt) purse += ` · ${t.debt} debt`;
     document.getElementById('purse').textContent = purse;
@@ -171,7 +174,7 @@ export class Panel {
       this.drawFrame(ctx, 'ui', 'bar_frame', 9, 0);
       const fw = Math.round(56 * val / 100);
       if (fw > 0) this.drawFrame(ctx, 'ui', `fill_${s}`, 11, 2, fw, 5);
-      const name = this.atlas.json.ui.meta.stats[s].label;
+      const name = STAT_NAMES[s];
       label.textContent = `${name} ${val}`;
       li.title = `${name} ${val} of 100`;
       const st = this.stats[s];
@@ -252,7 +255,7 @@ export class Panel {
     const box = document.getElementById('mind-body');
     if (!box) return;
     const soul = state?.soul || {};
-    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood), state?.folk, neighbourStories(ticks, i).length, state?.reading]);
+    const key = JSON.stringify([state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.traders && Object.values(state.traders).map((t) => t?.mood), state?.folk, neighbourStories(ticks, i).length, state?.reading, ticks[0]?.tick]);
     if (key === this.lastMindKey) return;
     this.lastMindKey = key;
     box.textContent = '';
@@ -288,7 +291,7 @@ export class Panel {
     const ORDER = ['pip', 'bram', 'vole', 'landlord', 'creator'];
     const ids = ORDER.filter((k) => regard[k]).concat(Object.keys(regard).filter((k) => !ORDER.includes(k)));
     if (ids.length) {
-      const s = section('Neighbours', 'How he feels about everyone he deals with, day by day. It moves with every deal and fades a little each night. Tap one for why.');
+      const s = section('Neighbours', 'How he feels about everyone he deals with, from one bedtime to the next. It moves with every deal and fades a little each time he sleeps. Tap one for why.');
       const ul = el('ul', 'mind-list interests regard');
       for (const id of ids) {
         const r = regard[id] || {};
@@ -333,16 +336,16 @@ export class Panel {
     // bedtime: only the latest night in view, the rest folded away (Jonathan: less like a diary)
     const nights = (soul.nights || []).slice().reverse();
     if (nights.length) {
-      const s = section('Last night', null);
+      const s = section('Last bedtime', 'He counts every nap as a night, so the days he mentions run far ahead of the clock.');
       const p = el('p', 'night-last');
-      p.append(el('span', 'since', `Day ${nights[0].day}: `), el('span', '', nights[0].line || ''));
+      p.append(el('span', 'since', `Day ${realDay(nights[0].day)}: `), el('span', '', nights[0].line || ''));
       s.append(p);
-      if (nights.length > 1) s.append(this.folded(`Earlier nights (${nights.length - 1})`, nights.slice(1).map((n) => [`Day ${n.day}: `, n.line || ''])));
+      if (nights.length > 1) s.append(this.folded(`Earlier bedtimes (${nights.length - 1})`, nights.slice(1).map((n) => [`Day ${realDay(n.day)}: `, n.line || ''])));
     }
     const faded = (soul.faded || []).slice().reverse();
     if (faded.length) {
       const s = section('Let go', null);
-      s.append(this.folded(`${faded.length} thought${faded.length === 1 ? '' : 's'} he let go`, faded.map((f) => [`Day ${f.day}, ${f.why || 'let go'}: `, f.text || '']), 'faded'));
+      s.append(this.folded(`${faded.length} thought${faded.length === 1 ? '' : 's'} he let go`, faded.map((f) => [`Day ${realDay(f.day)}, ${f.why || 'let go'}: `, f.text || '']), 'faded'));
     }
   }
 
@@ -365,13 +368,13 @@ export class Panel {
     const today = Math.max(soul.day || 0, Math.floor((state?.tick ?? 0) / 24), ...entries.flatMap((e) => (e.arc || []).map((a) => a.day)));
     const s = section('Interests', entries.length
       ? 'What keeps coming back to him. Each one grows from a lingering thought to a notion, an idea, then a belief. Tap one to see how it grew.'
-      : 'Nothing has stuck yet. When a subject keeps coming back day after day it shows up here and grows: a lingering thought, a notion, an idea, then a belief.');
+      : 'Nothing has stuck yet. When a subject keeps coming back it shows up here and grows: a lingering thought, a notion, an idea, then a belief.');
     if (named.length) {
       const row = el('p', 'named');
       row.append(el('span', 'since', 'He calls himself into: '));
       for (const it of named) {
         const c = el('span', 'named-tag', it.name);
-        c.title = `Named by him on day ${Math.floor((it.tick ?? 0) / 24) + 1}`;
+        c.title = `Named by him on ${tickTime(it.tick ?? 0)}`;
         row.append(c);
       }
       s.append(row);
@@ -403,14 +406,14 @@ export class Panel {
       if (ico) stage.append(ico);
       const since = e.since ?? e.born;
       stage.append(el('span', 'stg', cap(STAGE_SHORT[e.stage] || 'thought')));
-      if (since != null) stage.title = `${STAGE_SHORT[e.stage]} since day ${since}`;
+      if (since != null) stage.title = `${STAGE_SHORT[e.stage]} since day ${realDay(since)}`;
       g.append(growthGraph(e, today), stage);
       sum.append(head, g);
       d.append(sum);
       const arc = el('ol', 'arc');
       for (const a of e.arc || []) {
         const ai = el('li');
-        ai.append(el('span', 'since', `Day ${a.day}, ${STAGE_NAME[a.stage] || 'thought'}: `), el('span', '', a.text || ''));
+        ai.append(el('span', 'since', `Day ${realDay(a.day)}, ${STAGE_NAME[a.stage] || 'thought'}: `), el('span', '', a.text || ''));
         arc.append(ai);
       }
       if (arc.children.length) d.append(arc);
@@ -478,13 +481,13 @@ export class Panel {
       lastStamp = when;
       const li = el('li');
       const b = el('div', isHighlight(ticks, k) ? 'log-entry hot' : 'log-entry');
-      b.title = worldClock(r);
+      b.title = dayTime(r);
       b.append(el('span', 'when', showWhen ? when : ''));
       if ((r.letters || []).length) b.append(...r.letters.map((l) => sealedLetter(l, r)));
       if ((r.post_visit || []).length) b.append(postCard(r));
       if ((r.thought || '').trim()) b.append(el('span', 'what', r.thought));
       const note = curioNote(r);
-      if (note) b.append(el('span', `log-curio ${note.kind}`, note.text));
+      if (note) b.append(el('span', `log-curio ${note.kind}`, realNotice(note.text)));
       const rd = r.reading && wikiUrl(r.reading.url) ? r.reading : null;
       if (rd) { const a = el('a', 'log-read', `read: ${rd.title}`); a.href = wikiUrl(rd.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; b.append(a); }
       if (nb.has(k)) b.append(el('span', 'log-curio neighbour', nb.get(k).text));
@@ -514,6 +517,11 @@ export class Panel {
     this.lastDiaryKey = key;
     const ol = document.getElementById('diary-rows');
     ol.textContent = '';
+    // he sleeps every hour or so and counts each sleep as a day, so his own words run far ahead of the clock
+    const own = document.getElementById('diary-own');
+    const n = dayOf(ticks[i]?.at);
+    own.hidden = n == null || ticks[i].day <= n;
+    if (!own.hidden) own.textContent = `Day ${n} by the clock. Mortimer counts every nap as a night and insists it is day ${ticks[i].day}.`;
     let shown = 0;
     for (let k = i; k >= 0 && shown < 40; k--) {
       const r = ticks[k];
@@ -524,17 +532,17 @@ export class Panel {
       // letters show as their own cards (sealed or postcards), not again as news
       for (const w of (r.world || []).filter((n) => n.kind !== 'visitor' && n.kind !== 'creator')) {
         const li = el('li');
-        li.append(el('span', 'when', `Day ${Math.floor(w.tick / 24) + 1}, tick ${w.tick}`), el('span', 'world', w.text));
+        li.append(el('span', 'when', tickTime(w.tick)), el('span', 'world', realNotice(w.text)));
         ol.append(li);
       }
       if (night) {
         const li = el('li', 'night');
-        li.append(el('span', 'when', `Day ${r.soul.day ?? r.day}, night`), el('span', 'nightline', night));
+        li.append(el('span', 'when', `${dayTime(r)}, bedtime`), el('span', 'nightline', night));
         ol.append(li);
       }
       if (!every && !hi) { addLetters(ol, r); continue; }
       const li = el('li');
-      li.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`));
+      li.append(el('span', 'when', dayTime(r)));
       // a plan's later steps carry no thought of their own (the engine writes a placeholder)
       li.append(el('span', '', r.plan ? '(carrying on with his plan)' : r.thought || '(no thought given)'));
       li.append(el('span', 'res', r.project?.content ? `${shortResult(r)} “${r.project.content}”` : shortResult(r)));
@@ -628,7 +636,7 @@ export function regardGraph(r, score) {
   mk('path', { d: pts.map(([d, v], k) => `${k ? 'L' : 'M'}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join(' '), class: 'step' });
   const [ld, lv] = pts[pts.length - 1];
   mk('rect', { x: x(ld) - 2, y: y(lv) - 2, width: 4, height: 4, class: `dot ${lv <= -3 ? 'neg' : lv >= 1.5 ? 'pos' : 'mid'}` });
-  label(Array.isArray(r.hist) && r.hist.length ? pts.map(([d, v]) => `Day ${d}: ${v > 0 ? '+' : ''}${Math.round(v)}`).join(', ') : 'The graph fills in night by night.');
+  label(Array.isArray(r.hist) && r.hist.length ? pts.map(([d, v]) => `Day ${realDay(d)}: ${v > 0 ? '+' : ''}${Math.round(v)}`).join(', ') : 'The graph fills in night by night.');
   return svg;
 }
 
@@ -649,19 +657,19 @@ export function growthGraph(e, today) {
   d += ` H${x(end).toFixed(1)}`;
   mk('path', { d, class: 'step' });
   for (const a of arc) mk('rect', { x: x(a.day) - 2, y: y(a.stage) - 2, width: 4, height: 4, class: `dot st${a.stage}` });
-  label(arc.map((a) => `Day ${a.day}: ${STAGE_SHORT[a.stage]}`).join(', '));
+  label(arc.map((a) => `Day ${realDay(a.day)}: ${STAGE_SHORT[a.stage]}`).join(', '));
   return svg;
 }
 
 function addLetters(ol, r) {
   for (const l of r.letters || []) {
     const ll = el('li');
-    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), sealedLetter(l, r));
+    ll.append(el('span', 'when', dayTime(r)), sealedLetter(l, r));
     ol.append(ll);
   }
   if ((r.post_visit || []).length) {
     const ll = el('li');
-    ll.append(el('span', 'when', `Day ${r.day}, tick ${r.tick}`), postCard(r));
+    ll.append(el('span', 'when', dayTime(r)), postCard(r));
     ol.append(ll);
   }
 }
@@ -688,7 +696,7 @@ export function postCard(r) {
     head.append(el('b', 'pc-user', String(p.user || 'someone')));
     if (isMine(p.code)) head.append(el('span', 'pc-mine', 'Your letter'));
     const a = el('a', 'pc-report', 'Report this letter');
-    a.href = reportHref(p, r.day);
+    a.href = reportHref(p, dayOf(r.at) ?? r.day);
     head.append(a);
     li.append(head, el('q', '', String(p.text || '')));
     const ex = extrasNode(p);

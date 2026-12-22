@@ -70,6 +70,7 @@ button { font: inherit; cursor: pointer; }
 .log-entry .when { font-family: var(--font-pixel); font-size: 11px; color: var(--c-gold); letter-spacing: 1px; }
 .log-entry .what { display: block; }
 .log-entry .when:empty { display: none; }
+.log-peek { display: none; }
 
 .minimap { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: 240px; height: auto; border: 2px solid var(--c-stone); background: var(--c-ink); cursor: grab; image-rendering: pixelated; touch-action: none; }
 .minimap.dragging { cursor: grabbing; }
@@ -138,6 +139,7 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .diary { --ui-scale: 2; padding-left: 6px; }
 .diary h2 { font-size: var(--fs-title); line-height: 1.6; }
 .diary .every { display: flex; gap: 6px; align-items: center; font-size: var(--fs-small); color: var(--muted-on-paper); line-height: 1.4; margin-bottom: 8px; }
+.diary .own-count { margin: 0 0 8px; font-size: var(--fs-small); font-style: italic; color: var(--c-berry); line-height: 1.4; }
 .diary ol { list-style: none; margin: 0; padding: 0; }
 .diary li { margin: 0 0 16px 0; line-height: 1.4; }
 .diary .when { display: block; color: var(--muted-on-paper); font-size: var(--fs-small); }
@@ -251,12 +253,26 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   /* tap where to go: no pad, no map, no secrets counter in the way */
   .pad, .minimap, .secrets { display: none !important; }
   .hud { top: 6px; left: 6px; font-size: 11px; padding: 0.35em 0.55em; }
-  /* the logbook is a small tab in the corner; open, it is a sheet over the lower world */
-  .logbook { top: 6px; right: 6px; width: auto; min-width: 92px; max-width: calc(100vw - 150px); z-index: 8; }
+  /* his words in one place at a time: the bubble by his head. The logbook is a handle at the foot of the world;
+     pull it up for everything he said. While he is off screen the handle carries his latest words instead. */
+  .logbook { top: auto; bottom: 0; left: 0; right: 0; width: auto; z-index: 4; display: flex; flex-direction: column; background: none; border: 0; pointer-events: none; }
+  .logbook > * { pointer-events: auto; }
+  .log-toggle { align-self: center; justify-content: center; width: auto; max-width: calc(100% - 12px); background: rgba(27, 20, 35, 0.88); border: 2px solid var(--c-stone); border-bottom: 0; touch-action: none; }
+  .log-toggle::before { content: '▲'; font-size: 9px; color: var(--c-gold); flex: none; }
+  .log-toggle[aria-expanded]::after { content: none; }
+  .log-toggle[aria-expanded="true"] { align-self: stretch; max-width: none; border-width: 2px 0 0; background: var(--c-ink); }
+  .log-toggle[aria-expanded="true"]::before { content: '▼'; }
+  .log-peek { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-text); font-size: 13px; letter-spacing: 0; }
+  body.mole-away .log-toggle[aria-expanded="false"] { align-self: stretch; margin: 0 6px; }
+  body.mole-away .log-toggle[aria-expanded="false"] .log-name { display: none; }
+  body.mole-away .log-toggle[aria-expanded="false"] .log-peek { display: block; }
+  /* a touch of see-through on purpose: under a fully opaque full-width sheet Chrome can paint the world black */
+  .log-rows { background: rgba(27, 20, 35, 0.98); }
+  /* one thing at the foot of the world at a time */
+  .world-wrap:has(.welcome:not([hidden])) .logbook, .world-wrap:has(.back:not([hidden])) .logbook, .app:has(.drawer:not([hidden])) .logbook { display: none; }
   /* while the open logbook is a sheet over the world, nothing else is drawn through it */
   body.log-open .bubble, body.log-open .you-tag, body.log-open .nap, body.log-open .talk-box { visibility: hidden; }
-  .log-toggle { font-size: 12px; min-height: 28px; padding: 4px 8px; gap: 8px; }
-  .logbook:has(.log-rows:not([hidden])) { left: 6px; max-width: none; width: auto; }
+  .log-toggle { font-size: 13px; min-height: 40px; padding: 4px 14px; gap: 8px; }
   .log-rows { max-height: 42vh; }
   .logbook.expanded .log-rows { max-height: 60vh; }
   .log-entry { font-size: 13px; }
@@ -267,11 +283,10 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .talk-box { max-width: min(230px, 66vw); padding: 5px 8px 6px; font-size: 12px; border-width: 2px; }
   .talk-head b { font-size: 14px; }
   .talk-mood, .talk-foot { font-size: 10px; }
-  .welcome .extra { display: none; }
   .you-tag.caption { font-size: 11px; max-width: 160px; padding: 3px 6px; }
   .world-wrap .nap { top: 40px; max-width: 80vw; font-size: 11px; padding: 4px 8px; }
   .more { right: 6px; }
-  .drawer { position: fixed; top: auto; left: 0; right: 0; bottom: var(--dock-h, 90px); width: auto; height: min(62vh, calc(100% - var(--dock-h, 90px) - 70px)); border-left: 0; border-top: 3px solid var(--c-deep-slate); padding: 8px; gap: 8px; }
+  .drawer { background: rgba(42, 35, 56, 0.98); position: fixed; top: auto; left: 0; right: 0; bottom: var(--dock-h, 90px); width: auto; height: min(62vh, calc(100% - var(--dock-h, 90px) - 70px)); border-left: 0; border-top: 3px solid var(--c-deep-slate); padding: 8px; gap: 8px; }
   .drawer-head { top: -8px; }
   .drawer .tabs, .drawer .tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
   .drawer .tab { font-size: 13px; padding: 0 8px; white-space: nowrap; }
@@ -279,19 +294,13 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .dlg { --ui-scale: 2; max-width: 96vw; max-height: 92dvh; padding: 8px; }
   .dlg h2 { font-size: 22px; }
   .dlg .row { flex-wrap: wrap; }
-  /* the welcome card is a short sheet at the bottom, the world stays visible above it */
-  .world-wrap .welcome { --ui-scale: 2; top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; width: auto; max-height: 80dvh; padding: 8px 12px; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); }
-  .world-wrap .welcome h2 { font-size: 18px; margin-bottom: 3px; }
-  .world-wrap .welcome p { font-size: 12px; line-height: 1.25; margin: 0 0 4px; }
-  .world-wrap .welcome .small-print { font-size: 11px; }
-  .world-wrap .welcome .row { gap: 6px; }
-  .world-wrap .welcome .row .btn { flex: 1 1 40%; min-height: 34px; font-size: 13px; padding: 0 6px; }
-  .world-wrap .welcome #welcome-find { flex-basis: 100%; }
-  .world-wrap .welcome .now { font-size: 12px; }
-  .world-wrap .welcome #welcome-write, .world-wrap .welcome #welcome-neigh { flex-basis: 45%; }
-  .world-wrap .tray { top: 36px; width: 150px; padding: 4px 6px; }
-  .world-wrap .tray-item { font-size: 11px; min-height: 28px; padding: 2px 0; }
-  .world-wrap .back { bottom: 8px; font-size: 12px; }
+  .world-wrap .welcome { left: 6px; right: 6px; bottom: 6px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 4px 6px 8px; }
+  .world-wrap .welcome canvas { grid-column: 1; grid-row: 1; width: 36px; height: 36px; }
+  .world-wrap .welcome .who { font-size: 13.5px; grid-column: 2 / 4; grid-row: 1; padding-right: 38px; }
+  .world-wrap .welcome .fine { font-size: 11px; grid-column: 1 / 3; grid-row: 2; }
+  .world-wrap .welcome .btn { --ui-scale: 1; grid-column: 3; grid-row: 2; min-height: 40px; font-size: 14px; padding: 0 8px; margin-right: 4px; }
+  .world-wrap .welcome-x { position: absolute; top: 0; right: 0; }
+  .world-wrap .back { left: 6px; right: 6px; bottom: 6px; transform: none; max-width: none; padding: 0 4px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop { animation: none; }
@@ -380,6 +389,10 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
   .log-rows { max-height: 50vh; }
   .hud { top: 6px; left: 6px; font-size: 12px; }
   .pad { left: 170px; right: 10px; bottom: calc(var(--dock-h, 44px) + 6px); }
+  /* the pad is at the bottom: the strip goes under the clock */
+  .world-wrap .welcome { left: 6px; right: 6px; top: 40px; bottom: auto; padding: 4px 4px 4px 8px; animation: none; }
+  .world-wrap .welcome canvas { width: 32px; height: 32px; }
+  .world-wrap .welcome .who { font-size: 14px; } .world-wrap .welcome .fine { font-size: 12px; }
   .drawer { width: min(420px, 70vw); }
 }
 
@@ -427,23 +440,19 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 @media (prefers-reduced-motion: reduce) { .mk-tape span { animation: none; padding-left: 8px; } }
 
 /* ---------- launch: first-visit card, napping sign, moments, share card, video mode ---------- */
-.welcome { --ui-scale: 3; position: fixed; z-index: 8; max-height: 90vh; overflow: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); padding: var(--sp-4) var(--sp-5); box-shadow: 8px 8px 0 rgba(27, 20, 35, 0.6); }
-.welcome h2 { font-family: var(--font-pixel); font-weight: 400; font-size: 28px; margin: 0 0 6px; }
-.welcome p { margin: 0 0 10px; line-height: 1.45; }
-.welcome .now { font-style: italic; border-left: 4px solid var(--c-gold); padding-left: 8px; }
-.tray { --ui-scale: 2; position: absolute; z-index: 5; left: 8px; top: 72px; width: 210px; padding: 6px 8px; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }
-.tray-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-pixel); font-size: 16px; margin-bottom: 4px; }
-.tray-x { background: none; border: 0; font-size: 20px; cursor: pointer; color: inherit; min-width: 28px; min-height: 28px; }
-.tray ul { list-style: none; margin: 0; padding: 0; }
-.tray-item { background: none; border: 0; padding: 4px 0; min-height: 32px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; text-align: left; width: 100%; }
-.tray-item:hover { text-decoration: underline; }
-.tray-item.done { opacity: 0.55; text-decoration: line-through; cursor: default; }
+.welcome { position: absolute; z-index: 5; left: 264px; right: 12px; bottom: 14px; width: fit-content; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; align-items: center; gap: 0 12px; padding: 8px 6px 8px 12px; background: var(--c-night); color: var(--c-paper); border: 3px solid var(--c-ink); border-top-color: var(--c-gold); box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.6); animation: strip-in 0.35s steps(5); }
+@keyframes strip-in { from { transform: translateY(110%); } }
+.welcome canvas { grid-row: 1 / 3; width: 48px; height: 48px; border: 2px solid var(--c-ink); background: var(--c-deep-slate); }
+.welcome p { margin: 0; line-height: 1.3; }
+.welcome .who b { color: var(--c-gold); }
+.welcome .fine { grid-column: 2; font-size: 13px; color: var(--muted-on-dark); }
+.welcome .fine a { color: inherit; }
+.welcome .btn { grid-column: 3; grid-row: 1 / 3; }
+.welcome-x { grid-column: 4; grid-row: 1 / 3; background: none; border: 0; color: var(--c-paper); font-size: 24px; line-height: 1; min-width: 40px; min-height: 40px; }
+.welcome-x:focus-visible { outline: 3px solid var(--c-lamp); }
 .back { position: absolute; z-index: 6; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(520px, 90vw); padding: 8px 12px; font-size: var(--fs-small); text-align: center; cursor: pointer; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }
-body.video .tray, body.video .back { display: none !important; }
-.welcome .small-print { font-size: var(--fs-small); opacity: 0.85; }
-.welcome .small-print a { color: inherit; }
-.welcome .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.welcome a.btn, .doors a.btn, .more a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+body.video .back { display: none !important; }
+.doors a.btn, .more a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .nap { position: absolute; z-index: 4; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(460px, 70vw); background: var(--c-paper); color: var(--c-ink); border: 3px solid var(--c-ink); padding: 6px 12px; font-size: var(--fs-small); line-height: 1.35; text-align: center; box-shadow: 4px 4px 0 rgba(27, 20, 35, 0.5); }
 .moments { --ui-scale: 2; padding-left: 6px; color: var(--c-ink); }
 .moments h2 { font-size: var(--fs-title); line-height: 1.6; }
@@ -502,8 +511,8 @@ body.video.tall .bubble { max-width: 86%; }
 
 /* Tidy scrolling: no default grey browser bars. Dialogs and the drawer scroll with wheel and touch and show no bar;
    the few inner lists get a thin pixel-style bar. Never a horizontal bar. */
-.drawer, .welcome, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
-.drawer::-webkit-scrollbar, .welcome::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.drawer, .log-rows, .proj ol, .frame ol, .browser-view { overflow-x: hidden; scrollbar-width: none; }
+.drawer::-webkit-scrollbar, .log-rows::-webkit-scrollbar, .proj ol::-webkit-scrollbar, .frame ol::-webkit-scrollbar, .browser-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .write-form textarea, .write-form input { box-sizing: border-box; width: 100%; overflow-x: hidden; overflow-y: auto; resize: none; scrollbar-width: thin; scrollbar-color: var(--c-stone) var(--c-paper); }
 .write-dlg { max-width: min(520px, 94vw); }
 .write-dlg h2 { margin: 0 0 6px; }
@@ -646,9 +655,6 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 /* phone, last word: every little box stays small so the world stays visible */
 @media (max-width: 760px) and (min-height: 501px) {
   .you-tag.caption { font-size: 11px; max-width: 150px; padding: 3px 6px; }
-  .world-wrap .welcome { padding: 6px 8px; }
-  .world-wrap .welcome .row { gap: 4px; margin-top: 2px; }
-  .world-wrap .welcome .row .btn { min-height: 28px; height: 28px; font-size: 12px; padding: 0 4px; line-height: 1; }
 }
 
 .doors .btn.write-door { position: relative; font-weight: 700; }

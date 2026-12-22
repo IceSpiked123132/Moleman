@@ -164,8 +164,8 @@ export function faceFor(t) {
 }
 
 export const FACE_WORDS = {
-  joy: 'smug', calm: 'serene', wonder: 'curious', rattled: 'rattled',
-  flat: 'flat', hungry: 'hungry', idle: 'fine',
+  joy: 'smug', calm: 'serene', wonder: 'inspired', rattled: 'rattled',
+  flat: 'uninspired', hungry: 'hungry', idle: 'fine',
 };
 
 export function projectsUpTo(ticks, i) {
@@ -195,9 +195,11 @@ export function projectsUpTo(ticks, i) {
 }
 
 export function splitForDay(ticks, i) {
-  const day = ticks[i]?.day;
+  const t = ticks[i];
   const c = { market: 0, workshop: 0, care: 0 };
-  for (let k = i; k >= 0 && ticks[k].day === day; k--) {
+  // today is the real day (runs without real times: his game day)
+  const from = t?.at == null ? null : new Date(t.at).setHours(0, 0, 0, 0);
+  for (let k = i; k >= 0 && (from == null ? ticks[k].day === t.day : ticks[k].at >= from); k--) {
     if (ticks[k].kind in c) c[ticks[k].kind] += 1;
   }
   return c;
