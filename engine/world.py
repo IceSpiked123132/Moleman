@@ -642,6 +642,8 @@ JAR_MATCH = 0.2                # Mrs. Magpie adds this share to a deposit he cho
 WANT_GAP = 30 * TICKS_PER_DAY   # between wants, at least (about 1.5 real days)
 WANT_CHANCE = 1 / 60           # a tick, with a reason at hand, scaled by his mood
 WANT_LAST = 20 * TICKS_PER_DAY # an unanswered want fades after about a real day
+NUDGE_TICKS = 360              # after the shop is new to a state, the shop is called out for this long, until he mentions it
+SHOP_WORDS = re.compile(r"magpie|\bshop\b|flyer|top hat|spectacles|plaque|\bjar\b|\bfreehold\b", re.I)
 SHOW_TICKS = 5                 # ticks the wish line stays on his screen
 WANT_SHOW_EVERY = 10 * TICKS_PER_DAY
 LET_GO_DAYS = 60 * TICKS_PER_DAY
@@ -653,7 +655,7 @@ RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_
 def shop_state(st):
     sh = st.setdefault("shop", {})
     for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
-                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False), ("show_until", -1)):
+                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False), ("show_until", -1), ("nudge_until", None), ("nudge", False)):
         sh.setdefault(k, v)
     for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
         sh.pop(k, None)
@@ -779,7 +781,13 @@ def shop_step(st, added):
         sh["show_until"] = st["tick"] + SHOW_TICKS
     if sh["want"] and sh["want"]["tick"] == st["tick"]:
         sh["show_until"] = st["tick"] + SHOW_TICKS
-    sh["show"] = bool(sh["want"]) and st["tick"] <= sh["show_until"]
+    # Live states that were saved before this existed: call the shop out again for a while, until he mentions it
+    # in a thought (then never again), and only on some ticks so it cannot nag.
+    if sh["nudge_until"] is None:
+        sh["nudge_until"] = st["tick"] + NUDGE_TICKS
+    mentioned = any(SHOP_WORDS.search(str(t)) for t in st.get("thoughts", [])[-20:])
+    sh["nudge"] = st["tick"] < sh["nudge_until"] and not mentioned and st["tick"] % 6 < 3
+    sh["show"] = bool(sh["want"]) and (st["tick"] <= sh["show_until"] or sh["nudge"])
     shop_view(st)
 
 
