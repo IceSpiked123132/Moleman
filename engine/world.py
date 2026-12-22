@@ -651,7 +651,7 @@ RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_
 def shop_state(st):
     sh = st.setdefault("shop", {})
     for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
-                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999)):
+                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False)):
         sh.setdefault(k, v)
     for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
         sh.pop(k, None)
@@ -763,6 +763,12 @@ def rival_step(st, added):
 
 def shop_step(st, added):
     sh = shop_state(st)
+    if not sh["announced"]:
+        sh["announced"] = True   # one time, the way the benefactor's letter came: town news, and a line in the logbook
+        added.insert(0, {"tick": st["tick"], "kind": "shop_open", "text":
+                      "A flyer is pushed under the door: MAGPIE & SONS, FINE THINGS FOR MOLES, NOW OPEN at the end of the street. "
+                      "Hats, spectacles and brass plaques; coins accepted, compliments not. Bram has already been in twice, 'just looking'. "
+                      "(News, not an order: a shop has opened. Whether you want anything from it is your own business.)"})
     rival_step(st, added)
     want_step(st, added)
     sh["show"] = False
@@ -1692,7 +1698,7 @@ def step_world(st, rng):
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96, "shop_open": 96}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:

@@ -1012,6 +1012,15 @@ class Jar(unittest.TestCase):
     def want(self, st, item="hat"):
         st["shop"]["want"] = {"item": item, "reason": "test", "tick": st["tick"]}
 
+    def test_opening_flyer_once(self):
+        st = W.new_state(1)
+        news = W.step_world(st, rng())
+        self.assertEqual([n["kind"] for n in news if n["kind"] == "shop_open"], ["shop_open"])
+        self.assertIn("flyer", W.observe(st))
+        for _ in range(300):
+            W.step_world(st, rng())
+        self.assertFalse(any(n["kind"] == "shop_open" for n in st["news"]))   # gone from his screen, never repeated
+
     def test_nothing_is_forced(self):
         st = self.fresh()
         for _ in range(48):
