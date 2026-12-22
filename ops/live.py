@@ -183,7 +183,9 @@ def run(ticks, max_calls, brain, model, steps=1):
             cmd += ["--steps", str(steps)]   # one model call plans up to `steps` ticks (Engine PR 35)
         else:
             print(f"This engine has no --steps yet, so each tick gets its own call (asked for --steps {steps}).")
-    code = subprocess.run(cmd, cwd=ROOT).returncode
+    # token counts per day land in runs/live/usage.json (saved with the run), so real spend can be read off
+    env = dict(os.environ, MORTIMER_USAGE_FILE=os.path.join(d, "usage.json"))
+    code = subprocess.run(cmd, cwd=ROOT, env=env).returncode
     postbox.after_run(d, ledger()[lines_before:])   # tell the post box what he read, and delete the file
     with open(health_file(), "w") as f:
         json.dump({"before": before, "lines": lines_before, "exit": code, "brain": brain}, f)

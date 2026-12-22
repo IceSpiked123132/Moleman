@@ -24,7 +24,9 @@ def hint(steps, options):
     return (f'You may plan ahead: add "then", a list of up to {n} follow-up step{"s" if n > 1 else ""}, '
             f'e.g. "then":[{{"choice":"r1"}}]. Follow-ups can only use these ids: {", ".join(stable)}. '
             'A workshop follow-up needs its own "content" (and "strokes" or "block" when drawing or building). '
-            "Your thought covers the whole plan. Leave out \"then\" when one step is enough.")
+            "Your thought covers the whole plan. Plan ahead whenever the next steps are plain (more digging, a meal, "
+            "a rest, carrying on with one project): a plan of the full length saves you a lot of thinking. "
+            "Leave out \"then\" only when you cannot tell what comes next.")
 
 
 def tidy(reply, steps):
