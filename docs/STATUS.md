@@ -209,3 +209,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files: `web/js/life.js`, `gauges.js`, `icons.js` (new), `web/js/{main,panel,data,world,workshop,market}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/legal.html`, `web/README.md`, `web/test_life.mjs` (new), `web/test_web.py`.
 - Test: `py web/test_web.py`.
 - Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-22 Art + Viewer: the upper world, lifted to the deep's level
+- Done: the street, his home, the top tunnels and the whole middle layer repainted (palette only, light from the upper left, soil kept as it was plus buried odds and ends). Middle layer now has the Old Root, the Mole Street line (one train, never opened) and a mushroom cellar; the abandoned burrow has a conspiracy board. Traders stand behind their counters; windows and lamps light up at night. No change to the level map, collisions or the engine.
+- Files: `design/tools/make_upper.py` -> `design/upper/`; `design/tools/make_street.py` -> `design/world/parallax/{street,counters,lights}.png`; `design/tools/make_parallax.py`; `web/js/{levelart,world,level,upperview}.js`; `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Open: the Christmas look (PR 116) hangs its wreaths and lights on the old house fronts and needs its positions moved. His bed, desk and shelf are the same ones, drawn better; no new furniture.
+- Next: Jonathan's word on the look.
