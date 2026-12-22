@@ -313,8 +313,8 @@ function track() {
     {
       const np = scene.nearPlace();
       if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
-      // on a phone he has the floor: while his thought is up, a place says nothing
-      const near = readOnce(phone.matches && !b.hidden && !away ? null : np);
+      // he has the floor: while his thought is up on screen, a place says nothing
+      const near = readOnce(!b.hidden && !away ? null : np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
