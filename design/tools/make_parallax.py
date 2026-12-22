@@ -6,7 +6,7 @@ Writes (all 960 px wide, palette only):
   clouds.png  transparent, wraps left to right (the viewer drifts it slowly)
   hills.png   transparent: two ridges, a windmill and Mount Molehill
   roofs.png   transparent: the far side of town
-  street.png  Art's street (rows 0..67 of the world image) with the sky cut out
+(the street itself, with its counters and night lights, is make_street.py)
   parallax.json  draw order and how fast each layer follows the camera (1 = with the street)
   preview.png    the layers put together at three camera positions
 """
@@ -21,7 +21,8 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
 from make_style_board import C, GROUND, LIGHTER, Canvas, bayer  # noqa: E402
-from make_town_map import HOME_X, TW, build_map  # noqa: E402
+from make_street import build as build_street  # noqa: E402
+from make_town_map import HOME_X, TW  # noqa: E402
 
 H = GROUND + 2
 LAYERS = [  # name, follow: the share of the camera's movement the layer makes on screen
@@ -206,9 +207,7 @@ def rgba(cv):
 
 
 def street():
-    cv = build_map(backdrop=False)
-    cv.px, cv.h = cv.px[:H], H
-    return rgba(cv)
+    return rgba(build_street().cv)
 
 
 def compose(imgs, scroll, width=320):

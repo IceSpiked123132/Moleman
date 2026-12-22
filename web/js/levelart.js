@@ -127,8 +127,9 @@ function openMask(L, w, h) {
 // ---------------------------------------------------------------- the painting
 // world: Art's world image (for the street rows). Returns canvases: level (everything still),
 // soil (the soil before any tunnel, for the secret covers)
-// cave: {img, x, y}, Art's back walls for the deepest cavern (design/deep/cave.png)
-export function paintLevel(L, world, cave) {
+// art: Art's own pictures, each {img, x, y}. walls: back walls (design/upper/walls.png, design/deep/cave.png),
+// shown wherever the level is open; trim: floorboards, rails and buried things, shown wherever it is soil
+export function paintLevel(L, world, art = {}) {
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
   soil(p, L);
@@ -137,12 +138,12 @@ export function paintLevel(L, world, cave) {
   soilOnly.a.set(p.a);
   const m = openMask(L, w, h);
   carve(p, m, 0, 0, w, h);
-  const walls = caveWalls(cave);
-  stampCave(p, m, walls, 0, 0, w, h);
-  // the deepest cavern brings its own light
-  const lamps = lampSpots(L, m, w, h).filter((s) => !walls || s.y < 376 || s.x < walls.x || s.x > 800);
+  const pics = { walls: (art.walls || []).map(indexed), trim: (art.trim || []).map(indexed) };
+  stamp(p, m, pics, 0, 0, w, h);
+  // Art's walls bring their own light; only the far end of the deep still needs a lamp
+  const lamps = lampSpots(L, m, w, h).filter((s) => !pics.walls.some((q) => s.x >= q.x && s.x < q.x + q.w && s.y >= q.y && s.y < q.y + q.h) || (s.y >= 376 && s.x > 800));
   for (const s of lamps) lamp(p, m, s.x, s.y, w);
-  furniture(p, L);
+  marks(p, L);
   treasures(p, L);
   props(p, L);
   // the canvases
@@ -155,12 +156,12 @@ export function paintLevel(L, world, cave) {
   for (let x = 0; x < w; x++) for (let y = L.top; y < L.top + 2; y++) if (m[y * w + x]) { const c = RGB[p.a[y * w + x]]; ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(x, y, 1, 1); }
   const soilC = mk();
   soilOnly.toCanvas(soilC, L.top);
-  return { level, soil: soilC, lamps, open: (x, y) => m[y * w + x], hidden: hiddenLevel(L, world, mk, walls), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1, walls) };
+  return { level, soil: soilC, lamps, open: (x, y) => m[y * w + x], hidden: hiddenLevel(L, world, mk, pics), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1, pics) };
 }
 
 // the same level with every hidden secret filled in with soil: the covers are cut from this, so a
 // secret's room leaves no lit edge or rim behind before your rabbit finds it
-function hiddenLevel(L, world, mk, walls) {
+function hiddenLevel(L, world, mk, pics) {
   const map = L.orig.map((r) => r.slice());
   for (const s of L.meta.secrets || []) {
     if (s.cover === false) continue;
@@ -175,8 +176,8 @@ function hiddenLevel(L, world, mk, walls) {
   scenery(p, H, world);
   const m = openMask(H, w, h);
   carve(p, m, 0, 0, w, h);
-  stampCave(p, m, walls, 0, 0, w, h);
-  furniture(p, H);
+  stamp(p, m, pics, 0, 0, w, h);
+  marks(p, H);
   props(p, H);
   const c = mk();
   p.toCanvas(c, L.top);
@@ -184,40 +185,42 @@ function hiddenLevel(L, world, mk, walls) {
 }
 
 // after a dig: paint that strip again from the soil
-function repaint(L, p, soilOnly, canvas, x0, y0, x1, y1, walls) {
+function repaint(L, p, soilOnly, canvas, x0, y0, x1, y1, pics) {
   const w = p.w;
   const m = openMask(L, w, p.h);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.a[y * w + x] = soilOnly.a[y * w + x];
   carve(p, m, x0, y0, x1, y1);
-  stampCave(p, m, walls, x0, y0, x1, y1);
+  stamp(p, m, pics, x0, y0, x1, y1);
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(x1 - x0, y1 - y0);
   for (let y = y0, j = 0; y < y1; y++) for (let x = x0; x < x1; x++, j += 4) { const c = RGB[p.a[y * w + x]]; img.data.set(c, j); }
   ctx.putImageData(img, x0, y0);
 }
 
-// Art's cave walls as palette numbers
-function caveWalls(cave) {
-  if (!cave) return null;
-  const { width: w, height: h } = cave.img;
+// one of Art's pictures as palette numbers
+function indexed({ img, x, y }) {
+  const { width: w, height: h } = img;
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(cave.img, 0, 0);
+  ctx.drawImage(img, 0, 0);
   const d = ctx.getImageData(0, 0, w, h).data;
   const index = new Map(RGB.slice(1).map((v, i) => [(v[0] << 16) | (v[1] << 8) | v[2], i + 1]));
   const a = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) if (d[i * 4 + 3]) a[i] = index.get((d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]) || 0;
-  return { a, w, h, x: cave.x, y: cave.y };
+  return { a, w, h, x, y };
 }
 
-// they show wherever the level is open: soil, floors and lit edges stay as carved
-function stampCave(p, m, walls, x0, y0, x1, y1) {
-  if (!walls) return;
-  for (let y = Math.max(y0, walls.y); y < Math.min(y1, walls.y + walls.h); y++) {
-    for (let x = Math.max(x0, walls.x); x < Math.min(x1, walls.x + walls.w); x++) {
-      const v = walls.a[(y - walls.y) * walls.w + x - walls.x];
-      if (v && m[y * p.w + x]) p.a[y * p.w + x] = v;
+// walls show wherever the level is open, trim wherever it is soil: the tunnels' edges stay as carved
+function stamp(p, m, pics, x0, y0, x1, y1) {
+  for (const [list, open] of [[pics.walls, 1], [pics.trim, 0]]) {
+    for (const q of list) {
+      for (let y = Math.max(y0, q.y); y < Math.min(y1, q.y + q.h); y++) {
+        for (let x = Math.max(x0, q.x); x < Math.min(x1, q.x + q.w); x++) {
+          const v = q.a[(y - q.y) * q.w + x - q.x];
+          if (v && m[y * p.w + x] === open) p.a[y * p.w + x] = v;
+        }
+      }
     }
   }
 }
@@ -370,27 +373,10 @@ function mushroom(p, x, y) {
   p.rect(x - 1, y + 4, x + 9, y + 5, 'furdark');
 }
 
-// ---------------------------------------------------------------- his home and the things to find
-function furniture(p, L) {
-  const floor = L.top + L.meta.home.floor * 8, cx = 480;
-  // desk with the diary notebook, right side
-  const dx0 = cx + 40;
-  p.rect(dx0, floor - 9, dx0 + 29, floor - 6, 'topsoil'); p.rect(dx0, floor - 9, dx0 + 29, floor - 8, 'sand');
-  p.rect(dx0 + 1, floor - 6, dx0 + 4, floor, 'loam'); p.rect(dx0 + 25, floor - 6, dx0 + 28, floor, 'clay');
-  p.rect(dx0 + 6, floor - 11, dx0 + 19, floor - 9, 'paper'); p.set(dx0 + 12, floor - 11, 'fog'); p.set(dx0 + 12, floor - 10, 'fog');
-  p.set(dx0 + 20, floor - 15, 'paper'); p.set(dx0 + 19, floor - 14, 'paper'); p.set(dx0 + 18, floor - 13, 'ink');
-  // bookshelf, left side (books are overlays: one per finished chapter)
-  const sx0 = cx - 88;
-  for (const py of [floor - 1, floor - 14]) { p.rect(sx0, py, sx0 + 23, py + 2, 'topsoil'); p.set(sx0, py, 'sand'); }
-  p.rect(sx0, floor - 14, sx0 + 2, floor, 'loam'); p.rect(sx0 + 21, floor - 14, sx0 + 23, floor, 'clay');
-  // bed: a sock-stuffed nest
-  const bx0 = cx - 60;
-  p.rect(bx0, floor - 6, bx0 + 31, floor, 'loam'); p.rect(bx0, floor - 6, bx0 + 31, floor - 4, 'topsoil');
-  p.rect(bx0 + 1, floor - 9, bx0 + 10, floor - 4, 'paper'); p.set(bx0 + 1, floor - 9, 'lamp');
-  p.rect(bx0 + 9, floor - 8, bx0 + 31, floor - 4, 'skydeep'); p.rect(bx0 + 9, floor - 8, bx0 + 31, floor - 6, 'sky');
-  for (let i = 0; i < 3; i++) p.set(bx0 + 13 + i * 6, floor - 6, 'gold');
-  // rug
-  for (let x = cx - 20; x < cx + 30; x++) if (!(x >= 512 && x < 520)) p.set(x, floor, (Math.floor(x / 3) % 2) ? 'berry' : 'brick');
+// ---------------------------------------------------------------- the things to find
+// (his furniture is in Art's picture: design/tools/make_upper.py)
+function marks(p, L) {
+  const floor = L.top + L.meta.home.floor * 8;
   // the trapdoor's lid, leaning open beside the hole
   p.rect(521, floor - 10, 523, floor, 'loam'); p.rect(523, floor - 9, 524, floor, 'clay'); p.set(521, floor - 10, 'sand');
   // dig faces: pick marks in the soil where his own tunnels begin
@@ -422,34 +408,16 @@ function scenery(p, L, world) {
   }
 }
 
-// what the secrets hold, painted inside their rooms
+// what the secrets hold, painted inside their rooms (the stash, the boot and the spectacles are in Art's walls)
 function treasures(p, L) {
   const sec = Object.fromEntries((L.meta.secrets || []).map((s) => [s.id, s]));
   const floorOf = (s) => L.top + (s.area[3] + 1) * 8;
-  // the worm stash: a heap of worms and a sign
-  if (sec.worm_stash) {
-    const f = floorOf(sec.worm_stash), x0 = sec.worm_stash.area[0] * 8 + 10;
-    for (let i = 0; i < 9; i++) {
-      const x = x0 + (i % 5) * 7 + (i > 4 ? 3 : 0), y = f - 3 - (i > 4 ? 3 : 0);
-      [0, -1, -1, 0, 1, 1, 0].forEach((dy, k) => p.set(x + k, y + dy, 'nose'));
-      p.set(x + 6, y, 'berry');
-    }
-    p.rect(x0 + 40, f - 14, x0 + 52, f - 8, 'sand'); p.rect(x0 + 45, f - 8, x0 + 47, f, 'loam');
-    p.rect(x0 + 42, f - 12, x0 + 50, f - 11, 'berry');
-  }
   // the rival's diary, open on the floor
   if (sec.diary) {
     const f = floorOf(sec.diary), x0 = sec.diary.area[0] * 8 + 14;
     p.rect(x0, f - 3, x0 + 12, f, 'paper'); p.rect(x0 + 6, f - 3, x0 + 7, f, 'fog');
     for (const k of [1, 2]) { p.rect(x0 + 1, f - 3 + k, x0 + 5, f - 2 + k, 'stone'); p.rect(x0 + 8, f - 3 + k, x0 + 11, f - 2 + k, 'stone'); }
     p.rect(x0 - 1, f - 1, x0 + 13, f, 'berry');
-  }
-  // the lost boot (Art's boot)
-  if (sec.boot) {
-    const f = floorOf(sec.boot), bx = sec.boot.area[0] * 8 + 16, by = f - 9;
-    p.rect(bx, by, bx + 7, by + 9, 'clay'); p.rect(bx, by + 6, bx + 12, by + 9, 'clay');
-    p.rect(bx, by, bx + 2, by + 9, 'loam'); p.rect(bx + 1, by + 8, bx + 12, by + 9, 'ink');
-    p.set(bx + 2, by + 2, 'sand'); p.set(bx + 2, by + 4, 'sand');
   }
   // the fossil: its skull on the hidden shelf, smiling
   if (sec.skull) {
@@ -465,17 +433,6 @@ function treasures(p, L) {
     p.rect(chx, chy, chx + 15, chy + 8, 'loam'); p.rect(chx, chy - 3, chx + 15, chy, 'topsoil');
     p.rect(chx, chy - 3, chx + 2, chy + 8, 'sand'); p.rect(chx + 6, chy - 1, chx + 9, chy + 2, 'gold');
     p.rect(chx - 1, chy + 7, chx + 16, chy + 8, 'ink');
-  }
-  // tiny spectacles on a little cushion, in the nook over the hall
-  if (sec.specs) {
-    const f = floorOf(sec.specs), x0 = sec.specs.area[0] * 8 + 22;
-    p.rect(x0 - 4, f - 3, x0 + 18, f, 'berry'); p.rect(x0 - 3, f - 4, x0 + 17, f - 3, 'nose');
-    for (const dx of [0, 8]) {
-      p.rect(x0 + dx, f - 10, x0 + dx + 6, f - 4, 'gold');
-      p.rect(x0 + dx + 1, f - 9, x0 + dx + 5, f - 5, 'ice'); p.set(x0 + dx + 1, f - 9, 'paper');
-    }
-    p.rect(x0 + 6, f - 9, x0 + 8, f - 8, 'gold');
-    p.rect(x0 - 3, f - 9, x0, f - 8, 'gold'); p.rect(x0 + 14, f - 9, x0 + 17, f - 8, 'gold');
   }
   // crystals in the grotto
   if (sec.grotto) {

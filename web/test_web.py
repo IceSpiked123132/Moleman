@@ -55,6 +55,23 @@ class Files(unittest.TestCase):
         for name in ["cave", "spring"]:
             self.assertGreater(size(name)[0], 0)
 
+    def test_upper_places(self):
+        # the upper two layers (design/tools/make_upper.py) and the street (make_street.py)
+        base = os.path.join(ROOT, "design", "upper")
+        meta = json.loads(read(base, "upper.json"))
+
+        def size(path):
+            with open(path, "rb") as f:
+                head = f.read(24)
+            return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        for name in ["walls", "trim"]:
+            self.assertEqual((size(os.path.join(base, f"{name}.png"))[0], meta[name]["x"], meta[name]["y"]), (960, 0, 66), name)
+        for name in ["glow", "eyes"]:
+            (w, h), (fw, fh) = size(os.path.join(base, f"{name}.png")), meta[name]["frame"]
+            self.assertEqual((w % fw, h % fh, (w // fw) * (h // fh)), (0, 0, 2), name)
+        for name in ["street", "counters", "lights"]:
+            self.assertEqual(size(os.path.join(ROOT, "design", "world", "parallax", f"{name}.png")), (960, 68), name)
+
     def test_scripts_parse(self):
         # Regression (22 Dec): a name declared twice in main.js left the whole site blank.
         node = shutil.which("node")
