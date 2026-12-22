@@ -1,7 +1,7 @@
 """The street's depth: the sky and distant town as separate layers that the viewer scrolls slower than the street.
 
 Usage:  python design/tools/make_parallax.py [--out design/world/parallax]
-Writes (all 960 px wide, palette only):
+Writes (all 960 px wide; everything far away is palette colours seen through haze, see quiet.py):
   sky.png     opaque: the dithered sky and the sun
   clouds.png  transparent, wraps left to right (the viewer drifts it slowly)
   hills.png   transparent: two ridges, a windmill and Mount Molehill
@@ -20,15 +20,24 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_style_board import C, GROUND, LIGHTER, Canvas, bayer  # noqa: E402
+from make_style_board import C, GROUND, Canvas, bayer  # noqa: E402
 from make_street import build as build_street  # noqa: E402
 from make_town_map import HOME_X, TW  # noqa: E402
+from quiet import CALM, far  # noqa: E402
 
 H = GROUND + 2
 LAYERS = [  # name, follow: the share of the camera's movement the layer makes on screen
     ("sky", 0.04), ("clouds", 0.12), ("hills", 0.25), ("roofs", 0.5),
 ]
 DRIFT = {"clouds": 1.6}  # px a second, leftwards
+AIR = {"clouds": (0.25, 0.4), "hills": (0.55, 0.68), "roofs": (0.4, 0.55)}  # how much haze lies in front, per CALM
+
+
+def hush(cv, layer):
+    """Push a finished layer back into the haze."""
+    k = AIR[layer][CALM - 1]
+    cv.px = [[far(c, k) if c else c for c in row] for row in cv.px]
+    return cv
 
 
 def at_home(name, screen_x):
@@ -38,20 +47,22 @@ def at_home(name, screen_x):
 
 def sky():
     cv = Canvas(TW, H, "sky")
-    cv.dither_v(0, TW, 0, 22, "sky deep", "sky")
-    cv.rect(0, 22, TW, 34, "sky")
-    cv.dither_v(0, TW, 34, 58, "sky", "ice")
-    cv.rect(0, 58, TW, H, "ice")
+    # bands a small step apart, so the dither between them whispers
+    bands = [far("sky deep", .3 + .1 * CALM), far("sky", .05 + .1 * CALM), far("sky", .3 + .1 * CALM), far("sky", .55 + .1 * CALM), far("ice", .55 + .1 * CALM)]
+    ys = [0, 14, 28, 42, 58]
+    for (y0, y1), (c0, c1) in zip(zip(ys, ys[1:]), zip(bands, bands[1:])):
+        cv.dither_v(0, TW, y0, y1, c0, c1)
+    cv.rect(0, 58, TW, H, bands[-1])
     sx, sy = at_home("sky", 26), 15          # the sun stays where the key light always was
     for y in range(sy - 12, sy + 13):
         for x in range(sx - 12, sx + 13):
             d = math.hypot(x - sx, y - sy)
             if d < 5:
-                cv.set(x, y, "lamp")
+                cv.set(x, y, far("lamp", .15))
             elif d < 6.5:
-                cv.set(x, y, "gold" if bayer(x, y) < 0.6 else "lamp")
+                cv.set(x, y, far("gold", .3))
             elif d < 12 and bayer(x, y) < (12 - d) / 14:
-                cv.shift(x, y, LIGHTER)
+                cv.set(x, y, bands[min(4, bands.index(cv.get(x, y)) + 1)] if cv.get(x, y) in bands else None)
     return cv
 
 
@@ -83,7 +94,7 @@ def clouds():
 
 
 def ridge(cv, humps, colour, mix, lip):
-    """A rolling skyline from (centre, crest_y, half_width) humps. mix = dithered second colour, share."""
+    """A rolling skyline from (centre, crest_y, half_width) humps, flat, with a paler foot. mix = the foot, its share."""
     tops = [H] * TW
     for cx, cy, hw in humps:
         for x in range(max(0, cx - hw), min(TW, cx + hw)):
@@ -91,7 +102,7 @@ def ridge(cv, humps, colour, mix, lip):
             tops[x] = min(tops[x], int(round(H - (H - cy) * t ** 0.6)))
     for x in range(TW):
         for y in range(tops[x], H):
-            cv.set(x, y, mix[0] if bayer(x, y) < mix[1] else colour)
+            cv.set(x, y, mix[0] if bayer(x, y) < (y - tops[x]) / (H - tops[x] + 1) * 2 * mix[1] else colour)
         if tops[x] < H and x and tops[x] <= tops[x - 1]:  # the side that faces the sun
             if lip and x % 4 < 2:
                 cv.set(x, tops[x], lip)
@@ -109,8 +120,7 @@ def hills():
         half = int(5 + (y - 22) * 1.35 + 2 * math.sin(y * 0.7))
         for x in range(mx - half, mx + half + 1):
             lit = x < mx - half * 0.25
-            cv.set(x, y, "fog" if lit and bayer(x, y) < 0.55 else "stone" if x > mx + half * 0.45 and bayer(x, y) < 0.5
-                   else "sky" if bayer(x, y) < 0.35 else "fog" if lit else "stone")
+            cv.set(x, y, "fog" if lit else "deep slate" if x > mx + half * 0.45 else "stone")
     for y in range(22, 25):
         cv.rect(mx - 3, y, mx + 4, y + 1, "deep slate" if y > 22 else "stone")  # the hole on top
     cv.rect(mx + 2, 13, mx + 3, 23, "deep slate")          # somebody has planted a flag
@@ -118,7 +128,7 @@ def hills():
         cv.rect(mx + 3, 13 + i, mx + 3 + w, 14 + i, "brick")
     # near ridge: greener, still hazy
     tops = ridge(cv, [(90, 48, 100), (190, 45, 80), (250, 55, 110), (420, 44, 120), (590, 52, 100), (720, 43, 110), (880, 48, 120)],
-                 "moss", ("sky", 0.5), "leaf")
+                 "moss", ("leaf", 0.4), "leaf")
     for bx, n in [(120, 5), (300, 3), (520, 6), (850, 4)]:  # little woods
         for i in range(n):
             x = bx + i * 6 + (i % 2)
@@ -224,7 +234,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "world", "parallax"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    imgs = {"sky": rgba(sky()), "clouds": rgba(clouds()), "hills": rgba(hills()), "roofs": rgba(roofs()),
+    imgs = {"sky": rgba(sky()), "clouds": rgba(hush(clouds(), "clouds")), "hills": rgba(hush(hills(), "hills")), "roofs": rgba(hush(roofs(), "roofs")),
             "street": street()}
     for name, img in imgs.items():
         assert img.size == (TW, H), (name, img.size)

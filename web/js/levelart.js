@@ -12,9 +12,16 @@ export const PAL = {
   moss: '#3e6a3e', leaf: '#74a84e', lime: '#c2dc72', skydeep: '#2f4f86', sky: '#5c8fca', ice: '#8fe0d4',
 };
 const NAMES = Object.keys(PAL);
-const I = Object.fromEntries(NAMES.map((n, i) => [n, i + 1]));   // 0 = transparent
-const RGB = [[0, 0, 0, 0], ...NAMES.map((n) => { const h = PAL[n]; return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255]; })];
-const step = (pairs) => { const t = new Uint8Array(NAMES.length + 1); t.forEach((_, i) => { t[i] = i; }); for (const [a, b] of pairs) t[I[a]] = I[b]; return t; };
+const N = NAMES.length;
+// Each colour also has a quiet twin, '~name', for what lies behind everything (the soil, the back walls), and
+// his wallpaper has four of its own. Art decides what they look like: "soft" in design/upper/upper.json.
+const ALL = [...NAMES, ...NAMES.map((n) => `~${n}`), 'paper0', 'paper1', 'paper2', 'paper3'];
+const I = Object.fromEntries(ALL.map((n, i) => [n, i + 1]));   // 0 = transparent
+const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
+const RGB = [[0, 0, 0, 0], ...ALL.map((n) => rgb(PAL[n.replace('~', '')] || PAL.moss))];
+const setSoft = (soft = {}) => { for (const [n, h] of Object.entries(soft)) { const i = I[`~${n}`] || I[n]; if (i) RGB[i] = rgb(h); } };
+const loud = (v) => (v > N && v <= 2 * N ? v - N : v);
+const step = (pairs) => { const t = new Uint8Array(ALL.length + 1); t.forEach((_, i) => { t[i] = i; }); for (const [a, b] of pairs) { t[I[a]] = I[b]; t[I[a] + N] = I[b] + N; } return t; };
 // one step along each ramp (Art's LIGHTER / DARKER)
 const LIGHTER = step([['ink', 'night'], ['night', 'slate'], ['slate', 'stone'], ['stone', 'fog'], ['fog', 'paper'], ['clay', 'loam'], ['loam', 'topsoil'], ['topsoil', 'sand'], ['sand', 'lamp'], ['furdark', 'fur'], ['fur', 'furlight'], ['furlight', 'paper'], ['berry', 'brick'], ['brick', 'gold'], ['gold', 'lamp'], ['moss', 'leaf'], ['leaf', 'lime'], ['lime', 'lamp'], ['skydeep', 'sky'], ['sky', 'ice'], ['ice', 'paper'], ['nose', 'paper']]);
 const DARKER = step([['night', 'ink'], ['slate', 'night'], ['stone', 'slate'], ['fog', 'stone'], ['paper', 'fog'], ['clay', 'furdark'], ['loam', 'clay'], ['topsoil', 'loam'], ['sand', 'topsoil'], ['furdark', 'ink'], ['fur', 'furdark'], ['furlight', 'fur'], ['nose', 'berry'], ['berry', 'furdark'], ['brick', 'berry'], ['gold', 'topsoil'], ['lamp', 'gold'], ['moss', 'night'], ['leaf', 'moss'], ['lime', 'leaf'], ['skydeep', 'night'], ['sky', 'skydeep'], ['ice', 'sky']]);
@@ -48,29 +55,29 @@ function crystal(p, x, y, h) {
 // ---------------------------------------------------------------- soil (Art's bands and grit)
 function soil(p, L) {
   const W = p.w, H = p.h, a1 = L.top, b1 = 200, b2 = 360;
-  p.rect(0, a1, W, b1, 'topsoil');
-  p.dither(0, W, a1, a1 + 6, 'moss', 'topsoil');
-  p.dither(0, W, b1 - 24, b1, 'topsoil', 'loam');
-  p.rect(0, b1, W, b2, 'loam');
-  p.dither(0, W, b2 - 24, b2, 'loam', 'clay');
+  p.rect(0, a1, W, b1, '~topsoil');
+  p.dither(0, W, a1, a1 + 6, '~moss', '~topsoil');
+  p.dither(0, W, b1 - 24, b1, '~topsoil', '~loam');
+  p.rect(0, b1, W, b2, '~loam');
+  p.dither(0, W, b2 - 24, b2, '~loam', '~clay');
   p.rect(0, b2, W, H, 'slate');
-  p.dither(0, W, b2 - 6, b2 + 6, 'clay', 'slate');
+  p.dither(0, W, b2 - 6, b2 + 6, '~clay', 'slate');
   p.dither(0, W, H - 50, H, 'slate', 'night');
   const r = rng(21);
   const R = (a, b) => a + Math.floor(r() * (b - a));
   for (let i = 0; i < 260; i++) {
     const x = R(0, W), y = R(a1 + 8, b1 - 6);
-    if (r() < 0.5) { const n = R(3, 9); for (let k = 0; k < n; k++) p.set(x + k, y + (k % 3 === 1 ? 1 : 0), 'loam'); }
-    else { p.set(x, y, 'sand'); p.set(x + 1, y, 'sand'); }
+    if (r() < 0.5) { const n = R(3, 9); for (let k = 0; k < n; k++) p.set(x + k, y + (k % 3 === 1 ? 1 : 0), '~loam'); }
+    else { p.set(x, y, '~sand'); p.set(x + 1, y, '~sand'); }
   }
   for (let i = 0; i < 22; i++) {
     const x = R(10, W - 10), y = R(a1 + 10, b1 - 8);
-    [0, -1, -1, 0, 1, 1, 0].forEach((dy, k) => p.set(x + k, y + dy, 'nose'));
-    p.set(x + 6, y, 'berry');
+    [0, -1, -1, 0, 1, 1, 0].forEach((dy, k) => p.set(x + k, y + dy, '~nose'));
+    p.set(x + 6, y, '~berry');
   }
   for (let i = 0; i < 240; i++) {
     const x = R(0, W - 3), y = R(b1 + 2, b2 - 4);
-    p.rect(x, y, x + 3, y + 2, 'stone'); p.set(x, y, 'fog'); p.set(x + 2, y + 1, 'slate');
+    p.rect(x, y, x + 3, y + 2, '~stone'); p.set(x, y, '~fog'); p.set(x + 2, y + 1, '~slate');
   }
   for (let i = 0; i < 34; i++) crystal(p, R(10, W - 10), R(b2 + 8, H - 12), [5, 6, 7][R(0, 3)]);
   for (let i = 0; i < 300; i++) p.set(R(0, W), R(b2, H), 'stone');
@@ -128,12 +135,13 @@ function openMask(L, w, h) {
 // world: Art's world image (for the street rows). Returns canvases: level (everything still),
 // soil (the soil before any tunnel, for the secret covers)
 // art: Art's own pictures, each {img, x, y}. walls: back walls (design/upper/walls.png, design/deep/cave.png),
-// shown wherever the level is open; trim: floorboards, rails and buried things, shown wherever it is soil
+// shown wherever the level is open; trim: floorboards, rails and buried things, shown wherever it is soil;
+// soft: the quiet colours
 export function paintLevel(L, world, art = {}) {
+  setSoft(art.soft);
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
   soil(p, L);
-  scenery(p, L, world);
   const soilOnly = new Px(w, h);
   soilOnly.a.set(p.a);
   const m = openMask(L, w, h);
@@ -156,12 +164,12 @@ export function paintLevel(L, world, art = {}) {
   for (let x = 0; x < w; x++) for (let y = L.top; y < L.top + 2; y++) if (m[y * w + x]) { const c = RGB[p.a[y * w + x]]; ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(x, y, 1, 1); }
   const soilC = mk();
   soilOnly.toCanvas(soilC, L.top);
-  return { level, soil: soilC, lamps, open: (x, y) => m[y * w + x], hidden: hiddenLevel(L, world, mk, pics), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1, pics) };
+  return { level, soil: soilC, lamps, open: (x, y) => m[y * w + x], hidden: hiddenLevel(L, mk, pics), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1, pics) };
 }
 
 // the same level with every hidden secret filled in with soil: the covers are cut from this, so a
 // secret's room leaves no lit edge or rim behind before your rabbit finds it
-function hiddenLevel(L, world, mk, pics) {
+function hiddenLevel(L, mk, pics) {
   const map = L.orig.map((r) => r.slice());
   for (const s of L.meta.secrets || []) {
     if (s.cover === false) continue;
@@ -173,7 +181,6 @@ function hiddenLevel(L, world, mk, pics) {
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
   soil(p, H);
-  scenery(p, H, world);
   const m = openMask(H, w, h);
   carve(p, m, 0, 0, w, h);
   stamp(p, m, pics, 0, 0, w, h);
@@ -205,7 +212,7 @@ function indexed({ img, x, y }) {
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const d = ctx.getImageData(0, 0, w, h).data;
-  const index = new Map(RGB.slice(1).map((v, i) => [(v[0] << 16) | (v[1] << 8) | v[2], i + 1]));
+  const index = new Map(RGB.slice(1).map((v, i) => [(v[0] << 16) | (v[1] << 8) | v[2], i + 1]).reverse());   // reversed: a plain name wins over a twin
   const a = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) if (d[i * 4 + 3]) a[i] = index.get((d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]) || 0;
   return { a, w, h, x, y };
@@ -240,8 +247,8 @@ function carve(p, m, x0, y0, x1, y1) {
         continue;
       }
       if (o(x, y - 1)) {                                   // a floor: packed and lit
-        p.a[y * w + x] = [I.topsoil, I.loam, I.moss].includes(s) ? I.sand : LIGHTER[s];
-        if (!o(x, y + 1) && y + 1 < p.h) p.a[(y + 1) * w + x] = src[(y + 1) * w + x] === I.sand ? I.topsoil : LIGHTER[src[(y + 1) * w + x]];
+        p.a[y * w + x] = [I.topsoil, I.loam, I.moss].includes(loud(s)) ? I.sand + (s > N ? N : 0) : LIGHTER[s];
+        if (!o(x, y + 1) && y + 1 < p.h) p.a[(y + 1) * w + x] = loud(src[(y + 1) * w + x]) === I.sand ? src[(y + 1) * w + x] - I.sand + I.topsoil : LIGHTER[src[(y + 1) * w + x]];
       } else if (o(x, y + 1)) p.a[y * w + x] = DARKER[DARKER[s]];     // a ceiling: overhang shadow
       else if (o(x - 1, y)) p.a[y * w + x] = LIGHTER[s];              // faces the light
       else if (o(x + 1, y)) p.a[y * w + x] = DARKER[s];               // in shade
@@ -307,7 +314,7 @@ function props(p, L) {
       if (row <= 16 && v < 0.12) {
         const n = 3 + Math.floor(r() * 6);
         let y = y0;
-        while (y < y0 + 4 && p.get(x, y) !== I.loam && p.get(x, y) !== I.clay) y++;
+        while (y < y0 + 4 && loud(p.get(x, y)) !== I.loam && loud(p.get(x, y)) !== I.clay) y++;
         for (let k = 0; k < n; k++) p.set(x + (k % 4 === 3 ? 1 : 0), y + k, k === n - 1 ? 'clay' : 'loam');
       } else if (row >= 37 && v < 0.1) {
         for (let k = 0; k < 3; k++) p.set(x, y0 + 2 + k, k === 2 ? 'paper' : 'ice');
@@ -388,26 +395,6 @@ function marks(p, L) {
   }
 }
 
-// Art's scenery, taken from its world image where it lies in plain soil, plus the secrets' contents
-function scenery(p, L, world) {
-  if (world) {
-    // the old drain pipe in layer 1 (Art's pixels; plain soil around it left out)
-    const c = document.createElement('canvas');
-    c.width = 140; c.height = 10;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(world, 16, 101, 140, 10, 0, 0, 140, 10);
-    const d = ctx.getImageData(0, 0, 140, 10).data;
-    for (let y = 0; y < 10; y++) {
-      for (let x = 0; x < 140; x++) {
-        const k = (y * 140 + x) * 4;
-        const hex = '#' + [d[k], d[k + 1], d[k + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
-        const name = NAMES.find((n) => PAL[n] === hex);
-        if (name && ['fog', 'stone', 'slate'].includes(name)) p.set(16 + x, 101 + y, name);
-      }
-    }
-  }
-}
-
 // what the secrets hold, painted inside their rooms (the stash, the boot and the spectacles are in Art's walls)
 function treasures(p, L) {
   const sec = Object.fromEntries((L.meta.secrets || []).map((s) => [s.id, s]));
@@ -458,7 +445,7 @@ export function paintMinimap(L, canvas, found = new Set()) {
         const hidden = secret && !found.has(secret.id);
         if (ch === '~') col = PAL.sky;
         else if (!L.solid(x, r) && !hidden) col = (r >= 3 && r <= 12 && x >= L.meta.home.c0 && x <= L.meta.home.c1) ? PAL.sand : (L.climb(x, r) ? PAL.gold : PAL.fog);
-        else col = r <= 16 ? PAL.topsoil : r <= 36 ? PAL.loam : PAL.slate;
+        else col = r <= 36 ? `rgb(${RGB[I[r <= 16 ? '~topsoil' : '~loam']].slice(0, 3)})` : PAL.slate;
       }
       ctx.fillStyle = col;
       ctx.fillRect(x, y, 1, 1);
