@@ -8,7 +8,7 @@ import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
-import { BONES_NEEDED, fossilCaption, streamCaption, shelfCaption } from './deep.js';
+import { DeepPlaces, preloadDeep } from './deepview.js';
 import { Indoor, ROOM_X } from './indoor.js';
 
 const SPR = '../design/sprites/';
@@ -64,6 +64,7 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     // the street with its sky cut out, and what stands behind it (design/tools/make_parallax.py)
     this.load.image('street', `${DEPTH}street.png`);
+    preloadDeep(this.load);
     this.load.image('shopfront', `${SHOP}front.png`);
     this.load.spritesheet('shopitems', `${SHOP}items.png`, { frameWidth: 16, frameHeight: 12 });
     Indoor.preload(this);
@@ -94,7 +95,8 @@ export class WorldScene extends Phaser.Scene {
     this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
     this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
-    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage()));
+    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage(),
+      { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
@@ -120,7 +122,8 @@ export class WorldScene extends Phaser.Scene {
     this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     this.makeCurios(L);
-    this.makeDeep(L);
+    this.deep = new DeepPlaces(this, HOME_X, art.open);
+    this.sights.push(...Object.values(this.deep.sights));
     this.makePostBox(L);
     this.makeShop(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
@@ -138,8 +141,7 @@ export class WorldScene extends Phaser.Scene {
     const start = this.centreOf('home');
     this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
-    // water goes over whoever is swimming in it; a secret is soil until your rabbit walks in
-    this.add.image(-HOME_X, 0, this.textures.addCanvas('water', art.water).key).setOrigin(0).setDepth(12).setAlpha(0.72);
+    // a secret is soil until your rabbit walks in
     this.covers = {};
     for (const s of LEVEL.secrets) {
       if (s.cover === false) continue;
@@ -664,100 +666,12 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-
-  // ---------- the deep places: the Fossil Dig and the Deep Stream (Jonathan, 22 Dec) ----------
-  // The skeleton is 30 pieces in the order he places them: spine, legs, ribs, tail, neck, skull. A piece he has
-  // not placed yet is only chalk on the floor. Coordinates: x right, y up from the floor, in pixels.
-  makeDeep(L) {
-    const spine = [...Array(8)].map((_, i) => [[40 + 8 * i, 16 + [0, 1, 2, 3, 3, 2, 1, 0][i], 7, 4]]);
-    const leg = (x) => [[x, 0, 4, 16], [x - 1, 0, 6, 2]];
-    const rib = (x) => [[x, 8, 2, 10], [x + 1, 6, 2, 3]];
-    const tail = [...Array(6)].map((_, i) => [[34 - 6 * i, 18 - Math.round(2.5 * i), 7, 3]]);
-    const neck = [...Array(5)].map((_, i) => [[96 + 5 * i, 20 + 6 * i, 6, 5]]);
-    this.bonePieces = [...spine, leg(44), leg(54), leg(84), leg(92), rib(62), rib(68), rib(76), rib(82), ...tail, ...neck,
-      [[116, 46, 12, 8]], [[118, 43, 11, 3]], [[127, 44, 7, 6], [129, 50, 2, 2]]];
-    this.boneOrigin = { x: L.mid(24) - HOME_X, y: L.rowTop(56) };
-    this.boneGfx = this.add.graphics().setDepth(0.9);
-    this.boneGlow = this.add.circle(this.boneOrigin.x + 70, this.boneOrigin.y - 26, 40, 0xf0b13b, 0.06).setDepth(0.85).setVisible(false);
-    // two stakes and a flag mark the dig
-    const g = this.add.graphics().setDepth(0.9);
-    for (const sx of [-8, 144]) {
-      g.fillStyle(0x5e3a2e, 1).fillRect(this.boneOrigin.x + sx, this.boneOrigin.y - 14, 2, 14);
-      g.fillStyle(0xa8384a, 1).fillRect(this.boneOrigin.x + sx + 2, this.boneOrigin.y - 14, 5, 3);
-    }
-    this.drawBones(0);
-    // the stream's bottle floats just off the bank; the ones he keeps stand on the dry ground by the wall
-    this.bottleHome = { x: L.mid(78) - HOME_X, y: L.rowTop(56) + 1 };
-    this.bottleImg = this.add.container(this.bottleHome.x, this.bottleHome.y).setDepth(1.5).setVisible(false);
-    this.bottleImg.add(this.bottleGfx(0));
-    this.keptGfx = this.add.graphics().setDepth(1);
-    this.sights.push({ name: 'fossil_dig', x: this.boneOrigin.x + 70, y: this.boneOrigin.y - 8, caption: '' });
-    this.sights.push({ name: 'bottle_shelf', x: L.mid(72) - HOME_X, y: L.rowTop(56) - 4, caption: '' });
-    this.sights = this.sights.filter((p) => p.name !== 'giant_fossil');   // the dig has its own caption now
-    this.deepShown = null;
-    this.pendingFetch = false;
-  }
-
-  bottleGfx(tilt) {
-    const g = this.add.graphics();
-    g.fillStyle(0x1b1423, 1).fillRect(-2, -8, 5, 9);
-    g.fillStyle(0x6bbf8a, 1).fillRect(-1, -6, 3, 6);
-    g.fillStyle(0xc9f0d8, 1).fillRect(-1, -6, 1, 4);
-    g.fillStyle(0xd9b26f, 1).fillRect(-1, -9, 3, 2);          // the cork
-    g.fillStyle(0xf4ecd6, 1).fillRect(0, -4, 1, 2);           // the note inside
-    g.setRotation(tilt);
-    return g;
-  }
-
-  drawBones(n) {
-    const o = this.boneOrigin, g = this.boneGfx;
-    g.clear();
-    this.bonePieces.forEach((rects, i) => {
-      for (const [x, y, w, h] of rects) {
-        const px = o.x + x, py = o.y - y - h;
-        if (i < n) {
-          g.fillStyle(0xe9e2c8, 1).fillRect(px, py, w, h);
-          g.fillStyle(0xb5a688, 1).fillRect(px, py + h - 1, w, 1);
-        } else {
-          g.lineStyle(1, 0x8a7f70, 0.4).strokeRect(px + 0.5, py + 0.5, w - 1, h - 1);
-        }
-      }
-    });
-  }
-
+  // ---------- the deep places: the Fossil Dig and the Deep Stream (js/deepview.js) ----------
   // d = deriveDeep(...): bones, sold, fetched, bottle, lastFetched
   setDeep(d, announce = false) {
-    const was = this.deepShown;
-    this.deepShown = d;
-    const n = Math.min(d.bones, this.bonePieces.length);
-    this.drawBones(n);
-    this.boneGlow.setVisible(d.bones >= d.need);
-    if (announce && was && d.bones > was.bones && d.bones <= BONES_NEEDED) {
-      const o = this.boneOrigin;
-      this.onPop(o.x + 70, o.y - 40, d.bones >= d.need ? 'the whole skeleton!' : `bone ${d.bones} of ${d.need}`, 'gold');
-    }
-    // the bottle: bobbing in the stream until he fishes it out (playTick finishes the fetch, scrubbing just hides it)
-    const b = d.bottle;
-    const fetchedNow = !!b?.fetched;
-    if (announce && was && fetchedNow && !was.bottle?.fetched && this.bottleImg.visible) this.pendingFetch = true;
-    else if (!this.pendingFetch || !announce) this.pendingFetch = false;
-    this.bottleImg.setVisible(!!b && (!fetchedNow || this.pendingFetch));
-    if (!this.bottleBob && !this.reduced) {
-      this.bottleBob = this.tweens.add({ targets: this.bottleImg, y: this.bottleHome.y - 1.5, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    }
-    // the ones he kept: up to seven, standing on the dry ground against the wall
-    const k = this.keptGfx;
-    k.clear();
-    for (let i = 0; i < Math.min(7, d.fetched); i++) {
-      const x = this.L.mid(71) - HOME_X + i * 4, y = this.L.rowTop(56);
-      k.fillStyle(0x1b1423, 1).fillRect(x - 2, y - 8, 4, 8);
-      k.fillStyle(0x6bbf8a, 1).fillRect(x - 1, y - 6, 2, 6);
-      k.fillStyle(0xd9b26f, 1).fillRect(x - 1, y - 8, 2, 2);
-    }
-    const put = (name, caption) => { const p = this.sights.find((q) => q.name === name); if (p) p.caption = caption; };
-    put('fossil_dig', fossilCaption(d));
-    put('stream', streamCaption(d));
-    put('bottle_shelf', shelfCaption(d));
+    const stream = this.sights.find((q) => q.name === 'stream');
+    const caption = this.deep.set(d, announce);
+    if (stream) stream.caption = caption;
   }
 
   // he sets a fossil into the skeleton, or fishes the bottle out: the walk is ordinary, this is what he does there
@@ -766,11 +680,12 @@ export class WorldScene extends Phaser.Scene {
     this.mole.setFlipX(false);
     this.mole.play('build');
     await S(this.later(1500));
-    const done = t.event === 'skeleton_done';
-    if (done || t.event === 'skeleton_sold') this.mole.play('celebrate'); else this.mole.play('idle');
-    if (t.event === 'skeleton_sold') this.pop(`+${t.deltas?.coins ?? 4000}c`, 'gold');
-    else this.pop(done ? 'it stands!' : 'bone set', 'gold');
-    await S(this.later(done || t.event === 'skeleton_sold' ? 1500 : 900));
+    this.deep.reveal();
+    const done = t.event === 'skeleton_done', sold = t.event === 'skeleton_sold';
+    this.mole.play(done || sold ? 'celebrate' : 'idle');
+    const d = this.deep.shown;
+    this.pop(sold ? `+${t.deltas?.coins ?? 4000}c` : done ? 'it stands!' : d ? `bone ${d.bones} of ${d.need}` : 'bone set', 'gold');
+    await S(this.later(done || sold ? 1500 : 900));
   }
 
   async playBottle(S) {
@@ -778,21 +693,20 @@ export class WorldScene extends Phaser.Scene {
     this.mole.setFlipX(false);
     this.mole.play('idle');
     await S(this.later(700));
-    const b = this.bottleImg;
+    const b = this.deep.bottle;
     if (b.visible) {
-      this.bottleBob?.pause();
-      await S(new Promise((res) => {
-        this.pending.add(res);
-        this.tweens.add({ targets: b, x: this.mole.x + 7, y: this.mole.y - 6, duration: 700, ease: 'Sine.easeOut',
-          onComplete: () => { this.pending.delete(res); res(); } });
-      }));
+      this.deep.carried = true;
+      b.setDepth(10.2);
+      try {
+        await S(this.tween({ targets: b, x: this.mole.x + 12, y: this.mole.y + 2, rotation: -0.3, duration: 700, ease: 'Sine.easeOut' }));
+        this.pop('a bottle!', 'gold');
+        this.mole.play('idle');
+        await S(this.later(1100));
+      } finally { b.setDepth(1.5); }
     }
-    this.pop('a bottle!', 'gold');
+    this.deep.shelve();
     this.mole.play('celebrate');
-    await S(this.later(900));
-    b.setVisible(false).setPosition(this.bottleHome.x, this.bottleHome.y);
-    this.bottleBob?.resume();
-    this.pendingFetch = false;
+    await S(this.later(700));
   }
 
   // ---------- your rabbit: a tourist only you can see. It never touches the run. ----------
@@ -821,7 +735,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     for (const p of this.sights) {
-      const d = Math.hypot(p.x - x, (p.y - y) * 1.5);
+      const d = Math.hypot(Math.max(0, Math.abs(p.x - x) - (p.w || 0)), (p.y - y) * 1.5);
       if (d < 26 && (!best || d < best.d)) best = { ...p, d };
     }
     const s = this.secretAt(b);
@@ -975,6 +889,7 @@ export class WorldScene extends Phaser.Scene {
     const b = this.body;
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
+    this.deep.update(time);
     this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.enterWhenThere = false; this.settle(); }

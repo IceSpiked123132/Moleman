@@ -126,8 +126,9 @@ function openMask(L, w, h) {
 
 // ---------------------------------------------------------------- the painting
 // world: Art's world image (for the street rows). Returns canvases: level (everything still),
-// soil (the soil before any tunnel, for the secret covers), water (drawn over the characters)
-export function paintLevel(L, world) {
+// soil (the soil before any tunnel, for the secret covers)
+// cave: {img, x, y}, Art's back walls for the deepest cavern (design/deep/cave.png)
+export function paintLevel(L, world, cave) {
   const w = L.w * 8, h = L.top + L.h * 8;
   const p = new Px(w, h);
   soil(p, L);
@@ -136,7 +137,10 @@ export function paintLevel(L, world) {
   soilOnly.a.set(p.a);
   const m = openMask(L, w, h);
   carve(p, m, 0, 0, w, h);
-  const lamps = lampSpots(L, m, w, h);
+  const walls = caveWalls(cave);
+  stampCave(p, m, walls, 0, 0, w, h);
+  // the deepest cavern brings its own light
+  const lamps = lampSpots(L, m, w, h).filter((s) => !walls || s.y < 376 || s.x < walls.x || s.x > 800);
   for (const s of lamps) lamp(p, m, s.x, s.y, w);
   furniture(p, L);
   treasures(p, L);
@@ -151,14 +155,12 @@ export function paintLevel(L, world) {
   for (let x = 0; x < w; x++) for (let y = L.top; y < L.top + 2; y++) if (m[y * w + x]) { const c = RGB[p.a[y * w + x]]; ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(x, y, 1, 1); }
   const soilC = mk();
   soilOnly.toCanvas(soilC, L.top);
-  const water = mk();
-  waterOverlay(water, L);
-  return { level, soil: soilC, water, lamps, hidden: hiddenLevel(L, world, mk), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1) };
+  return { level, soil: soilC, lamps, open: (x, y) => m[y * w + x], hidden: hiddenLevel(L, world, mk, walls), repaint: (x0, y0, x1, y1) => repaint(L, p, soilOnly, level, x0, y0, x1, y1, walls) };
 }
 
 // the same level with every hidden secret filled in with soil: the covers are cut from this, so a
 // secret's room leaves no lit edge or rim behind before your rabbit finds it
-function hiddenLevel(L, world, mk) {
+function hiddenLevel(L, world, mk, walls) {
   const map = L.orig.map((r) => r.slice());
   for (const s of L.meta.secrets || []) {
     if (s.cover === false) continue;
@@ -171,7 +173,9 @@ function hiddenLevel(L, world, mk) {
   const p = new Px(w, h);
   soil(p, H);
   scenery(p, H, world);
-  carve(p, openMask(H, w, h), 0, 0, w, h);
+  const m = openMask(H, w, h);
+  carve(p, m, 0, 0, w, h);
+  stampCave(p, m, walls, 0, 0, w, h);
   furniture(p, H);
   props(p, H);
   const c = mk();
@@ -180,15 +184,42 @@ function hiddenLevel(L, world, mk) {
 }
 
 // after a dig: paint that strip again from the soil
-function repaint(L, p, soilOnly, canvas, x0, y0, x1, y1) {
+function repaint(L, p, soilOnly, canvas, x0, y0, x1, y1, walls) {
   const w = p.w;
   const m = openMask(L, w, p.h);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.a[y * w + x] = soilOnly.a[y * w + x];
   carve(p, m, x0, y0, x1, y1);
+  stampCave(p, m, walls, x0, y0, x1, y1);
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(x1 - x0, y1 - y0);
   for (let y = y0, j = 0; y < y1; y++) for (let x = x0; x < x1; x++, j += 4) { const c = RGB[p.a[y * w + x]]; img.data.set(c, j); }
   ctx.putImageData(img, x0, y0);
+}
+
+// Art's cave walls as palette numbers
+function caveWalls(cave) {
+  if (!cave) return null;
+  const { width: w, height: h } = cave.img;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(cave.img, 0, 0);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const index = new Map(RGB.slice(1).map((v, i) => [(v[0] << 16) | (v[1] << 8) | v[2], i + 1]));
+  const a = new Uint8Array(w * h);
+  for (let i = 0; i < a.length; i++) if (d[i * 4 + 3]) a[i] = index.get((d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]) || 0;
+  return { a, w, h, x: cave.x, y: cave.y };
+}
+
+// they show wherever the level is open: soil, floors and lit edges stay as carved
+function stampCave(p, m, walls, x0, y0, x1, y1) {
+  if (!walls) return;
+  for (let y = Math.max(y0, walls.y); y < Math.min(y1, walls.y + walls.h); y++) {
+    for (let x = Math.max(x0, walls.x); x < Math.min(x1, walls.x + walls.w); x++) {
+      const v = walls.a[(y - walls.y) * walls.w + x - walls.x];
+      if (v && m[y * p.w + x]) p.a[y * p.w + x] = v;
+    }
+  }
 }
 
 // tunnels: the soil one or two steps darker; floors lit, ceilings in shadow, walls by the light
@@ -337,26 +368,6 @@ function mushroom(p, x, y) {
   p.rect(x + 1, y + 1, x + 4, y + 2, 'nose');
   p.set(x + 1, y + 2, 'paper'); p.set(x + 5, y + 1, 'paper'); p.set(x + 7, y + 2, 'paper');
   p.rect(x - 1, y + 4, x + 9, y + 5, 'furdark');
-}
-
-function waterOverlay(canvas, L) {
-  const p = new Px(canvas.width, canvas.height);
-  for (let r = 0; r < L.h; r++) {
-    for (let c = 0; c < L.w; c++) {
-      if (!L.water(c, r)) continue;
-      const surf = !L.water(c, r - 1);
-      for (let ly = 0; ly < 8; ly++) {
-        for (let lx = 0; lx < 8; lx++) {
-          const x = c * 8 + lx, y = L.top + r * 8 + ly;
-          const top = surf ? Math.round(1.5 + Math.sin(x / 6) * 1.2) : -1;
-          if (ly < top) continue;
-          if (ly === top) p.set(x, y, x % 7 === 0 ? 'paper' : 'ice');
-          else p.set(x, y, bayer(x, y) < 0.45 + (r - 56) * 0.1 ? 'skydeep' : 'sky');
-        }
-      }
-    }
-  }
-  p.toCanvas(canvas, L.top);
 }
 
 // ---------------------------------------------------------------- his home and the things to find

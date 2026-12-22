@@ -24,10 +24,10 @@ export function deriveDeep(ticks, upto) {
 }
 
 export function fossilCaption(d) {
-  if (d.bones >= d.need) return `The giant skeleton is finished, ${d.need} bones. Madame Vole has offered 4000 coins for it. He may sell it, or leave it standing.`
+  if (d.bones >= d.need) return `The giant skeleton is finished, ${d.need} bones. Big claws, long nose, and he has not noticed a thing. Madame Vole offers 4000 coins. He may sell it, or leave it standing.`
     + (d.sold ? ` (He sold ${d.sold === 1 ? 'one' : d.sold} before.)` : '');
   const tail = d.sold ? ` He has sold ${d.sold === 1 ? 'one skeleton' : d.sold + ' skeletons'} to Madame Vole before. This is the next.` : '';
-  if (!d.bones) return `The Fossil Dig. Chalk marks on the floor, in the shape of something enormous. A fossil he sets in here is a fossil he does not sell.${tail}`;
+  if (!d.bones) return `The Fossil Dig. A chalk sketch on the wall, of something enormous. A fossil he sets in here is a fossil he does not sell.${tail}`;
   return `The Fossil Dig. A giant skeleton, ${d.bones} of ${d.need} bones in place. Every one is a fossil he chose not to sell.${tail}`;
 }
 
@@ -39,6 +39,6 @@ export function streamCaption(d) {
 }
 
 export function shelfCaption(d) {
-  if (!d.fetched) return 'A dry spot by the stream, for the bottles he fishes out. None yet.';
-  return `${d.fetched === 1 ? 'One bottle' : d.fetched + ' bottles'} he has fished out of the stream. The last one: ${d.lastFetched}`;
+  if (!d.fetched) return 'Soggy Post: his shelf for the bottles he fishes out of the stream. None yet.';
+  return `Soggy Post. ${d.fetched === 1 ? 'One bottle' : d.fetched + ' bottles'} he has fished out of the stream. The last one: ${d.lastFetched}`;
 }

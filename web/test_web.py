@@ -36,6 +36,25 @@ class Files(unittest.TestCase):
         for f in [meta["street"]] + [layer["image"] for layer in meta["layers"]]:
             self.assertTrue(os.path.exists(os.path.join(base, f)), f)
 
+    def test_deep_places(self):
+        # the Fossil Dig and the Deep Stream (design/tools/make_deep.py): every picture is there and the right size
+        base = os.path.join(ROOT, "design", "deep")
+        meta = json.loads(read(base, "deep.json"))
+
+        def size(name):
+            with open(os.path.join(base, f"{name}.png"), "rb") as f:
+                head = f.read(24)
+            return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        for name, frames in [("dig", 31), ("fall", meta["fall"]["frames"]), ("surface", meta["surface"]["frames"]), ("glow", 2), ("bottle", 2),
+                             ("kept", len(meta["kept"]["at"]))]:
+            (w, h), (fw, fh) = size(name), meta[name]["frame"]
+            self.assertEqual((w % fw, h % fh), (0, 0), name)
+            self.assertGreaterEqual((w // fw) * (h // fh), frames, name)
+            self.assertLessEqual(max(w, h), 2048, f"{name}: too big for an old phone")
+        self.assertEqual(len(meta["dig"]["bones"]), 30)
+        for name in ["cave", "spring"]:
+            self.assertGreater(size(name)[0], 0)
+
     def test_scripts_parse(self):
         # Regression (22 Dec): a name declared twice in main.js left the whole site blank.
         node = shutil.which("node")

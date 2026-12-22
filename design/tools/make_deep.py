@@ -1,23 +1,36 @@
 """The two places in the deep, painted: the Fossil Dig (warm, lantern-lit) and the Deep Stream (cool, glowing).
 
-Usage:  python design/tools/make_deep.py
-Everything is palette only, in level pixels (960 x 546, the dig's floor and the bank are y 514). The
-backdrop is what the cave walls look like where the level is open; the viewer cuts it to the tunnels.
+Usage:  python design/tools/make_deep.py [--preview out.png]
+Everything is palette only, in level pixels (960 x 546; the dig's floor and the bank are y 514).
+Writes into design/deep:
+  cave.png     what the cave walls look like where the level is open; the viewer cuts it to the tunnels
+  spring.png   the mossy rocks the spring runs over (these lie on the soil, so they are not cut)
+  dig.png      31 frames: everything that changes at the dig with 0..30 bones set, drawn over cave.png
+  fall.png     6 frames of the waterfall          surface.png  4 frames of the pool's surface
+  glow.png     2 halves of the glow-worms' light, for the viewer to breathe in and out
+  bottle.png   today's bottle, plain and with a glint     kept.png  the seven kinds he keeps
+  deep.json    where it all goes
 """
+import argparse
+import json
 import math
 import os
 import re
 
+from PIL import Image
+
 from make_beast import CRATE, FLOOR, beast, chalk, pieces, render
-from make_style_board import C, GLYPHS, Canvas, bayer, text, text_w
+from make_style_board import C, Canvas, bayer, text, text_w
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "design", "deep")
 W, H, TOP, Y0 = 960, 546, 66, 340
 WARM = ["ink", "night", "fur dark", "clay", "loam", "topsoil"]
 COOL = ["ink", "night", "sky deep", "sky", "ice"]
 BASE = 0.7                                        # an unlit cave wall, as levelart.js carves it
 POOL = (608, 744, 514, 538)                       # x0, x1, surface, bed
-BANK = 604                                        # where he stands to fish
+CAVE = (64, Y0, 900, 540)                         # the part of the level the backdrop covers
+DIG = (104, 384, 400, 514)                        # the part of it that changes bone by bone
 
 
 def level_map():
@@ -102,7 +115,7 @@ def grotto(x, y):
 def walls():
     cv = Canvas(W, H, None)
     for y in range(Y0, FLOOR + 26):
-        for x in range(40, 900):
+        for x in range(CAVE[0], CAVE[2]):
             if y >= FLOOR and not POOL[0] - 8 < x < POOL[1] + 8:
                 continue
             w = glow(x, y, WARM_LIGHT) + beam(x, y, 206, 236, 384, .42, .22, 516, .75)
@@ -322,38 +335,42 @@ def bunting(cv, x0, y0, x1, y1, sag):
 
 
 def shadow(cv, px):
-    """The beast's shadow on the wall behind it: two right, one down, one step darker."""
+    """The beast's shadow on the wall behind it, to the lower right, one step darker."""
     for (x, y) in px:
-        for ramp in (WARM,):
-            c = cv.get(x + 5, y + 3)
-            if (x + 5, y + 3) not in px and c in ramp[1:]:
-                cv.set(x + 5, y + 3, ramp[ramp.index(c) - 1])
+        c = cv.get(x + 5, y + 3)
+        if (x + 5, y + 3) not in px and c in WARM[1:]:
+            cv.set(x + 5, y + 3, WARM[WARM.index(c) - 1])
 
 
-def dig(cv, n, ps):
+def dig_wall(cv):
+    """What is always at the dig: fossils in the wall, lanterns, the heap."""
     ammonite(cv, 160, 446, 8); ammonite(cv, 306, 404, 6); ammonite(cv, 372, 470, 7)
     ammonite(cv, 98, 466, 5); trilobite(cv, 140, 496); trilobite(cv, 361, 443)
     fern_print(cv, 78, 505, 18); fern_print(cv, 384, 498, 14, -1); fish_print(cv, 118, 462)
+    lantern(cv, 204, 398)
+    lantern(cv, 170, 474, post=-8)
+    spoil(cv, 366, 24, 15)
+
+
+def dig(cv, n, ps):
+    """The dig with n of 30 bones set."""
     done = n >= 30
     if not done:
         scaffold(cv)
         for q in chalk(ps):
             cv.set(q[0], q[1], "fog" if (q[0] + q[1]) % 3 else "stone")
-    lantern(cv, 204, 398); lantern(cv, 332, 444)
-    lantern(cv, 170, 474, post=-8)
-    spoil(cv, 366, 24, 15)
+    lantern(cv, 332, 444)
     if not done:
         shovel(cv, 376, 499)
         crate(cv)
     else:
         bunting(cv, 228, 391, 330, 397, 5)
     px = beast(n, ps)
-    shadow(cv, {q: c for q, c in px.items()})
+    shadow(cv, px)
     if not done and n > 7:                                 # ropes hold up what stands so far
-        for x, y1 in ((283, 455 if n < 15 else 440),):
-            for y in range(400, y1):
-                if (x, y) not in px:
-                    cv.set(x, y, "topsoil" if y % 3 else "clay")
+        for y in range(400, 455 if n < 15 else 440):
+            if (283, y) not in px:
+                cv.set(283, y, "topsoil" if y % 3 else "clay")
     put(cv, px)
     if done:
         stanchions(cv, 200, 350)
@@ -369,7 +386,7 @@ def dig(cv, n, ps):
 
 # ---------------------------------------------------------------- the stream
 def fall(cv, f=0):
-    """The spring breaks out of the shaft's right wall and drops into the pool; f: frame 0..3."""
+    """The spring breaks out of the shaft's right wall and drops into the pool; f: frame 0..5."""
     sx, sy = 663, 393
     path = [(sx - 2.7 * math.sqrt(k) if k < 16 else sx - 10.8, sy + k) for k in range(FLOOR + 1 - sy)]
     for x, y in path:
@@ -377,7 +394,7 @@ def fall(cv, f=0):
         hw = 3.2 + min(3.2, k * 0.04)
         for i in range(math.floor(-hw), math.ceil(hw) + 1):
             px = round(x + i)
-            u = (y - f * 4 - int(h2(px, 7) * 23)) % 23
+            u = (y - f * 4 - int(h2(px, 7) * 24)) % 24
             c = "sky"
             if i <= -hw + 1:
                 c = "paper" if u < 15 else "ice"
@@ -385,7 +402,7 @@ def fall(cv, f=0):
                 c = "sky deep" if u < 12 else "sky"
             elif u < 5 + 6 * h2(px, 3):
                 c = "ice" if u > 2 else "paper"
-            if abs(i) > hw - 1 and k > 60 and h2(px, y - f * 4) < 0.3:
+            if abs(i) > hw - 1 and k > 60 and h2(px, (y - f * 4) % 24) < 0.3:
                 continue                                         # it frays on the way down
             cv.set(px, y, c)
     for y in range(FLOOR - 16, FLOOR + 1):
@@ -409,7 +426,7 @@ def fall(cv, f=0):
 def ledge(cv):
     """The mossy lip the spring runs over."""
     lip = render([(666, 389, 9, 6), (661, 387, 5, 4), (672, 397, 8, 9), (666, 405, 8, 6), (661.5, 404, 4, 3.4)], ["night", "deep slate", "deep slate", "stone", "fog"])
-    put(cv, {q: c for q, c in lip.items() if q[0] < 666 or c in ("stone", "fog")})      # it grows out of the soil: no edge there
+    put(cv, {q: c for q, c in lip.items() if q[0] < 663 or c in ("stone", "fog")})      # it grows out of the soil: no edge there
     for x, y in ((657, 386), (659, 385), (660, 384), (662, 383), (664, 383), (666, 384), (668, 384), (671, 385), (658, 401), (660, 400)):
         cv.set(x, y, "lime" if x % 3 == 0 else "leaf"); cv.set(x + 1, y + 1, "leaf"); cv.set(x, y + 2, "moss")
     for x, n in ((657, 5), (660, 3), (671, 6), (674, 4)):       # moss hanging off it
@@ -505,23 +522,20 @@ def pool(cv):
     for wx, n in ((617, 12), (621, 9), (700, 13), (704, 9), (731, 14), (735, 10), (726, 7)):
         for k in range(n):
             cv.set(wx + round(1.4 * math.sin(k * 0.55 + wx)), y1 - 2 - k, "moss" if k < n * 0.6 else "leaf")
-    # two small pale fish minding their business
-    for fx, fy, w in ((690, 524, 1), (636, 529, -1)):
-        for k in range(5):
-            cv.set(fx + k * w, fy, "ice"); cv.set(fx + k * w, fy + 1, "sky") if 0 < k < 4 else None
-        cv.set(fx - w, fy - 1, "ice"); cv.set(fx - w, fy + 1, "ice"); cv.set(fx + 3 * w, fy, "ink")
 
 
 def surface(cv, f=0):
+    """The top of the water, drifting left; f: frame 0..3."""
     x0, x1, y0, _ = POOL
     for x in range(x0, x1):
-        dy = round(0.8 * math.sin(x / 5 + f * 1.57) + 0.5 * math.sin(x / 11 - f * 1.57))
+        dy = round(0.8 * math.sin(x / 5 + f * math.pi / 2) + 0.5 * math.sin(x / 11 + f * math.pi / 2))
         near = abs(x - 653) < 26
-        cv.set(x, y0 + 1 + dy, "paper" if (x * 3 + f * 5) % 11 < (6 if near else 3) else "ice")
-        cv.set(x, y0 + 2 + dy, "ice" if near or (x + 2 * f) % 7 < 3 else "sky")
-        if (x // 3 + f) % 6 == 0:
+        u = x + 3 * f                                           # the pattern repeats every 12 px
+        cv.set(x, y0 + 1 + dy, "paper" if u * 5 % 12 < (7 if near else 3) else "ice")
+        cv.set(x, y0 + 2 + dy, "ice" if near or u % 12 < 5 else "sky")
+        if u % 12 < 3 and h2(x // 12, 9) < 0.6:
             cv.set(x, y0 + 5 + dy, "ice")
-        if (x // 4 + 2 * f) % 9 == 0:
+        if (u + 6) % 12 < 4 and h2(x // 12, 11) < 0.45:
             cv.set(x, y0 + 8 + dy, "sky")
 
 
@@ -554,31 +568,25 @@ def bottle(cv, x, y, kind="green", shape=0, note=True, tilt=0.0):
         cv.set(x + px, y + py, c)
 
 
-def daily_bottle(cv, x=623, y=521):
-    """Today's bottle, riding high near the bank, with the light on it."""
+def daily_bottle(cv, x, y, glint):
+    """Today's bottle, floating with its foot in the water at (x, y)."""
     bottle(cv, x, y, "green", 3, True, 0.36)
-    for x0, x1, yy, c in ((x - 9, x + 7, y - 3, "ice"), (x - 7, x + 5, y - 2, "paper"), (x - 12, x - 9, y - 1, "ice"), (x + 7, x + 11, y - 1, "ice")):
-        for px in range(x0, x1):
-            if (px * 5) % 7 < 5:
-                cv.set(px, yy, c)
-    for px in range(x - 8, x + 6):                             # the part under water
-        for py in range(y - 1, y + 6):
-            if cv.get(px, py) in ("leaf", "lime", "moss", "ink", "paper", "berry") and (px + py) % 2:
-                cv.set(px, py, "sky")
-    # a glint
-    gx, gy = x - 3, y - 13
-    for k in range(1, 4):
-        c = "paper" if k < 2 else "lamp"
-        for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
-            cv.set(gx + dx, gy + dy, c)
-    cv.set(gx, gy, "paper")
+    if glint:
+        gx, gy = x - 3, y - 13
+        for k in range(1, 4):
+            for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
+                cv.set(gx + dx, gy + dy, "paper" if k < 2 else "lamp")
+        cv.set(gx, gy, "paper")
 
 
 KEPT = [("blue", 1), ("green", 0), ("amber", 2), ("rose", 1), ("green", 2), ("amber", 1), ("blue", 0)]
 RACK_X, RACK_Y = 512, 506                                       # on the stone step left of the bank
 
 
-def rack(cv, n):
+KEPT_AT = [(8, -20), (20, -20), (31, -20), (41, -20), (8, -3), (20, -3), (32, -3)]
+
+
+def rack(cv):
     """Driftwood shelves for the bottles he keeps, a candle, and what he calls them."""
     x, y = RACK_X, RACK_Y
     for px in (x, x + 46):
@@ -586,18 +594,13 @@ def rack(cv, n):
     for sy in (y - 19, y - 2):
         cv.rect(x - 4, sy - 1, x + 52, sy + 3, "ink"); cv.rect(x - 3, sy, x + 51, sy + 1, "sand"); cv.rect(x - 3, sy + 1, x + 51, sy + 2, "loam")
     sign(cv, x + 2, y - 46, ["SOGGY POST"], "ink", "sand", False)
-    spots = [(x + 8, y - 20), (x + 20, y - 20), (x + 31, y - 20), (x + 41, y - 20), (x + 8, y - 3), (x + 20, y - 3), (x + 32, y - 3)]
-    for i in range(min(n, 7)):
-        bottle(cv, *spots[i], *KEPT[i])
     cv.rect(x + 40, y - 8, x + 44, y - 2, "ink"); cv.rect(x + 41, y - 8, x + 43, y - 2, "paper")
     cv.set(x + 41, y - 10, "lamp"); cv.set(x + 42, y - 10, "gold"); cv.set(x + 41, y - 11, "lamp"); cv.set(x + 41, y - 9, "gold")
 
 
-def stream(cv, kept=3, here=True, f=0):
+def stream(cv):
+    """What is always at the stream."""
     far_grotto(cv)
-    fall(cv, f)
-    ledge_front = Canvas(W, H, None)
-    ledge(ledge_front)
     glow_worms(cv, 484, 800)
     crystals(cv, 778, FLOOR - 1, [(-7, 17, 3, -.32), (9, 15, 3, .35), (0, 30, 4.5, .06), (5, 20, 3, .25), (-3, 13, 2.6, -.12)])
     crystals(cv, 460, 505, [(-4, 9, 2.4, -.3), (3, 15, 3, .1), (8, 8, 2, .4)])
@@ -606,5 +609,125 @@ def stream(cv, kept=3, here=True, f=0):
     shroom(cv, 575, FLOOR, 8, 4); shroom(cv, 581, FLOOR, 4, 2)
     fern(cv, 747, 508, 15, -1); fern(cv, 771, 513, 12, 1); fern(cv, 588, 514, 11, -1); fern(cv, 566, 506, 9, -1)
     pool(cv)
-    rack(cv, kept)
-    return ledge_front
+    rack(cv)
+
+
+# ---------------------------------------------------------------- files
+def rgba(cv, x0, y0, x1, y1):
+    img = Image.new("RGBA", (x1 - x0, y1 - y0))
+    img.putdata([C[c] + (255,) if (c := cv.get(x, y)) else (0, 0, 0, 0) for y in range(y0, y1) for x in range(x0, x1)])
+    return img
+
+
+def sheet(frames, cols):
+    w, h = frames[0].size
+    out = Image.new("RGBA", (w * cols, h * math.ceil(len(frames) / cols)))
+    for i, f in enumerate(frames):
+        out.paste(f, (w * (i % cols), h * (i // cols)))
+    return out
+
+
+def copy(cv):
+    c = Canvas(W, H, None)
+    c.px = [row[:] for row in cv.px]
+    return c
+
+
+def changed(cv, base, box):
+    """Only the pixels of cv that differ from base."""
+    d = Canvas(W, H, None)
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            if cv.get(x, y) != base.get(x, y):
+                d.set(x, y, cv.get(x, y))
+    return d
+
+
+def frames_of(draw, n, box):
+    out = []
+    for f in range(n):
+        cv = Canvas(W, H, None)
+        draw(cv, f)
+        out.append(rgba(cv, *box))
+    return out
+
+
+def build(out):
+    os.makedirs(out, exist_ok=True)
+    save = lambda img, name: img.save(os.path.join(out, name), optimize=True)
+    cave = walls()
+    dig_wall(cave)
+    stream(cave)
+    save(rgba(cave, *CAVE), "cave.png")
+
+    ps = pieces()
+    digs = []
+    for n in range(31):
+        cv = copy(cave)
+        dig(cv, n, ps)
+        digs.append(rgba(changed(cv, cave, DIG), *DIG))
+    save(sheet(digs, 6), "dig.png")
+
+    spring = (650, 378, 684, 416)
+    cv = Canvas(W, H, None)
+    ledge(cv)
+    save(rgba(cv, *spring), "spring.png")
+    fall_box, top_box = (630, 390, 678, 518), (POOL[0], 512, POOL[1], 526)
+    save(sheet(frames_of(fall, 6, fall_box), 6), "fall.png")
+    save(sheet(frames_of(surface, 4, top_box), 1), "surface.png")
+
+    # the glow-worms' beads, every other one: a brighter head with a halo
+    glow_box = (480, 406, 804, 500)
+    halves = [Canvas(W, H, None), Canvas(W, H, None)]
+    k = 0
+    for y in range(glow_box[1], glow_box[3]):
+        for x in range(glow_box[0], glow_box[2]):
+            if cave.get(x, y) == "paper" and cave.get(x, y - 1) == "ice" and cave.get(x, y + 1) == "ice" and not 640 < x < 716:
+                h = halves[k % 2]
+                k += 1
+                for dx, dy, c in ((0, 0, "paper"), (1, 0, "paper"), (-1, 0, "paper"), (0, 1, "paper"), (0, -1, "paper"), (2, 0, "ice"), (-2, 0, "ice"),
+                                  (0, 2, "ice"), (0, -2, "ice"), (1, 1, "sky"), (-1, 1, "sky"), (1, -1, "sky"), (-1, -1, "sky")):
+                    h.set(x + dx, y + dy, c)
+    save(sheet([rgba(h, *glow_box) for h in halves], 1), "glow.png")
+
+    save(sheet(frames_of(lambda cv, f: daily_bottle(cv, 10, 22, f == 1), 2, (0, 0, 24, 26)), 2), "bottle.png")
+    save(sheet(frames_of(lambda cv, f: bottle(cv, 6, 16, *KEPT[f]), 7, (0, 0, 13, 18)), 7), "kept.png")
+
+    bones = []
+    for name, px in ps:
+        xs, ys = [q[0] for q in px], [q[1] for q in px]
+        bones.append({"name": name, "x": (min(xs) + max(xs)) // 2, "y": (min(ys) + max(ys)) // 2})
+    size = lambda b: [b[2] - b[0], b[3] - b[1]]
+    meta = {
+        "cave": {"x": CAVE[0], "y": CAVE[1]},
+        "dig": {"x": DIG[0], "y": DIG[1], "frame": size(DIG), "bones": bones},
+        "spring": {"x": spring[0], "y": spring[1]},
+        "fall": {"x": fall_box[0], "y": fall_box[1], "frame": size(fall_box), "frames": 6},
+        "surface": {"x": top_box[0], "y": top_box[1], "frame": size(top_box), "frames": 4},
+        "glow": {"x": glow_box[0], "y": glow_box[1], "frame": size(glow_box)},
+        "pool": {"x": POOL[0], "y": POOL[2] + 2, "w": POOL[1] - POOL[0], "h": POOL[3] - POOL[2] - 2},
+        "bottle": {"x": 625, "y": 521, "frame": [24, 26], "foot": [10, 22]},
+        "kept": {"frame": [13, 18], "foot": [6, 16], "at": [[RACK_X + x, RACK_Y + y] for x, y in KEPT_AT]},
+    }
+    with open(os.path.join(out, "deep.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=1)
+        f.write("\n")
+    return cave, ps
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--preview", help="also save both places as one still picture, x3")
+    a = ap.parse_args()
+    cave, ps = build(a.out)
+    if a.preview:
+        dig(cave, 30, ps)
+        fall(cave)
+        ledge(cave)
+        surface(cave)
+        rgba(cave, CAVE[0], 380, CAVE[2], CAVE[3]).resize(((CAVE[2] - CAVE[0]) * 3, (CAVE[3] - 380) * 3), Image.NEAREST).save(a.preview)
+
+
+if __name__ == "__main__":
+    main()
