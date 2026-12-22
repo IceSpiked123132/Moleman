@@ -85,112 +85,87 @@
     </div>
   </section>
 
-  <!-- one slim bar: playback and the doors to everything else -->
-  <nav class="dock" aria-label="Playback and sections">
-    <button class="mini" id="mini" aria-expanded="false" aria-controls="stats-pop" title="How he is">
-      <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
-      <span class="mini-text"><b id="feeling"></b><span id="purse"></span></span>
-    </button>
-    <div class="ui-panel stats-pop" id="stats-pop" hidden aria-label="How he is">
-      <h1>Mortimer</h1>
+  <!-- the bar: how he is on the left, four buttons on the right -->
+  <nav class="dock" aria-label="How he is, and the ways in">
+    <div class="him" id="him">
+      <button class="mini" id="mini" aria-expanded="false" aria-controls="stats-pop" title="How he is, and what the gauges mean">
+        <canvas id="portrait" class="pixel portrait" width="16" height="16" aria-hidden="true"></canvas>
+        <span class="mini-text"><b id="feeling"></b><span class="mini-purse"><span id="purse"></span></span></span>
+      </button>
+      <ul class="stats" id="stats" aria-label="How he is doing"></ul>
+    </div>
+    <div class="stats-pop" id="stats-pop" hidden aria-label="How he is">
+      <h2>How he is</h2>
       <p class="purse-long" id="purse-long"></p>
       <ul class="bars" id="bars"></ul>
       <p class="split" id="split"></p>
     </div>
-    <ul class="stats" id="stats" aria-label="How he is doing"></ul>
-    <button class="ui-button btn" id="btn-live" hidden title="You are looking at an older moment. Back to what he is doing now.">Back to live</button>
     <div class="doors">
-      <button class="ui-button btn" id="btn-journal" aria-expanded="false" aria-controls="drawer" title="His diary and his ledger">Journal</button>
-      <button class="ui-button btn" id="btn-gallery">Workshop</button>
-      <button class="ui-button btn" id="btn-rewind" hidden aria-expanded="false" aria-controls="rewind" title="Go back in time through his thoughts and see the world as it was">⏪ Rewind</button>
-      <button class="ui-button btn" id="btn-market" title="The Mole Street Exchange: what the traders pay for worms, pebbles and the rest, as graphs">Market</button>
-      <button class="ui-button btn write-door" id="btn-write" title="Leave a letter in his post box. He may answer it.">Write to him</button>
-      <button class="ui-button btn" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find Mortimer</button>
-      <button class="ui-button btn more-btn" id="btn-more" aria-haspopup="true" title="More">⋯</button>
+      <button class="door" id="btn-live" hidden title="You are looking at an older moment. Back to what he is doing now.">Back to live</button>
+      <button class="door" id="btn-rewind" hidden aria-expanded="false" aria-controls="rewind" title="Go back in time through his thoughts and see the world as it was">Rewind</button>
+      <button class="door" id="btn-life" aria-expanded="false" aria-controls="life" title="His diary, his works, his letters, his mind and his money">His life</button>
+      <button class="door" id="btn-write" title="Leave a letter in his post box. He may answer it.">Write to him</button>
+      <button class="door" id="btn-find" title="Your rabbit walks itself over to Mortimer. Play it yourself: arrow keys or WASD to run and climb, Space to jump, Down to drop through a plank; or click where to go. Only you see it; Mortimer does not.">Find him</button>
+      <button class="door dots" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more" aria-label="More" title="More">⋯</button>
       <div class="more" id="more" hidden>
-        <a class="ui-button btn" href="how.html">How he works</a>
-        <a class="ui-button btn" href="legal.html">Small print</a>
-        <a class="ui-button btn" id="btn-support" hidden target="_blank" rel="noopener noreferrer" title="A tip jar on Ko-fi that helps pay for his thinking. Fake coins stay fake; nothing in the game changes.">Buy him a coffee ☕</a>
-        <button class="ui-button btn" id="btn-share">Share Mortimer</button>
-        <button class="ui-button btn" id="btn-raw">Raw data</button>
+        <a href="how.html">Is he real?</a>
+        <button id="btn-share">Share Mortimer</button>
+        <a id="btn-support" hidden target="_blank" rel="noopener noreferrer" title="A tip jar on Ko-fi that helps pay for his thinking. Fake coins stay fake; nothing in the game changes.">Buy him a coffee</a>
+        <a href="legal.html">Small print</a>
         <label class="rm"><input type="checkbox" id="reduced"> Less motion</label>
       </div>
     </div>
   </nav>
 
-  <aside class="drawer" id="drawer" hidden aria-label="Diary and ledger">
-    <div class="drawer-head">
-      <div class="tabs" role="tablist" aria-label="Journal">
-        <button class="tab" role="tab" id="tab-diary" data-tab="diary" aria-controls="diary" aria-selected="true">Diary</button>
-        <button class="tab" role="tab" id="tab-letters" data-tab="letters" aria-controls="letters" aria-selected="false">Letters</button>
-        <button class="tab" role="tab" id="tab-mind" data-tab="mind" aria-controls="mind" aria-selected="false">Mind</button>
+  <!-- his life: one book, five ribbons. It lies beside him, so he stays in view while you read. -->
+  <aside class="life" id="life" hidden aria-label="His life">
+    <div class="life-marks" id="life-marks" role="tablist" aria-label="His life">
+      <button class="mark m-diary" role="tab" id="mark-diary" aria-controls="life-page" aria-selected="true">Diary</button>
+      <button class="mark m-works" role="tab" id="mark-works" aria-controls="life-page" aria-selected="false">Works</button>
+      <button class="mark m-letters" role="tab" id="mark-letters" aria-controls="life-page" aria-selected="false">Letters</button>
+      <button class="mark m-mind" role="tab" id="mark-mind" aria-controls="life-page" aria-selected="false">Mind</button>
+      <button class="mark m-money" role="tab" id="mark-money" aria-controls="life-page" aria-selected="false">Money</button>
+    </div>
+    <div class="life-edges" aria-hidden="true"></div>
+    <div class="life-page" id="life-page" role="tabpanel" tabindex="-1" aria-labelledby="mark-diary">
+      <header>
+        <button class="life-back" id="life-back" hidden aria-label="Back">‹</button>
+        <h2 id="life-h"></h2>
+        <p id="life-sub"></p>
+      </header>
+      <button class="life-x" id="life-x" aria-label="Close the book">&times;</button>
+      <div class="life-body" id="life-diary"></div>
+      <div class="life-body" id="life-works" hidden></div>
+      <div class="life-body" id="life-letters" hidden></div>
+      <div class="life-body" id="life-mind" hidden></div>
+      <div class="life-body" id="life-money" hidden></div>
+      <div class="life-body graphs" id="life-graphs" hidden>
+        <div class="mk-tape" aria-hidden="true"><span id="mk-tape-text"></span></div>
+        <figure class="mk-chart">
+          <figcaption id="mk-title"></figcaption>
+          <div class="mk-plot">
+            <span class="mk-y hi" id="mk-hi"></span><span class="mk-y lo" id="mk-lo"></span>
+            <canvas id="mk-chart" class="pixel" width="160" height="72" role="img" aria-label="Price chart"></canvas>
+            <span class="mk-x0" id="mk-x0"></span><span class="mk-x1">now</span>
+          </div>
+          <ul class="mk-legend" id="mk-legend"></ul>
+          <p class="mk-quip" id="mk-quip"></p>
+        </figure>
+        <ol class="mk-rows" id="mk-rows" aria-label="Goods: best price now and the change over his last 24 moves"></ol>
+        <p class="mk-sack" id="mk-sack"></p>
+        <p class="mk-small">Prices are what each trader pays him for one, over his last 48 moves. Fake coins.</p>
       </div>
-      <button class="ui-button btn small close" id="drawer-close" aria-label="Close">×</button>
-    </div>
-    <div class="views" id="views" role="group" aria-label="Show"><button class="chip" type="button" data-view="diary" aria-pressed="true">Diary</button><button class="chip" type="button" data-view="moments" aria-pressed="false">Highlights</button><button class="chip" type="button" data-view="ledger" aria-pressed="false">Ledger</button></div>
-    <div class="ui-notebook diary" id="diary" role="tabpanel" aria-labelledby="tab-diary">
-      <h2>Mortimer's diary</h2>
-      <p class="own-count" id="diary-own" hidden></p>
-      <label class="every"><input type="checkbox" id="every"> every tick, not just the good bits</label>
-      <ol id="diary-rows"></ol>
-    </div>
-    <div class="ui-chalkboard ledger" id="ledger" role="tabpanel" aria-labelledby="tab-diary" hidden>
-      <div class="ledger-head"><h2>LEDGER</h2><span id="ledger-sum"></span></div>
-      <ol id="ledger-rows" class="ledger-rows"></ol>
-    </div>
-    <div class="ui-notebook mind" id="mind" role="tabpanel" aria-labelledby="tab-mind" hidden>
-      <h2>On his mind</h2>
-      <div id="mind-body"></div>
-    </div>
-    <div class="ui-notebook keepsakes" id="letters" role="tabpanel" aria-labelledby="tab-letters" hidden>
-      <h2>Letters</h2>
-      <div id="letters-body"></div>
-    </div>
-    <div class="ui-notebook moments" id="moments" role="tabpanel" aria-labelledby="tab-diary" hidden>
-      <h2>Highlights</h2>
-      <p class="muted">The best bits so far, newest first: rent days, strange letters, finished chapters, thoughts that grew. Save one as a picture to share.</p>
-      <ol id="moments-rows"></ol>
     </div>
   </aside>
 </main>
 
-
-<dialog id="dlg-gallery" class="ui-panel dlg">
-  <h2>His workshop</h2>
-  <p class="muted">Everything he has drawn, written and built, up to the tick you are watching.</p>
-  <div class="filters" id="gallery-filters" role="group" aria-label="Show"></div>
-  <div class="filters" id="gallery-sort" role="group" aria-label="Order"></div>
-  <div id="gallery"></div>
-  <form method="dialog"><button class="ui-button btn">Close</button></form>
-</dialog>
-
-<dialog id="dlg-market" class="ui-chalkboard dlg market" aria-labelledby="mk-h">
-  <div class="mk-head"><h2 id="mk-h">MOLE STREET EXCHANGE</h2><span class="mk-when" id="mk-when"></span></div>
-  <div class="mk-tape" aria-hidden="true"><span id="mk-tape-text"></span></div>
-  <div class="mk-body">
-    <ol class="mk-rows" id="mk-rows" aria-label="Goods: best price now and the change over his last 24 moves"></ol>
-    <figure class="mk-chart">
-      <figcaption id="mk-title"></figcaption>
-      <div class="mk-plot">
-        <span class="mk-y hi" id="mk-hi"></span><span class="mk-y lo" id="mk-lo"></span>
-        <canvas id="mk-chart" class="pixel" width="160" height="72" role="img" aria-label="Price chart"></canvas>
-        <span class="mk-x0" id="mk-x0"></span><span class="mk-x1">now</span>
-      </div>
-      <ul class="mk-legend" id="mk-legend"></ul>
-      <p class="mk-quip" id="mk-quip"></p>
-    </figure>
-  </div>
-  <p class="mk-sack" id="mk-sack"></p>
-  <p class="mk-small">Prices are what each trader pays him for one, over his last 48 moves. Fake coins. Not financial advice, least of all for moles.</p>
-  <form method="dialog"><button class="ui-button btn">Close</button></form>
-</dialog>
 
 <dialog id="dlg-write" class="ui-panel dlg write-dlg" aria-labelledby="write-h">
   <button type="button" class="w-x" id="w-x" aria-label="Close">&times;</button>
   <h2 id="write-h"><span class="stamp" aria-hidden="true"></span>A letter for Mortimer</h2>
   <div id="write-closed">
     <p><b>The post office is closed.</b> For now only the Benefactor writes to him, under a wax seal, and even those letters reach him as news, never as orders: he may take them up, ignore them or twist them.</p>
-    <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the Journal.</p>
+    <p>Until it opens, you can watch, walk the burrows as the rabbit, and read everything he does in the book of his life.</p>
   </div>
   <form id="write-form" class="write-form" hidden novalidate>
     <p class="w-intro">It waits in his post box until he feels like collecting it. He may answer, and he may keep it.</p>
@@ -236,11 +211,5 @@
   </div>
 </dialog>
 
-<dialog id="dlg-raw" class="ui-panel dlg">
-  <h2>Raw data</h2>
-  <p>Everything this page shows comes from two files (CONTRACTS.md v1). Check it yourself:</p>
-  <ul id="raw-links"></ul>
-  <form method="dialog"><button class="ui-button btn">Close</button></form>
-</dialog>
 </body>
 </html>

@@ -176,11 +176,43 @@ export function ownWords(text) {
   return String(text || '').replace(/(\d|\bextra) (energy|fullness|joy|calm|wonder)\b/g, (_, n, s) => `${n} ${STAT_NAMES[s].toLowerCase()}`);
 }
 
+// a result line as a person would say it: no step numbers, no sums in brackets, no trader's speech
+const DID = { Write: ['Wrote', 'Started writing'], Draw: ['Drew', 'Started drawing'], 'Build page': ['Built', 'Started building'] };
+export function plainResult(r) {
+  const s = String(r?.result || r?.event || '');
+  let m = /^Started a new (write|draw|build page) project, "(.+?)"(?: \(|\.)/.exec(s);
+  if (m) return `${DID[m[1][0].toUpperCase() + m[1].slice(1)][1]} “${m[2]}”`;
+  m = /^(Write|Draw|Build page): step \d+ of "(.+?)"\.(?: Finished (\w+ \d+)!)?( That finishes)?/.exec(s);
+  if (m) return m[3] ? `Finished ${m[3]} of “${m[2]}”${m[4] ? ', the last one' : ''}` : `${DID[m[1]][0]} a bit more of “${m[2]}”`;
+  const out = ownWords(s.replace(/ (?:Pip|Bram|Madame Vole) says: ".*$/, '').replace(/ \([^()]*coins?\)/g, '').replace(/ \(-\d+ energy\)/, '').replace(/: [+-]\d+ coins, commission filled/, ', as ordered'));
+  return out.length > 130 ? `${out.slice(0, 127)}…` : out;
+}
+
+// Everything that moved his purse up to tick i, newest first: {k, c, text}. What an action earned or cost is in its
+// deltas; the rest (rent, the landlord, the Benefactor) shows as the purse changing between two ticks, and the
+// news of the tick before says why.
+export function coinMoves(ticks, i) {
+  const out = [];
+  for (let k = Math.min(i, ticks.length - 1); k >= 0; k--) {
+    const t = ticks[k], own = t.deltas?.coins || 0;
+    if (own) out.push({ k, c: own, text: plainResult(t) });
+    const rest = k > 0 ? Math.round((t.coins - ticks[k - 1].coins - own) * 100) / 100 : 0;
+    if (!rest) continue;
+    const news = [...(ticks[k - 1].world || []), ...(t.world || [])].find((w) => /^(rent_|benefactor)/.test(w.kind || '') && w.kind !== 'rent_warning');
+    out.push({ k, c: rest, text: news?.kind === 'rent_paid' ? 'Rent' : news ? String(news.text || '').split(/[.:] /)[0] : 'Loose change', rent: news?.kind === 'rent_paid' });
+  }
+  return out;
+}
+
 export function projectsUpTo(ticks, i) {
   const map = new Map();
   for (let k = 0; k <= i && k < ticks.length; k++) {
     const p = ticks[k].project;
     if (!p || !ticks[k].accepted) continue;
+    // his projects are numbered in order: a number that starts over as something else means the works
+    // from there on were taken back, so they leave the shelf too
+    const old = map.get(p.id);
+    if (old && p.title && (old.kind !== p.kind || old.title !== p.title)) for (const id of [...map.keys()]) if (id >= p.id) map.delete(id);
     const cur = map.get(p.id) || { id: p.id, kind: p.kind, title: p.title, steps: 0, milestones: 0, lines: [], started: ticks[k].tick, last: ticks[k].tick };
     cur.title = p.title || cur.title;
     cur.steps = p.steps ?? cur.steps + 1;
@@ -188,7 +220,8 @@ export function projectsUpTo(ticks, i) {
     // strokes (a drawing step) and block (a page step): CONTRACTS.md v1, section 4
     const strokes = Array.isArray(p.strokes) && p.strokes.length ? p.strokes : null;
     const block = p.block && typeof p.block === 'object' ? [p.block] : null;
-    const milestone = ticks[k].event === 'project_milestone' || !!p.finished;
+    // the last piece of a work says project_done instead of project_milestone
+    const milestone = ticks[k].event === 'project_milestone' || ticks[k].event === 'project_done' || !!p.finished;
     // a finished piece always counts, even on a step with no note, strokes or block
     if (p.content || strokes || block || milestone) {
       const fin = p.finished && typeof p.finished === 'object' ? p.finished : null;
@@ -196,7 +229,7 @@ export function projectsUpTo(ticks, i) {
         final: fin && Array.isArray(fin.strokes) && fin.strokes.length ? fin.strokes : null,
         finalBlocks: fin && Array.isArray(fin.blocks) && fin.blocks.length ? fin.blocks : null });
     }
-    if (ticks[k].event === 'project_milestone') cur.milestones += 1;
+    if (ticks[k].event === 'project_milestone' || ticks[k].event === 'project_done') cur.milestones += 1;
     map.set(p.id, cur);
   }
   return [...map.values()];
