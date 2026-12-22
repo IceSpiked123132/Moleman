@@ -158,6 +158,11 @@ export class ShopRoom {
       const cx = m.slots[k];
       if (!it.owned && !it.soldOut) good(it.id, cx, m.shelf_y);
       paintText(g, cx, m.price_y, it.owned ? 'SOLD' : it.soldOut ? 'GONE' : `${it.price}`, INK, true);
+      // each item has its own jar: a little bar under the price shows what is put by for this one
+      if (!it.owned && it.jar && it.price) {
+        g.fillStyle = INK; g.fillRect(cx - 11, m.price_y + 8, 22, 4);
+        g.fillStyle = '#f0b13b'; g.fillRect(cx - 10, m.price_y + 9, Math.max(1, Math.round(20 * Math.min(1, it.jar / it.price))), 2);
+      }
     });
     if (s.wish && !s.wish.soldOut) good(s.wish.id, m.case[0], m.case[1]);
     paintText(g, m.case[0], m.case_label_y, s.wish ? 'WISH' : '?', INK, true);
