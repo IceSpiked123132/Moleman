@@ -666,6 +666,12 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 body.rw-hidden .rewind { display: none !important; }
 
 /* Magpie & Sons: the room, as large as the screen allows, pixels kept square */
-.shop-dlg canvas { display: block; width: min(660px, 100%, calc((88vh - 190px) * 11 / 9)); height: auto; margin: 0 auto; image-rendering: pixelated; touch-action: none; }
+.shop-dlg canvas { display: block; width: min(660px, 100%, calc((88vh - 230px) * 11 / 9)); height: auto; margin: 0 auto; image-rendering: pixelated; touch-action: none; }
 .shop-dlg { width: min(720px, 96vw); max-width: 96vw; }
 .shop-dlg .shop-line { min-height: 2.6em; margin: var(--sp-2) 0; text-align: center; }
+/* a short window: the heading goes (the shop signs its own name) so the room and the way out both fit */
+@media (max-height: 520px) {
+  .shop-dlg h2 { display: none; }
+  .shop-dlg .shop-line { min-height: 0; margin: 4px 0; font-size: 13px; }
+  .shop-dlg canvas { width: min(660px, 100%, calc((88vh - 160px) * 11 / 9)); }
+}
