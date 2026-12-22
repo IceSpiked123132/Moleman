@@ -24,6 +24,73 @@ def ollama_reply(obj):
     return {"message": {"content": json.dumps(obj)}}
 
 
+class ShopTalk(unittest.TestCase):
+    def test_flyer_reaches_the_prompt_as_news_he_may_ignore(self):
+        st = W.new_state(1)
+        W.step_world(st, random.Random(1))              # the opening flyer
+        msg = user_message(view_of(st))
+        self.assertIn("Something new in town", msg)
+        self.assertIn("flyer", msg)
+        self.assertIn("no one is telling you to buy", msg)
+
+    def test_wish_line_stays_for_a_whole_plan_cadence(self):
+        st = W.new_state(1)
+        W.step_world(st, random.Random(1))
+        st["shop"]["want"] = {"item": "plaque", "reason": "People write to you now.", "tick": st["tick"] + 1}
+        st["shop"]["want_closed"] = st["tick"]
+        st["shop"]["nudge_until"] = 0                    # isolate the 5-tick window from the live-state nudge
+        W.step_world(st, random.Random(1))               # the want's tick: line starts
+        seen = 0
+        for _ in range(8):
+            seen += "On your mind: the brass name plaque" in user_message(view_of(st))
+            W.step_world(st, random.Random(1))
+        self.assertGreaterEqual(seen, 4)                # long enough for any 2-3 tick model call
+        self.assertLessEqual(seen, 6)
+
+
+class ShopNudgeLive(unittest.TestCase):
+    """Starting from a state saved before the nudge existed (the live state.json shape), with a wish and Bram eyeing."""
+    def live(self):
+        st = W.new_state(1)
+        for _ in range(40):
+            W.step_world(st, random.Random(1))
+        st["thoughts"] = ["The stool wants a far leg.", "Rent is paid and the purse is insolent."]
+        for k in ("nudge_until", "nudge", "show_until"):
+            st["shop"].pop(k, None)                       # as saved by the first shop release
+        st["shop"]["want"] = {"item": "plaque", "reason": "People write to you now.", "tick": 10}
+        st["shop"]["rival"] = {"item": "plaque", "due": st["tick"] + 900}
+        return st
+
+    def test_silent_for_a_day_then_called_out_until_mentioned_then_never(self):
+        st = self.live()
+        called = []
+        for _ in range(W.NUDGE_TICKS + 30):
+            W.step_world(st, random.Random(1))
+            called.append("Magpie & Sons, opened at the end of the street" in user_message(view_of(st)))
+        n = sum(called[:W.NUDGE_TICKS])
+        self.assertGreater(n, 60)                        # called out on about half the ticks
+        self.assertLess(n, 0.6 * W.NUDGE_TICKS)          # not every tick
+        self.assertFalse(any(called[W.NUDGE_TICKS:]))    # and never after the cap
+        st = self.live()
+        W.step_world(st, random.Random(1))
+        st["thoughts"].append("Mrs. Magpie can keep her plaque; I am not for sale.")
+        for _ in range(20):
+            W.step_world(st, random.Random(1))
+            self.assertNotIn("opened at the end of the street", user_message(view_of(st)))   # he mentioned it: done
+
+    def test_nudge_names_the_wish_and_bram(self):
+        st = self.live()
+        for _ in range(6):
+            W.step_world(st, random.Random(1))
+            if st["shop"]["nudge"]:
+                msg = user_message(view_of(st))
+                self.assertIn("thinking about the brass name plaque", msg)
+                self.assertIn("Bram has been eyeing the brass name plaque", msg)
+                self.assertIn("no one is telling you to buy", msg)
+                return
+        self.fail("never nudged")
+
+
 class ClaudeSchemaLimit(unittest.TestCase):
     def test_under_the_api_optional_field_limit(self):
         # Anthropic answers HTTP 400 above 24 optional fields; the live run fell back to the rule brain on it.
