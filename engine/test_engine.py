@@ -1002,6 +1002,61 @@ class WorksEnd(unittest.TestCase):
         self.assertEqual(st["projects"][0]["target"], 68)
 
 
+class Jar(unittest.TestCase):
+    def fresh(self, coins=1308):
+        st = W.new_state(1)
+        st["coins"] = coins
+        W.step_world(st, rng())
+        return st
+
+    def test_first_deposit_and_landlord_cannot_touch_it(self):
+        st = self.fresh()
+        self.assertEqual(st["coins"], W.JAR_FIRST_KEEP)
+        self.assertAlmostEqual(st["shop"]["jar"], 1008, delta=2)
+        st["coins"] = 0
+        for _ in range(48):
+            W.step_world(st, rng())
+        self.assertGreater(st["shop"]["jar"], 1008)   # rent took pocket coins only, the jar earned interest
+        self.assertEqual(st["debt"] > 0, True)
+
+    def test_deposit_match_and_buy(self):
+        st = self.fresh(100)
+        st["coins"] = 1150
+        out = W.execute(st, rng(), {"choice": "j1"})
+        self.assertTrue(out["accepted"])
+        self.assertEqual(st["coins"], W.JAR_KEEP)
+        self.assertEqual(round(st["shop"]["jar"]), 1250)
+        self.assertFalse(W.execute(st, rng(), {"choice": "j2"})["accepted"] if "j2" in [o["id"] for o in W.options(st)] else False)
+        st["shop"]["jar"] = 2600
+        out = W.execute(st, rng(), {"choice": "j2"})
+        self.assertEqual(out["event"], "jar_bought")
+        self.assertEqual(st["shop"]["owned"], ["hat"])
+        self.assertEqual(W.wish(st)[0], "spectacles")
+        self.assertAlmostEqual(st["shop"]["jar"], 600, delta=1)
+
+    def test_sale_sweep_and_rent_break_in(self):
+        st = self.fresh(100)
+        st["coins"], st["inv"]["root"] = 1000, 3
+        W.execute(st, rng(), {"action": "sell", "trader": "pip", "good": "root", "qty": 3, "price_pct": 1.0})
+        self.assertGreater(st["shop"]["jar"], 0)
+        self.assertLess(st["coins"], 1010)
+        ids = [o["id"] for o in W.options(st)]
+        self.assertNotIn("j3", ids)               # no rent trouble, no break-in option
+        st["coins"], st["debt"], st["shop"]["jar"] = 0, 40, 500
+        self.assertIn("j3", [o["id"] for o in W.options(st)])
+        out = W.execute(st, rng(), {"choice": "j3"})
+        self.assertEqual(out["event"], "jar_taken")
+        self.assertEqual(st["coins"], 40)
+
+    def test_wish_line_not_every_tick(self):
+        st = self.fresh()
+        shown = 0
+        for _ in range(240):
+            W.step_world(st, rng())
+            shown += "saving for it" in W.observe(st)
+        self.assertLess(shown, 40)
+
+
 if __name__ == "__main__":
     unittest.main()
 

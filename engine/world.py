@@ -179,7 +179,7 @@ BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action
-KIND = {"post": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
+KIND = {"post": "care", "jar": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
         "eat": "care", "rest": "care"}
 BORED_KEY = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
@@ -272,6 +272,7 @@ def upgrade_state(st):
     st.setdefault("commission", None)
     st.setdefault("commission_log", [])
     st["shelf"] = shelf(st)
+    shop_view(st)
     for p in st["projects"]:
         for k, v in empty_work(p["kind"]).items():
             p.setdefault(k, v)
@@ -503,7 +504,7 @@ def do_sell(st, rng, a):
         moods.append(("joy", "a haggle worked", 3))
     if st["inv"][g] == 0:
         st["cost_basis"].pop(g, None)
-    return Outcome(True, text + folk_hello(st, tid), event, moods=moods)
+    return Outcome(True, text + sweep(st) + folk_hello(st, tid), event, moods=moods)
 
 
 def do_buy(st, rng, a):
@@ -566,7 +567,7 @@ def do_fill(st, rng, a):
     name = TRADERS[c["trader"]]["name"]
     st["news"].append({"tick": st["tick"], "kind": "commission_filled",
                        "text": f"{name} receives the {c['good']} for {c['reason']}, pays {c['pay']} coins, and is visibly pleased."})
-    return Outcome(True, f"Brought the {c['good']} to {name}: +{c['pay']} coins, commission filled.",
+    return Outcome(True, f"Brought the {c['good']} to {name}: +{c['pay']} coins, commission filled." + sweep(st),
                    "commission_filled", moods=[("joy", f"filled {name}'s commission", 4)])
 
 
@@ -619,6 +620,158 @@ def commissions_step(st, added):
     added.append({"tick": st["tick"], "kind": "commission",
                   "text": f"{TRADERS[tid]['name']} wants one {g} by day {due // TICKS_PER_DAY + 1} and will pay "
                           f"{pay} coins for it: {reason}."})
+
+
+# ---------------------------------------------------------------- Magpie & Sons: the jar (Jonathan, 2026-12-22)
+# Mrs. Magpie keeps a jar for the one thing he is saving for. Coins in the jar are out of the landlord's reach
+# (rent only ever takes st["coins"]). The ladder is fixed, so videos can follow it; the freehold is a later rung.
+SHOP_ITEMS = [  # (id, name, price, what it is). Fixed prices on purpose.
+    ("hat", "the top hat", 2000, "a top hat he will wear on screen"),
+    ("spectacles", "the gilt spectacles", 6000, "gilt spectacles for reading his own chapters"),
+    ("plaque", "the brass name plaque", 15000, "a brass plaque for the burrow door"),
+]
+JAR_KEEP = 150                 # coins he keeps in his pocket before a deposit option shows
+JAR_FIRST_KEEP = 300           # the first time the jar opens, everything above this goes in
+JAR_MATCH = 0.25               # Mrs. Magpie adds this share to a deposit he chooses
+JAR_INTEREST_DAY = 0.0025      # the jar earns this a game day (her "interest in shiny things")
+JAR_SWEEP, JAR_SWEEP_ABOVE = 0.10, 250   # after a sale, this share of the coins above SWEEP_ABOVE goes in
+JAR_SHOW_EVERY = 72            # the wish shows on his screen at most this often (ticks), or at 25/50/75%
+JAR_PACE_TICKS = 7 * TICKS_PER_DAY
+
+
+def shop_state(st):
+    sh = st.setdefault("shop", {})
+    for k, v in (("jar", 0.0), ("owned", []), ("deposits", []), ("shown_tick", -999), ("shown_pct", 0), ("opened", False), ("show", False)):
+        sh.setdefault(k, v)
+    return sh
+
+
+def wish(st):
+    """The next rung he has not bought, or None."""
+    owned = shop_state(st)["owned"]
+    for item in SHOP_ITEMS:
+        if item[0] not in owned:
+            return item
+    return None
+
+
+def jar_in(st, amount, tick=None):
+    sh = shop_state(st)
+    sh["jar"] = round(sh["jar"] + amount, 2)
+    sh["deposits"] = [d for d in sh["deposits"] if (tick or st.get("tick", 0)) - d[0] <= JAR_PACE_TICKS] \
+        + [[tick or st.get("tick", 0), round(amount, 2)]]
+
+
+def jar_pace(st):
+    """Coins a game day going into the jar over the last week (deposits + sweeps + match), plus its interest."""
+    sh = shop_state(st)
+    days = max(1.0, min(7.0, st.get("tick", 0) / TICKS_PER_DAY))
+    put = sum(a for t, a in sh["deposits"] if st["tick"] - t <= JAR_PACE_TICKS)
+    return put / days + sh["jar"] * JAR_INTEREST_DAY
+
+
+def jar_note(st):
+    w = wish(st)
+    if not w:
+        return ""
+    sh = shop_state(st)
+    missing = max(0, w[2] - round(sh["jar"]))
+    pace = jar_pace(st)
+    eta = f", about {max(1, round(missing / pace))} game days at this pace" if missing and pace >= 1 else ""
+    return f"jar {round(sh['jar'])} of {w[2]} for {w[1]}" + (f", {missing} still to find{eta}" if missing else ", enough to buy it")
+
+
+def sweep(st):
+    """After a sale: a small share of what is above the pocket line goes into the jar."""
+    w = wish(st)
+    if not w or st["debt"] > 0 or st["coins"] <= JAR_SWEEP_ABOVE:
+        return ""
+    n = int((st["coins"] - JAR_SWEEP_ABOVE) * JAR_SWEEP)
+    if n < 1:
+        return ""
+    st["coins"] -= n
+    jar_in(st, n)
+    return f" Mrs. Magpie sets {n} coins aside in the jar."
+
+
+def shop_view(st):
+    """What the viewer reads: state.shop.wish (id or null) and state.shop.items (all prices and names from here)."""
+    sh = shop_state(st)
+    w = wish(st)
+    sh["wish"] = w[0] if w else None
+    sh["items"] = [{"id": i, "name": n, "price": pr, "owned": i in sh["owned"]} for i, n, pr, _ in SHOP_ITEMS]
+
+
+def shop_step(st, added):
+    """Once a tick: the jar earns interest, and the first time it opens the spare coins go in."""
+    sh = shop_state(st)
+    shop_view(st)
+    if not sh["opened"]:
+        sh["opened"] = True
+        first = st["coins"] - JAR_FIRST_KEEP
+        if first >= 20 and wish(st):
+            st["coins"] -= first
+            sh["jar"] = round(sh["jar"] + first, 2)   # not counted as pace
+            added.append({"tick": st["tick"], "kind": "shop", "text":
+                          f"Mrs. Magpie of Magpie & Sons opens a jar with his name on it. {first} coins go in as a first "
+                          f"deposit, where the landlord cannot reach. He can save for {wish(st)[1]} there."})
+    sh["show"] = False
+    if wish(st) and (st["tick"] - sh["shown_tick"] >= JAR_SHOW_EVERY or sh["jar"] >= wish(st)[2]):
+        sh["show"], sh["shown_tick"] = True, st["tick"]
+    if sh["jar"] > 0 and wish(st):
+        sh["jar"] = round(sh["jar"] * (1 + JAR_INTEREST_DAY) ** (1 / TICKS_PER_DAY), 2)
+        w, pct = wish(st), 0
+        pct = int(100 * sh["jar"] / wish(st)[2])
+        mark = 75 if pct >= 75 else 50 if pct >= 50 else 25 if pct >= 25 else 0
+        if mark > sh["shown_pct"]:
+            sh["shown_pct"] = mark
+            sh["show"] = True
+            added.append({"tick": st["tick"], "kind": "shop",
+                          "text": f"The jar for {w[1]} passes {mark}% ({round(sh['jar'])} of {w[2]})."})
+
+
+def do_jar(st, rng, a):
+    sh, w = shop_state(st), wish(st)
+    op = a.get("op")
+    if not w:
+        return refuse("There is nothing left in the window to save for.")
+    if op == "deposit":
+        spare = st["coins"] - JAR_KEEP
+        if spare < 20:
+            return refuse("Not enough spare coins to put in the jar.")
+        extra = int(spare * JAR_MATCH)
+        st["coins"] -= spare
+        jar_in(st, spare + extra)
+        return Outcome(True, f"Put {spare} coins in Mrs. Magpie's jar; she added {extra} of her own. Now {jar_note(st)}.",
+                       "jar_deposit", moods=[("calm", "put coins toward the wish", 2), ("wonder", "a wish getting closer", 1)])
+    if op == "take":
+        short = rent_shortfall(st)
+        need = (short[0] if short else 0) + st["debt"]
+        if need <= 0:
+            return refuse("There is no rent to cover, so the jar stays shut.")
+        n = min(int(sh["jar"]), need)
+        if n < 1:
+            return refuse("The jar is empty.")
+        sh["jar"] = round(sh["jar"] - n, 2)
+        st["coins"] += n
+        sh["shown_pct"] = int(100 * sh["jar"] / w[2]) // 25 * 25
+        return Outcome(True, f"Broke into the jar for {n} coins to cover the rent. Now {jar_note(st)}.",
+                       "jar_taken", moods=[("joy", "broke into the jar", -4), ("calm", "broke into the jar", -3)])
+    if op == "buy":
+        if sh["jar"] < w[2]:
+            return refuse(f"The jar holds {round(sh['jar'])} of {w[2]}.")
+        sh["jar"] = round(sh["jar"] - w[2], 2)
+        sh["owned"].append(w[0])
+        sh["shown_pct"] = 0
+        sh["show"] = True
+        st["news"].append({"tick": st["tick"], "kind": "shop", "item": w[0],
+                           "text": f"Mrs. Magpie hands over {w[3]}, ribbon and all. Bram stares."})
+        shop_view(st)
+        nxt = wish(st)
+        return Outcome(True, f"Bought {w[3]} from Magpie & Sons with the jar ({w[2]} coins)."
+                       + (f" Next in the window: {nxt[1]}, {nxt[2]} coins." if nxt else " The window is empty now."),
+                       "jar_bought", moods=[("joy", f"bought {w[1]}", 10), ("wonder", f"bought {w[1]}", 6)])
+    return refuse("Unknown jar move.")
 
 
 # ---------------------------------------------------------------- burrow actions
@@ -902,7 +1055,7 @@ def do_work(st, rng, a):
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
-ACTIONS = {"fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+ACTIONS = {"jar": do_jar, "fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
            "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
 
 
@@ -984,6 +1137,18 @@ def options(st):
     if c and st["inv"].get(c["good"], 0) > 0:
         add("f1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
             f"+{c['pay']} coins ({c['reason']})")
+    w = wish(st)
+    if w:
+        sh = shop_state(st)
+        if sh["jar"] >= w[2]:
+            add("j2", {"action": "jar", "op": "buy"}, f"Collect {w[3]} from Mrs. Magpie: the jar pays the {w[2]} coins")
+        if st["coins"] - JAR_KEEP >= 20:
+            spare = st["coins"] - JAR_KEEP
+            add("j1", {"action": "jar", "op": "deposit"},
+                f"Put {spare} coins in Mrs. Magpie's jar for {w[1]} (she adds {int(spare * JAR_MATCH)}; the landlord can't touch it)")
+        short = rent_shortfall(st)
+        if (short or st["debt"] > 0) and sh["jar"] >= 1:
+            add("j3", {"action": "jar", "op": "take"}, "Break into the jar to cover the rent (it hurts)")
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:
             add(oid, {"action": "eat", "good": g},
@@ -1446,11 +1611,12 @@ def step_world(st, rng):
                               f"and you are {warn[0]} coins short."})
     st["rent"] = rent_due(st["tick"])
     commissions_step(st, added)
+    shop_step(st, added)
     st["desk_locked"] = desk_locked(st)
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1504,6 +1670,11 @@ def observe(st):
         off = " (no help while the padlock is on)" if desk_locked(st) else ""
         lines.append("On the shelf: " + ", ".join(
             f"{'a' if n == 1 else n} {g}{'' if n == 1 else 's'} ({SHELF_WORDS[g]})" for g, n in sh.items()) + off + ".")
+    w = wish(st)
+    if w:
+        sh = shop_state(st)
+        if sh.get("show"):
+            lines.append(f"Magpie & Sons has {w[3]} in the window, {w[2]} coins, and you are saving for it: {jar_note(st)}.")
     c = st.get("commission")
     if c:
         lines.append(f"Open commission: {TRADERS[c['trader']]['name']} wants one {c['good']} by day "
