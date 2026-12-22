@@ -10,6 +10,8 @@
 import json
 import os
 import re
+import shutil
+import subprocess
 import unittest
 
 WEB = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +29,17 @@ class Files(unittest.TestCase):
         html = read(WEB, "index.html")
         for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
             self.assertTrue(os.path.exists(os.path.normpath(os.path.join(WEB, ref))), ref)
+
+    def test_scripts_parse(self):
+        # Regression (22 Dec): a name declared twice in main.js left the whole site blank.
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        for f in sorted(os.listdir(os.path.join(WEB, "js"))):
+            if f.endswith(".js"):
+                run = subprocess.run([node, "--check", "--input-type=module"], input=read(WEB, "js", f),
+                                     capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 0, f"{f}: {run.stderr}")
 
     def test_how_page_and_front_door(self):
         html = read(WEB, "how.html")
