@@ -24,6 +24,29 @@ def ollama_reply(obj):
     return {"message": {"content": json.dumps(obj)}}
 
 
+class ShopTalk(unittest.TestCase):
+    def test_flyer_reaches_the_prompt_as_news_he_may_ignore(self):
+        st = W.new_state(1)
+        W.step_world(st, random.Random(1))              # the opening flyer
+        msg = user_message(view_of(st))
+        self.assertIn("Something new in town", msg)
+        self.assertIn("flyer", msg)
+        self.assertIn("no one is telling you to buy", msg)
+
+    def test_wish_line_stays_for_a_whole_plan_cadence(self):
+        st = W.new_state(1)
+        W.step_world(st, random.Random(1))
+        st["shop"]["want"] = {"item": "plaque", "reason": "People write to you now.", "tick": st["tick"] + 1}
+        st["shop"]["want_closed"] = st["tick"]
+        W.step_world(st, random.Random(1))               # the want's tick: line starts
+        seen = 0
+        for _ in range(8):
+            seen += "On your mind: the brass name plaque" in user_message(view_of(st))
+            W.step_world(st, random.Random(1))
+        self.assertGreaterEqual(seen, 4)                # long enough for any 2-3 tick model call
+        self.assertLessEqual(seen, 6)
+
+
 class ClaudeSchemaLimit(unittest.TestCase):
     def test_under_the_api_optional_field_limit(self):
         # Anthropic answers HTTP 400 above 24 optional fields; the live run fell back to the rule brain on it.

@@ -642,6 +642,7 @@ JAR_MATCH = 0.2                # Mrs. Magpie adds this share to a deposit he cho
 WANT_GAP = 30 * TICKS_PER_DAY   # between wants, at least (about 1.5 real days)
 WANT_CHANCE = 1 / 60           # a tick, with a reason at hand, scaled by his mood
 WANT_LAST = 20 * TICKS_PER_DAY # an unanswered want fades after about a real day
+SHOW_TICKS = 5                 # ticks the wish line stays on his screen
 WANT_SHOW_EVERY = 10 * TICKS_PER_DAY
 LET_GO_DAYS = 60 * TICKS_PER_DAY
 # Bram the rival: he eyes an item that Mortimer has set coins aside for (or wants), with about 2 real days of
@@ -652,7 +653,7 @@ RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_
 def shop_state(st):
     sh = st.setdefault("shop", {})
     for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
-                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False)):
+                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False), ("show_until", -1)):
         sh.setdefault(k, v)
     for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
         sh.pop(k, None)
@@ -772,11 +773,13 @@ def shop_step(st, added):
                       "(News, not an order: a shop has opened. Whether you want anything from it is your own business.)"})
     rival_step(st, added)
     want_step(st, added)
-    sh["show"] = False
+    # The wish line stays on his screen for a few ticks, so a model call (one every 2-3 ticks) never misses it.
     if sh["want"] and st["tick"] - sh["shown_tick"] >= WANT_SHOW_EVERY:
-        sh["show"], sh["shown_tick"] = True, st["tick"]
+        sh["shown_tick"] = st["tick"]
+        sh["show_until"] = st["tick"] + SHOW_TICKS
     if sh["want"] and sh["want"]["tick"] == st["tick"]:
-        sh["show"] = True
+        sh["show_until"] = st["tick"] + SHOW_TICKS
+    sh["show"] = bool(sh["want"]) and st["tick"] <= sh["show_until"]
     shop_view(st)
 
 
