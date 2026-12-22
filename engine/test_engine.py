@@ -1033,6 +1033,17 @@ class Jar(unittest.TestCase):
         self.assertGreater(n, 400)
         self.assertEqual(W.jar_of(st, "hat"), 0)
 
+    def test_saved_state_has_the_wished_jar(self):
+        st = self.fresh(1000)
+        self.want(st, "spectacles")
+        W.execute(st, rng(), {"choice": "j1"})
+        W.step_world(st, rng())
+        saved = json.loads(json.dumps(W.saveable(st)))
+        self.assertEqual(saved["shop"]["wish"], "spectacles")
+        self.assertEqual(saved["shop"]["jar"], W.jar_of(st, "spectacles"))
+        self.assertGreater(saved["shop"]["jar"], 400)
+        self.assertEqual(saved["shop"]["items"][1]["jar"], saved["shop"]["jar"])
+
     def test_buy_any_item_no_ladder_and_effects(self):
         st = self.fresh(100)
         st["shop"]["jars"]["plaque"] = 15000

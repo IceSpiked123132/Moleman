@@ -653,7 +653,7 @@ def shop_state(st):
     for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
                  ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999)):
         sh.setdefault(k, v)
-    for k in ("jar", "deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
+    for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
         sh.pop(k, None)
     return sh
 
