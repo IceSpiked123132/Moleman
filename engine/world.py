@@ -179,7 +179,7 @@ BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action
-KIND = {"post": "care", "jar": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
+KIND = {"post": "care", "jar": "care", "bone": "care", "bottle": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
         "eat": "care", "rest": "care"}
 BORED_KEY = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
@@ -250,6 +250,7 @@ def upgrade_state(st):
             st.setdefault("world_pending", []).extend(letters)
             st["benefactor_logged"] = True
     st["desk_locked"] = desk_locked(st)
+    deep_state(st)
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
         start = st.get("mood", FEEL_START)
@@ -1124,7 +1125,133 @@ def do_work(st, rng, a):
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
-ACTIONS = {"jar": do_jar, "fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+# ---------------------------------------------------------------- the deep places (Jonathan, 2026-12-22)
+# Two places in the empty underground, both his own choice, nothing forced:
+#  - the Fossil Dig: a fossil he sets into the giant skeleton is a fossil he does not sell (about 40 coins).
+#    It takes BONES_NEEDED bones. Then Madame Vole offers SKELETON_PRICE; he may sell it or leave it standing.
+#  - the Deep Stream: once per real day it brings a bottle (a line from an article he read, or a neighbour's story).
+#    The viewer shows the bottle to visitors whether or not he fetches it; an unfetched one drifts away at midnight (UTC).
+BONES_NEEDED, SKELETON_PRICE, BONE_ENERGY, BOTTLE_ENERGY = 30, 4000, 2, 2
+BOTTLE_MAX = 150
+BOTTLE_STOCK = ["A bottle with a tiny map inside. It leads to the stream it is floating in.",
+                "A bottle holding one very old worm joke. The worm is gone; the joke is not.",
+                "A bottle with a note: 'Dear whoever. It is damp here too.'"]
+
+
+def deep_state(st):
+    d = st.setdefault("deep", {})
+    for k, v in (("bones", 0), ("need", BONES_NEEDED), ("sold", 0), ("offered", False), ("bottle", None),
+                 ("bottle_day", ""), ("fetched", 0), ("used", [])):
+        d.setdefault(k, v)
+    return d
+
+
+def bottle_day(st):
+    """The real day (UTC date, set by the runner as st['wall']) or, with no clock, game days / 23 (~one real day)."""
+    return str(st.get("wall") or f"g{st['tick'] // TICKS_PER_DAY // 23}")
+
+
+def bottle_text(st, d):
+    """One line from what he already has: a recent article, or a neighbour's story. No model call."""
+    day = bottle_day(st)
+    arts = [r for r in st.get("reading", []) if r.get("gist") and f"a{r.get('tick')}" not in d["used"]]
+    folk = [(tid, f) for tid, f in sorted((st.get("folk") or {}).items()) if f.get("story") and f"f{tid}{st.get('folk_ts')}" not in d["used"]]
+    prefer_art = sum(map(ord, day)) % 2 == 0
+    for kind in (("art", "folk") if prefer_art else ("folk", "art")):
+        if kind == "art" and arts:
+            r = arts[-1]
+            d["used"] = (d["used"] + [f"a{r.get('tick')}"])[-40:]
+            gist = clean_text(r["gist"], BOTTLE_MAX)
+            return "article", f'A damp page torn from a book about {r["title"]}: "{gist}"'
+        if kind == "folk" and folk:
+            tid, f = folk[0]
+            d["used"] = (d["used"] + [f"f{tid}{st.get('folk_ts')}"])[-40:]
+            return "neighbour", f"A bottle with gossip in it, in {TRADERS[tid]['name']}'s handwriting: \"{clean_text(f['story'], BOTTLE_MAX)}\""
+    return "stock", BOTTLE_STOCK[sum(map(ord, day)) % len(BOTTLE_STOCK)]
+
+
+def deep_step(st, added):
+    d = deep_state(st)
+    day = bottle_day(st)
+    if d["bottle_day"] != day:
+        d["bottle_day"] = day
+        src, text = bottle_text(st, d)
+        d["bottle"] = {"tick": st["tick"], "src": src, "text": text, "fetched": False}
+        added.insert(0, {"tick": st["tick"], "kind": "bottle", "src": src, "text": text})
+    if d["bones"] >= d["need"] and not d["offered"]:
+        d["offered"] = True
+        added.append({"tick": st["tick"], "kind": "deep", "text":
+                      f"Madame Vole has heard about the giant skeleton at the Fossil Dig. She would pay {SKELETON_PRICE} coins for it, "
+                      "carted away, and says it would 'go beautifully in the hall'. (News, not an order: the skeleton is his, "
+                      "and it can stand where it is as long as he likes.)"})
+
+
+def do_bone(st, rng, a):
+    d = deep_state(st)
+    if a.get("op") == "sell":
+        if d["bones"] < d["need"]:
+            return refuse("The skeleton is not finished yet.")
+        st["coins"] += SKELETON_PRICE
+        d["bones"], d["offered"] = 0, False
+        d["sold"] += 1
+        return Outcome(True, f"Sold the finished skeleton to Madame Vole for {SKELETON_PRICE} coins (+{SKELETON_PRICE} coins). "
+                       "The dig is bare again, with a new set of chalk marks.", "skeleton_sold",
+                       moods=[("joy", "sold the skeleton", 8), ("calm", "an empty dig", -2), ("wonder", "sold the skeleton", -2)])
+    if d["bones"] >= d["need"]:
+        return refuse("The skeleton is finished. It only needs admiring.")
+    if st["inv"].get("fossil", 0) < 1:
+        return refuse("No fossil to carry to the dig.")
+    if st["energy"] < BONE_ENERGY:
+        return refuse("Too tired to carry a fossil down.", "refused_tired")
+    st["inv"]["fossil"] -= 1
+    d["bones"] += 1
+    if d["bones"] >= d["need"]:
+        return Outcome(True, f"Set the last bone into the giant skeleton ({d['bones']} of {d['need']}). It stands. "
+                       "Something enormous, whole again, in the dark.", "skeleton_done", energy=-BONE_ENERGY,
+                       moods=[("joy", "finished the skeleton", 12), ("wonder", "finished the skeleton", 25), ("calm", "finished the skeleton", 6)])
+    return Outcome(True, f"Set a fossil into the giant skeleton at the Fossil Dig (-{BONE_ENERGY} energy): bone {d['bones']} of {d['need']}.",
+                   "bone_set", energy=-BONE_ENERGY,
+                   moods=[("wonder", "a bone in its place", 4), ("joy", "a bone in its place", 2), ("calm", "a bone in its place", 2)])
+
+
+def do_bottle(st, rng, a):
+    d = deep_state(st)
+    b = d["bottle"]
+    if not b or b["fetched"] or d["bottle_day"] != bottle_day(st):
+        return refuse("The stream has no bottle for him today.")
+    if st["energy"] < BOTTLE_ENERGY:
+        return refuse("Too tired to go down to the stream.", "refused_tired")
+    b["fetched"] = True
+    d["fetched"] += 1
+    return Outcome(True, f"Fished today's bottle out of the Deep Stream (-{BOTTLE_ENERGY} energy). {b['text']}", "bottle_fetched",
+                   energy=-BOTTLE_ENERGY, moods=[("wonder", "a message from nowhere", 5), ("calm", "the cold stream", 4)])
+
+
+def deep_options(st, add):
+    d = deep_state(st)
+    if d["bones"] >= d["need"]:
+        add("x2", {"action": "bone", "op": "sell"},
+            f"Sell the finished skeleton to Madame Vole for {SKELETON_PRICE} coins (or leave it standing at the Fossil Dig, as long as you like)")
+    elif st["inv"].get("fossil", 0) > 0 and st["energy"] >= BONE_ENERGY:
+        add("x1", {"action": "bone"},
+            f"Carry a fossil down to the Fossil Dig and set it into the giant skeleton: bone {d['bones'] + 1} of {d['need']} "
+            f"(-{BONE_ENERGY} energy; the fossil will not sell, it is worth about 40 coins)")
+    b = d["bottle"]
+    if b and not b["fetched"] and d["bottle_day"] == bottle_day(st) and st["energy"] >= BOTTLE_ENERGY:
+        add("x3", {"action": "bottle"}, f"Go down to the Deep Stream and fish out today's bottle (-{BOTTLE_ENERGY} energy): it looks like "
+            f"{'an old page' if b['src'] == 'article' else 'a bottle with gossip' if b['src'] == 'neighbour' else 'something odd'}")
+
+
+def deep_line(st):
+    d = deep_state(st)
+    out = []
+    if d["bones"] or st["inv"].get("fossil", 0):
+        out.append(f"The Fossil Dig: a giant skeleton, {d['bones']} of {d['need']} bones in place."
+                   + (" It is yours to leave standing or sell." if d["bones"] >= d["need"] else ""))
+    return " ".join(out)
+
+
+ACTIONS = {"jar": do_jar, "bone": do_bone, "bottle": do_bottle, "fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
            "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
 
 
@@ -1226,6 +1353,7 @@ def options(st):
         add("j3", {"action": "jar", "op": "take", "item": i}, f"Take the {int(sh['jars'][i])} coins back out of the jar for {item_by_id(i)[1]}")
     if w:
         add("j4", {"action": "jar", "op": "let_go", "item": w[0]}, f"Let go of wanting {w[1]} for a long while (you decide you never needed it)")
+    deep_options(st, add)
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:
             add(oid, {"action": "eat", "good": g},
@@ -1694,11 +1822,12 @@ def step_world(st, rng):
     st["rent"] = rent_due(st["tick"])
     commissions_step(st, added)
     shop_step(st, added)
+    deep_step(st, added)
     st["desk_locked"] = desk_locked(st)
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96, "shop_open": 96}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96, "shop_open": 96, "deep": 96, "bottle": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1754,6 +1883,9 @@ def observe(st):
             f"{'a' if n == 1 else n} {g}{'' if n == 1 else 's'} ({SHELF_WORDS[g]})" for g, n in sh.items()) + off + ".")
     if shop_state(st).get("show") and want_item(st):
         lines.append(want_line(st))
+    dl = deep_line(st)
+    if dl:
+        lines.append(dl)
     r = shop_state(st).get("rival")
     if r:
         lines.append(f"Bram is eyeing {item_by_id(r['item'])[1]} at Magpie & Sons and will buy it in "
@@ -1784,7 +1916,7 @@ def observe(st):
         f = (st.get("folk") or {}).get(tid)
         if f:
             lines.append(f"{TRADERS[tid]['name']} is {f['mood']}. Wants: {f['goal']} Heard: {f['gossip']}")
-    news = [n for n in st["news"] if n["kind"] not in ("creator", "neighbour")]
+    news = [n for n in st["news"] if n["kind"] not in ("creator", "neighbour", "bottle")]
     if news:
         lines.append("News: " + " ".join(n["text"] for n in news))
     for n in st["news"]:
