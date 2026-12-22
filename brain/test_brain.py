@@ -454,7 +454,7 @@ class Provider(unittest.TestCase):
         seen = {}
 
         def claude(url, headers, body):
-            seen["claude"] = (body["system"], body["messages"][0]["content"])
+            seen["claude"] = (body["system"][0]["text"], body["messages"][0]["content"])
             return {"content": [{"type": "thinking", "thinking": ""}, {"type": "text", "text": json.dumps(good)}]}
 
         def gemini(url, headers, body):
@@ -463,6 +463,32 @@ class Provider(unittest.TestCase):
         for name, t in (("claude", claude), ("gemini", gemini)):
             self.assertEqual(HTTPBrain(name, None, 5, 0, None, transport=t).decide(v), good)
         self.assertEqual(seen["claude"], seen["gemini"])
+
+
+class UsageLog(unittest.TestCase):
+    def test_tokens_are_added_up_per_day_and_the_system_text_is_cached(self):
+        import tempfile
+        f = os.path.join(tempfile.mkdtemp(), "usage.json")
+        good = {"thought": "Thirty coins and no chair. Layer two owes me a crystal.", "choice": "d2"}
+        bodies = []
+
+        def claude(url, headers, body):
+            bodies.append(body)
+            return {"content": [{"type": "text", "text": json.dumps(good)}],
+                    "usage": {"input_tokens": 100, "output_tokens": 20, "cache_read_input_tokens": 800,
+                              "cache_creation_input_tokens": 0}}
+        os.environ["MORTIMER_USAGE_FILE"] = f
+        try:
+            b = HTTPBrain("claude", None, 5, 0, None, transport=claude)
+            v = view_of(W.new_state(1))
+            b.decide(v)
+            b.decide(v)
+        finally:
+            del os.environ["MORTIMER_USAGE_FILE"]
+        day = list(json.load(open(f)).values())[0]
+        n = len(bodies)   # a reply that fails a check is asked again, and every call counts
+        self.assertEqual((day["calls"], day["input"], day["output"], day["cache_read"]), (n, 100 * n, 20 * n, 800 * n))
+        self.assertEqual(bodies[0]["system"][0]["cache_control"], {"type": "ephemeral"})
 
 
 class Plans(unittest.TestCase):

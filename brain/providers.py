@@ -175,7 +175,10 @@ class HTTPBrain:
         if self.provider == "claude":
             d = self.transport(self.base + "/v1/messages",
                                {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
-                               {"model": self.model, "max_tokens": 2000, "system": system,
+                               {"model": self.model, "max_tokens": 2000,
+                                # the fixed system text is cached (reads cost a tenth of normal input);
+                                # runs make several calls a few seconds apart, so most calls hit it
+                                "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                                 # Haiku 5.5 thinks by default and thinking counts toward max_tokens (Ops CR-1):
                                 # low effort keeps it short, 2000 leaves room for the reply.
                                 # format: structured outputs, so the reply is always the JSON object
@@ -185,6 +188,7 @@ class HTTPBrain:
                                                              "schema": schema or claude_schema()}},
                                 "messages": [{"role": "user", "content": msg}]})
             self._note_model(d.get("model"))
+            self._note_usage(d.get("usage"))
             if d.get("stop_reason") in ("max_tokens", "refusal"):
                 raise ValueError(f"Claude stopped early ({d['stop_reason']})")
             return "".join(b.get("text", "") for b in d["content"] if b.get("type") == "text")
@@ -203,6 +207,32 @@ class HTTPBrain:
                             "messages": [{"role": "system", "content": system},
                                          {"role": "user", "content": msg}]})
         return d["message"]["content"]
+
+    def _note_usage(self, usage):
+        """Add one call's token counts to usage.json in the run folder (per UTC day), so real spend can be read off.
+        Needs MORTIMER_USAGE_FILE (ops/live.py sets it); never stops a tick."""
+        path = os.environ.get("MORTIMER_USAGE_FILE")
+        if not path or not isinstance(usage, dict):
+            return
+        try:
+            try:
+                with open(path, encoding="utf8") as f:
+                    days = json.load(f)
+            except (OSError, ValueError):
+                days = {}
+            day = days.setdefault(time.strftime("%Y-%m-%d", time.gmtime()),
+                                  {"calls": 0, "input": 0, "output": 0, "cache_read": 0, "cache_write": 0})
+            day["calls"] += 1
+            day["input"] += int(usage.get("input_tokens") or 0)
+            day["output"] += int(usage.get("output_tokens") or 0)
+            day["cache_read"] += int(usage.get("cache_read_input_tokens") or 0)
+            day["cache_write"] += int(usage.get("cache_creation_input_tokens") or 0)
+            days = dict(sorted(days.items())[-45:])
+            with open(path + ".tmp", "w", encoding="utf8") as f:
+                json.dump(days, f)
+            os.replace(path + ".tmp", path)
+        except Exception:
+            pass
 
     def _note_model(self, name):
         """Print the model the API says answered, once per new name, so a run shows what really ran."""
