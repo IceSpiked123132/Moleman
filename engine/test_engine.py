@@ -1056,7 +1056,7 @@ class Jar(unittest.TestCase):
             self.assertIsNone(st["shop"]["rival"])    # hat not owned: Bram stays away
         st["shop"].update(owned=["hat"], jar=2500)
         seen = None
-        for _ in range(500):
+        for _ in range(6000):
             W.step_world(st, rng())
             if st["shop"]["rival"] and not seen:
                 seen = st["tick"]; due = st["shop"]["rival"]["due"]
@@ -1075,7 +1075,7 @@ class Jar(unittest.TestCase):
         for _ in range(240):
             W.step_world(st, rng())
             shown += "saving for it" in W.observe(st)
-        self.assertLess(shown, 40)
+        self.assertLess(shown, 60)
 
 
 if __name__ == "__main__":

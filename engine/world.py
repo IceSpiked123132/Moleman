@@ -635,12 +635,13 @@ JAR_FIRST_KEEP = 300           # the first time the jar opens, everything above 
 JAR_MATCH = 0.25               # Mrs. Magpie adds this share to a deposit he chooses
 JAR_INTEREST_DAY = 0.0025      # the jar earns this a game day (her "interest in shiny things")
 JAR_SWEEP, JAR_SWEEP_ABOVE = 0.10, 250   # after a sale, this share of the coins above SWEEP_ABOVE goes in
-JAR_SHOW_EVERY = 72            # the wish shows on his screen at most this often (ticks), or at 25/50/75%
+JAR_SHOW_EVERY = 10 * TICKS_PER_DAY   # the wish shows on his screen at most about twice a real day, or at 25/50/75%
 JAR_PACE_TICKS = 7 * TICKS_PER_DAY
 # Bram the rival (Jonathan, 2026-12-22): after the first hat is bought, Bram may eye the item he is saving for.
-# He gives 3 game days of warning; if the jar is not full by then he buys it and wears it. It comes back in the
-# window 5 game days later. Never before the hat, so the first purchase is safe.
-RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 3 * TICKS_PER_DAY, 5 * TICKS_PER_DAY, 4 * TICKS_PER_DAY, 1 / 20, 0.3
+# He gives about 2 real days of warning; if the jar is not full by then he buys it and wears it. It comes back in the
+# window about a real day and a half later. Never before the hat, so the first purchase is safe.
+# Timing is in real days: he lives about 20 game days per real day. Warning ~2 real days, retry at most ~weekly, sold out ~1.5 days.
+RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_DAY, 30 * TICKS_PER_DAY, 140 * TICKS_PER_DAY, 1 / 48, 0.3
 
 
 def shop_state(st):
@@ -1655,7 +1656,7 @@ def step_world(st, rng):
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 72}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
