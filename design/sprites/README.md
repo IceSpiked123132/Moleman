@@ -25,6 +25,15 @@ Built on the approved style board (palette v0.1, one key light from the upper le
 
 Regenerate: `python design/tools/make_mortimer_sprites.py` (checks every pixel is on the palette, every frame is filled and grounded).
 
+## Moves
+![moves](moves-preview.gif)
+
+`moves.png` / `moves.json` (`design/tools/make_mortimer_moves.py`): 26 more moves of the same mole, 32×32, facing right.
+- **What he does**: `read`, `letter`, `fish`, `haul`, `set_bone`, `haggle`, `climb` (from behind), `hop`, `bonk`, `treasure_crystal|fossil|jewel`, `gaze` (nose on the shop glass).
+- **Habits**: `blink`, `polish`, `scratch`, `yawn`, `sneeze`, `count`, `stare` (he looks at you), `dance`.
+- **Breaks**: `think` and `crumple` (writing), `squint` (drawing), `snore` and `sprawl` (sleeping).
+- An animation's `frames` is a sequence that repeats and holds drawn frames. `meta.hat` says per frame how far his head is from the idle pose, so the top hat stays on (null: no room for it). `meta.top` is the highest row a move reaches, so the thought bubble stays clear of it.
+
 ## Feelings and stat bars (needs-and-feelings proposal, approved 7 Dec 2026)
 - `feelings.png` / `feelings.json`: 2-frame loops plus a 16×16 portrait for the panel, for joy (smug, heart), calm (eyes closed, tea), wonder (wide eyes, star), rattled (calm < 30: twitchy whiskers, sweat, "!!"), flat (wonder < 20: slump, rain cloud), hungry (fullness < 30: frown, belly rumble, dreams of a worm). `meta.show_when` gives the thresholds.
 - `ui.png` / `ui.json`: 9×9 icons and a 60×9 bar frame with quarter ticks, plus a 56×5 fill strip for energy (gold, lightning), fullness (pink, worm in a bowl), joy (brick, sun), calm (leaf), wonder (ice, sparkle). Fill width = round(56 × value / 100). Mood has no bar: the face shows it. Every bar has an icon, a label and ticks, so nothing relies on colour alone.

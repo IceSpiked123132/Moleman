@@ -21,8 +21,8 @@ BASE = 31  # feet rest on this row
 
 # ------------------------------------------------------------------ the mole, posed
 def mole(body=(0, 0), body_ry=7.0, head=(0, 0), ear="up", eye="open", brow="flat", mouth="smile",
-         claws=None, foot=(0, 0), squash=0.0):
-    """Return a 32x32 grid. Offsets are in pixels from the neutral pose.
+         claws=None, foot=(0, 0), squash=0.0, specs=True):
+    """Return a 32x32 grid. Offsets are in pixels from the neutral pose. specs=False: his spectacles are off.
 
     Neutral pose: body centre (13, 24), head centre (20.5, 20.5), snout (25.5, 21.5).
     """
@@ -54,9 +54,10 @@ def mole(body=(0, 0), body_ry=7.0, head=(0, 0), ear="up", eye="open", brow="flat
     g = outline(g)
 
     # face: spectacles, eye, brow, mouth (all move with the head)
-    put([(21, 18), (22, 18), (23, 18), (20, 19), (24, 19), (20, 20), (24, 20), (21, 21), (22, 21), (23, 21)], "gold", hx, hy)
-    put([(22, 19), (23, 19), (21, 20), (23, 20)], "fur light", hx, hy)
-    put([(21, 19)], "paper", hx, hy)
+    if specs:
+        put([(21, 18), (22, 18), (23, 18), (20, 19), (24, 19), (20, 20), (24, 20), (21, 21), (22, 21), (23, 21)], "gold", hx, hy)
+        put([(22, 19), (23, 19), (21, 20), (23, 20)], "fur light", hx, hy)
+        put([(21, 19)], "paper", hx, hy)
     if eye == "open":
         put([(22, 20)], "ink", hx, hy)
     elif eye == "wide":

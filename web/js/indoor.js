@@ -160,6 +160,7 @@ export class Indoor {
     this.molePut(ROOMS.shop.door);
     await this.moleWalk(this.moleSpot(), carrying);
     s.mole.setFlipX(false);
+    if (s.shop?.wish) s.mole.play('gaze', true);
   }
   async moleOut() {
     const s = this.scene;

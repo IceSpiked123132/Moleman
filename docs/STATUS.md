@@ -210,6 +210,13 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Next step: Jonathan looks and decides on the merge.
 
+## 2026-12-22 Art and Viewer: Mortimer's new moves
+
+- Done: 26 new moves (99 frames). He climbs ladders hand over hand, reads a real book, opens his post, fishes the bottle out, sets bones, haggles, holds up what he found, gets bonked by a cave-in, and fogs up the shop glass. Between ticks he has habits (`web/js/habits.js`). Filling an order now shows him walking to that trader, collecting post shows him at the post box, and a finished work gets a dance; none of these were shown before. Fixed: a walk that was called off by a jump in time went on moving him.
+- Files: `design/tools/make_mortimer_moves.py`, `design/sprites/moves*` (new), `design/tools/make_mortimer_sprites.py` (option to take his spectacles off; the old sheet is unchanged), `web/js/habits.js`, `web/test_habits.mjs` (new), `web/js/{world,main,indoor}.js`, `web/test_web.py`, READMEs.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks at the clip and decides on the merge.
+
 ## 2026-12-22 Art + Viewer: the upper world, lifted to the deep's level
 - Done: the street, his home, the top tunnels and the whole middle layer repainted (palette only, light from the upper left, soil kept as it was plus buried odds and ends). Middle layer now has the Old Root, the Mole Street line (one train, never opened) and a mushroom cellar; the abandoned burrow has a conspiracy board. Traders stand behind their counters; windows and lamps light up at night. No change to the level map, collisions or the engine.
 - Files: `design/tools/make_upper.py` -> `design/upper/`; `design/tools/make_street.py` -> `design/world/parallax/{street,counters,lights}.png`; `design/tools/make_parallax.py`; `web/js/{levelart,world,level,upperview}.js`; `web/test_web.py`.
