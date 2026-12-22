@@ -661,3 +661,6 @@ dialog.write-dlg { border: 0; border-image: none; background: var(--c-paper); co
 
 .gallery-more { display: block; margin: var(--sp-3) auto 0; }
 #gallery-sort { margin-top: var(--sp-2); }
+
+/* replay: H hides the bar while it keeps playing (video recording) */
+body.rw-hidden .rewind { display: none !important; }
