@@ -188,3 +188,9 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Open: the Freehold is only a "one day" sign; no furniture (reserved for the video).
 - Next step: merge together with PR 119 after Jonathan has looked.
+
+### Viewer: the shop is a real place
+- Done: going into Magpie & Sons is now a walk through the door into its own map (no dialog). Same keys, tap-to-walk, camera and scale as outside; Mortimer, Bram and Mrs. Magpie are in it with bubbles; prices and captions are read by walking up; a ladder leads to her hoard. Leave by the door (walk, tap it, Up, Escape, or the phone's back button). `web/js/indoor.js` `ROOMS` takes further indoor places.
+- Files changed: `web/js/{indoor,world,main,shop}.js`, `web/index.html`, `web/viewer.css`, `web/test_{indoor,web}`, `design/tools/make_shop.py`, `design/shop/`.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks at the clip and decides on the merge.

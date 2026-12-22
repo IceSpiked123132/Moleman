@@ -47,6 +47,8 @@
       <button data-key="down" aria-label="Down">▼</button><button data-key="up" aria-label="Climb">▲</button><button data-key="jump" class="pad-jump" aria-label="Jump">JUMP</button>
     </div>
     <div id="pops" class="pops" aria-hidden="true"></div>
+    <div id="npc-line" class="npc-line" hidden aria-live="polite"></div>
+    <div id="door-wipe" class="door-wipe" aria-hidden="true"></div>
     <div id="bubble" class="bubble" hidden aria-live="polite"><p id="bubble-text"></p></div>
     <div id="you" class="you-tag" aria-hidden="true">you</div>
     <button class="ui-button btn talk-btn" id="talk-btn" hidden>Talk</button>
@@ -152,12 +154,6 @@
   </aside>
 </main>
 
-<dialog id="dlg-shop" class="ui-panel dlg shop-dlg" aria-labelledby="shop-h">
-  <h2 id="shop-h">Magpie &amp; Sons</h2>
-  <canvas width="176" height="144" class="pixel" tabindex="0" aria-label="Inside the shop. Arrow keys or tap to walk; the door on the left leads out."></canvas>
-  <p class="shop-line" role="status"></p>
-  <form method="dialog"><button class="ui-button btn">Leave the shop</button></form>
-</dialog>
 
 <dialog id="dlg-gallery" class="ui-panel dlg">
   <h2>His workshop</h2>

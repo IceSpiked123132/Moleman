@@ -9,6 +9,7 @@ import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
+import { Indoor, ROOM_X } from './indoor.js';
 
 const SPR = '../design/sprites/';
 const BOARD = '../design/style-board/';
@@ -54,6 +55,7 @@ export class WorldScene extends Phaser.Scene {
     this.reduced = false;
     this.onPop = () => {};
     this.onSecret = () => {};
+    this.onDoor = (through) => through();
     this.walk = false;
     this.lookAt = null;   // where the minimap's window is being dragged to
     this.mode = 'world';
@@ -64,6 +66,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.image('street', `${DEPTH}street.png`);
     this.load.image('shopfront', `${SHOP}front.png`);
     this.load.spritesheet('shopitems', `${SHOP}items.png`, { frameWidth: 16, frameHeight: 12 });
+    Indoor.preload(this);
     this.load.json('parallax', `${DEPTH}parallax.json`);
     this.load.once('filecomplete-json-parallax', (key, type, meta) => {
       for (const l of meta.layers) this.load.image(`far-${l.name}`, `${DEPTH}${l.image}`);
@@ -157,6 +160,8 @@ export class WorldScene extends Phaser.Scene {
       if (this.found.has(s.id)) img.setVisible(false);
       this.covers[s.id] = img;
     }
+    this.indoor = new Indoor(this);
+    this.indoor.setShop(this.shop);
     this.night = this.add.rectangle(0, 0, 320, 180, 0x1b1423, 1).setOrigin(0).setScrollFactor(0).setAlpha(0).setDepth(20);
     this.walk = true;
     this.setView(this.scale.width, this.scale.height);
@@ -242,6 +247,10 @@ export class WorldScene extends Phaser.Scene {
     });
     this.shopTex.refresh();
     this.plaque.setVisible(has(shop, 'plaque'));
+    this.indoor?.setShop(shop);
+    // wound back to before there was a shop: everybody is out on the street
+    if (!shop && this.indoor?.id) this.indoor.leave(HOME_X);
+    if (!shop && this.indoors) { this.indoors = false; const f = this.centreOf('shop'); this.mole.setPosition(f.x, f.y).setAlpha(1); }
     this.townPlaces = this.townPlaces.filter((p) => p.name !== 'shop');
     if (shop) this.townPlaces.push(this.shopPlace);
     if (announce && was && shop?.items.some((i) => i.owned && !has(was, i.id))) this.onPop(this.mole.x, this.mole.y - 24, 'Bought!', 'gold');
@@ -250,7 +259,7 @@ export class WorldScene extends Phaser.Scene {
   // your rabbit on the street by the shop door (with where the door is, for the button)
   atShopDoor() {
     const b = this.body;
-    if (!this.shop || !b || b.y > this.L.top + 2 || Math.abs(b.x - SHOP_DOOR) > 16) return null;
+    if (!this.shop || !b || this.indoor?.id || b.y > this.L.top + 2 || Math.abs(b.x - SHOP_DOOR) > 16) return null;
     return { x: SHOP_DOOR - HOME_X, y: this.L.top - 34 };
   }
 
@@ -262,11 +271,10 @@ export class WorldScene extends Phaser.Scene {
 
   // every frame: who is visible on the street, and the hat riding on his head
   shopStep() {
-    const { mole, bram } = this.inShop();
-    this.mole.setVisible(!mole);
+    const { bram } = this.inShop();
     this.traders.bram?.setVisible(!bram);
     const anim = this.mole.anims.currentAnim?.key || 'idle';
-    const worn = has(this.shop, 'hat') && !mole && this.mole.rotation === 0 && !/^(carry|celebrate)$/.test(anim);
+    const worn = has(this.shop, 'hat') && this.mole.alpha > 0.5 && this.mole.rotation === 0 && !/^(carry|celebrate)$/.test(anim);
     this.hat.setVisible(worn);
     if (worn) {
       const low = /^(sleep|sulk|dig)$/.test(anim) ? 2 : 0;
@@ -431,7 +439,8 @@ export class WorldScene extends Phaser.Scene {
     const b = this.worldBounds;
     const top = Math.max(0, Math.floor((h - b.h) / 2));
     const cam = this.cameras.main;
-    cam.setBounds(b.x, -top, b.w, Math.max(b.h, h));
+    if (this.indoor?.view) cam.setBounds(...this.indoor.bounds(w, h));
+    else cam.setBounds(b.x, -top, b.w, Math.max(b.h, h));
     this.night?.setSize(w, h);
   }
   camY() { return this.cameras.main.scrollY; }
@@ -451,7 +460,7 @@ export class WorldScene extends Phaser.Scene {
     this.moleNav = null;
     this.rabbitNav = null;
     // scrubbing back can fill in a tunnel your rabbit is standing in: pop it out to the nearest floor
-    const b = this.body;
+    const b = this.indoor?.id ? this.indoor.street : this.body;
     if (b && this.overlapsSoil(b)) {
       const k = nearestNode(this.nav('rabbit'), b.x, b.y);
       if (k !== null) { const n = this.nav('rabbit').unkey(k); b.x = this.L.mid(n.c); b.y = this.L.rowTop(n.f); b.vx = b.vy = 0; }
@@ -501,9 +510,10 @@ export class WorldScene extends Phaser.Scene {
     const place = placeFor(t);
     const end = this.centreOf(place);
     this.place = place;
-    this.indoors = place === 'shop';
-    this.mole.setPosition(end.x, end.y).setRotation(0);
+    this.indoors = place === 'shop' && !!this.shop;
+    this.mole.setPosition(end.x, end.y).setRotation(0).setAlpha(1);
     this.mole.setFlipX((FACING[place] || 1) < 0);
+    if (this.indoors) this.indoor.molePut(this.indoor.moleSpot());
     this.crack.setAlpha(0);
     for (const tr of Object.values(this.traders)) tr.play(`${tr.frame.name.split('_')[0]}_idle`, true);
     this.setHour(t.tick % 24, false);
@@ -629,10 +639,12 @@ export class WorldScene extends Phaser.Scene {
         }
       } else if (a === 'jar') {
         await S(this.goTo('shop', false));
-        await S(this.later(2600));
+        await S(this.later(900));
+        if (this.indoors) await S(this.indoor.moleWalk(this.indoor.room?.counter ?? 298, t.event !== 'jar_taken'));
         const said = { jar_bought: ['bought!', 'gold'], jar_taken: ['jar raided', 'bad'], jar_let_go: ['never wanted it', 'muted'] }[t.event] || ['into the jar', 'gold'];
         this.pop(...said);
         await S(this.later(1800));
+        if (this.indoors) { await S(this.indoor.moleWalk(this.indoor.moleSpot())); this.mole.setFlipX(false); }
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
         this.mole.play('idle');
@@ -662,6 +674,7 @@ export class WorldScene extends Phaser.Scene {
 
   // what the rabbit is standing next to: a place in town, a sight underground, a secret it is in
   nearPlace() {
+    if (this.indoor?.id) return this.indoor.nearPlace();
     const b = this.body;
     const x = b.x - HOME_X, y = b.y;
     let best = null;
@@ -682,6 +695,7 @@ export class WorldScene extends Phaser.Scene {
 
   // the neighbour your rabbit is standing beside, with its screen position (for the Talk button)
   nearNeighbour() {
+    if (this.indoor?.id) return this.indoor.neighbour();
     const b = this.body;
     if (!b || b.y > this.L.top + 2) return null;
     const x = b.x - HOME_X;
@@ -699,11 +713,34 @@ export class WorldScene extends Phaser.Scene {
   homeFeet() { return this.feetOf('home'); }
   visitorPos() { return { x: this.visitor.x, y: this.visitor.y - 16 }; }
   moleFeet() { return { x: this.mole.x, y: this.mole.y + FEET }; }
+  // for the map, which only knows the town: somebody indoors is at that door
+  moleMapFeet() { return this.indoors ? this.feetOf('shop') : this.moleFeet(); }
+  moleMapPos() { return this.indoors ? this.centreOf('shop') : this.molePos(); }
+
+  // ---------- through a door ----------
+  enterShop() { if (!this.indoor.enter(HOME_X)) return false; this.settle(); return true; }
+  leaveRoom() { return this.indoor.leave(HOME_X); }
   secretCount() { return { found: this.found.size, of: LEVEL.secrets.length }; }
 
   // click or tap (screen-relative x, world y): the rabbit makes its own way there
   visitorTo(x, y) {
     x += this.camX();
+    this.enterWhenThere = false;
+    // indoors, a tap on the door walks you out of it (a phone has no arrow buttons)
+    if (this.indoor.id && x < ROOM_X + 44 && y > 120 && y <= this.indoor.room.floor + 24) {
+      this.vState.chase = false;
+      this.indoor.away = true;
+      this.visitorGo(ROOM_X + 10, this.indoor.room.floor);
+      return;
+    }
+    // a tap on the shop itself: walk to its door and go in
+    if (!this.indoor.id && this.shop && x >= SHOP_X - HOME_X && x < SHOP_X - HOME_X + 64 && y > this.L.top - 56 && y <= this.L.top + 4) {
+      this.vState.chase = false;
+      this.lookAt = null;
+      if (this.atShopDoor()) this.onDoor(() => this.enterShop());
+      else this.enterWhenThere = this.visitorGo(SHOP_DOOR - HOME_X, this.L.top);
+      return;
+    }
     if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
     this.vState.chase = false;
     this.visitorGo(x, y);
@@ -712,10 +749,10 @@ export class WorldScene extends Phaser.Scene {
 
   // send your rabbit somewhere (world pixels, our x), e.g. to Mortimer
   visitorGo(x, y) {
-    const G = this.nav('rabbit');
+    const G = this.indoor.nav();
     const b = this.body;
     const from = nearestNode(G, b.x, b.y);
-    const to = nearestNode(G, x + HOME_X, y);
+    const to = nearestNode(G, x - this.indoor.originX(HOME_X), y);
     const steps = route(G, from, to);
     if (!steps) return false;
     this.vState.auto = { list: moves(G, { x: b.x, y: b.y }, steps), i: 0, t: 0 };
@@ -746,7 +783,7 @@ export class WorldScene extends Phaser.Scene {
 
   // one move of the rabbit's own walking: along, up a ladder, or a hop on an arc
   autoStep(dt) {
-    const v = this.vState, b = this.body, L = this.L;
+    const v = this.vState, b = this.body, L = this.indoor.level();
     const a = v.auto;
     const m = a.list[a.i];
     if (!m) { v.auto = null; this.settle(); return; }
@@ -776,7 +813,7 @@ export class WorldScene extends Phaser.Scene {
 
   // after walking itself somewhere: standing, hanging on a ladder or swimming, as the place says
   settle() {
-    const b = this.body, L = this.L;
+    const b = this.body, L = this.indoor.level();
     b.vx = 0; b.vy = 0;
     const c = L.col(b.x), r = L.row(b.y);
     b.wet = L.water(c, L.row(b.y - 3));
@@ -785,34 +822,48 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (!this.body) return;
-    const v = this.vState, k = v.keys, b = this.body;
+    if (!this.body || !this.indoor) return;
+    const v = this.vState, k = v.keys;
+    // Up at a door goes through it
+    if (v.pressed.up && this.atShopDoor()) { v.pressed = {}; k.up = false; this.onDoor(() => this.enterShop()); }
+    else if (v.pressed.up && this.indoor.id && Math.abs(this.body.x - this.indoor.room.door) <= 16) { v.pressed = {}; k.up = false; this.onDoor(() => this.leaveRoom()); }
+    const b = this.body;
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
     this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
-    if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.settle(); }
+    if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.enterWhenThere = false; this.settle(); }
     if (v.chase && time > v.chaseAt) {
       v.chaseAt = time + 700;
-      const m = this.moleFeet();
-      // it stops beside him, not on top of him: two animals to look at, not one
-      const dx = b.x - (m.x + HOME_X), far = Math.hypot(dx, m.y - b.y);
-      if (far > 34 || (far < 14 && !v.auto)) this.visitorGo(m.x + (dx < 0 ? -24 : 24), m.y);
+      const inside = !!this.indoor.id;
+      if (inside === this.indoors) {
+        const m = this.moleFeet();
+        // it stops beside him, not on top of him: two animals to look at, not one
+        const dx = b.x - (m.x - this.indoor.originX(HOME_X)), far = Math.hypot(dx, m.y - b.y);
+        if (far > 34 || (far < 14 && !v.auto)) this.visitorGo(m.x + (dx < 0 ? -24 : 24), m.y);
+      } else if (this.indoors) {
+        // he is in the shop and you are not: go to its door, and in
+        if (this.atShopDoor()) this.onDoor(() => this.enterShop());
+        else this.visitorGo(SHOP_DOOR - HOME_X, this.L.top);
+      } else this.visitorGo(this.indoor.originX(HOME_X) + this.indoor.room.door - 4, this.indoor.room.floor);
     }
     let ev = {};
     const was = { x: b.x, y: b.y, ground: b.ground };
     if (v.auto) this.autoStep(dt);
-    else ev = stepBody(this.L, b, { ...k, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
+    else ev = stepBody(this.indoor.level(), b, { ...k, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
     v.pressed = {};
+    if (this.enterWhenThere && !v.auto) { this.enterWhenThere = false; if (this.atShopDoor()) this.onDoor(() => this.enterShop()); }
+    // you walked out of the door
+    if (this.indoor.atExit()) { this.onDoor(() => this.leaveRoom()); this.indoor.away = false; }
     // a little squash and stretch, dust when landing, a splash, a boing
     if (ev.jumped) v.squash = 0.22;
-    if (ev.landed) { v.squash = -0.25; this.puff(b.x - HOME_X, b.y, [0xc07a42, 0xe6b876, 0x8c5234]); }
+    if (ev.landed) { v.squash = -0.25; this.puff(b.x + this.indoor.originX(HOME_X), b.y, [0xc07a42, 0xe6b876, 0x8c5234]); }
     if (ev.bounced) { v.squash = 0.35; this.boing(); }
-    if (ev.splashed) this.puff(b.x - HOME_X, b.y - 6, [0x8fe0d4, 0xf4ecd6, 0x5c8fca], -1);
+    if (ev.splashed) this.puff(b.x + this.indoor.originX(HOME_X), b.y - 6, [0x8fe0d4, 0xf4ecd6, 0x5c8fca], -1);
     v.squash *= Math.pow(0.0005, dt);
     const s = v.squash;
     this.visitor.setScale(1 - s * 0.5, 1 + s);
-    this.visitor.setPosition(Math.round(b.x - HOME_X), Math.round(b.y));
+    this.visitor.setPosition(Math.round(b.x + this.indoor.originX(HOME_X)), Math.round(b.y));
     this.visitor.setFlipX((b.face || 1) < 0);
     // which pose: running, in the air, climbing, still
     const movedY = Math.abs(b.y - was.y) > 0.05, movedX = Math.abs(b.x - was.x) > 0.05;
@@ -825,18 +876,27 @@ export class WorldScene extends Phaser.Scene {
     }
     this.visitor.setAngle(b.wet && !b.ground ? Math.sin(time / 300) * 6 : 0);
     // a secret: the soil in front of it melts away
-    const sec = this.secretAt(b);
+    const sec = this.indoor.id ? null : this.secretAt(b);
     if (sec && !this.found.has(sec.id)) this.discover(sec);
     const depth = this.camY() + this.scale.height / 2 - this.L.top;
-    this.night.setAlpha((this.dark?.a ?? 0) * Math.max(0.15, Math.min(1, 1 - depth / 220)));
+    this.indoor.update(time, delta);
+    const room = this.indoor.view;
+    this.night.setAlpha((this.dark?.a ?? 0) * (room ? 0.3 : Math.max(0.15, Math.min(1, 1 - depth / 220))));
+    const snap = this.indoor.snap;
+    this.indoor.snap = false;
     // the camera stays on your rabbit (a little ahead of it), unless you are dragging the minimap's window
-    if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
+    if (room) {
+      // indoors the floor stays low in the picture; climbing lifts the view a little
+      const who = this.camOnMole ? this.mole : this.visitor;
+      const floor = 184;
+      this.follow(who.x, floor - 40 + Math.min(0, (this.camOnMole ? floor : who.y) - floor) * 0.5, delta, snap);
+    } else if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
     // video mode: the camera rides with Mortimer, your rabbit is hidden
-    else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta);
+    else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
     // keeping him company: both of them in the middle, so he is never under the logbook
-    else if (v.chase && !v.auto) this.follow((this.visitor.x + this.mole.x) / 2, this.visitor.y - 10, delta);
+    else if (v.chase && !v.auto) this.follow((this.visitor.x + this.mole.x) / 2, this.visitor.y - 10, delta, snap);
     // less motion: the camera sits still on the rabbit, no look-ahead to swing when you turn
-    else this.follow(this.visitor.x + (this.reduced ? 0 : (b.face || 1) * 18), this.visitor.y - 10, delta);
+    else this.follow(this.visitor.x + (this.reduced ? 0 : (b.face || 1) * 18), this.visitor.y - 10, delta, snap);
   }
 
   discover(s) {
@@ -878,8 +938,13 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- Mortimer: his way through the level, by the same cells ----------
   async goTo(place, carrying) {
-    if (place === this.place) return;
-    this.indoors = false;
+    if (place === this.place) {
+      // cut short on the doorstep last time: finish going in
+      if (place === 'shop' && this.shop && !this.indoors) await this.indoor.moleIn(carrying);
+      return;
+    }
+    this.mole.setAlpha(1);
+    if (this.indoors) await this.indoor.moleOut();
     const G = this.nav('mole');
     const here = { x: this.mole.x + HOME_X, y: this.mole.y + FEET };
     const f = this.feetOf(place);
@@ -925,7 +990,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
-    if (place === 'shop' && this.shop) this.indoors = true;
+    if (place === 'shop' && this.shop) await this.indoor.moleIn(carrying);
   }
 
   pop(text, cls) {
