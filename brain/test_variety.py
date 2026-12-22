@@ -43,6 +43,16 @@ class Shapes(unittest.TestCase):
         self.assertIn("Cold snap", prompt.user_message(view_of(st)))
 
 
+class TraderQuote(unittest.TestCase):
+    def test_quote_offered_every_fourth_tick_only(self):
+        st = {"tick": 8, "last": ['Sold 3 worm to Pip for 9 coins. Pip says: "Quick, look at these buttons!"']}
+        self.assertEqual(voice.trader_quote(st), ("Pip", "Quick, look at these buttons!"))
+        self.assertIn("buttons", voice.quote_hint(st))
+        st["tick"] = 9
+        self.assertIsNone(voice.quote_hint(st))
+        self.assertIsNone(voice.quote_hint({"tick": 8, "last": ["Dug layer 1."]}))
+
+
 class StepAngles(unittest.TestCase):
     def test_hint_shows_last_lines_and_an_angle(self):
         st = {"projects": [{"id": 3, "title": "The Chair", "steps": 5, "lines": ["a leg", "another leg"]}]}

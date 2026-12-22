@@ -327,3 +327,23 @@ def skeleton(thought):
 def worn_chain(thought):
     t = " ".join(re.findall(r"[a-z']+", thought.lower()))
     return next((c for c in WORN_CHAINS if c in t), None)
+
+
+SAYS = re.compile(r'(Pip|Bram|Madame Vole) says: "([^"]{6,200})"')
+
+
+def trader_quote(state):
+    """The last thing a trader said to him, from his last result ("Pip says: ..."), or None."""
+    last = (state.get("last") or [""])[-1]
+    m = SAYS.search(last)
+    return (m.group(1), m.group(2)) if m else None
+
+
+def quote_hint(state):
+    """On about every fourth quote, offer it to him as something he may react to in his logbook. Never an answer to
+    the trader (Jonathan, 22 Dec: he should not talk back), only a thought, and only if it interests him."""
+    q = trader_quote(state)
+    if not q or (int(state.get("tick", 0)) // 1) % 4:
+        return None
+    return (f'{q[0]} just said: "{q[1]}" If that interests you, let your thought react to it (in your head, '
+            "never a reply to them). If it does not, ignore it.")

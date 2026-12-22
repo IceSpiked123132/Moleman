@@ -106,6 +106,9 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
               and n.get("tick", -99) >= state.get("tick", 0) - 3]
     if todays:
         extra.append(f'Town news just now: "{todays[-1]}" You may react to it if it suits you.')
+    said = voice.quote_hint(state)
+    if said:
+        extra.append(said)
     extra.append(voice.shape_hint(state.get("tick", 0)))
     worn = checks.worn_phrases(checks.history_of(view, past))
     if worn:
