@@ -78,6 +78,7 @@ export const LEVEL = {
   // Mortimer's places: feet on the floor of row r, column c
   places: {
     home: { c: 60, r: 13 }, bed: { c: 54, r: 13 }, shelf: { c: 50, r: 13 }, desk: { c: 67, r: 13 },
+    fossil: { c: 22, r: 56 }, bank: { c: 74, r: 56 },   // the Fossil Dig and the Deep Stream's bank (he goes only if he wants)
   },
   // where his own tunnels start, per layer: he digs west from column c, the tunnel is `rows` tall
   digs: { 1: { c: 11, r: 13, rows: 3 }, 2: { c: 9, r: 32, rows: 3 }, 3: { c: 7, r: 56, rows: 3 } },
@@ -103,9 +104,7 @@ export const LEVEL = {
     { name: 'rival_burrow', x: 842, y: 186, caption: 'An abandoned burrow. KEEP OUT. Whose was it?' },
     { name: 'site_l2', x: 590, y: 266, caption: 'An empty cavern. Someone could build something here. Later.' },
     { name: 'plunge', x: 648, y: 338, caption: 'A hole. It goes a long way down. Into water, probably.' },
-    { name: 'site_l3', x: 256, y: 434, caption: 'A very empty cavern. Echoes. Later, a building.' },
-    { name: 'giant_fossil', x: 128, y: 434, caption: 'Something enormous died here. Madame Vole would pay a fortune.' },
-    { name: 'stream', x: 680, y: 514, caption: 'An underground stream. The deepest, coldest bath in town.' },
+    { name: 'stream', x: 680, y: 514, w: 70, caption: 'An underground stream. The deepest, coldest bath in town.' },
     { name: 'mushroom', x: 884, y: 506, caption: 'A springy mushroom. Jump on it.' },
   ],
   spawn: { x: 440, y: 66 },

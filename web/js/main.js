@@ -2,6 +2,7 @@
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
 import { readShop } from './shop.js';
+import { deriveDeep } from './deep.js';
 import { Panel, clock } from './panel.js';
 import { drawCard, SITE } from './moments.js';
 import { board, seriesAt, tradesUpTo, headlines } from './market.js';
@@ -486,6 +487,7 @@ function show(i, announce = false) {
     if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
   }
   scene.setDigs(digs);
+  scene.setDeep?.(deriveDeep(ticks, i), announce);
 }
 
 // the logbook's handle on a phone: his latest words in one line, for when he is off screen and has no bubble

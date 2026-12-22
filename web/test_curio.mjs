@@ -13,4 +13,7 @@ assert.equal(curioNote(ok({ action: 'fill' }, 'commission_filled', 'Brought the 
 assert.equal(curioNote(ok({ action: 'rest' }, 'rested', '', [{ kind: 'commission', text: 'Madame Vole posts an order' }])).kind, 'order');
 assert.equal(curioNote(ok({ action: 'rest' }, 'rested', '', [{ kind: 'commission_missed', text: 'Too late' }])).kind, 'missed');
 assert.equal(curioNote({ accepted: false, action: { action: 'sell', good: 'jewel' }, event: 'refused_mood' }), null, 'a refused sale is not a sale');
+assert.equal(curioNote(ok({ action: 'bone' }, 'bone_set', 'Set a fossil into the giant skeleton: bone 3 of 30.')).kind, 'kept');
+assert.equal(curioNote(ok({ action: 'bone', op: 'sell' }, 'skeleton_sold', 'Sold the skeleton.')).kind, 'sold');
+assert.match(curioNote(ok({ action: 'bottle' }, 'bottle_fetched', 'Fished today\'s bottle. A damp page.')).text, /damp page/);
 console.log('curio ok');

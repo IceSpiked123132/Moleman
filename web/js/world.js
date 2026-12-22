@@ -9,6 +9,7 @@ import { MAP, LEVEL } from './level.js';
 import { Level, makeBody, stepBody, navGraph, nearestNode, route, moves, RABBIT, MOLE, T } from './platform.js';
 import { paintLevel, paintMinimap } from './levelart.js';
 import { paintText, shortPrice, has } from './shop.js';
+import { DeepPlaces, preloadDeep } from './deepview.js';
 import { Indoor, ROOM_X } from './indoor.js';
 
 const SPR = '../design/sprites/';
@@ -22,7 +23,7 @@ const SHOP_X = 726, SHOP_DOOR = 778;
 const GOODS = ['worm', 'root', 'pebble', 'crystal', 'fossil', 'trinket', 'jewel'];
 // Mortimer's sprite is drawn by its centre; his feet are 10 px lower.
 const FEET = 10;
-const FACING = { post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, shop: -1, dig1: -1, dig2: -1, dig3: -1 };
+const FACING = { fossil: 1, bank: 1, post: 1, desk: 1, shelf: -1, pip: -1, bram: 1, vole: 1, shop: -1, dig1: -1, dig2: -1, dig3: -1 };
 const TRADER_AT = { pip: { x: 24, flip: false }, bram: { x: 210, flip: true }, vole: { x: 280, flip: true } };
 const EXCHANGE_X = 256;   // Art's world x of the big market screen's left edge: between the town hall and Pip
 // his curio shelf, over the bed (level px): x of its left end, width, height above the floor
@@ -66,6 +67,7 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     // the street with its sky cut out, and what stands behind it (design/tools/make_parallax.py)
     this.load.image('street', `${DEPTH}street.png`);
+    preloadDeep(this.load);
     this.load.image('shopfront', `${SHOP}front.png`);
     this.load.spritesheet('shopitems', `${SHOP}items.png`, { frameWidth: 16, frameHeight: 12 });
     Indoor.preload(this);
@@ -96,7 +98,8 @@ export class WorldScene extends Phaser.Scene {
     this.add.rectangle(-2000, H, 4000, 400, 0x1b1423).setOrigin(0);
     this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
-    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage()));
+    const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage(),
+      { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
@@ -122,6 +125,8 @@ export class WorldScene extends Phaser.Scene {
     this.gallery = [1, 2, 3].map((i) => { const p = spot(world.home?.gallery, i); return this.add.image(p.x, p.y, `gallery-${i}`).setOrigin(0).setVisible(false); });
     this.books = [1, 2, 3, 4, 5].map((i) => { const p = spot(world.home?.books, i); return this.add.image(p.x, p.y, `book-${i}`).setOrigin(0).setVisible(false); });
     this.makeCurios(L);
+    this.deep = new DeepPlaces(this, HOME_X, art.open);
+    this.sights.push(...Object.values(this.deep.sights));
     this.makePostBox(L);
     this.makeShop(L);
     for (const a of ['mortimer', 'feelings', 'traders', 'visitor']) {
@@ -139,8 +144,7 @@ export class WorldScene extends Phaser.Scene {
     const start = this.centreOf('home');
     this.mole = this.add.sprite(start.x, start.y, 'mortimer', 'idle_0').setOrigin(0.52, 0.7).setDepth(10).play('idle');
     this.makeVisitor();
-    // water goes over whoever is swimming in it; a secret is soil until your rabbit walks in
-    this.add.image(-HOME_X, 0, this.textures.addCanvas('water', art.water).key).setOrigin(0).setDepth(12).setAlpha(0.72);
+    // a secret is soil until your rabbit walks in
     this.covers = {};
     for (const s of LEVEL.secrets) {
       if (s.cover === false) continue;
@@ -655,6 +659,10 @@ export class WorldScene extends Phaser.Scene {
         this.pop(...said);
         await S(this.later(1800));
         if (this.indoors) { await S(this.indoor.moleWalk(this.indoor.moleSpot())); this.mole.setFlipX(false); }
+      } else if (a === 'bone') {
+        await this.playBone(S, t);
+      } else if (a === 'bottle') {
+        await this.playBottle(S);
       } else if (a === 'read') {
         await S(this.goTo('shelf', false));
         this.mole.play('idle');
@@ -667,6 +675,49 @@ export class WorldScene extends Phaser.Scene {
     } catch (e) {
       if (!(e instanceof Cancelled)) throw e;
     }
+  }
+
+  // ---------- the deep places: the Fossil Dig and the Deep Stream (js/deepview.js) ----------
+  // d = deriveDeep(...): bones, sold, fetched, bottle, lastFetched
+  setDeep(d, announce = false) {
+    const stream = this.sights.find((q) => q.name === 'stream');
+    const caption = this.deep.set(d, announce);
+    if (stream) stream.caption = caption;
+  }
+
+  // he sets a fossil into the skeleton, or fishes the bottle out: the walk is ordinary, this is what he does there
+  async playBone(S, t) {
+    await S(this.goTo('fossil', false));
+    this.mole.setFlipX(false);
+    this.mole.play('build');
+    await S(this.later(1500));
+    this.deep.reveal();
+    const done = t.event === 'skeleton_done', sold = t.event === 'skeleton_sold';
+    this.mole.play(done || sold ? 'celebrate' : 'idle');
+    const d = this.deep.shown;
+    this.pop(sold ? `+${t.deltas?.coins ?? 4000}c` : done ? 'it stands!' : d ? `bone ${d.bones} of ${d.need}` : 'bone set', 'gold');
+    await S(this.later(done || sold ? 1500 : 900));
+  }
+
+  async playBottle(S) {
+    await S(this.goTo('bank', false));
+    this.mole.setFlipX(false);
+    this.mole.play('idle');
+    await S(this.later(700));
+    const b = this.deep.bottle;
+    if (b.visible) {
+      this.deep.carried = true;
+      b.setDepth(10.2);
+      try {
+        await S(this.tween({ targets: b, x: this.mole.x + 12, y: this.mole.y + 2, rotation: -0.3, duration: 700, ease: 'Sine.easeOut' }));
+        this.pop('a bottle!', 'gold');
+        this.mole.play('idle');
+        await S(this.later(1100));
+      } finally { b.setDepth(1.5); }
+    }
+    this.deep.shelve();
+    this.mole.play('celebrate');
+    await S(this.later(700));
   }
 
   // ---------- your rabbit: a tourist only you can see. It never touches the run. ----------
@@ -695,7 +746,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     for (const p of this.sights) {
-      const d = Math.hypot(p.x - x, (p.y - y) * 1.5);
+      const d = Math.hypot(Math.max(0, Math.abs(p.x - x) - (p.w || 0)), (p.y - y) * 1.5);
       if (d < 26 && (!best || d < best.d)) best = { ...p, d };
     }
     const s = this.secretAt(b);
@@ -841,6 +892,7 @@ export class WorldScene extends Phaser.Scene {
     const b = this.body;
     const dt = Math.min(delta, 50) / 1000;
     this.placeDepth(dt);
+    this.deep.update(time);
     this.shopStep();
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed) this.reading = false;
@@ -1058,6 +1110,8 @@ export function placeFor(t) {
     case 'read': return 'shelf';
     case 'post': return 'post';
     case 'jar': return 'shop';
+    case 'bone': return 'fossil';
+    case 'bottle': return 'bank';
     default: return 'home';
   }
 }

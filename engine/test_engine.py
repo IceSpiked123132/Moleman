@@ -1111,6 +1111,81 @@ class Jar(unittest.TestCase):
         self.assertNotIn("spectacles", st["shop"]["sold_out"])
 
 
+class DeepPlaces(unittest.TestCase):
+    def fresh(self):
+        st = W.new_state(1)
+        st["wall"] = "2026-12-23"
+        W.step_world(st, rng())
+        return st
+
+    def ids(self, st):
+        return {o["id"] for o in W.options(st)}
+
+    def test_bone_costs_a_fossil_and_nothing_is_forced(self):
+        st = self.fresh()
+        self.assertNotIn("x1", self.ids(st))             # no fossil, no option
+        for _ in range(100):
+            W.step_world(st, rng())
+        self.assertEqual(st["deep"]["bones"], 0)          # never moves on its own
+        st["inv"]["fossil"] = 2
+        self.assertIn("x1", self.ids(st))
+        e = W.execute(st, rng(), {"choice": "x1"})
+        self.assertTrue(e["accepted"])
+        self.assertEqual((st["inv"]["fossil"], st["deep"]["bones"]), (1, 1))
+        self.assertIn("1 of 30", e["result"])
+
+    def test_skeleton_completes_then_vole_offers_and_he_may_sell(self):
+        st = self.fresh()
+        st["deep"]["bones"], st["inv"]["fossil"] = 29, 1
+        W.execute(st, rng(), {"choice": "x1"})
+        self.assertEqual(st["deep"]["bones"], 30)
+        self.assertNotIn("x1", self.ids(st))
+        news = W.step_world(st, rng())
+        self.assertTrue(any(n["kind"] == "deep" for n in news))
+        self.assertIn("x2", self.ids(st))
+        coins = st["coins"]
+        e = W.execute(st, rng(), {"choice": "x2"})
+        self.assertEqual((st["coins"], st["deep"]["bones"], st["deep"]["sold"]), (coins + W.SKELETON_PRICE, 0, 1))
+        self.assertEqual(e["event"], "skeleton_sold")
+        self.assertFalse(W.execute(st, rng(), {"action": "bone", "op": "sell"})["accepted"])   # nothing left to sell
+
+    def test_one_bottle_a_real_day(self):
+        st = self.fresh()
+        st["reading"] = [{"tick": 1, "title": "Octopus", "gist": "An octopus is a soft sea animal with eight arms."}]
+        st["wall"] = "2026-12-24"
+        news = W.step_world(st, rng())
+        bottles = [n for n in news if n["kind"] == "bottle"]
+        self.assertEqual(len(bottles), 1)
+        for _ in range(60):
+            self.assertFalse(any(n["kind"] == "bottle" for n in W.step_world(st, rng())))   # same day: no second one
+        self.assertIn("x3", self.ids(st))
+        e = W.execute(st, rng(), {"choice": "x3"})
+        self.assertTrue(e["accepted"])
+        self.assertNotIn("x3", self.ids(st))                 # fetched: not offered twice
+        st["wall"] = "2026-12-25"
+        self.assertTrue(any(n["kind"] == "bottle" for n in W.step_world(st, rng())))
+        self.assertIn("x3", self.ids(st))
+
+    def test_bottle_uses_what_he_has_and_never_repeats_an_article(self):
+        st = self.fresh()
+        st["reading"] = [{"tick": 5, "title": "Octopus", "gist": "An octopus is a soft sea animal with eight arms."}]
+        st["folk"], st["folk_ts"] = {"pip": {"story": "Pip lost a button and found a cousin."}}, 1
+        seen = []
+        for day in range(24, 30):
+            st["wall"] = f"2026-12-{day}"
+            seen += [n["text"] for n in W.step_world(st, rng()) if n["kind"] == "bottle"]
+        self.assertEqual(len(seen), 6)
+        self.assertEqual(len([t for t in seen if "Octopus" in t]), 1)
+        self.assertEqual(len([t for t in seen if "Pip" in t]), 1)
+
+    def test_unfetched_bottle_drifts_away(self):
+        st = self.fresh()
+        st["wall"] = "2026-12-30"
+        W.step_world(st, rng())
+        st["wall"] = "2026-12-31"
+        self.assertNotIn("x3", self.ids(st))                 # before the new day's tick, yesterday's bottle is gone
+
+
 if __name__ == "__main__":
     unittest.main()
 
