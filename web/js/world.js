@@ -103,7 +103,7 @@ export class WorldScene extends Phaser.Scene {
     this.makeDepth();
     // the level, painted once from Art's palette; his digging repaints a strip
     const art = (this.art = paintLevel(L, this.textures.get('street').getSourceImage(),
-      { walls: [upperPic(this, 'walls'), { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }], trim: [upperPic(this, 'trim')] }));
+      { walls: [upperPic(this, 'walls'), { img: this.textures.get('deep-cave').getSourceImage(), ...this.cache.json.get('deep_meta').cave }], trim: [upperPic(this, 'trim')], soft: this.cache.json.get('upper_meta').soft }));
     this.levelTex = this.textures.addCanvas('level', art.level);
     this.add.image(-HOME_X, 0, 'level').setOrigin(0);
     // the rent notice by his door: Art painted "15c!" into the picture; we paint his real rent over it
@@ -324,7 +324,7 @@ export class WorldScene extends Phaser.Scene {
     g.fillStyle(0x4a3220, 1).fillRect(x0 + 3, y + 2, 1, 3).fillRect(x0 + CURIO_SHELF.w - 4, y + 2, 1, 3);
     this.curios = {};
     CURIOS.forEach((good, k) => {
-      this.curios[good] = this.add.image(x0 + 6 + k * 10, y, 'goods', good).setOrigin(0.5, 1).setScale(0.625).setDepth(1).setVisible(false);
+      this.curios[good] = this.add.image(x0 + 1 + k * 10, y, 'upper-curios', this.curioFrame(good)).setOrigin(0, 1).setDepth(1).setVisible(false);
     });
     this.sights.push({ name: 'curio_shelf', x: CURIO_SHELF.x + CURIO_SHELF.w / 2, y: y + 6, caption: 'His curio shelf. Empty, for now. A fossil, a crystal, a trinket or a jewel would look splendid here.' });
     // the order notice, pinned to the Exchange screen's left post
@@ -334,10 +334,13 @@ export class WorldScene extends Phaser.Scene {
     paper.fillStyle(0x1b1423, 1).fillRect(-1, -1, 16, 17);
     paper.fillStyle(0xf4ecd6, 1).fillRect(0, 0, 14, 15);
     paper.fillStyle(0xa8384a, 1).fillRect(6, 0, 2, 2);     // the pin
-    this.noticeIcon = this.add.image(7, 9, 'goods', 'jewel').setScale(0.5);
+    this.noticeIcon = this.add.image(2, 4, 'upper-curios', this.curioFrame('jewel')).setOrigin(0);
     this.notice.add([paper, this.noticeIcon]);
     this.wantedPlace = { name: 'wanted', x: nx + 7, y: 56, caption: '' };
   }
+
+  // Art draws them at shelf size: a scaled-down picture shimmers at its edges when the camera moves
+  curioFrame(good) { return this.cache.json.get('upper_meta').curios.names.indexOf(good); }
 
   // shelf: {good: count}; commission: null or {trader, good, pay, due_tick, reason}
   setCurios(shelf, commission, announce = false) {
@@ -351,7 +354,7 @@ export class WorldScene extends Phaser.Scene {
       if (announce && n > (Number(was[good]) || 0) && n > 0) {
         img.baseY ??= img.y;
         this.tweens.add({ targets: img, y: img.baseY - 3, duration: 160, yoyo: true, repeat: 2, onComplete: () => img.setY(img.baseY) });
-        this.onPop(img.x, img.baseY - 12, 'On the shelf!', 'gold');
+        this.onPop(img.x + 5, img.baseY - 12, 'On the shelf!', 'gold');
       }
     }
     const sight = this.sights.find((p) => p.name === 'curio_shelf');
@@ -365,7 +368,7 @@ export class WorldScene extends Phaser.Scene {
     this.notice.setVisible(!!open);
     this.townPlaces = this.townPlaces.filter((p) => p.name !== 'wanted');
     if (open) {
-      this.noticeIcon.setFrame(commission.good);
+      this.noticeIcon.setFrame(this.curioFrame(commission.good));
       const who = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' }[commission.trader] || commission.trader;
       const due = Number.isFinite(commission.due_tick) ? tickTime(commission.due_tick) : null;
       this.wantedPlace.caption = `WANTED: one ${commission.good}, for ${who}. Pays ${commission.pay} coins${due ? ` by ${due}` : ''}. ${commission.reason ? `"${commission.reason}"` : ''}`.trim();

@@ -1,4 +1,16 @@
 {
+ "curios": {
+  "frame": [
+   10,
+   10
+  ],
+  "names": [
+   "fossil",
+   "crystal",
+   "trinket",
+   "jewel"
+  ]
+ },
  "walls": {
   "x": 0,
   "y": 66
@@ -14,6 +26,35 @@
    830,
    90
   ]
+ },
+ "soft": {
+  "night": "#2c2438",
+  "slate": "#3f3851",
+  "stone": "#5c5469",
+  "fog": "#7f7683",
+  "paper": "#c3b6a5",
+  "clay": "#5f3d32",
+  "loam": "#805139",
+  "topsoil": "#a16b43",
+  "sand": "#ba9466",
+  "furdark": "#463640",
+  "fur": "#6b5358",
+  "furlight": "#8e7476",
+  "nose": "#bc797e",
+  "berry": "#913f49",
+  "brick": "#b1513f",
+  "gold": "#c08f3f",
+  "lamp": "#cab176",
+  "moss": "#4b6041",
+  "leaf": "#6f894b",
+  "lime": "#a2ac63",
+  "skydeep": "#414f70",
+  "sky": "#5f799d",
+  "ice": "#80aea4",
+  "paper0": "#28303a",
+  "paper1": "#2f4a3c",
+  "paper2": "#3b5f41",
+  "paper3": "#517a49"
  },
  "eyes": {
   "x": 600,

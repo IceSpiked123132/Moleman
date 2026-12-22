@@ -2,12 +2,13 @@
 Old Root, the Mole Street line (never opened) and the mushroom cellar.
 
 Usage:  python design/tools/make_upper.py [--preview out.png]
-Everything is palette only, in level pixels (960 wide; the street is y 66, the deep layer starts at y 340).
+Everything is palette only (the back walls in the quiet colours of quiet.py), in level pixels (960 wide; the street is y 66, the deep layer starts at y 340).
 Writes into design/upper:
   walls.png    what the back walls look like where the level is open; the viewer cuts it to the tunnels
   trim.png     what lies on or in the soil: floorboards, rails, buried odds and ends (cut to the soil)
   glow.png     2 halves of the mushrooms' light, for the viewer to breathe in and out
   eyes.png     whoever lives in the train: eyes open, eyes shut
+  curios.png   the four things on his curio shelf, at shelf size
   upper.json   where it all goes
 """
 import argparse
@@ -20,6 +21,7 @@ from PIL import Image
 
 from make_deep import MAP, TOP, W, glow, h2, rgba, rock, sheet
 from make_style_board import DARKER, GLYPHS, LIGHTER, Canvas, bayer, text, text_w
+from quiet import for_viewer, soft
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "design", "upper")
@@ -29,7 +31,8 @@ EARTH = ["ink", "night", "fur dark", "clay", "loam", "topsoil", "sand"]
 GREEN = ["ink", "night", "moss", "leaf", "lime"]
 PINK = ["ink", "night", "fur dark", "fur", "fur light", "nose pink"]
 TILE = ["ink", "night", "deep slate", "stone", "fog", "paper"]
-PAPER_G = ["ink", "night", "moss", "leaf"]    # his wallpaper
+PAPER_G = ["paper 0", "paper 1", "paper 2", "paper 3"]    # his wallpaper: it hangs behind everything
+BACK = [soft(c) for c in EARTH]               # packed soil and wainscot, quieter than the things in front
 PAPER_B = ["ink", "fur dark", "berry", "brick"]   # the rival's
 HOME, HALL, RIVAL, CELLAR, ROOTS = 170, 338, 186, 322, 322   # floors
 
@@ -136,7 +139,7 @@ def bare(cv, dist):
             elif p > a * 0.8:
                 cv.set(x, y, pick(PINK, 0.95 + p * 1.25 + rel + shade, x, y))
             else:
-                cv.set(x, y, pick(EARTH, min(5.4 - deep, base + a * (0.95 + 0.25 * deep) + rel + shade), x, y))
+                cv.set(x, y, pick(BACK, min(5.4 - deep, base + a * (0.95 + 0.25 * deep) + rel + shade), x, y))
 
 
 # ---------------------------------------------------------------- putting things in front of the walls
@@ -373,7 +376,7 @@ def home_walls(cv, dist):
                     v += 0.55
                 elif y >= HOME - 3:
                     v = 3.6 if y == HOME - 3 else 2.4
-                cv.set(x, y, pick(EARTH, v, x, y))
+                cv.set(x, y, pick(BACK, v, x, y))
                 continue
             stripe = ((x - 374) // 6) % 2
             v = 1.12 + a * 0.36 + (0.3 if stripe else -0.16) + shade
@@ -389,7 +392,7 @@ def home_walls(cv, dist):
                 if q < 1 and is_open(x, y):
                     a = glow(x, y, AMBER)
                     brick = (y - cy) % 4 == 0 or (x + ((y - cy) // 4 % 2) * 4) % 8 == 0
-                    cv.set(x, y, "ink" if q > 0.86 and x + y < cx + cy else pick(EARTH, 2.1 if brick else 3.3 + a * .5, x, y))
+                    cv.set(x, y, "ink" if q > 0.86 and x + y < cx + cy else pick(BACK, 2.1 if brick else 3.3 + a * .5, x, y))
 
 
 def lampshade(cv, x, y, top):
@@ -519,6 +522,77 @@ def pantry(cv):
         bunch(cv, x, roof(x, 160))
     for x, y in LANTERNS[:3]:
         lantern(cv, x, y)
+
+
+def drain(cv):
+    """The town drain: from the bakery and the sock shop, straight past the old tree, up into the well."""
+    top, low = 100, 109                                     # the main pipe
+    IRON = ["deep slate", "stone", "fog", "paper"]
+    lit = (1.0, 2.0, 2.55, 2.0, 1.45, 1.1, 0.8, 0.45, 0.1)  # round, with the light from above
+
+    def across(x0, x1):
+        for x in range(x0, x1):
+            cv.set(x, top - 1, "ink"); cv.set(x, low, "ink")
+            for k in range(low - top):
+                cv.set(x, top + k, pick(IRON, lit[k] + noise(x, k, 9, 90) * .5, x, top + k))
+
+    def down(x, y0, y1, w=7):
+        for y in range(y0, y1):
+            cv.set(x - 1, y, "ink"); cv.set(x + w, y, "ink")
+            for k in range(w):
+                cv.set(x + k, y, pick(IRON, (1.2, 2.3, 2.0, 1.4, 1.0, .6, .1)[k] + noise(k, y, 9, 91) * .4, x + k, y))
+
+    def collar(x):
+        cv.rect(x - 1, top - 3, x + 5, low + 3, "ink")
+        for y in range(top - 2, low + 2):
+            v = 2.6 - (y - top + 2) / (low - top + 4) * 2.5
+            for k in range(4):
+                cv.set(x + k, y, pick(IRON, v + (.5 if k == 0 else -.6 if k == 3 else 0), x + k, y))
+        for y in (top, low - 2):
+            cv.set(x + 1, y, "paper"); cv.set(x + 2, y + 1, "ink")
+
+    def cuff(x, y, w=7):
+        cv.rect(x - 3, y - 1, x + w + 3, y + 4, "ink"); cv.rect(x - 2, y, x + w + 2, y + 3, "stone")
+        cv.rect(x - 2, y, x + w + 2, y + 1, "fog"); cv.rect(x + w - 1, y + 1, x + w + 2, y + 3, "deep slate"); cv.set(x, y + 1, "ink"); cv.set(x + w - 1, y + 1, "ink")
+
+    for x in (24, 74, 183):                                 # the bakery's, the sock shop's, and the one nobody mentions
+        down(x, TOP + 3, top)
+    across(21, 193)
+    for x in (24, 74, 183):
+        cuff(x, 78); cuff(x, top - 5)
+    for a, sx in ((20, 1), (193, -1)):                      # the ends are capped and round
+        cv.rect(min(a, a + 2 * sx), top - 1, max(a, a + 2 * sx), low + 1, None)
+        cv.rect(a, top + 1, a + 1, low - 1, "ink")
+    for x in (42, 62, 116, 142, 166):
+        collar(x)
+    # rust runs down from the joints
+    for x in (45, 67, 121, 147, 171, 33, 158):
+        n = 3 + int(h2(x, 3) * 5)
+        for k in range(n):
+            cv.set(x + (k > 3), low - 6 + k, "loam" if k < n - 2 else "topsoil"); cv.set(x + 1, low - 6 + k // 2, "loam")
+    # somebody mended it, with a sock
+    cv.rect(125, top - 2, 138, low + 2, "ink")
+    for k in range(11):
+        cv.rect(126 + k, top - 1, 127 + k, low + 1, "paper" if k // 2 % 2 else "brick")
+        cv.set(126 + k, low, "fog" if k // 2 % 2 else "berry")
+    cv.rect(130, top - 6, 132, top - 1, "brick"); cv.rect(133, top - 5, 135, top - 1, "paper"); cv.set(129, top - 6, "ink"); cv.set(135, top - 6, "ink")
+    # the valve nobody dares to turn, beside the shaft
+    cv.rect(53, top - 5, 55, top, "stone"); cv.rect(52, top - 5, 53, top - 1, "ink"); cv.rect(55, top - 5, 56, top - 1, "ink")
+    for a in range(-6, 7):
+        for b in range(-6, 7):
+            d = math.hypot(a, b)
+            if d < 6.6 and (d > 3.2 or a == 0 or b == 0):
+                cv.set(54 + a, top - 9 + b, "ink" if d > 5.6 or 3.2 < d < 3.8 else "brick" if a + b < 1 else "berry")
+    cv.rect(53, top - 10, 55, top - 8, "gold")
+    # in the shaft: a grating, moss, and the damp under it
+    cv.rect(93, top + 1, 107, low - 1, "ink")
+    for x in range(94, 107, 3):
+        cv.rect(x, top + 1, x + 1, low - 1, "stone"); cv.set(x, top + 1, "fog")
+    for x in range(90, 111):
+        if noise(x, 5, 4, 93) > -.12:
+            cv.set(x, low - 1, "moss"); cv.set(x, low, "leaf" if x % 3 else "moss")
+            for k in range(int(h2(x, 7) * 5)):
+                cv.set(x, low + 1 + k, "moss")
 
 
 def stash(cv):
@@ -979,7 +1053,13 @@ def trim(cv):
     for x in range(784, 896):
         if noise(x, 2, 6, 72) > -.1:
             cv.set(x, CELLAR, "nose pink" if x % 4 == 0 else "fur light"); cv.set(x, CELLAR + 1, "fur")
-    buried(cv)
+    lost = Canvas(cv.w, cv.h, None)
+    buried(lost)
+    drain(cv)
+    for y in range(cv.h):
+        for x in range(cv.w):
+            if lost.px[y][x]:
+                cv.set(x, y, soft(lost.px[y][x]))
 
 
 def buried(cv):
@@ -1055,6 +1135,29 @@ def eyes(cv, f):
             cv.rect(x, 1, x + 2, 3, "lamp"); cv.set(x + 1, 2, "ink")
 
 
+# his curios at the size they have on the shelf: drawn small, because a shrunken picture flickers when the camera moves
+CURIOS = {
+    "fossil": """..kkkkk... .kpppppk.. kppsssppk. kpspppspfk kpspsspsfk kpsppfpsfk kppsssfsfk .kpppfffk. ..kffffk.. ...kkkk...""",
+    "crystal": """....kk.... ...kiyk... ..kiiydk.. .kiiiyddk. .kipiyddk. .kipiyddk. .kiiiyddk. ..kiiydk.. ...kiyk... ....kk....""",
+    "trinket": """tk......kt ktk....ktk .ktkkkktk. ..kttttk.. .kkffsskk. kfffffsslk kffbfbsslk kfffbssllk .kssslllk. ..kkkkkk..""",
+    "jewel": """..kkkkkk.. .krnnrrrk. .kbpnbbbk. .kbbnbbbk. ..kbbbbk.. ..kbbbbk.. ...kbbk... kgkkbbkkgk kggggggggk .kkkkkkkk.""",
+}
+KEY = {"k": "ink", "p": "paper", "f": "fog", "s": "stone", "l": "deep slate", "i": "ice", "y": "sky", "d": "sky deep", "t": "topsoil",
+       "b": "berry", "r": "brick", "n": "nose pink", "g": "gold"}
+
+
+def curios():
+    out = []
+    for name, art in CURIOS.items():
+        cv = Canvas(10, 10, None)
+        for y, row in enumerate(art.split()):
+            assert len(row) == 10, (name, row)
+            for x, c in enumerate(row):
+                cv.set(x, y, KEY.get(c))
+        out.append(rgba(cv, 0, 0, 10, 10))
+    return out
+
+
 def build(out):
     os.makedirs(out, exist_ok=True)
     dist = distances()
@@ -1063,7 +1166,7 @@ def build(out):
     home_walls(cv, dist)
     rival_walls(cv, dist)
     station_walls(cv, dist)
-    for things in ((dangling_home, home_things), (pantry, stash, east, rival), (old_root, boot_nook, platform, station, specs, cellar)):
+    for things in ((drain,), (dangling_home, home_things), (pantry, stash, east, rival), (old_root, boot_nook, platform, station, specs, cellar)):
         for t in things:
             ly = Layer()
             t(ly)
@@ -1079,10 +1182,13 @@ def build(out):
     for f in (0, 1):
         eyes(e[f], f)
     save(sheet([rgba(c, 0, 0, 8, 4) for c in e], 2), "eyes.png")
+    save(sheet(curios(), 4), "curios.png")
     meta = {
+        "curios": {"frame": [10, 10], "names": list(CURIOS)},
         "walls": {"x": BOX[0], "y": BOX[1]},
         "trim": {"x": 0, "y": TOP},
         "glow": {"x": glow_box[0], "y": glow_box[1], "frame": [glow_box[2] - glow_box[0], glow_box[3] - glow_box[1]]},
+        "soft": for_viewer(),
         "eyes": {"x": 600, "y": HALL - 47 + 12, "frame": [8, 4]},
     }
     with open(os.path.join(out, "upper.json"), "w", encoding="utf-8") as fh:

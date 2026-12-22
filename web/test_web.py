@@ -69,6 +69,15 @@ class Files(unittest.TestCase):
         for name in ["glow", "eyes"]:
             (w, h), (fw, fh) = size(os.path.join(base, f"{name}.png")), meta[name]["frame"]
             self.assertEqual((w % fw, h % fh, (w // fw) * (h // fh)), (0, 0, 2), name)
+        # his curios are drawn at shelf size: one picture pixel per world pixel, or they flicker as the camera moves
+        self.assertEqual(size(os.path.join(base, "curios.png")), (10 * len(meta["curios"]["names"]), 10))
+        self.assertNotRegex(read(WEB, "js", "world.js"), r"setScale\(0\.\d+\)")
+        # every quiet colour has a name the viewer knows, and no two share a colour
+        art = read(WEB, "js", "levelart.js")
+        for name, colour in meta["soft"].items():
+            self.assertRegex(colour, r"^#[0-9a-f]{6}$")
+            self.assertRegex(art, rf"\b{name}\b")
+        self.assertEqual(len(set(meta["soft"].values())), len(meta["soft"]))
         for name in ["street", "counters", "lights"]:
             self.assertEqual(size(os.path.join(ROOT, "design", "world", "parallax", f"{name}.png")), (960, 68), name)
 

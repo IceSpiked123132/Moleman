@@ -98,7 +98,7 @@ export const LEVEL = {
   sights: [
     { name: 'rabbit_hole', x: 100, y: 66, caption: 'A rabbit hole under the old tree. Finally, a door your size.' },
     { name: 'deep_root', x: 100, y: 250, caption: "The old tree's root goes all the way down. Trees are like that." },
-    { name: 'drain_pipe', x: 85, y: 150, caption: 'An old drain. Mortimer avoids it on principle.' },
+    { name: 'drain_pipe', x: 100, y: 118, caption: 'The town drain. It runs from the bakery to the well. Mortimer avoids it on principle.' },
     { name: 'home', x: 480, y: 170, caption: "Mortimer's home. Wipe your paws." },
     { name: 'trapdoor', x: 516, y: 170, caption: 'A trapdoor ladder. His shortcut to the deep digs.' },
     { name: 'rival_burrow', x: 842, y: 186, caption: 'An abandoned burrow. Somebody spent a long time in here thinking about Mortimer.' },

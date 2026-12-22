@@ -231,3 +231,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Open: the share card still has the old purple look.
 - Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-22 Art + Viewer: a calmer background, the drain is back, a steady curio shelf
+- Done: everything behind the figures is quieter: soil and back walls mixed with a neutral umber, the sky, hills and far houses seen through haze, his wallpaper almost plain. People, stalls, signs, lamps and furniture keep their full colours. The old drain (lost by accident when the street got its depth) is back as a bigger cast-iron one with a valve, a sock for a bandage and a drip. The curios on his shelf and on the WANTED note were 16 px pictures shrunk to 10 and 8; they are now drawn at 10 px.
+- How: `design/tools/quiet.py` holds the quiet colours and how far they go (CALM 1 = softer, 2 = quiet). `make_upper.py` writes them to `upper.json` ("soft"), where `web/js/levelart.js` reads them. After changing them run `make_upper.py` and `make_parallax.py`.
+- Files: `design/tools/{quiet,make_upper,make_parallax}.py`, `design/upper/`, `design/world/parallax/`, `web/js/{levelart,world,level,upperview}.js`, `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Decided: Jonathan picked 1, softer (the default in quiet.py).
