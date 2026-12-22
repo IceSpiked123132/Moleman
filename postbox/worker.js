@@ -2,7 +2,7 @@
 // Visitors POST a letter; it is cleaned, screened and stored as "new". The 20-minute run (ops/live.py) collects
 // new letters, has the postmaster grade them, and writes the approved ones into Mortimer's post box file.
 // Letters are data here: nothing in a letter is ever run, fetched or obeyed.
-import { visitKey, countVisit, visitReport } from "./visits.js";
+import { visitKey, countVisit, visitReport, countUnique, countEvent, dayHash, botKind } from "./visits.js";
 import { checkExtras,
   TAGS, VERDICTS, POW_MAX, checkLetter, makePow, verifyPow, hmacHex, timingSafeEqual, randomCode, dayOf,
 } from "./lib.js";
@@ -220,8 +220,8 @@ const STATS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 input,select,button{font:inherit;box-sizing:border-box;padding:.6rem;border-radius:6px;border:1px solid #5a5672;background:#2a2338;color:#f4ecd6}
 button{background:#c07a42;border:0;color:#1b1423;font-weight:bold}small{color:#8d8aa3}h2{margin:1.4rem 0 .4rem;font-size:1.05rem}
 .row{display:flex;align-items:center;gap:.5rem;margin:.15rem 0}.row b{flex:0 0 9rem;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:.9rem;background:#c07a42;border-radius:3px;min-width:2px}.n{color:#8d8aa3;font-size:.9rem}#big{font-size:2.2rem}</style></head><body>
-<h1>The Benefactor's counter</h1><p><small>Page loads only. No visitor is identified or followed; there is no "unique visitors" number on purpose.</small></p>
+.bar{height:.9rem;background:#c07a42;border-radius:3px;min-width:2px}.n{color:#8d8aa3;font-size:.9rem}.big{font-size:2.2rem}</style></head><body>
+<h1>The Benefactor's counter</h1><p><small>No visitor is identified or followed. "Unique visitors" is counted per day only (a scrambled code that is deleted when the day ends), so nobody is recognised on another day.</small></p>
 <form id="f"><input id="t" type="password" autocomplete="current-password" placeholder="Token" required> <select id="d"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select> <button>Show</button></form>
 <p id="say"></p><div id="out"></div>
 <script>
@@ -234,7 +234,15 @@ try{const r=await fetch("/runner/visits?limit="+$("d").value,{headers:{authoriza
 if(r.status===401){$("say").textContent="That token is not right.";return}const j=await r.json();$("say").textContent="";
 const rows=j.rows,tot=rows.reduce((a,r)=>a+r.n,0),by={};rows.forEach((r)=>by[r.day]=(by[r.day]||0)+r.n);
 const days=Object.keys(by).sort(),mx=Math.max(1,...Object.values(by));
-$("out").innerHTML='<div id="big">'+tot+'</div><small>page loads since '+E(j.from)+"</small><h2>Per day</h2>"+days.map((d)=>'<div class="row"><b>'+d+'</b><div class="bar" style="width:'+Math.round(by[d]/mx*55)+'%"></div><span class="n">'+by[d]+"</span></div>").join("")
+const uq={};(j.uniques||[]).forEach((r)=>uq[r.day]=r.n);const ut=Object.values(uq).reduce((a,v)=>a+v,0);
+const evt={},lastDay=days.length?days[days.length-1]:"";(j.events||[]).forEach((r)=>evt[r.step]=(evt[r.step]||0)+r.n);
+const STEPN=[["talk","Talked to a neighbour"],["write","Opened Write to him"],["letter","Sent a letter"],["workshop","Opened the workshop"],["support","Clicked the coffee link"]];
+const LEN=[["d10","Under 10 seconds"],["d60","10 to 60 seconds"],["d300","1 to 5 minutes"],["dlong","Over 5 minutes"]];
+const lt=LEN.reduce((a,[k])=>a+(evt[k]||0),0)||1;
+$("out").innerHTML='<div class="big">'+tot+'</div><small>page loads since '+E(j.from)+"</small><div class=\'big\'>"+ut+"</div><small>visitor-days (each person counted once per day; the same person on two days counts twice)</small><h2>Per day: loads / unique visitors</h2>"+days.map((d)=>'<div class="row"><b>'+d+'</b><div class="bar" style="width:'+Math.round(by[d]/mx*55)+'%"></div><span class="n">'+by[d]+" / "+(uq[d]||0)+"</span></div>")
++"<h2>How far they get (share of visitor-days)</h2>"+STEPN.map(([k,l])=>'<div class="row"><b>'+l+'</b><div class="bar" style="width:'+Math.round((evt[k]||0)/Math.max(1,ut)*55)+'%"></div><span class="n">'+(evt[k]||0)+" · "+Math.round((evt[k]||0)/Math.max(1,ut)*100)+"%</span></div>").join("")
++"<h2>How long they stay</h2>"+LEN.map(([k,l])=>'<div class="row"><b>'+l+'</b><div class="bar" style="width:'+Math.round((evt[k]||0)/lt*55)+'%"></div><span class="n">'+(evt[k]||0)+"</span></div>").join("")
++"<h2>Not counted above: bots</h2>"+[["bot","Robots that say so (crawlers, previews, scripts)"],["dc","Machines in data centres (cloud servers)"]].map(([k,l])=>'<div class="row"><b>'+l+'</b><span class="n">'+(evt[k]||0)+"</span></div>").join("")+"<small>Most of the odd visits from far away are these: the web is full of crawlers that look at every new site. They are kept out of the numbers above.</small>"
 +topList(rows,"device","Device")+topList(rows,"ref","Came from")+topList(rows,"src","Tagged links (?s=...)")+topList(rows,"country","Countries")+topList(rows,"path","Pages")}
 catch(_){$("say").textContent="Could not reach the counter."}}</script></body></html>`;
 
@@ -251,6 +259,10 @@ export async function cleanup(env, now) {
   await env.DB.prepare("DELETE FROM senders WHERE day < ?").bind(dayOf(now)).run();
   await env.DB.prepare("DELETE FROM daily WHERE day < ?").bind(dayOf(now - 30 * 86400)).run();
   await env.DB.prepare("DELETE FROM visits WHERE day < ?").bind(dayOf(now - 90 * 86400)).run();   // tallies kept 90 days
+  await env.DB.prepare("DELETE FROM uniques WHERE day < ?").bind(dayOf(now - 90 * 86400)).run();
+  await env.DB.prepare("DELETE FROM events WHERE day < ?").bind(dayOf(now - 90 * 86400)).run();
+  await env.DB.prepare("DELETE FROM uniq_h WHERE day < ?").bind(dayOf(now)).run();               // the day's hashes go when the day is over
+  await env.DB.prepare("DELETE FROM ev_h WHERE day < ?").bind(dayOf(now)).run();
   await env.DB.prepare("DELETE FROM pow_used WHERE at < ?").bind(now - 86400).run();
 }
 
@@ -263,7 +275,16 @@ export async function handle(req, env, now = Math.floor(Date.now() / 1000)) {
     if (req.method === "POST" && url.pathname === "/letter") return await postLetter(req, env, now);
     if (url.pathname === "/hit" && (req.method === "POST" || req.method === "GET")) {
       const key = visitKey(url, req);
-      if (key) await countVisit(env, key, dayOf(now));
+      const bot = botKind(req);
+      if (bot) await countEvent(env, bot, "", dayOf(now));
+      else if (key) {
+        await countVisit(env, key, dayOf(now));
+        await countUnique(env, await dayHash(hmacHex, await keyOf(env, "uv:" + dayOf(now)), req), dayOf(now));
+      }
+      return new Response(null, { status: 204, headers: cors(req, env) });
+    }
+    if (url.pathname === "/ev" && (req.method === "POST" || req.method === "GET")) {
+      if (!botKind(req) && visitKey(new URL("https://x/?p=/"), req)) await countEvent(env, url.searchParams.get("e") || "", await dayHash(hmacHex, await keyOf(env, "uv:" + dayOf(now)), req), dayOf(now));   // bots are not counted
       return new Response(null, { status: 204, headers: cors(req, env) });
     }
     if (req.method === "GET" && url.pathname === "/stats") return new Response(STATS, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });

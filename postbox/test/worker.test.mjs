@@ -255,3 +255,37 @@ test("the desk and stats page scripts load in a browser-like global (no clash wi
     assert.equal(typeof form.onsubmit, "function", `${path}: submit handler attached`);
   }
 });
+
+const reqAt = (path, ua, org) => Object.assign(new Request("https://post.test" + path, { method: "POST", headers: { origin: ORIGIN, "user-agent": ua, "cf-connecting-ip": "9.9.9.9" } }), { cf: { country: "US", asOrganization: org } });
+const q = (e, sql) => e.DB.raw.prepare(sql).all();
+
+test("unique visitors, steps and visit lengths are counted per day without keeping who", async () => {
+  const e = env();
+  const person = (extra = "") => PHONE + extra;
+  await handle(reqAt("/hit?p=/", person(), "KPN"), e, NOW);
+  await handle(reqAt("/hit?p=/", person(), "KPN"), e, NOW);                 // same visitor again: still one
+  await handle(reqAt("/hit?p=/", person(" Other"), "KPN"), e, NOW);         // a second one
+  await handle(reqAt("/hit?p=/", "Googlebot/2.1", "Google LLC"), e, NOW);    // a robot
+  await handle(reqAt("/hit?p=/", person(), "Amazon.com, Inc."), e, NOW);     // a cloud server
+  assert.deepEqual(q(e, "SELECT n FROM uniques").map((r) => r.n), [2]);
+  assert.deepEqual(q(e, "SELECT step, n FROM events ORDER BY step").map((r) => [r.step, r.n]), [["bot", 1], ["dc", 1]]);
+  assert.equal(q(e, "SELECT COUNT(*) AS n FROM visits").length, 1);
+  await handle(reqAt("/ev?e=talk", person(), "KPN"), e, NOW);
+  await handle(reqAt("/ev?e=talk", person(), "KPN"), e, NOW);               // once per visitor per day
+  await handle(reqAt("/ev?e=letter", person(" Other"), "KPN"), e, NOW);
+  await handle(reqAt("/ev?e=nonsense", person(), "KPN"), e, NOW);
+  await handle(reqAt("/ev?e=d60", person(), "KPN"), e, NOW);
+  await handle(reqAt("/ev?e=talk", "Googlebot/2.1", "Google LLC"), e, NOW);
+  const ev = Object.fromEntries(q(e, "SELECT step, n FROM events").map((r) => [r.step, r.n]));
+  assert.deepEqual([ev.talk, ev.letter, ev.d60, ev.nonsense], [1, 1, 1, undefined]);
+  const rep = (await call(e, "GET", "/runner/visits?limit=7", { token: TOKEN, origin: null })).body;
+  assert.equal(rep.uniques[0].n, 2);
+  // what is stored holds no address or browser string; the day's hashes are gone when the day is over, the numbers stay
+  const dump = JSON.stringify([q(e, "SELECT * FROM uniques"), q(e, "SELECT * FROM events"), q(e, "SELECT * FROM visits")]);
+  assert.ok(!dump.includes("9.9.9.9") && !dump.includes("Mozilla"));
+  await cleanup(e, NOW + 86400);
+  assert.equal(q(e, "SELECT * FROM uniq_h").length + q(e, "SELECT * FROM ev_h").length, 0);
+  assert.equal(q(e, "SELECT n FROM uniques")[0].n, 2);
+  await cleanup(e, NOW + 91 * 86400);
+  assert.equal(q(e, "SELECT * FROM uniques").length + q(e, "SELECT * FROM events").length, 0);
+});
