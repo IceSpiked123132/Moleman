@@ -29,7 +29,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ops import publish, postbox  # noqa: E402
+from ops import publish, postbox, pages  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = "live"
@@ -383,6 +383,8 @@ def main(argv=None):
     r.add_argument("--steps", type=int, default=1, help="ticks one model call may plan (engine --steps, 1 to 3)")
     s = sub.add_parser("site")
     s.add_argument("dest")
+    pg = sub.add_parser("pages", help="render his web pages to static files (for his own Pages repo)")
+    pg.add_argument("dest")
     sub.add_parser("health")
     rm = sub.add_parser("redact")
     rm.add_argument("code")
@@ -397,6 +399,8 @@ def main(argv=None):
         run(max(1, min(a.ticks, 24)), max(1, min(a.max_calls, 60)), a.brain, a.model or None, max(1, min(a.steps, 3)))
     elif a.cmd == "site":
         site(a.dest)
+    elif a.cmd == "pages":
+        print(f"{pages.render(run_dir(), a.dest)} page(s) written to {a.dest}.")
     elif a.cmd == "redact":
         redact(a.code)
     elif a.cmd == "health":
