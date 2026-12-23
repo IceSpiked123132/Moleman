@@ -781,18 +781,34 @@ function wire() {
     if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
     k[what] = on;
   };
+  // Walking the world, Tab does not wander onto the bar and Space jumps, whatever button you clicked
+  // last. Inside an open window (letters, the book of his life, the little pop-ups) Tab works as usual.
+  const WINDOWS = 'dialog, .life, .stats-pop, .more, .welcome';
+  let tabbed = false;   // moving through a window's buttons by keyboard since the last click
+  document.addEventListener('pointerdown', () => { tabbed = false; }, true);
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest?.('textarea, input[type=text], dialog')) return;
+    if (e.key === 'Tab') {
+      if (document.querySelector('dialog[open]') || e.target.closest?.(WINDOWS)) tabbed = true;
+      else e.preventDefault();
+      return;
+    }
+    if (e.target.closest?.('textarea, input[type=text], input:not([type]), dialog')) return;
     if (e.code === 'Escape' && (!$('more').hidden || !$('stats-pop').hidden)) { card(null); return; }
     if (e.code === 'Escape' && life.open) {
       if (!$('life-back').hidden) $('life-back').click();   // from one work back to all of them, then out of the book
       else { life.close(); $('btn-life').focus(); }
       return;
     }
-    // reading: the arrows and Space belong to the book, and to a button you have reached with Tab
-    if (KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
-    if (e.code === 'Space' && e.target.matches?.('button:focus-visible, a:focus-visible')) return;
-    if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
+    // reading: the arrows belong to the book; Space only presses a button you have reached with Tab
+    if (e.code === 'Space' && tabbed && e.target.closest?.(WINDOWS)) return;
+    if (e.code !== 'Space' && KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
+    if (KEYS[e.code]) {
+      e.preventDefault();
+      // let go of a clicked button, or releasing Space would press it again
+      if (e.code === 'Space' && e.target.matches?.('button, a, input')) e.target.blur();
+      if (!e.repeat) hold(KEYS[e.code], true);
+      return;
+    }
     if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
     if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
     if (e.code === 'Escape' && scene.indoor.id) { scene.onDoor(() => scene.leaveRoom()); return; }
