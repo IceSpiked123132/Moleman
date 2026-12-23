@@ -186,6 +186,8 @@ export class Indoor {
     this.bramNow(false);
     const w = this.bram, b = this.bramSprite;
     if (!w) return;
+    // in the middle of a chat with your rabbit: he stands still for it
+    if (this.scene.held === 'bram' && !w.gone) { b.y = ROOMS.shop.floor + 1; w.to = b.x - ROOM_X; w.at = time + 4000; return; }
     const goal = ROOM_X + (w.gone ? ROOMS.shop.door : w.to), dx = goal - b.x;
     if (Math.abs(dx) > 1) {
       if (this.scene.reduced) b.x = goal;
