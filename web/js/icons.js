@@ -18,6 +18,11 @@ export const ICONS = {
   rest: ['....kkkk...', '..kkyyk....', '.kyyyk.....', '.kyyk......', 'kyyyk......', 'kyyyk......', 'kyyyyk...kk', '.kyyyykkkgk', '.kgyyyyygk.', '..kkgggkk..', '....kkk....'],
   notice: ['.....k.....', 'kkkkkbkkkkk', 'kppppbppppk', 'kpttttttppk', 'kpppppppppk', 'kptttttttpk', 'kpppppppppk', 'kpttttppppk', 'kpppppppppk', 'kkkkkkkkkkk', '...........'],
   refused: ['...........', '.kk.....kk.', 'krrk...krrk', 'krrrk.krrrk', '.krrrkrrrk.', '..krrrrrk..', '.krrrkrrrk.', 'krrrk.krrrk', 'krrk...krrk', '.kk.....kk.', '...........'],
+  talk: ['.kkkkkkkkk.', 'kpppppppppk', 'kpppppppppk', 'kpbbpbbpbbk', 'kpbbpbbpbbk', 'kpppppppppk', 'kpppppppppk', '.kkkppkkkk.', '...kpk.....', '...kk......', '...........'],
+  gossip: ['.kkkkkkkkk.', 'kppppbppppk', 'kpppbbbpppk', 'kpppbbbpppk', 'kppppbppppk', 'kpppppppppk', 'kppppbppppk', '.kkkkkkppk.', '......kppk.', '.......kkk.', '...........'],
+  basket: ['...kkkkk...', '..kLLLLLk..', '.kLk...kLk.', 'kkLkkkkkLkk', 'ksssssssssk', 'kLsLsLsLsLk', 'ksLsLsLsLsk', 'kLsLsLsLsLk', '.kLsLsLsLk.', '.klllllllk.', '..kkkkkkk..'],
+  mole: ['...kkkkk...', '..kwwwwwk..', '.kwwwwwwwk.', 'kwgggwgggwk', 'kwgpgggpgwk', 'kwgggwgggwk', 'ktwwwwwwwtk', '.ktwnnnwtk.', '..ktnnntk..', '...ktttk...', '....kkk....'],
+  door: ['.kkkkkkkkk.', '.kLLLLLLLk.', '.kLlllllLk.', '.kLlLLLlLk.', '.kLlLLLlLk.', '.kLlllllLk.', '.kLLLLLgLk.', '.kLlllllLk.', '.kLlLLLlLk.', '.kLlllllLk.', 'kkkkkkkkkkk'],
   seal: ['...........', '...kkkkk...', '..kbbbbbk..', '.kbrbbbbbk.', 'kbrbggbbbbk', 'kbbgbbgbbbk', 'kbbbggbbbbk', '.kbbbbbbbk.', '..kbbbbbk..', '...kkkkk...', '...........'],
 };
 // the stamp on every postcard: him, in his spectacles
