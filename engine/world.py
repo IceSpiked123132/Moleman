@@ -727,7 +727,7 @@ def want_step(st, added):
     i, r = rnd.choice(cands)
     sh["want"] = {"item": i, "reason": r, "tick": t}
     sh["show"], sh["shown_tick"] = True, t
-    added.append({"tick": t, "kind": "shop", "item": i, "text": f"Magpie & Sons: he catches himself thinking about {item_by_id(i)[1]}. {r}"})
+    added.append({"tick": t, "kind": "shop", "item": i, "price": item_by_id(i)[2], "text": f"Magpie & Sons: he catches himself thinking about {item_by_id(i)[1]}. {r}"})
 
 
 def rival_step(st, added):
