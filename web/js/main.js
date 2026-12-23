@@ -584,7 +584,11 @@ function wireRewind() {
   if (!REWIND) return;
   $('btn-rewind').hidden = false;
   document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return;
+    const k = e.key.toLowerCase();
+    // text boxes keep their letters; the replay slider is an input too, and must not swallow R or C
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('textarea,input:not([type=range])')) return;
+    if (k === 'c') { scene.camOnMole = !scene.camOnMole; scene.lookAt = null; return; }   // C: camera on Mortimer / on the rabbit
+    if (k !== 'r') return;
     if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); } else enterRewind();
   });
   $('btn-rewind').onclick = () => {
@@ -623,7 +627,6 @@ function wireRewind() {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'p') $('rw-play').click();                                   // P: play / pause
     else if (k === 'h') document.body.classList.toggle('rw-hidden');       // H: hide / show the rewind bar (replay keeps going)
-    else if (k === 'c' && VIDEO) scene.camOnMole = !scene.camOnMole;       // C: camera on Mortimer / on the rabbit
   });
 }
 
@@ -751,18 +754,37 @@ function wire() {
     if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
     k[what] = on;
   };
+  // Walking the world, Tab does not wander onto the bar and Space jumps, whatever button you clicked
+  // last. Inside an open window (letters, the book of his life, the little pop-ups) Tab works as usual.
+  const WINDOWS = 'dialog, .life, .stats-pop, .more, .welcome, .talk-box';
+  let tabbed = false;   // moving through a window's buttons by keyboard since the last click
+  document.addEventListener('pointerdown', () => { tabbed = false; }, true);
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest?.('textarea, input[type=text], dialog')) return;
+    if (e.key === 'Tab') {
+      if (document.querySelector('dialog[open]') || e.target.closest?.(WINDOWS)) tabbed = true;
+      else {
+        e.preventDefault();
+        if (talk?.open) { tabbed = true; $('talk-box').querySelector('.talk-ask')?.focus(); }   // mid-talk, Tab goes to the questions
+      }
+      return;
+    }
+    if (e.target.closest?.('textarea, input[type=text], input:not([type]), dialog')) return;
     if (e.code === 'Escape' && (!$('more').hidden || !$('stats-pop').hidden)) { card(null); return; }
     if (e.code === 'Escape' && life.open) {
       if (!$('life-back').hidden) $('life-back').click();   // from one work back to all of them, then out of the book
       else { life.close(); $('btn-life').focus(); }
       return;
     }
-    // reading: the arrows and Space belong to the book, and to a button you have reached with Tab
-    if (KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
-    if (e.code === 'Space' && e.target.matches?.('button:focus-visible, a:focus-visible')) return;
-    if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
+    // reading: the arrows belong to the book; Space only presses a button you have reached with Tab
+    if (e.code === 'Space' && tabbed && e.target.closest?.(WINDOWS)) return;
+    if (e.code !== 'Space' && KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
+    if (KEYS[e.code]) {
+      e.preventDefault();
+      // let go of a clicked button, or releasing Space would press it again
+      if (e.code === 'Space' && e.target.matches?.('button, a, input')) e.target.blur();
+      if (!e.repeat) hold(KEYS[e.code], true);
+      return;
+    }
     const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat;
     if (talk?.open && plain) {
       if (e.code === 'Escape') { talk.close(true); return; }
