@@ -2,7 +2,7 @@
 // Run: node web/test_days.mjs   (test_web.py runs it too)
 import assert from 'node:assert/strict';
 import { setDays, dayOf, msOfTick, dayTime, tickTime, realDay, realNotice } from './js/days.js';
-import { ownWords } from './js/data.js';
+import { ownWords, curioNote } from './js/data.js';
 
 const H = 3600000;
 const first = new Date(2026, 11, 11, 22, 0).getTime();              // local time: day 1, late evening
@@ -34,5 +34,7 @@ assert.equal(realNotice('by day 3'), 'by Day 3, 23:00');
 // the engine's result lines in his words
 assert.equal(ownWords('Ate a root (+15 fullness, +12 energy).'), 'Ate a root (+15 belly, +12 puff).');
 assert.equal(ownWords('Too tired to dig layer 3 (needs 20 energy).'), 'Too tired to dig layer 3 (needs 20 puff).');
+assert.equal(ownWords('Set a fossil into the giant skeleton at the Fossil Dig (-2 energy): bone 5 of 30.'), 'Set a fossil into the giant skeleton at the Fossil Dig: bone 5 of 30.');
+assert.equal(curioNote({ accepted: true, event: 'bottle_fetched', result: "Fished today's bottle out of the Deep Stream (-2 energy). A damp page." }).text, "Fished today's bottle out of the Deep Stream. A damp page.");
 assert.equal(ownWords('Graham Joyce wrote of energy.'), 'Graham Joyce wrote of energy.');
 console.log('days: ok');
