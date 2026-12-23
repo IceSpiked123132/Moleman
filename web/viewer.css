@@ -203,6 +203,8 @@ body:has(dialog[open]) .bubble, body:has(dialog[open]) .pops, body:has(dialog[op
 .browser-tab { background: var(--c-stone); color: var(--c-paper); border: 0; padding: 4px 10px; font-size: 14px; min-height: 32px; }
 .browser-tab[aria-pressed="true"] { background: var(--c-paper); color: var(--c-ink); font-weight: 700; }
 .browser-view { max-height: 420px; overflow: auto; }
+.browser-real { display: block; padding: 8px 10px; background: var(--c-paper); color: var(--c-ink); border-top: 3px solid var(--c-ink); font-weight: 700; text-align: center; }
+.browser-real[hidden] { display: none; }
 .mpage { padding: 14px; color: var(--c-ink); font-family: 'Times New Roman', serif; }
 .mpage-title { font-family: var(--font-pixel); font-size: 24px; text-align: center; color: var(--c-berry); margin: 0 0 10px; text-shadow: 2px 2px 0 var(--c-gold); }
 .msec { border: 3px solid; padding: 6px 10px; margin: 8px 0; background: rgba(244, 236, 214, 0.75); }
