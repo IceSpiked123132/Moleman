@@ -44,7 +44,7 @@ GitHub Pages (and Cloudflare Pages later) can only serve files, so the page neve
 - Hosted: `https://mortimerthemole.com/` (custom domain; the root forwards to `web/`). With no `?run` or `?src` it opens the newest run Ops published (`ops/published/index.json` → `latest`), else `web/demo/`. `?run=demo` always shows the demo.
 - Locally, live: `py web/serve.py first` opens `http://localhost:8000/web/?run=first&poll=3`. In a second terminal: `py engine/mole.py --brain ollama --run first --ticks 48`.
 - URL options: `?run=<name>` reads `runs/<name>/`; `?src=<folder url>` reads any folder with the two files; `?t=<tick>` starts at a tick; `?poll=<seconds>` (default 10).
-- Controls: arrow keys/WASD run and climb, Space jumps, Down drops through planks. **⏪ Rewind** (only with `?rewind=1`, for recording videos; R toggles it, also with `?video=1`) opens a bar with a slider over his whole life (older days come from ledger-all), ‹ › one thought at a time, « » a day at a time, his words at that moment, and the world as it was; time stops while you look. **Back to live** (or Esc) returns. Logbook clicks only expand a line. `?t=<tick>` opens at an older tick and plays up to now. Less motion (under ⋯; no shakes or dust) also follows the system setting. The raw data is linked at the foot of `how.html`.
+- Controls: arrow keys/WASD run and climb, Space jumps, Down drops through planks. **⏪ Rewind** (only with `?rewind=1`, for recording videos; R toggles it, also with `?video=1`) opens a bar with a slider over his whole life (older days come from ledger-all), ‹ › one thought at a time, « » a day at a time, his words at that moment, and the world as it was; time stops while you look. **Back to live** (or Esc) returns. **▶ Play** (P) plays on from that moment, H hides the bar while it plays, C moves the camera between Mortimer and your rabbit. Logbook clicks only expand a line. `?t=<tick>` opens at an older tick and plays up to now. Less motion (under ⋯; no shakes or dust) also follows the system setting. The raw data is linked at the foot of `how.html`.
 
 ## Turn on GitHub Pages (Jonathan, once)
 
@@ -64,6 +64,7 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 - `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig face or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing. Each dig on a layer pushes that layer's tunnel a pixel further west past its dig face; the rabbit can follow him in.
 - `js/workshop.js`: drawings, books and pages.
 - `js/life.js`: the book, His life. `js/gauges.js`, `js/icons.js`: the meters and the icons.
+- `js/talk.js`: talking to a neighbour: the box, their pictures, their set phrases, and the sign over their head. Their news comes from `state.folk`.
 - `js/panel.js`: his card, the meters, the logbook, cards and small graphs the book uses. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
 - `js/main.js`: playback, controls, the touch pad, the minimap, dialogs, the waking-up screen.
 - `demo/`: a 240-tick rule-brain run with one creator letter, made by `tools/make_demo.py`.
