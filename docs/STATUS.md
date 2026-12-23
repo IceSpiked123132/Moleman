@@ -245,3 +245,11 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py -m unittest discover -s ops -t .`
 - Open: Jonathan makes the X account, the app and the credit (steps in `ops/TWEETS.md`). Real sending is untested until then.
 - Next step: Jonathan reads the week of samples and decides.
+
+## 2026-12-23 Viewer: talking to the neighbours, redesigned
+- Done: a paper sign with a T key (a speech bubble to tap on phones) over whoever your rabbit stands by, and the same sign on the shop door. Talking opens a leather and paper box at the foot of the world: their picture at their own stall, their mood, their words letter by letter, and things to ask (What's new? Any gossip? Need anything? And Mortimer?). They greet the rabbit as a rabbit; lines written for Mortimer are quoted. Walking off, Esc or the cross ends it. Works for Pip, Bram, Madame Vole and Mrs. Magpie. No model calls.
+- Keys: T starts and goes on, 1 to 4 ask, Esc says goodbye.
+- Files: `web/js/{talk,main,world,icons}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/test_talk.mjs`, `web/test_web.py`, `web/README.md`.
+- Test: `py web/test_web.py`.
+- Open: while Bram has his eye on something in the shop (`state.shop.rival`), `inShop()` keeps him there all the time, so his own stall stands empty until the rival date. Not changed here.
+- Next step: Jonathan looks and decides on the merge.
