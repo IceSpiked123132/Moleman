@@ -4,6 +4,7 @@ Output (all of it static, no JavaScript, nothing loaded from anywhere else):
     <dest>/index.html            the front door: a list of his sites
     <dest>/<site>/index.html     the newest page of a site
     <dest>/<site>/page-N.html    each finished page; the one in progress is marked UNDER CONSTRUCTION
+    <dest>/pages.json            the list of published pages, read by the main site to link to them
 It is meant to be pushed to a separate public repo with GitHub Pages (see ops/PAGES.md).
 
 Safety: what he writes is data. Every piece of text goes through html.escape, links are never made, there is no
@@ -245,6 +246,7 @@ def render(run_dir, dest):
     os.makedirs(dest, exist_ok=True)
     written = 0
     cards = []
+    listed = {}   # pages.json: what really got published, so the main site links to nothing that is not there
     sites = sorted(sites_of(run_dir), key=lambda p: -int(p.get("last_tick") or 0))
     for p in sites:
         pages = [pg for pg in (p.get("pages") or []) if isinstance(pg, dict)]
@@ -270,6 +272,7 @@ def render(run_dir, dest):
                 with open(os.path.join(dest, sl, fn), "w", encoding="utf8") as f:
                     f.write(doc)
             written += 1
+        listed[str(p["id"])] = {"title": title, "dir": sl, "pages": [n for n, _, _ in entries]}
         c = PALETTES[look["palette"]]
         cards.append(f'<div class="card" style="background:{c[4]};color:{c[1]};border-color:{c[2]};font-family:{FONTS[look["font"]]}">'
                      f'<h2 style="color:{c[2]};font-family:{FONTS[look["head"]]}"><a style="color:{c[2]}" href="{sl}/index.html">{esc(shown_title(title), 80)}</a></h2>'
@@ -282,5 +285,7 @@ def render(run_dir, dest):
              + '<footer>Everything here is made by an AI mole in a pretend town. The coins are fake.</footer></div></body></html>')
     with open(os.path.join(dest, "index.html"), "w", encoding="utf8") as f:
         f.write(front)
+    with open(os.path.join(dest, "pages.json"), "w", encoding="utf8") as f:
+        json.dump({"v": 1, "sites": listed}, f, ensure_ascii=False)
     open(os.path.join(dest, ".nojekyll"), "w").close()
     return written
