@@ -381,6 +381,27 @@ class RareGoods(unittest.TestCase):
         self.assertLess(block.index("f1"), block.index("d1"))
         self.assertIn("A commission you can fill", block)
 
+    def test_magpie_moves_only_on_what_happened(self):
+        from brain import regard
+        line = lambda **k: {"tick": 1, "day": 1, "event": "rested", "result": "", "coins": 100, "action": {}, "world": [], **k}
+        shop = lambda **w: line(world=[{"kind": "shop", "item": "plaque", **w}])
+        r = regard.night({}, [line(world=[{"kind": "shop_open", "text": "flyer"}])], 1)
+        self.assertEqual(r["magpie"]["score"], 0)
+        r = regard.night({}, [shop(price=15000, text="Magpie & Sons: he catches himself thinking about the plaque.")], 1)
+        self.assertEqual((r["magpie"]["score"], r["magpie"]["why"]), (-0.5, "asks 15000 coins for the brass name plaque"))
+        r = regard.night({}, [line(event="jar_deposit", action={"item": "hat"}),
+                              line(event="jar_bought", action={"item": "hat"})], 1)
+        self.assertEqual((r["magpie"]["score"], r["magpie"]["why"]), (4, "sold me the top hat"))
+        r = regard.night({}, [shop(text="Bram bought the brass name plaque from Magpie & Sons, and wears it.")], 1)
+        self.assertEqual(r["magpie"]["why"], "sold the brass name plaque to Bram")
+        self.assertNotIn("bram", r)
+
+    def test_magpie_never_marks_an_option(self):
+        from brain import regard
+        state = {"soul": {"regard": {"magpie": {"name": "Mrs. Magpie", "score": 8, "word": "are fond of"}}}}
+        options = [{"id": "j1", "action": {"action": "jar", "op": "deposit", "item": "hat"}, "preview": "Put coins in"}]
+        self.assertEqual(regard.annotate(options, state), options)
+
     def test_commissions_move_regard(self):
         from brain import regard
         filled = line(3, "Delivered.", kind="market", event="commission_filled")

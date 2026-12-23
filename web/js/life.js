@@ -35,8 +35,18 @@ const KIND = {
   write: { shelf: 'Books', one: 'chapter', many: 'chapters' },
   build_page: { shelf: 'Web pages', one: 'page', many: 'pages' },
 };
-const NEIGHBOUR = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole', landlord: 'The landlord', creator: 'The Benefactor' };
+const NEIGHBOUR = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole', magpie: 'Mrs. Magpie', landlord: 'The landlord', creator: 'The Benefactor' };
 const STAGE = { 1: 'lingering thought', 2: 'notion', 3: 'idea', 4: 'belief' };
+
+// the facts between him and Mrs. Magpie, from state.shop: what he owns and what sits in her jars
+function betweenThem(shop) {
+  const items = Array.isArray(shop?.items) ? shop.items : [];
+  const out = [];
+  const owned = items.filter((i) => i.owned).map((i) => i.name);
+  if (owned.length) out.push(`He has bought ${owned.join(' and ')} from her.`);
+  for (const i of items) if (!i.owned && i.jar > 0) out.push(`Her jar for ${i.name} holds ${num(i.jar)} of ${num(i.price)} coins.`);
+  return out;
+}
 
 // what kind of moment a diary line is, as a small picture
 function lineIcon(t) {
@@ -347,7 +357,7 @@ export class LifeBook {
     this.title('On his mind', 'A thought that keeps coming back grows into an idea, then a belief.');
     const soul = state?.soul || {};
     const tales = neighbourStories(ticks, i);
-    this.fill('mind', [state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.folk, tales.length, state?.reading, ticks[0]?.tick], () => {
+    this.fill('mind', [state?.interests, soul.entries, soul.nights, soul.faded, soul.regard, state?.shop, state?.folk, tales.length, state?.reading, ticks[0]?.tick], () => {
       const out = [];
       const entries = (soul.entries || []).slice().sort((a, b) => (b.stage - a.stage) || ((b.since ?? 0) - (a.since ?? 0)));
       const today = Math.max(soul.day || 0, Math.floor((state?.tick ?? 0) / 24), ...entries.flatMap((e) => (e.arc || []).map((a) => a.day)));
@@ -364,7 +374,9 @@ export class LifeBook {
       const named = (state?.interests || []).filter((x) => x?.name);
       if (named.length) out.push(el('p', 'named', 'He says he is into ', el('b', '', named.slice(-5).map((x) => String(x.name)).join(', ')), '.'));
 
-      const regard = soul.regard && typeof soul.regard === 'object' ? soul.regard : {};
+      const regard = { ...(soul.regard && typeof soul.regard === 'object' ? soul.regard : {}) };
+      // Mrs. Magpie is on the list as soon as her shop is open; her score moves only when something happens
+      if (state?.shop?.announced && !regard.magpie) regard.magpie = { score: 0, label: 'neutral' };
       const ORDER = Object.keys(NEIGHBOUR);
       const ids = ORDER.filter((k) => regard[k]).concat(Object.keys(regard).filter((k) => !ORDER.includes(k)));
       if (ids.length) out.push(this.heading('How he feels about the neighbours'), ...ids.map((id) => this.neighbour(id, regard[id] || {}, tales)));
@@ -426,6 +438,7 @@ export class LifeBook {
     const mood = this.state?.traders?.[id]?.mood;
     const back = typeof mood === 'number' ? `${mood < 0.25 ? 'Not speaking to him' : mood >= 0.8 ? 'Cheerful' : mood >= 0.5 ? 'So-so' : 'Grumpy'}${r.deals ? `, after ${num(r.deals)} deals` : ''}` : '';
     more.append(...[line('And the other way round', back), line('Mood', f?.mood), line('Wants', f?.goal), line('Heard', f?.gossip)].filter(Boolean));
+    if (id === 'magpie') more.append(...betweenThem(this.state?.shop).map((t) => line('Between them', t)).filter(Boolean));
     const mine = tales.filter((n) => n.trader === id).slice(-3).reverse();
     if (mine.length) more.append(line('Lately', mine.map((n) => String(n.text).replace(/^[^:]*:\s*/, '')).join(' ')));
     d.append(more);
@@ -436,6 +449,12 @@ export class LifeBook {
     const c = el('canvas', 'pixel face');
     c.width = c.height = 20;
     c.setAttribute('aria-hidden', 'true');
+    if (id === 'magpie') {   // the first of her two frames (design/shop/magpie.png, 24x32 each)
+      const img = new Image();
+      img.onload = () => c.getContext('2d').drawImage(img, 2, 3, 20, 20, 0, 0, 20, 20);
+      img.src = '../design/shop/magpie.png';
+      return c;
+    }
     const fr = this.atlas.json.traders?.frames?.[`${id}_idle_0`]?.frame;
     if (!fr) return el('span', 'face', icon(id === 'creator' ? 'seal' : 'notice'));
     const x = c.getContext('2d');
