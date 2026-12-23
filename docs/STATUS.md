@@ -239,6 +239,13 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Decided: Jonathan picked 1, softer (the default in quiet.py).
 
+## 2026-12-23 Ops: Mortimer on X, switched off
+- Done: up to four times a day he can post his best recent diary thought on X, in his own words, without a model call. Off until the repo variable `X_POSTING` is `on` and four `X_*` secrets exist. He never replies or mentions anyone, and nothing near or about a letter goes out.
+- Files: `ops/tweets.py`, `ops/test_tweets.py`, `ops/TWEETS.md`, `ops/README.md`, `.github/workflows/mortimer.yml`.
+- Test: `py -m unittest discover -s ops -t .`
+- Open: Jonathan makes the X account, the app and the credit (steps in `ops/TWEETS.md`). Real sending is untested until then.
+- Next step: Jonathan reads the week of samples and decides.
+
 ## 2026-12-23 Viewer: talking to the neighbours, redesigned
 - Done: a paper sign with a T key (a speech bubble to tap on phones) over whoever your rabbit stands by, and the same sign on the shop door. Talking opens a leather and paper box at the foot of the world: their picture at their own stall, their mood, their words letter by letter, and things to ask (What's new? Any gossip? Need anything? And Mortimer?). They greet the rabbit as a rabbit; lines written for Mortimer are quoted. Walking off, Esc or the cross ends it. Works for Pip, Bram, Madame Vole and Mrs. Magpie. No model calls.
 - Keys: T starts and goes on, 1 to 4 ask, Esc says goodbye.

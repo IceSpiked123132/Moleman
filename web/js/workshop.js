@@ -308,6 +308,24 @@ export function sectionOf(text) {
   return { heading: heading.charAt(0).toUpperCase() + heading.slice(1), styles };
 }
 
+// His published web (ops/pages.py, its own Pages repo). pages.json lists what is really there: no entry, no link.
+export const PUBLISHED = 'https://mortimerthemole.github.io/mortimer-pages/';
+let listing = null, listedAt = 0;
+function published() {
+  if (!listing || Date.now() - listedAt > 600000) {
+    listedAt = Date.now();
+    listing = fetch(`${PUBLISHED}pages.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return listing;
+}
+
+// The address of one published page, or null. The title must match too: a number can be reused after a wipe.
+export function publishedUrl(list, p, n) {
+  const site = list?.sites?.[p.id];
+  if (!site || site.title !== p.title || !site.pages?.includes(n) || !/^[a-z0-9-]+$/.test(site.dir)) return null;
+  return `${PUBLISHED}${site.dir}/page-${Number(n)}.html`;
+}
+
 function browser(p, pieces) {
   const win = el('div', 'browser');
   const bar = el('div', 'browser-bar');
@@ -315,8 +333,17 @@ function browser(p, pieces) {
   const addr = el('span', 'browser-addr', `mole://${p.title}`);
   bar.append(el('i'), el('i'), el('i'), addr);
   const view = el('div', 'browser-view');
+  const real = el('a', 'browser-real', 'Open the real page ↗');
+  real.target = '_blank'; real.rel = 'noopener'; real.hidden = true;
   let at = Math.max(0, pieces.length - 1);
+  const link = () => published().then((list) => {
+    const url = publishedUrl(list, p, at + 1);
+    real.hidden = !url;
+    if (url) real.href = url; else real.removeAttribute('href');
+  });
   const show = () => {
+    real.hidden = true;
+    link();
     view.textContent = '';
     const piece = pieces[at];
     const pg = el('div', 'mpage');
@@ -342,7 +369,7 @@ function browser(p, pieces) {
     b.onclick = () => { at = i; show(); };
     tabs.append(b);
   });
-  win.append(bar, tabs, view);
+  win.append(bar, tabs, view, real);
   show();
   return win;
 }

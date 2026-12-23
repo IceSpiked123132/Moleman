@@ -1,4 +1,4 @@
-"""What Mortimer thinks of the people in his life: Pip, Bram, Madame Vole, the landlord and the Benefactor
+"""What Mortimer thinks of the people in his life: Pip, Bram, Madame Vole, Mrs. Magpie, the landlord and the Benefactor
 (the stranger who writes under a wax seal; the key stays "creator" so the viewer and old history still match).
 
 The owner, 12 Dec: "a system of how much he likes each perceived character". One number per character, -10
@@ -11,6 +11,10 @@ What moves it (one ledger day at a time):
     a commission offered +1, filled +3, let lapse -1 (rare goods, CR-21)
     a haggle they refused -3   sold at a loss to them -1   rent paid to the landlord -0.5 (nobody loves a landlord)
     rent short -3   the landlord raises the rent -2   a sealed letter from the Benefactor +2
+    Mrs. Magpie (the shop): coins into her jar +1 (she adds some)   bought from her +3   took coins back -0.5
+    let a want go -1   she sold the thing to Bram -2   it was still there when Bram came +1
+    a want for something priced over three times his purse -0.5
+(Her score never marks a shop option: how he feels about her is no reason the world gives him to save or buy.)
 Each night every score drifts a tenth of the way back to 0: he forgets, slowly.
 
 How it shows: options to trade with someone he feels strongly about are marked (e.g. [you distrust Pip]); the
@@ -24,10 +28,12 @@ CAST = {
     "pip": {"name": "Pip", "match": ("Pip the shrew", "Pip")},
     "bram": {"name": "Bram", "match": ("Bram the badger", "Bram")},
     "vole": {"name": "Madame Vole", "match": ("Madame Vole",)},
+    "magpie": {"name": "Mrs. Magpie", "match": ()},
     "landlord": {"name": "the landlord", "match": ()},
     "creator": {"name": "the Benefactor", "match": ()},
 }
 TRADERS = ("pip", "bram", "vole")
+SHOP_ITEMS = {"hat": "the top hat", "spectacles": "the gilt spectacles", "plaque": "the brass name plaque"}
 LIMIT, DRIFT, HIST = 10.0, 0.9, 30
 WORDS = [(-6, "cannot stand", "can't stand"), (-3, "distrust", "distrusts"), (-1.5, "are wary of", "wary"),
          (1.5, "have no strong view of", "neutral"), (6, "rather like", "likes"), (LIMIT + 1, "are fond of", "fond")]
@@ -57,6 +63,44 @@ def _named(text):
         if any(m in text for m in CAST[k]["match"]):
             return k
     return None
+
+
+def _item(i, text=""):
+    """The shop item's name, from its id or else from the news text."""
+    return SHOP_ITEMS.get(i) or next((n for n in SHOP_ITEMS.values() if n in text), "it")
+
+
+def shop_events(x):
+    """[("magpie", delta, why)] for one ledger line: only what really passed between him and the shop."""
+    out, ev, a = [], x.get("event"), x.get("action") or {}
+    name = _item(a.get("item"))
+    if ev == "jar_deposit":
+        out.append(("magpie", 1, "added coins of her own to my jar"))
+    elif ev == "jar_bought":
+        out.append(("magpie", 3, f"sold me {name}"))
+    elif ev == "jar_taken":
+        out.append(("magpie", -0.5, "I took my coins back out of her jar"))
+    elif ev == "jar_let_go":
+        out.append(("magpie", -1, "I talked myself out of her window"))
+    for w in x.get("world") or []:
+        kind, text = w.get("kind"), w.get("text", "")
+        if kind == "shop_open":
+            out.append(("magpie", 0, None))   # she is in his life from the day the shop opens
+        elif kind != "shop":
+            continue
+        elif text.startswith("Bram bought"):
+            out.append(("magpie", -2, f"sold {_item(w.get('item'), text)} to Bram"))
+        elif "jar already full" in text:
+            out.append(("magpie", 1, "still had it when Bram came"))
+        elif "catches himself thinking" in text:
+            price, coins = w.get("price"), x.get("coins")
+            if isinstance(price, (int, float)) and isinstance(coins, (int, float)) and price > 3 * coins:
+                out.append(("magpie", -0.5, f"asks {price} coins for {_item(w.get('item'), text)}"))
+            else:
+                out.append(("magpie", 0, None))
+        elif "Bram has been seen eyeing" in text:
+            out.append(("magpie", 0, None))
+    return out
 
 
 def day_events(lines):
@@ -98,6 +142,7 @@ def day_events(lines):
                 k = _named(w.get("text", ""))
                 if k:
                     out.append((k, -1, "I let their commission lapse"))
+        out += shop_events(x)
         for _ in x.get("letters") or []:
             out.append(("creator", 2, "sent me a sealed letter"))
     return out
