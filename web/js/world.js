@@ -826,9 +826,21 @@ export class WorldScene extends Phaser.Scene {
     if (!b || b.y > this.L.top + 2) return null;
     const x = b.x - HOME_X;
     for (const [id, tr] of Object.entries(this.traders)) {
-      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 34 };
+      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 24 };   // just over the head, so the sign leaves the stall's own board readable
     }
     return null;
+  }
+
+  // while you talk, a neighbour turns to your rabbit, and opens their mouth when it is their turn. Looks only:
+  // a deal with Mortimer plays its own pictures over this.
+  neighbourFaces(id, on) {
+    const tr = this.indoor?.id ? null : this.traders[id];
+    if (tr) tr.setFlipX(on ? this.visitor.x < tr.x : TRADER_AT[id].flip);
+  }
+
+  neighbourSpeaks(id, on) {
+    const tr = this.indoor?.id ? null : this.traders[id];
+    if (tr) tr.play(`${id}_${on ? 'talk' : 'idle'}`, true);
   }
 
   secretAt(b) {
@@ -1021,7 +1033,8 @@ export class WorldScene extends Phaser.Scene {
       // indoors the floor stays low in the picture; climbing lifts the view a little
       const who = this.camOnMole ? this.mole : this.visitor;
       const floor = 184;
-      this.follow(who.x, floor - 40 + Math.min(0, (this.camOnMole ? floor : who.y) - floor) * 0.5, delta, snap);
+      // (with a box over the foot of the picture, the floor comes up to its edge)
+      this.follow(who.x, floor - (this.inset.b ? 10 : 40) + Math.min(0, (this.camOnMole ? floor : who.y) - floor) * 0.5, delta, snap);
     } else if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
     // video mode: the camera rides with Mortimer, your rabbit is hidden
     else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
