@@ -12,6 +12,7 @@ import { paintText, shortPrice, has } from './shop.js';
 import { DeepPlaces, preloadDeep } from './deepview.js';
 import { UpperPlaces, preloadUpper, upperPic } from './upperview.js';
 import { Indoor, ROOM_X } from './indoor.js';
+import { Errand, offToShop } from './errand.js';
 import { pickHabit, habitMs, bestFind, orderTrader } from './habits.js';
 
 const SPR = '../design/sprites/';
@@ -145,6 +146,8 @@ export class WorldScene extends Phaser.Scene {
     this.crack = this.add.image(0, 0, 'tiles', 'crack').setOrigin(0.5).setAlpha(0).setDepth(11);
 
     this.traders = {};
+    this.errand = new Errand(TRADER_AT.bram.x, SHOP_DOOR - HOME_X);
+    this.held = null;   // the neighbour you are talking to
     for (const [id, p] of Object.entries(TRADER_AT)) {
       this.traders[id] = this.add.sprite(p.x, L.top, 'traders', `${id}_idle_0`).setOrigin(0.5, 1).setFlipX(p.flip).play(`${id}_idle`);
     }
@@ -280,16 +283,36 @@ export class WorldScene extends Phaser.Scene {
     return { x: SHOP_DOOR - HOME_X, y: this.L.top - 34 };
   }
 
-  // who is in the shop just now: he goes in to stare; Bram browses now and then, more when he has his eye on something
-  inShop() {
-    const bramDue = !!this.shop && this.place !== 'bram' && (!!this.shop.rival || Date.now() % 240000 < 60000);
-    return { mole: this.indoors, bram: bramDue };
+  // who is in the shop just now: he goes in to stare; Bram walks over now and then, more when he has his eye on something
+  inShop() { return { mole: this.indoors, bram: !!this.shop && this.errand.inside }; }
+
+  // Bram on his way between his stall and the shop (js/errand.js)
+  bramStep(dt, time) {
+    const e = this.errand, tr = this.traders.bram;
+    const want = this.shop && offToShop(Date.now(), !!this.shop.rival) ? 'shop' : 'stall';
+    const away = !e.home;
+    e.step(dt, { want, held: this.held === 'bram', customer: this.place === 'bram', snap: this.reduced || !this.shop });
+    tr.setVisible(!e.inside);
+    if (e.home) {
+      if (away) tr.setPosition(e.stall, this.L.top).setDepth(0).setFlipX(TRADER_AT.bram.flip);
+      return;
+    }
+    tr.setPosition(Math.round(e.x), this.L.top - (e.flip === null ? 0 : Math.floor(time / 160) % 2)).setDepth(e.front ? 8 : 0);
+    if (e.flip !== null) tr.setFlipX(e.flip);
+  }
+
+  // Mortimer is at the stall: a deal waits until Bram is behind the counter again
+  async bramBack(gen) {
+    for (let k = 0; k < 60 && !this.errand.home; k++) {
+      if (!k) this.mole.play('idle', true);
+      await this.later(100);
+      if (gen !== this.gen) return;
+    }
   }
 
   // every frame: who is visible on the street, and the hat riding on his head
-  shopStep() {
-    const { bram } = this.inShop();
-    this.traders.bram?.setVisible(!bram);
+  shopStep(dt, time) {
+    this.bramStep(dt, time);
     const anim = this.mole.anims.currentAnim?.key || 'idle';
     // his moves say frame by frame where his head is (null: no room for a hat)
     const moving = this.mole.texture.key === 'moves';
@@ -825,15 +848,18 @@ export class WorldScene extends Phaser.Scene {
     const b = this.body;
     if (!b || b.y > this.L.top + 2) return null;
     const x = b.x - HOME_X;
-    for (const [id, tr] of Object.entries(this.traders)) {
-      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 24 };   // just over the head, so the sign leaves the stall's own board readable
-    }
-    return null;
+    // the nearest one; whoever you are talking to keeps you, also when Bram walks past
+    const near = Object.entries(this.traders).filter(([, tr]) => tr.visible && Math.abs(tr.x - x) < 40)
+      .sort((p, q) => (q[0] === this.held) - (p[0] === this.held) || Math.abs(p[1].x - x) - Math.abs(q[1].x - x));
+    if (!near.length) return null;
+    const [id, tr] = near[0];
+    return { id, x: tr.x, y: tr.y - 24 };   // just over the head, so the sign leaves the stall's own board readable
   }
 
   // while you talk, a neighbour turns to your rabbit, and opens their mouth when it is their turn. Looks only:
   // a deal with Mortimer plays its own pictures over this.
   neighbourFaces(id, on) {
+    this.held = on ? id : null;
     const tr = this.indoor?.id ? null : this.traders[id];
     if (tr) tr.setFlipX(on ? this.visitor.x < tr.x : TRADER_AT[id].flip);
   }
@@ -972,7 +998,7 @@ export class WorldScene extends Phaser.Scene {
     this.placeDepth(dt);
     this.deep.update(time);
     this.upper.update(time);
-    this.shopStep();
+    this.shopStep(dt, time);
     const keyed = k.left || k.right || k.up || k.down || k.jump || v.pressed.jump || v.pressed.up;
     if (keyed) this.reading = false;
     if (keyed && (v.auto || v.chase)) { v.auto = null; v.chase = false; this.enterWhenThere = false; this.settle(); }
@@ -1145,6 +1171,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.reduced) await this.later(200);
     this.mole.setRotation(0);
     this.mole.setFlipX((FACING[place] || 1) < 0);
+    if (place === 'bram') await this.bramBack(gen);
     if (place === 'shop' && this.shop) await this.indoor.moleIn(carrying);
   }
 

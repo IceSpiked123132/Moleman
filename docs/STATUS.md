@@ -246,3 +246,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Test: `py web/test_web.py`.
 - Open: while Bram has his eye on something in the shop (`state.shop.rival`), `inShop()` keeps him there all the time, so his own stall stands empty until the rival date. Not changed here.
 - Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-23 Viewer: Bram walks between his stall and the shop
+- Done: Bram no longer stands in the shop for days. He walks along the street to Magpie & Sons and back every 4 minutes: half the time away while he has his eye on something, a quarter otherwise. You can stop him for a chat anywhere on the way. When Mortimer comes to trade he hurries back, and the deal waits for him (about 4 s at most).
+- Files: `web/js/{errand,world,indoor}.js`, `web/test_errand.mjs`, `web/test_web.py`, `web/README.md`.
+- Test: `py web/test_web.py`.
+- Open: none. Looks only, no rules or prices changed.
+- Next step: Jonathan decides on the merge.
