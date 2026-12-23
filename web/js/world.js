@@ -59,6 +59,7 @@ export class WorldScene extends Phaser.Scene {
     this.onPop = () => {};
     this.onSecret = () => {};
     this.onDoor = (through) => through();
+    this.hopUntil = 0;
     this.walk = false;
     this.inset = { r: 0, b: 0 };
     this.reading = false; // the book is open: the camera keeps him company until you move your rabbit
@@ -864,6 +865,8 @@ export class WorldScene extends Phaser.Scene {
     x += this.camX();
     this.reading = false;
     this.enterWhenThere = false;
+    // a tap on your rabbit: a whole jump, as if the key were held (a phone has no jump button)
+    if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.hopUntil = this.time.now + 300; this.jump(); return; }
     // indoors, a tap on the door walks you out of it (a phone has no arrow buttons)
     if (this.indoor.id && x < ROOM_X + 44 && y > 120 && y <= this.indoor.room.floor + 24) {
       this.vState.chase = false;
@@ -879,7 +882,6 @@ export class WorldScene extends Phaser.Scene {
       else this.enterWhenThere = this.visitorGo(SHOP_DOOR - HOME_X, this.L.top);
       return;
     }
-    if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
     this.vState.chase = false;
     this.visitorGo(x, y);
     this.lookAt = null;
@@ -991,7 +993,7 @@ export class WorldScene extends Phaser.Scene {
     let ev = {};
     const was = { x: b.x, y: b.y, ground: b.ground };
     if (v.auto) this.autoStep(dt);
-    else ev = stepBody(this.indoor.level(), b, { ...k, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
+    else ev = stepBody(this.indoor.level(), b, { ...k, jump: k.jump || time < this.hopUntil, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
     v.pressed = {};
     if (this.enterWhenThere && !v.auto) { this.enterWhenThere = false; if (this.atShopDoor()) this.onDoor(() => this.enterShop()); }
     // you walked out of the door
