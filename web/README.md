@@ -64,6 +64,7 @@ Moving to private hosting later: Cloudflare Pages can deploy a private repo for 
 - `js/world.js`: the Phaser scene. Maps each ledger line to a short scene: walk to a dig face or a stall, dig, trade, eat, sleep, work at the desk, celebrate or sulk. It only shows what the ledger says; it decides nothing. Each dig on a layer pushes that layer's tunnel a pixel further west past its dig face; the rabbit can follow him in.
 - `js/workshop.js`: drawings, books and pages.
 - `js/life.js`: the book, His life. `js/gauges.js`, `js/icons.js`: the meters and the icons.
+- `js/talk.js`: talking to a neighbour: the box, their pictures, their set phrases, and the sign over their head. Their news comes from `state.folk`.
 - `js/panel.js`: his card, the meters, the logbook, cards and small graphs the book uses. Run text goes in with `textContent` only: thoughts and letters are data, never markup.
 - `js/main.js`: playback, controls, the touch pad, the minimap, dialogs, the waking-up screen.
 - `demo/`: a 240-tick rule-brain run with one creator letter, made by `tools/make_demo.py`.

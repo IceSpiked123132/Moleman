@@ -269,6 +269,7 @@ class Platformer(unittest.TestCase):
         self.node("test_deep.mjs")
         self.node("test_indoor.mjs")
         self.node("test_habits.mjs")
+        self.node("test_talk.mjs")
 
     def test_one_day_count(self):
         self.node("test_days.mjs")
