@@ -238,3 +238,10 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files: `design/tools/{quiet,make_upper,make_parallax}.py`, `design/upper/`, `design/world/parallax/`, `web/js/{levelart,world,level,upperview}.js`, `web/test_web.py`.
 - Test: `py web/test_web.py`.
 - Decided: Jonathan picked 1, softer (the default in quiet.py).
+
+## 2026-12-23 Ops: Mortimer on X, switched off
+- Done: up to four times a day he can post his best recent diary thought on X, in his own words, without a model call. Off until the repo variable `X_POSTING` is `on` and four `X_*` secrets exist. He never replies or mentions anyone, and nothing near or about a letter goes out.
+- Files: `ops/tweets.py`, `ops/test_tweets.py`, `ops/TWEETS.md`, `ops/README.md`, `.github/workflows/mortimer.yml`.
+- Test: `py -m unittest discover -s ops -t .`
+- Open: Jonathan makes the X account, the app and the credit (steps in `ops/TWEETS.md`). Real sending is untested until then.
+- Next step: Jonathan reads the week of samples and decides.
