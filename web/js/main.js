@@ -8,6 +8,7 @@ import { drawCard, SITE } from './moments.js';
 import { board, seriesAt, tradesUpTo, headlines } from './market.js';
 import { LifeBook } from './life.js';
 import { icon, sticker, stamp } from './icons.js';
+import { Talk, NAMES, fillPrompt } from './talk.js';
 import { countVisit, track as countStep } from './visits.js';
 import { setDays, dayOf, dayTime } from './days.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
@@ -101,6 +102,10 @@ function fitWorld() {
 function insetWorld() {
   const c = $('world').querySelector('canvas').getBoundingClientRect();
   const k = c.width / scene.scale.width;
+  if (talk?.open) {   // the talk box lies along the foot of the world: keep the two of them above it
+    scene.setInset(0, Math.max(0, (c.top + c.height - $('world-wrap').getBoundingClientRect().top - $('talk-box').offsetTop) / k));
+    return;
+  }
   if (!life?.open) { scene.setInset(0, 0); return; }
   // where the book comes to rest: the offsets leave out its slide into view
   const b = $('life'), m = $('life-marks');
@@ -184,7 +189,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back', 'life', 'life-marks'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back', 'life', 'life-marks', 'talk-box'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -285,50 +290,26 @@ function track() {
     }
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     {
-      // Talk: only beside a neighbour; what they say comes from the notes already written for them (no model call per click)
-      const nb = scene.nearNeighbour?.();
-      const tb = $('talk-btn'), tx = $('talk-box');
-      if (!nb) talkId = null;
-      tb.hidden = !nb;
-      if (nb) { const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Talk' : 'Press T to talk'; if (tb.textContent !== w) tb.textContent = w; }
-      if (nb) {
-        const q = toScreen(nb.x - cx, nb.y);
-        tb.style.left = `${Math.max(4, Math.min(wr.width - tb.offsetWidth - 4, q.x - tb.offsetWidth / 2))}px`;
-        tb.style.top = `${Math.max(4, q.y - tb.offsetHeight - 4)}px`;
-        tb.dataset.id = nb.id;
-        if (talkId === nb.id && !tx.hidden) {
-          // like a speech bubble: above the neighbour's head (above the Talk hint), never over them or you;
-          // if there is no room up there it goes under the stall
-          tx.style.left = `${Math.max(4, Math.min(wr.width - tx.offsetWidth - 4, q.x - tx.offsetWidth / 2))}px`;
-          const btnTop = Math.max(4, q.y - tb.offsetHeight - 4);
-          let top = btnTop - tx.offsetHeight - 8;
-          const above = top >= 4;
-          if (!above) top = Math.min(wr.height - tx.offsetHeight - 4, q.y + 34 * (q.k || 1) + 10);
-          tx.style.top = `${top}px`;
-          tx.classList.toggle('above', above);
-          // your rabbit under it? it goes see-through
-          const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y), k = v.k || 1;
-          const r = { l: tx.offsetLeft, t: tx.offsetTop, r: tx.offsetLeft + tx.offsetWidth, b: tx.offsetTop + tx.offsetHeight };
-          tx.classList.toggle('see-through', v.x + 8 * k > r.l && v.x - 8 * k < r.r && v.y + 14 * k > r.t && v.y - 14 * k < r.b);
-        }
-      }
-      tx.hidden = !nb || talkId !== nb.id;
-    }
-    {
-      // Go in: beside the shop door
-      const door = scene.atShopDoor?.(), gb = $('shop-btn');
-      gb.hidden = !door;
-      if (door) {
-        const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Go in' : 'Press E to go in';
-        if (gb.textContent !== w) gb.textContent = w;
-        const q = toScreen(door.x - cx, door.y);
-        gb.style.left = `${Math.max(4, Math.min(wr.width - gb.offsetWidth - 4, q.x - gb.offsetWidth / 2))}px`;
-        gb.style.top = `${Math.max(4, q.y - gb.offsetHeight - 4)}px`;
-      }
+      // the sign over a neighbour's head while your rabbit stands by them, and over the shop door; walking off ends the talk
+      const nb = scene.nearNeighbour?.(), door = scene.atShopDoor?.();
+      if (talk?.open && (nb?.id !== talk.id || life?.open)) talk.close();
+      const touch = phone.matches || matchMedia('(pointer: coarse)').matches;
+      const sign = (b, at, key, pic, label) => {
+        b.hidden = !at;
+        if (!at) return;
+        fillPrompt(b, touch, key, pic, label);
+        const q = toScreen(at.x - cx, at.y), x = Math.max(6, Math.min(wr.width - b.offsetWidth - 6, q.x - b.offsetWidth / 2));
+        b.style.left = `${Math.round(x)}px`;
+        b.style.top = `${Math.round(Math.max(6, q.y - b.offsetHeight - (phone.matches ? 8 : 12)))}px`;
+        b.style.setProperty('--tail', `${Math.round(Math.max(12, Math.min(b.offsetWidth - 12, q.x - x)))}px`);
+      };
+      if (nb) $('talk-btn').dataset.id = nb.id;
+      sign($('talk-btn'), talk?.open || performance.now() < byeUntil ? null : nb, 'T', 'talk', nb ? `Talk to ${NAMES[nb.id]}` : '');
+      sign($('shop-btn'), door, 'E', 'door', 'Go in');
     }
     {
       // somebody in the room saying something
-      const line = scene.indoor?.view && $('talk-box').hidden ? scene.indoor.line : null, el = $('npc-line');
+      const line = scene.indoor?.view && !talk?.open ? scene.indoor.line : null, el = $('npc-line');
       el.hidden = !line;
       if (line) {
         const q = toScreen(line.x - cx, line.y);
@@ -336,12 +317,16 @@ function track() {
         const text = q.x < 0 || q.x > wr.width ? `${NAMES[line.who]}: ${line.text}` : line.text;
         if (el.textContent !== text) el.textContent = text;
         el.style.left = `${Math.max(4, Math.min(wr.width - el.offsetWidth - 4, q.x - el.offsetWidth / 2))}px`;
-        el.style.top = `${Math.max(4, q.y - el.offsetHeight - 6)}px`;
+        // over the sign, when the one talking also has one over their head
+        const over = !$('talk-btn').hidden && $('talk-btn').dataset.id === line.who ? $('talk-btn').offsetHeight + 12 : 0;
+        el.style.top = `${Math.max(4, q.y - el.offsetHeight - 6 - over)}px`;
       }
     }
     const you = $('you');
     {
-      const np = scene.nearPlace();
+      // a stall's own words are in the talk box now; its caption shows only while nobody is behind the counter
+      let np = talk?.open ? null : scene.nearPlace();
+      if (np && np.name === scene.nearNeighbour?.()?.id) np = null;
       if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
       // he has the floor: while his thought is up on screen, a place says nothing
       const speaking = !b.hidden && !away;
@@ -383,43 +368,26 @@ function track() {
 }
 
 // ---------- talking to a neighbour (visitor only; Mortimer does not know) ----------
-let talkId = null;
-const NAMES = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole', magpie: 'Mrs. Magpie' };
-const MAGPIE_TALK = [
-  'Welcome to Magpie & Sons. There are no sons. It looks better on the sign.',
-  'The mole? Stands there for hours. I have started dusting him.',
-  'I take coins, shiny buttons and the occasional spoon. From him, coins.',
-  'You are a rabbit. We do not have a rabbit section. We never will.',
-];
-const talkTurn = {};
-function talk(id) {
-  const f = src?.state?.folk?.[id];
-  const lines = [];
-  if (id === 'magpie') lines.push(...MAGPIE_TALK.map((l) => [l, null]));
-  if (f) {
-    for (const h of f.hello || []) lines.push([h, null]);
-    if (f.gossip) lines.push([f.gossip, 'gossip']);
-    if (f.story) lines.push([f.story, 'lately']);
-    if (f.goal) lines.push([f.goal, 'wants']);
-  }
-  if (!lines.length) lines.push([`${NAMES[id]} nods, busy with the stall.`, null]);
-  const [text, tag] = lines[(talkTurn[id] = ((talkTurn[id] ?? -1) + 1) % lines.length)];
-  const box = $('talk-box');
-  box.replaceChildren();
-  const head = document.createElement('div'); head.className = 'talk-head';
-  const h = document.createElement('b'); h.textContent = NAMES[id];
-  head.append(h);
-  if (f?.mood) { const m = document.createElement('span'); m.className = 'talk-mood'; m.textContent = f.mood; head.append(m); }
-  const p = document.createElement('p'); p.textContent = text;     // text from the notes, never HTML
-  box.append(head, p);
-  const foot = document.createElement('div'); foot.className = 'talk-foot';
-  if (tag) { const t = document.createElement('span'); t.className = 'talk-tag'; t.textContent = tag; foot.append(t); }
-  if (lines.length > 1) { const n = document.createElement('span'); n.className = 'talk-more'; n.textContent = phone.matches || matchMedia('(pointer: coarse)').matches ? 'tap Talk again' : 'T again for more'; foot.append(n); }
-  if (foot.childNodes.length) box.append(foot);
-  talkId = id; box.hidden = false;
-  countStep('talk');
+// the box itself, and what everybody says, is in talk.js
+let talk = null;
+let byeUntil = 0;   // the sign waits until the goodbye has risen
+function makeTalk() {
+  talk = new Talk({
+    box: $('talk-box'), atlas,
+    state: () => src?.state,
+    reduced: () => scene.reduced,
+    onOpen: (id) => { life?.close(); document.body.classList.add('talking'); scene.neighbourFaces(id, true); insetWorld(); countStep('talk'); },
+    onSpeak: (id, on) => scene.neighbourSpeaks(id, on),
+    onClose: (id, bye) => {
+      document.body.classList.remove('talking');
+      insetWorld();
+      scene.neighbourFaces(id, false);
+      const at = bye && scene.nearNeighbour?.();
+      if (at?.id === id) { pop(at.x, at.y, bye); byeUntil = performance.now() + 1200; }
+    },
+  });
 }
-$('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
+$('talk-btn').onclick = () => talk?.start($('talk-btn').dataset.id);
 
 // ---------- the minimap: the whole world small, a marker for him and one for you ----------
 // drawn from the level itself (1 px per 8 world px; secrets stay soil until you find them),
@@ -728,6 +696,7 @@ function wire() {
   });
 
   // the book of his life: diary, works, letters, mind and money (it remembers the last ribbon)
+  makeTalk();
   life = new LifeBook({
     atlas, panel,
     onWrite: () => openWrite(),
@@ -768,7 +737,11 @@ function wire() {
     const c = $('world').querySelector('canvas').getBoundingClientRect();
     // the big screen in town opens the book at the graphs
     if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { life.go('money', 'graphs'); return; }
-    scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
+    const tx = ((e.clientX - c.left) / c.width) * scene.scale.width, ty = ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY();
+    // a tap on the neighbour you are standing by starts the talk, like the sign over their head
+    const nb = scene.nearNeighbour?.();
+    if (nb && !talk?.open && Math.abs(tx + scene.camX() - nb.x) < 12 && ty > nb.y - 6 && ty < nb.y + 34) { talk?.start(nb.id); return; }
+    scene.visitorTo(tx, ty);
   });
   // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyZ: 'jump', KeyK: 'jump' };
@@ -790,7 +763,13 @@ function wire() {
     if (KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
     if (e.code === 'Space' && e.target.matches?.('button:focus-visible, a:focus-visible')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
-    if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat;
+    if (talk?.open && plain) {
+      if (e.code === 'Escape') { talk.close(true); return; }
+      if (e.code === 'KeyT') { talk.more(); return; }
+      if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { talk.ask(Number(e.code.slice(-1)) - 1); return; }
+    }
+    if (e.code === 'KeyT' && plain && !$('talk-btn').hidden) { talk?.start($('talk-btn').dataset.id); return; }
     if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
     if (e.code === 'Escape' && scene.indoor.id) { scene.onDoor(() => scene.leaveRoom()); return; }
   });

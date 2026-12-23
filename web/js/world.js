@@ -59,6 +59,7 @@ export class WorldScene extends Phaser.Scene {
     this.onPop = () => {};
     this.onSecret = () => {};
     this.onDoor = (through) => through();
+    this.hopUntil = 0;
     this.walk = false;
     this.inset = { r: 0, b: 0 };
     this.reading = false; // the book is open: the camera keeps him company until you move your rabbit
@@ -825,9 +826,21 @@ export class WorldScene extends Phaser.Scene {
     if (!b || b.y > this.L.top + 2) return null;
     const x = b.x - HOME_X;
     for (const [id, tr] of Object.entries(this.traders)) {
-      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 34 };
+      if (tr.visible && Math.abs(tr.x - x) < 40) return { id, x: tr.x, y: tr.y - 24 };   // just over the head, so the sign leaves the stall's own board readable
     }
     return null;
+  }
+
+  // while you talk, a neighbour turns to your rabbit, and opens their mouth when it is their turn. Looks only:
+  // a deal with Mortimer plays its own pictures over this.
+  neighbourFaces(id, on) {
+    const tr = this.indoor?.id ? null : this.traders[id];
+    if (tr) tr.setFlipX(on ? this.visitor.x < tr.x : TRADER_AT[id].flip);
+  }
+
+  neighbourSpeaks(id, on) {
+    const tr = this.indoor?.id ? null : this.traders[id];
+    if (tr) tr.play(`${id}_${on ? 'talk' : 'idle'}`, true);
   }
 
   secretAt(b) {
@@ -852,6 +865,8 @@ export class WorldScene extends Phaser.Scene {
     x += this.camX();
     this.reading = false;
     this.enterWhenThere = false;
+    // a tap on your rabbit: a whole jump, as if the key were held (a phone has no jump button)
+    if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.hopUntil = this.time.now + 300; this.jump(); return; }
     // indoors, a tap on the door walks you out of it (a phone has no arrow buttons)
     if (this.indoor.id && x < ROOM_X + 44 && y > 120 && y <= this.indoor.room.floor + 24) {
       this.vState.chase = false;
@@ -867,7 +882,6 @@ export class WorldScene extends Phaser.Scene {
       else this.enterWhenThere = this.visitorGo(SHOP_DOOR - HOME_X, this.L.top);
       return;
     }
-    if (Math.abs(x - this.visitor.x) < 10 && y > this.visitor.y - 20 && y < this.visitor.y + 2) { this.jump(); return; }
     this.vState.chase = false;
     this.visitorGo(x, y);
     this.lookAt = null;
@@ -979,7 +993,7 @@ export class WorldScene extends Phaser.Scene {
     let ev = {};
     const was = { x: b.x, y: b.y, ground: b.ground };
     if (v.auto) this.autoStep(dt);
-    else ev = stepBody(this.indoor.level(), b, { ...k, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
+    else ev = stepBody(this.indoor.level(), b, { ...k, jump: k.jump || time < this.hopUntil, jumpPressed: !!v.pressed.jump, upPressed: !!v.pressed.up }, dt);
     v.pressed = {};
     if (this.enterWhenThere && !v.auto) { this.enterWhenThere = false; if (this.atShopDoor()) this.onDoor(() => this.enterShop()); }
     // you walked out of the door
@@ -1019,7 +1033,8 @@ export class WorldScene extends Phaser.Scene {
       // indoors the floor stays low in the picture; climbing lifts the view a little
       const who = this.camOnMole ? this.mole : this.visitor;
       const floor = 184;
-      this.follow(who.x, floor - 40 + Math.min(0, (this.camOnMole ? floor : who.y) - floor) * 0.5, delta, snap);
+      // (with a box over the foot of the picture, the floor comes up to its edge)
+      this.follow(who.x, floor - (this.inset.b ? 10 : 40) + Math.min(0, (this.camOnMole ? floor : who.y) - floor) * 0.5, delta, snap);
     } else if (this.lookAt !== null) this.follow(this.lookAt.x, this.lookAt.y, delta, true);
     // video mode: the camera rides with Mortimer, your rabbit is hidden
     else if (this.camOnMole) this.follow(this.mole.x, this.mole.y - 6, delta, snap);
