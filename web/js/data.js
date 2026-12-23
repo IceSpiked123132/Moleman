@@ -171,9 +171,10 @@ export const FACE_WORDS = {
 // What visitors read. The engine's own field names (energy, fullness, joy, calm, wonder) stay as they are;
 // these are his words for them, and nobody else's.
 export const STAT_NAMES = { energy: 'Puff', fullness: 'Belly', joy: 'Smugness', calm: 'Composure', wonder: 'Genius' };
-// the same in the engine's result lines: "Rested in the burrow (+40 energy)" reads "(+40 puff)"
+// the same in the engine's result lines: "Rested in the burrow (+40 energy)" reads "(+40 puff)".
+// What a thing cost him, "(-2 energy)", is bookkeeping and is left out (old ledger lines included).
 export function ownWords(text) {
-  return String(text || '').replace(/(\d|\bextra) (energy|fullness|joy|calm|wonder)\b/g, (_, n, s) => `${n} ${STAT_NAMES[s].toLowerCase()}`);
+  return String(text || '').replace(/ \(-\d+ energy\)/g, '').replace(/(\d|\bextra) (energy|fullness|joy|calm|wonder)\b/g, (_, n, s) => `${n} ${STAT_NAMES[s].toLowerCase()}`);
 }
 
 // a result line as a person would say it: no step numbers, no sums in brackets, no trader's speech
@@ -184,7 +185,7 @@ export function plainResult(r) {
   if (m) return `${DID[m[1][0].toUpperCase() + m[1].slice(1)][1]} “${m[2]}”`;
   m = /^(Write|Draw|Build page): step \d+ of "(.+?)"\.(?: Finished (\w+ \d+)!)?( That finishes)?/.exec(s);
   if (m) return m[3] ? `Finished ${m[3]} of “${m[2]}”${m[4] ? ', the last one' : ''}` : `${DID[m[1]][0]} a bit more of “${m[2]}”`;
-  const out = ownWords(s.replace(/ (?:Pip|Bram|Madame Vole) says: ".*$/, '').replace(/ \([^()]*coins?\)/g, '').replace(/ \(-\d+ energy\)/, '').replace(/: [+-]\d+ coins, commission filled/, ', as ordered'));
+  const out = ownWords(s.replace(/ (?:Pip|Bram|Madame Vole) says: ".*$/, '').replace(/ \([^()]*coins?\)/g, '').replace(/: [+-]\d+ coins, commission filled/, ', as ordered'));
   return out.length > 130 ? `${out.slice(0, 127)}…` : out;
 }
 
@@ -289,16 +290,16 @@ export function curioNote(t) {
   if (!t) return null;
   const a = t.action || {};
   const g = a.good || a.recipe;
-  if (t.accepted && t.event === 'commission_filled') return { kind: 'sold', text: t.result || 'Commission filled.' };
+  if (t.accepted && t.event === 'commission_filled') return { kind: 'sold', text: ownWords(t.result || 'Commission filled.') };
   if (t.accepted && CURIO.has(g)) {
     const q = a.qty > 1 ? `${a.qty} ${g}s` : `the ${g}`;
     if (a.action === 'sell') return { kind: 'sold', text: `Let ${q} go to ${WHO[a.trader] || a.trader}.` };
     if (a.action === 'buy') return { kind: 'kept', text: `Bought ${a.qty > 1 ? `${a.qty} ${g}s` : `a ${g}`} from ${WHO[a.trader] || a.trader}, for the shelf.` };
     if (a.action === 'craft') return { kind: 'kept', text: `Made a ${g}. Onto the shelf it goes.` };
   }
-  if (t.accepted && (t.event === 'bone_set' || t.event === 'skeleton_done')) return { kind: 'kept', text: t.result || 'A fossil set into the giant skeleton.' };
-  if (t.accepted && t.event === 'skeleton_sold') return { kind: 'sold', text: t.result || 'The skeleton went to Madame Vole.' };
-  if (t.accepted && t.event === 'bottle_fetched') return { kind: 'kept', text: t.result || "Fished today's bottle out of the Deep Stream." };
+  if (t.accepted && (t.event === 'bone_set' || t.event === 'skeleton_done')) return { kind: 'kept', text: ownWords(t.result || 'A fossil set into the giant skeleton.') };
+  if (t.accepted && t.event === 'skeleton_sold') return { kind: 'sold', text: ownWords(t.result || 'The skeleton went to Madame Vole.') };
+  if (t.accepted && t.event === 'bottle_fetched') return { kind: 'kept', text: ownWords(t.result || "Fished today's bottle out of the Deep Stream.") };
   if (t.accepted && t.event === 'found_rare') {
     const found = ['fossil', 'crystal'].filter((x) => new RegExp(`\\b${x}`, 'i').test(t.result || ''));
     if (found.length) return { kind: 'kept', text: `Found a ${found.join(' and a ')}. Kept for the shelf.` };
