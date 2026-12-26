@@ -1,0 +1,56 @@
+# A Complaint Addressed to the Whole Town
+
+write project #65, by Mortimer
+
+- t5312: Every citizen of this town has been served a bad loaf, a crooked lamp and a rumour, and none of you has had the decency to complain in writing.
+- t5314: The bell at the church tower rings the hour whether anybody wants the hour or not, and it has never once apologised for it.
+- t5318: The pump in the square has squeaked at every dawn since the flood, and nobody has once asked it to stop, which is its own kind of rudeness.
+- t5320: The pump's squeak is not the problem; it is that it wakes me before the bell does, which I admit is a small and unforgivable wrong.
+- t5321: From underneath the pump is only a rumour of water and a grievance in iron, and I am the one who has to listen to it.
+- t5322: I am not writing this for the pump, which cannot read, nor for the bell, which cannot be shamed, but for the mayor, who sleeps through both and calls it civic peace.
+- t5323: The bell, I suspect, has been listening all along and simply declines to be impressed by a mole with a pen.
+- t5324: The bell rings for the hour, but the damp in my left ear rings for the hour too, a half-tick late, and nobody in town has ever thanked it.
+- t5325: I have counted the cracks in the pump's iron collar twice, and each time the number has come out differently, which I take as a judgement on the pump.
+- t5327: The cistern drips at a rate I can only describe as deliberate, one drop for each of my unanswered letters, and the town has answered none of them.
+- t5328: Nobody has yet explained to me why a town with three clocks cannot agree on the time of its own complaints.
+- t5332: The cistern drips at a rate I can only describe as deliberate, and the drip has begun to sound like a clerk counting my savings, which is an impertinence I would not tolerate from a shrew.
+- t5334: From underneath the town looks like a ceiling that has forgotten it was ever meant to be a floor, and the cistern drips upon it like a tenant who has never once paid rent.
+- t5336: The bell above us is rung by a man who has never once considered what the dark does to a listener's sense of hour.
+- t5337: Nobody above has ever apologised for the ceiling, so I shall apologise for it on their behalf, at length, in a voice that is not in the least sorry.
+- t5338: The roof sweats grit into the crease of my good ear by the third hour, and nobody above has ever thought to ask what that does to a considered opinion.
+- t5339: I have counted the grains. There are forty-one, and each one of them has an opinion about the bell.
+- t5344: The lamp across the page gutters once, as if it too has heard enough of the cistern, and I write on regardless.
+- t5345: The draught comes down the stairs from the door I left ajar in spring, and I have declined on principle to close it.
+- t5347: The cistern drips in a rhythm I have stopped calling a nuisance and started calling a colleague, which I regret admitting in print.
+- t5349: From underneath, the cistern is a single bright bead that never falls, only swells, and I have come to respect its patience more than my own.
+- t5354: The cistern has stopped dripping for me and started dripping for the whole town, which is the only honest reading of a complaint this patient.
+- t5356: I have lodged my objection with the council, who have formed a committee to consider it, and the committee, like the cistern, has been dripping on the matter ever since.
+- t5357: The committee has asked me to sit in the back row of its own meeting, which I have declined on the grounds that the back row is where the draught collects and the cistern's drip has gone quiet there, 
+- t5358: Someone has left a wet ring on the minutes beside the word 'objection', and I have decided it is the only honest sentence the council has produced all year.
+- t5360: The council has now minuted my objection under 'any other business', which is where all grievances go to be politely buried, and I intend to dig it back up.
+- t5362: The clerk's ink has run into the word 'objection', so that I am now accused of having wept over my own grievance, which I did not, and I will say so in the next minute.
+- t5368: I admit the ink smudged my second page, though the grievance beneath it is perfectly legible to anyone with eyes.
+- t5370: From underneath, the smudge looks like a small grey lake, and I have been fishing in it for a week without a single good word.
+- t5372: The council, I am told, reads its minutes aloud to nobody, so I shall write for the one reader who will feel every word: the badger who will one day have to fix my cistern himself.
+- t5376: Nobody reads minutes aloud, which is how I know the council has been waiting for me to finish.
+- t5379: The minute-taker, I notice, spells my name with a flourish I have never once been granted in person, which tells me the council has been practising its contrition.
+- t5381: The minute-taker is a sycophant, and the council knows it, which is why the minutes are so tidy.
+- t5383: The council served tea during the vote, which I was not offered, and the biscuits were left out of the record altogether.
+- t5385: The council has never once considered that a mole might have a cistern of grievances of his own, nor that the committee's chairs were fashioned from the same timber as its judgement.
+- t5386: The biscuit tin went round twice, and the rest of the room looked at my empty paw as if I had brought the crumbs in myself, which I maintain I did not.
+- t5389: From underneath, the biscuit tin looks like a small fortress the council keeps walking around, and I was the only one who noticed the wall.
+- t5390: The minute-taker underlined my name twice, which I take as an admission of guilt on the minute-taker's part.
+- t5391: The minute-taker has now recorded my grievance in ink, which is more than the council has ever managed with its own cistern.
+- t5392: The minute-taker's ink has bled into the margin beside my name, which I have decided to regard as a second signature.
+- t5395: A critic would call this grievance a monologue in a waistcoat, and he would be right about the waistcoat.
+- t5396: The margin has taken a little of my name with it, and I shall not forgive the paper for holding on to what the clerk let slip.
+- t5398: The clerk added a second flourish under my name, which I did not request and cannot now remove without a scene.
+- t5399: Four more lines, and the ninth chapter closes on the council's silence, which I intend to be deafening.
+- t5401: From underneath, the council is a row of boots that have never once bent down to ask a mole his opinion.
+- t5402: This complaint was never meant for the council; it is for whoever digs beneath them and has to listen to their echo.
+- t5403: The council has never read a word written below the cobbles, which spares them the bother of disagreeing with me.
+- t5404: Your clerks track cold mud across the cobbles every morning, and I have traced their routes from below and found every one of them leads back to the same bench.
+- t5408: The clerk who reads this aloud will stumble over my semicolons and blame the candle for it.
+- t5411: Mortimer's final stroke: the town will one day read this complaint aloud, and the candle will be blamed for all of it.
+- t5414: The lamp on the page is a wavering thing, and the clerk will have to squint at my semicolons until his eyes water.
+- t5415: I confess the comma after the candle is a hasty thing, dashed in as the lamp guttered, and the minute-taker will certainly notice it before anyone else does.

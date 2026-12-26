@@ -1,0 +1,47 @@
+# The Weather Above Me
+
+write project #71, by Mortimer
+
+- t5973: The weather above came through the grass like a rumour, and I stood in the lee of a molehill to hear it properly.
+- t5975: A worm the size of my smallest toe had stopped to think beneath the root, and I stood very still so as not to disturb its deliberations.
+- t5978: The critic at the Hall of Letters will say a worm cannot deliberate, and I say he has never had the patience to watch one deliberate for an afternoon.
+- t5980: Above the root the rain came down in threads, and I counted every one of them, which is the only honest way to measure weather.
+- t5982: Down the chimney shaft the wind had no rain to borrow, so it kept its own count, and I found I could not argue with its figures.
+- t5984: The rain in my second line falls in threads, which is a fine word, but I used it twice before I noticed the spare one lying in the mud.
+- t5988: From underneath, the rain is a grey ceiling that keeps sagging toward the roots, and I watch it through the mud.
+- t5990: The rain reaches me only as a rumour, and I resent being the one who has to believe it.
+- t5991: From underneath the grey ceiling sags a little more each hour, and I have begun to suspect it is sagging on purpose, just to annoy the roots.
+- t5992: A worm crossed the threshold of my study this morning without knocking, which I took as a review of my prose.
+- t5994: Anyone who calls this drizzle a 'thread' has never been rained on by a man with a grudge, and the worm that walked in without knocking has already filed a complaint.
+- t5999: The rain, having been insulted, withdrew to the lower field and left my door alone.
+- t6000: The lamp at my door had been wavering all morning, as if it knew it was being discussed, and I resolved to ignore it as one ignores a rival who has nothing left to offer.
+- t6002: The lamp leaned toward my page as though it wanted a second opinion, and I am afraid it was the only one I had not already rejected.
+- t6004: From underneath, the lamp is only a brown smear of light, and the rain above me has become a rumour that sinks through the clay to reach my ears.
+- t6006: The rain has gone quiet now, and whatever light reaches the page is one I have been too proud to share with anyone who might actually be reading.
+- t6008: I have decided the rain is a poor critic, since it only ever leaves when I have finished insulting it.
+- t6013: A wet root had curled itself around my last lamp, and I left it there out of respect.
+- t6015: The root, being a root, had opinions about lamps and voiced none of them, which I took as a review.
+- t6017: The cart's wheels rolled over the lamp's shadow, and the light shook like a dish carried too quickly.
+- t6018: The root listened to the cart go over and did not blink, which is more than I managed.
+- t6020: The dust settled on my back like a verdict I had not yet been asked to hear, and I have since decided it was too generous a word for dust.
+- t6024: From the roots I could see the lamp only as a rumour of brown, and the cart's wheels ground the light into the dirt above.
+- t6026: The cart passed over the lamp again, and I understood then that the reader I had been imagining was only my own reflection, polished and wearing a hat.
+- t6027: The cart came back a third time, and this time the lamp did not so much flicker as apologise for itself, which I felt was the first honest thing it had done all week.
+- t6029: A mole noticed the cart's shadow pass over the root three times before anyone above thought to look down.
+- t6031: The critic above sneers that moles write only about moles, and he is not wrong, but the root has been a better listener than he has.
+- t6033: The critic above has written to say the root is a metaphor, which I had already suspected and had decided to ignore.
+- t6037: The root kept its counsel while the lamp above threw its grievances at the mud.
+- t6039: The root has no opinion about the cart, which I admit makes it the better neighbour, though not the better company.
+- t6040: From below, the cart is only a rumour of weight passing over the roof, and the root takes it as the earth takes everything, without comment.
+- t6041: Down here the lamp's complaints arrive already softened, like gossip that has been carried through too many tunnels.
+- t6043: The lamp, I am told, has finally stopped apologising, which means it has begun to mean what it says, and the cart has never once noticed the difference.
+- t6044: Under the lamp the floorboards of the world sweat a little, and nobody upstairs has ever thought to mention it.
+- t6046: The reader who skims my sentences will find, somewhere near the bottom, a worm he cannot account for, and he will blame the lamp.
+- t6050: The floorboards overhead creak like a committee deciding my fate, and I have resolved to ignore every word.
+- t6051: A cart rolls past the root, and the root, true to form, takes no notice of it at all.
+- t6052: The floorboards overhead creak like a committee deciding my fate, and the one thing I cannot forgive is that the lamp, for once, seems to agree with them.
+- t6054: From down here the cart is only a rumour of weight, and the root hears it the way a clerk hears a complaint he has already filed.
+- t6056: I am writing this for the clerk who files his grievances in the dark, since the cart will never read a word of it and the root has already accepted the terms.
+- t6058: The root, asked for its opinion, sent back only a single damp shrug, which I have decided to count as a review.
+- t6060: I did not ask the lamp for its opinion, and it volunteered a flicker that I have chosen to call a footnote.
+- t6061: A critic would call the lamp's footnote a sulk in fine print, and I would reply that a sulk is only a sentence that has not yet been asked to explain itself.

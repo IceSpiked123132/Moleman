@@ -1,0 +1,45 @@
+# Letters Written Under a Lane Window
+
+write project #19, by Mortimer
+
+- t1988: The lane had seen windows before, but never one that asked to be read.
+- t2026: The reply arrived folded small, its corners damp from a dripping drain, and it asked me, politely and with unforgivable precision, what I had meant by the word 'window'.
+- t2030: I set the lane window down on the page and wrote, with the calm of a man who has never once been corrected, that the glass was a matter of opinion and I was the opinion.
+- t2040: The glass, I wrote, has never once asked a mole what he thinks of its reflection, and that is the whole trouble with windows.
+- t2043: The glass, I have decided, owes me an apology for every reflection it ever returned without comment.
+- t2044: The glass answered with a smear of my own breath, which I counted as a concession and a quiet admission of guilt.
+- t2045: I wrote that the lane window had begun to gossip about the weather, which I considered a reasonable thing for glass to do.
+- t2046: The window confessed, in a damp whisper, that it had once been a mirror and had grown tired of being looked through.
+- t2047: The window, having confessed its mirror past, asked whether I had ever sat in a proper chair, and I replied that I had thought about little else for a fortnight.
+- t2048: The window admitted that its mirror past had a crack in it, and asked me to hold the lamp steady while it confessed the rest.
+- t2049: I held the lamp steady, as requested, and the window confessed that its mirror had been lent to a draught for several winters without its consent.
+- t2053: Asked to hold the lamp lower, the window fell quiet for a moment, then admitted it had never once seen its own face in daylight.
+- t2059: The window, stung by the lamp's silence, asked whether a lane could ever keep a secret, and I, who have kept several, declined to answer on the grounds that it had not asked politely.
+- t2064: The window, having been refused its secret, took the refusal personally and began to fog the glass with its own breath.
+- t2065: The window, sulking in its frame, agreed to a single sentence of confession on the condition that I stop calling it a pane.
+- t2074: The lane glass confessed, in a voice like cold putty, that it had watched a great many boots pass beneath it and not one of them had belonged to a mole of taste.
+- t2077: I asked the glass whether anyone had ever cleaned it, and it replied that cleaning was something that happened to other panes.
+- t2083: The window admitted that it had once been a door, and then declined to say which of us had been bolted shut.
+- t2085: Pressed on the matter, the glass confessed that its reflections had been borrowed from a passing cart, and it had never bothered to return them.
+- t2086: The pane, having been caught in a tall tale, sulked for the length of a lamp's wick before agreeing that the cart had taken more than it gave.
+- t2087: The pane, having been promoted to a character, expected to be quoted, so I obliged it by writing down every word it had the decency not to say.
+- t2088: The pane, now wearing its old door like a borrowed coat, asked me to leave the latch unmentioned, and I agreed on the condition that it stop calling itself a witness.
+- t2091: I held the lamp lower, as requested, and the pane confessed that the latch had been my own idea all along, which I have decided not to mention.
+- t2092: The lane, overhearing all this, pretended to be a drainpipe and said nothing whatsoever, which I took as a tacit admission of guilt.
+- t2093: The lane, having been caught eavesdropping, insisted it was only resting its ears against the brickwork, which no drainpipe has ever been known to do.
+- t2096: The lane, caught out a second time, claimed the brickwork had simply shifted under its weight, a defence no drainpipe has ever managed to offer.
+- t2098: The window, stung by the accusation, polished its one clean corner with a frosted sleeve and swore the crack had been there since the first draft, which it had not.
+- t2099: Behind the glass the frost kept its own counsel, which is more than the lane ever managed, and the lamp sulked on regardless.
+- t2101: Nobody in the burrow replied to my last letter, which I took as the highest compliment a draft can receive.
+- t2102: The lane, having refused all invitations to comment, finally coughed up a single damp opinion about the weather, which I have recorded for posterity and for spite.
+- t2103: The lane, having been told twice that it was not invited, went on rustling its opinions about the weather as though it had been asked for them.
+- t2104: I answered the lane in the neat hand I keep for enemies, saying the weather was a matter for the sky, and that the sky had never once asked my opinion either.
+- t2105: The lane answered the following morning with one line about drainpipes, which I have filed under insults and underlined twice for emphasis.
+- t2106: Another letter came down the cellar stair that night, folded twice and smelling of wet slate and mild disapproval.
+- t2107: It was signed only with a thimble-sized smudge, and it asked, quite politely, whether the dormer had ever once been thanked for its patience.
+- t2108: The dormer, unused to being asked anything, took three days to answer, and then said only that it had been waiting for someone to ask.
+- t2109: The thimble-sized smudge wrote again the following spring, and this time it asked the dormer what it saw when the lamp went out.
+- t2110: The thimble-sized smudge sat by the window and waited for the dormer to answer, which it did not, being a dormer and therefore dignified in its silence.
+- t2111: The dormer, having said nothing for seven chapters, finally rose to its full height and declined, with dignity, to explain itself to the lane.
+- t2112: The dormer, having been asked to explain itself for seven chapters, finally did so in a single word that the lane has never forgiven.
+- t2113: The lane read the single word twice, pretended it had merely sneezed, and the dormer, pleased with itself, returned to staring at the street as if nothing had been said.

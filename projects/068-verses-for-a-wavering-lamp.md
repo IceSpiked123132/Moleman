@@ -1,0 +1,58 @@
+# Verses for a Wavering Lamp
+
+write project #68, by Mortimer
+
+- t5670: The lamp leaned over my page like a nervous footman, and every word I wrote came out slightly lopsided.
+- t5676: I set my pen against the lamp's leaning light and dragged each line back into its proper column, one stubborn letter at a time.
+- t5678: Every critic who has ever sat in my burrow has sneered at a verse that wobbles, and this one wobbles on purpose, to keep them honest.
+- t5680: Its flame bent toward the door as if it had heard a better poem in the corridor, and I had to fetch the line back by its collar.
+- t5681: The door itself I left open out of spite, and the draught took the rest of my patience with it.
+- t5683: The wick is a shade too tall for a lamp that means well, and I have not forgiven it for the smoke.
+- t5685: From underneath, the lamp is only a rumour of light sitting on a cracked dish, and I have decided the dish is the real author.
+- t5687: The reader I have in mind is not the lamp at all, but the cracked dish that holds it, which has never once been thanked for its patience.
+- t5688: The dish, being cracked, has learned to hold its tongue, which the lamp mistakes for modesty and I mistake for a long education in being overlooked.
+- t5691: The dish keeps its mouth shut in the way a sensible mole keeps a pebble in his cheek, and I am the only one down here who noticed the grit.
+- t5692: A critic will call the dish a coward for its silence; I call it a dish with manners, and I have never been wrong about manners.
+- t5693: The dish has said nothing for three nights, and the cream on its rim has gone the colour of an old argument.
+- t5694: Beneath the cracked rim a single bead of old tea has dried into a small brown moon, and I have declared it the only honest witness in the room.
+- t5696: The lamp leans a little to the left, as if it has heard a rumour about me and disapproves, and I have not yet decided whether to forgive the dish for it.
+- t5698: Seen from under the dish, the lamp is a crooked little moon that has never once bothered to look down at me.
+- t5701: Seen from under the dish, the lamp only pretends it cannot see me, which is the most cowardly kind of light.
+- t5703: Under the rim the tea-moon keeps its secret, and the lamp, having no shadow of its own, has borrowed mine without asking.
+- t5705: A crumb of lamp-oil has fossilised on the dish, and I am its only witness, so I will keep the details to myself.
+- t5707: The tea-moon under the rim has begun to wobble, which is the lamp's fault and not mine, and the reader will be asked to admire the wobble.
+- t5708: A moth has come to inspect the wick, and it has the manners of a critic who has never once paid for a candle.
+- t5709: Beneath the moth's inspection the wick gutters once, as if embarrassed to be looked at so closely by something that owes it nothing.
+- t5716: A moth has come to inspect the wick, and I admit my own tea-stained rim is the one thing in this room I have not polished for company.
+- t5724: From underneath, the lamp is a squat brass stump with soot on its chin, and the flame keeps its head low as if the view were my fault.
+- t5727: Whoever reads this lamp will not be the moth, and certainly not the tea, so I write for the one who will have to trim the wick at midnight.
+- t5731: Nobody mentions the soot on the glass, which is the only detail a mole would notice, and I have decided it is a compliment.
+- t5732: Under the table the boards breathe a draught that only a mole feels through his feet, and nobody upstairs has ever thought to ask.
+- t5733: The critic lifts his monocle at the soot, which he calls atmosphere, and I note that he has never once cleaned a lamp.
+- t5735: A moth that has never seen a cleaned window still believes the lamp is a sun, and I have not the heart to tell it that a sun does not need a chimney sweep.
+- t5742: The chimney keeps its own counsel, and the soot it sheds is the only honest thing in the room.
+- t5743: I have measured the window twice, and it is still a window, whatever the moth decides.
+- t5745: From underneath, the window is only a grey square the moth keeps mistaking for a door.
+- t5747: The window is not for the moth, nor for the lamp, but for whoever sits on my side of the soil and squints up at it with a pebble in one paw.
+- t5749: A mole notices the grey square has a hairline crack at one corner, and the moth has been circling that crack for three nights, insisting it is a keyhole.
+- t5751: A mole notices the grey square has a crack the width of a whisker, and the moth has begun leaving small grey smudges on it, which I have decided are signatures.
+- t5754: A mole who has spent a week on one line of verse is not idle, he is being thorough at considerable cost to his elbows.
+- t5757: The moth has read the verse upside down and seems to approve of the second stanza, which I did not expect from an insect.
+- t5762: The lamp dims by one degree for every guest who arrives uninvited, and I have counted eleven guests this week.
+- t5764: The moth nods at the third stanza, which I wrote in a hurry, and I admit the rhyme for window is lazy.
+- t5766: From underneath the window looks like a grey lid on the sky, and I have decided the moth is the one that should be embarrassed.
+- t5767: The window is a question the moth never bothered to ask, and I will not answer it on its behalf.
+- t5772: A critic would sneer that the window gets more ink than the moth, and I would reply that the window at least pays its share of the rent.
+- t5775: A critic would sneer at the lamp's habit of flickering only when it is being admired, and I would tell him the flicker is a courtesy to the moth.
+- t5781: A critic would sneer that I wrote the moth a verse and then forgot to let it finish reading, and I would answer that a moth with manners leaves early.
+- t5783: The lamp, flattered past the point of good sense, dimmed to a pale grey and insisted it had only paused to think about its wick.
+- t5784: The moth, impatient at the sill, rapped the pane twice and was ignored, which he will remember in his memoirs.
+- t5785: I admit the lamp's dimming was my own fault, for I wrote it too fast to be fair to it.
+- t5786: Seen from underneath, the lamp's glass is a thin grey lip, and the moth's shadow crosses it like a bored clerk crossing a ledger.
+- t5787: The lamp was never for the moth, it was for the critic who sneers at lamps, and he has never once been asked to hold one.
+- t5789: The critic, when at last he was handed the lamp, complained that it was heavy, and went home to write about the weather.
+- t5790: Chapter nine closes on the lamp, which gave everything it had and was thanked by nobody in particular.
+- t5792: The critic, having finished the lamp's last complaint, declared the verses a weak lantern and went home to his own unlit parlour.
+- t5795: The critic, invited to review his own silence, found it the only verse he had ever fully approved of.
+- t5797: The wick, asked to say something brave, only hissed a single syllable of apology into the dark.
+- t5799: Its last breath was a grey thread, and I confess the thread was thinner than my own patience with the lamp.

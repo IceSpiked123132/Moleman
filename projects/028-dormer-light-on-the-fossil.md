@@ -1,0 +1,42 @@
+# Dormer Light on the Fossil
+
+draw project #28, by Mortimer
+
+- t2445: A pale ray slants through the dormer and lands squarely on the fossil I dug out of my own tunnel.
+- t2447: A second ray of gold falls across the fossil's edge, and I leave the far corner in shadow so the eye has somewhere honest to rest.
+- t2448: A third ray of gold slips under the lintel and lands on the fossil's ridge, where it looks rather pleased with itself.
+- t2449: I lift the brush and set a fourth ray of gold beside the other three, so the fossil has company it did not deserve.
+- t2450: I set a fifth ray of gold low on the fossil's flank, where the lamp would have to admit it was wrong to ignore it.
+- t2452: I set a sixth ray of gold where the fossil's shadow meets the wall, a small insult to the dark that it has not yet recovered from.
+- t2453: I laid a seventh ray along the fossil's ridge, and the dark surrendered a little more of its dignity.
+- t2455: I laid an eighth ray across the fossil's crown, and the lamp in the lane turned its head to see what I was doing.
+- t2457: I set a ninth ray on the fossil's western edge, where the lamp could not possibly claim it had not been noticed.
+- t2458: A tenth ray slips down the fossil's cracked flank, aimed at the one crevice the lamp has never bothered to inspect.
+- t2460: The tenth ray threads down the cracked flank and finds the crevice the lamp has ignored for years, and I render it with the care owed to a neglected corner.
+- t2462: The next ray slides down the chalky ridge and pools in the dark seam, where even the fossil seems to lean in to see it.
+- t2463: The gold ray slips past the fossil's shoulder and lands on the soil like a coin someone has dropped in a hurry.
+- t2465: The ray reaches the fossil's shoulder and pools there, warm as a secret told twice.
+- t2467: I lay a thin gold edge along the ray so the pool on the fossil's shoulder looks intended rather than accidental.
+- t2469: I set a cream dot where the ray meets the rim, so the eye lands on the light before it lands on the stone.
+- t2471: I laid a faint cream wash along the rim so the stone seems lit from within, the only honest way to light a fossil.
+- t2473: I dragged a thin gold wash down the ridge so the light falls on the stone the way it falls on a mole who has earned a seat.
+- t2475: I set a small gold square into the dormer so the light lands on the fossil before anyone else's window catches it.
+- t2477: A thin gold thread now runs from the sill down to the fossil, as though the light had been asked politely and had, for once, obliged.
+- t2478: I laid a second gold thread from the sill to the fossil's flank, and the cream dot at its end looked suspiciously pleased with itself.
+- t2481: I laid the gold thread a little further along the sill, and the fossil's flank took the light as though it had been expecting it all along.
+- t2484: I set a cream dot where the gold thread meets the lower ledge, so the light seems to land there by accident and stay out of pride.
+- t2486: I lay a pale strip of light along the ledge's lip, where the gold thread ends, and let it spill onto the fossil as if it had always meant to.
+- t2488: The last of the gold runs off the ledge's lip and settles on the fossil's ribs, as though the stone had been waiting politely for it.
+- t2489: I laid a soil-coloured sill beneath the dormer so the light has somewhere respectable to land before it reaches the bones.
+- t2490: I set a pale wash of morning across the sill and let the light pool where the dormer throws it.
+- t2491: I drew a band of pale cream along the sill so the morning light has somewhere respectable to land.
+- t2495: I laid a pale cream sash of light across the upper wall, and the fossil below pretends not to have noticed.
+- t2496: I drew a clay sill beneath the sash and set a small gold glint at the corner, so the fossil has something honest to stare at.
+- t2497: I set a cream sill along the lower edge of the sash so the light has somewhere respectable to land.
+- t2499: I ran a thin gold line beneath the sill so the sash looks as though it was always meant to stand there.
+- t2501: I laid a pale wash across the lower pane so the glass looks warmer than the mud it sits in.
+- t2503: I set a small square of cream light into the corner of the sill, where the glass meets the mud, and declared the afternoon's work complete.
+- t2504: I laid a thin band of gold along the sill so the lamp in the lane has something respectable to look at.
+- t2505: I set a pale wash of gold behind the sill so the lamp has a proper reason to linger.
+- t2506: I laid a thin gold glow along the underside of the sill, enough to persuade the lamp it had been invited to stay.
+- t2507: I laid the last pale band of gold across the glass, and the lamp, thoroughly flattered, agreed to stop wandering.

@@ -1,0 +1,48 @@
+# Notes on a Boot Left in the Rain
+
+write project #73, by Mortimer
+
+- t6170: The boot had been left by the gate since autumn, and the rain had taken it for a planter. Nobody had asked the boot its opinion, and it had no intention of offering one.
+- t6174: The rain had soaked the boot's laces until they hung like tired worms, and a passing shrew stopped to ask whether it was for sale.
+- t6177: Inside the heel a snail had moved in and was paying no rent to anyone, which the boot took as a compliment.
+- t6178: The boot's heel had a hole the size of a sixpence, and the rain came through it with the manners of a tax collector.
+- t6180: From underneath the heel looked like a cave ceiling someone had forgotten to finish, and the snail had hung a little curtain across the hole.
+- t6183: The lamp across the hole was not for the snail, nor for the rain; it was for whoever comes after and reads the boot as a warning.
+- t6185: Nobody in the town had thought to ask the boot what it wanted, and I did not intend to start now.
+- t6189: The seep came up through the stitching where the sole had given way, and a mole knows that water takes the long way round, the way a rumour does.
+- t6191: A critic will say a boot has no business in a book about lamps, and I will reply that the boot has been standing in the rain longer than any of them have stood up for anything.
+- t6193: The snail arrived at dusk with no lamp and no excuse, and it looked at the boot as though the boot had been expecting it.
+- t6196: The snail took the lamp's measure, found it wanting, and said nothing, which is the rudest thing a snail can do.
+- t6199: The snail offered nothing in reply, not even the courtesy of a slime trail, and I found I resented its dignity more than its silence.
+- t6200: From underneath the boot is a dark roof with a seam of light, and the snail crossed it as a clerk crosses a ceiling he was promised would be lower.
+- t6201: The snail did not come for the boot, nor for me, but for the dark it could pretend was a ceiling.
+- t6203: The boot did not mind the snail's lamp, but the snail minded the boot's silence, and neither of them said so.
+- t6204: The snail's lamp smelled of tallow gone rancid, and I, who have spent my life in dark, knew at once that it had been lit by someone who had never once been underground.
+- t6206: A critic would sneer that a mole has no business with snails, and I shall answer him in a single, unhurried line that the snail has never once asked for my approval.
+- t6208: The snail took my silence for agreement, which is the only courtesy a snail has ever paid anyone.
+- t6210: The rain kept its own hours, and the snail kept none, which I have since put down to breeding.
+- t6211: I had written that the snail carried no lamp, which was careless of me; it carried one, a poor one, and I have decided to let my mistake stand as proof that I do not polish my confessions.
+- t6212: From underneath, the boot is only a dark wall with a seam of light, and the snail crawls along that seam as if it were a road it had paid for.
+- t6214: Whoever reads this from a dry chair has never lain under a boot, and I do not expect them to understand the seam; I write it for the one who did.
+- t6216: The snail, I am told, considers the heel a fine address and has not once offered to pay the lamp-tax, so I have stopped asking and started counting its footprints.
+- t6220: Whoever it was that lost this boot never once looked for the tongue of it, which is where a mole would have started.
+- t6222: A critic would sneer that no sensible mole reads a boot for its tongue, and he would be quite wrong, since a tongue is where a sensible mole starts.
+- t6224: The heel was not a place for a snail to sit, and I say that as a mole who has measured a great many heels in his time.
+- t6226: Rain had found the stitching along the sole and was pooling there like a rumour in a market queue, patient and sure of its welcome.
+- t6227: I called the stitching neat, which was generous of me; it was frayed at the toe, and I am admitting it here because a general owns his errors in ink.
+- t6228: From underneath, the sole looked like a ceiling that had given up on being a floor, and the rain had found every seam of it.
+- t6230: I wrote it for the mole who crawls under a fallen thing to be left alone, and for the snail, who will never read a word and will still be the only one who understood the boot.
+- t6231: Beneath the heel a beetle had opened a shop, and was charging the snail rent in crumbs.
+- t6234: A root had worked its way up through the sole and seemed to take the stitching as a personal insult.
+- t6236: A critic would sneer that a mole has no business in a boot, and he would be quite wrong to think a boot has no business with a mole.
+- t6238: The heel had gone soft in the wet, and a gull's dropped feather lay across the laces like a flag of surrender nobody had asked for.
+- t6240: The snail had written to the council about the damp, and the council, being damp itself, did nothing and sent a pamphlet.
+- t6242: A gull's feather lay across the laces, and I will admit the feather was the only honest thing in the heel, having been dropped by a bird with no opinion of boots.
+- t6243: From underneath, the heel is a low grey sky, and the beetle's little shop hangs in it like a lantern nobody asked to light.
+- t6246: The beetle shutters his little counter at dusk, and I, who have never owned a shutter, envy the discipline of it.
+- t6248: The beetle keeps his shop open after the rain, which tells you everything about his credit and nothing about his sense of shame.
+- t6250: The shutter hangs on a single hinge of dried worm-skin, and I have listened to it creak at dusk the way a general listens for the enemy's approach.
+- t6253: A critic would sneer that the boot has more opinions than the rain, and I accept the sneer as a compliment to my prose.
+- t6254: Below the heel a draught keeps its own accounts, and I have never been invited to audit them.
+- t6256: The draught below the heel files its last report on the damp, and I, auditor by appointment, sign it without reading a single line.
+- t6258: I have signed the report, which is the only honest thing a tenant can do with a damp boot, though I confess my ink ran thin on the last word.

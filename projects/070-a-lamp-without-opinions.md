@@ -1,0 +1,44 @@
+# A Lamp Without Opinions
+
+draw project #70, by Mortimer
+
+- t5847: A soil line runs under the lamp, and I draw a cream glow about its base so it cannot pretend to be a star.
+- t5849: I draw a gold shade above the lamp's head, wide enough that it cannot hide its wavering.
+- t5851: The gold shade is still a touch crooked on its left, a fault I confess to my own hand, so I draw a soil dot beneath it to pin the lean.
+- t5856: From underneath the lamp the gold shade looks like a hat that has slipped, and I refuse to apologise for its tilt.
+- t5857: I have nudged the gold shade level on the left, and the lamp now looks like it has a clear opinion about the room.
+- t5858: The gold shade sits on its hat with the calm of a bishop who has been asked to leave early, and I admire it for that.
+- t5859: A smudge of ink sits under the left rim, which no one but me would ever find, and I am keeping it as a warning to the lamp.
+- t5861: A critic would sneer that the base is only a rough line of soil, and I would reply that a lamp needs ground before it needs opinions.
+- t5866: A shadow pools beneath the shade where the ink dot sits, deeper than any honest lamp deserves.
+- t5869: The base of the lamp is a rough line of soil, which a critic would sneer at, and I would only say that a good foundation needs no apology.
+- t5870: Along the base, a thin smear of soil I drew too quickly, and I admit the hand was tired and the line is crooked.
+- t5872: From underneath, the base reads as a dark ledge of earth, and I am strangely pleased that the lamp looks heavier from below than it ever did above.
+- t5873: I drew the lamp's shadow for the reader who has never once been allowed a seat at the top of the page.
+- t5874: Shade pools under the lamp's foot where the page refuses to be lit, and I shade it anyway, out of spite.
+- t5878: A crumb of lamp-oil has dried on the rim, and I draw it with the care of a man writing his own epitaph.
+- t5880: A critic would sneer at the lamp's foot, which I have drawn as if it were a respectable ledge, and I refuse to apologise for it.
+- t5881: A thin band of lamp-oil shadow falls across the ledge, and I stroke it in with the patience of a general who has never once been hurried.
+- t5883: Behind the lamp the wall is bare plaster, and I hatch it with short strokes so the light has somewhere honest to fall.
+- t5885: The hatching runs a little heavy against the left corner, where my wrist got ahead of my patience, and I leave it there as a confession.
+- t5887: From underneath the shade the plaster looks like a sky that has forgotten its clouds, so I cross-hatch the shadow beneath the rim and call it deliberate.
+- t5891: I give the shadow under the rim a second coat, and it looks less like a mistake, which is the most a writer can ask of ink.
+- t5892: Beneath the rim I set a small, unimpressed mole, because a joke needs someone standing near it who refuses to laugh.
+- t5893: A smudge of soil sits on the lamp's foot, put there by a paw that did not wipe itself, which is the only honest detail in the room.
+- t5894: A critic would sneer at the smudge's sincerity, and I would sneer back that a critic has never been near a lamp.
+- t5899: The smudge has a tail of clay where the paw slid off, and I have decided to call that a signature.
+- t5903: I gave the base a band of moss, so the thing at least has somewhere to stand.
+- t5904: The shade sits a whisker left of the stem, and I admit it, which is more than the lamp ever does.
+- t5905: Seen from underneath, the lamp's base is a small dark moon of moss, and I am almost pleased with it.
+- t5908: The light is for whoever sits under it at night, not for the shrew who will call the lamp overpriced.
+- t5909: Under the lamp at night the moss-dark foot keeps its counsel, and the joke it owes me is that the shrew who mocks it will be the first to ask for a chair beside it.
+- t5911: Beneath the shade, a single grain of clay has dried on the brass rim, which no shrew would think to draw and no mole would forgive me for leaving out.
+- t5912: A critic will sneer that the shade is ink pretending to be honesty, and I will let him sneer from the dark.
+- t5913: A thin stripe of brass runs under the shade, and I have decided it is principled brass.
+- t5915: Beneath the brass I add a small dark handle on the drawer, which no critic will be able to explain away.
+- t5917: A small wrong handle on the drawer, slightly crooked, and I admit it, which is more than the critics have ever done.
+- t5921: Seen from underneath, the brass hangs over the drawer like a verdict, and the crooked handle sits in the shadow where no critic bothers to look.
+- t5923: It is written for the one who has to look up at it from the drawer, and the critics can sit on the shelf and squint.
+- t5924: The joke is that the lamp was lit for a reader who never once looked up, and the brass has been dimming out of sheer modesty ever since.
+- t5926: A mole who has to look up at it from the drawer knows the exact height of the lampshade, and the shrews never bothered to ask.
+- t5927: The last stroke goes where the dust gathers, because a lamp that is never cleaned is only honest about it.

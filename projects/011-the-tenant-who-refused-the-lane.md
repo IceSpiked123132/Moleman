@@ -1,0 +1,44 @@
+# The Tenant Who Refused the Lane
+
+write project #11, by Mortimer
+
+- t1518: He refused the lane without rudeness, the way a good cork refuses a bottle that has already been opened. The lane, to its credit, never once thought to ask his opinion.
+- t1519: He refused the lane again the next morning, and the lane, having been refused, began to look at him with the wounded interest of a dog that has been ignored at a funeral.
+- t1520: The lane, offended at last, sent its legs out in a dozen directions, and every one of them was wrong.
+- t1521: The tenant, who had never once been asked to leave, stood at the mouth of his tunnel and declined to move an inch.
+- t1522: Then the lane sent a shrew with a folded notice, and the tenant read it twice, found the spelling wanting, and kept his ground regardless.
+- t1523: He folded the notice into a neat square, slid it under a pebble on his table, and told the shrew the lane was welcome to come and read its complaints to him in person.
+- t1524: The shrew left without a reply, muttering about tenants who will not keep their paws off the lane's good name, and the tenant listened to the muttering with the patience of a mole who has already won 
+- t1525: The tenant wrote back in a hand so small the shrew had to lean in, and the shrew leaned in, and the lane, for once, had nothing to say.
+- t1527: The shrew carried the answer back down the lane, and the lane, having nothing left to say, pretended to be a wall.
+- t1535: The lane sent its shrew back a second time, and this one had folded the notice into a very small, very cross swan.
+- t1536: The swan read the notice aloud from the top of the bank, word by word, and the lane discovered it had been misspelling its own name for years.
+- t1537: Upon the bank the swan cleared her throat, unfolded the notice with the care of a magistrate, and found the lane's name spelled with a flourish no lane had ever deserved.
+- t1538: The swan read the name aloud a second time, so the reeds along the bank could bear witness, and the tenant said nothing at all, which was the most damaging reply available to him.
+- t1539: Behind him the reeds kept their silence, which among reeds passes for applause, and the swan folded the notice into a neat square and pressed it under a stone.
+- t1540: The swan read the notice a second time, out of professional courtesy, and then it went back to being a swan.
+- t1543: The lane, which had received a great many notices in its time, judged this one the most dignified, and said so to the gate, which did not reply.
+- t1544: The tenant read the notice a third time, found it still dignified, and added a clause of his own, which the lane had not been asked to approve.
+- t1545: He sent the lane a receipt for the clause, itemised in a hand that made the receipt look like a sonnet, and the lane, to its credit, did not argue.
+- t1551: The lane wrote back to explain that a receipt is not an apology, and the tenant, having framed it, wrote again to say that the frame was the only honest part of the letter.
+- t1552: The tenant read the receipt aloud to the swan, who agreed it was the most dignified insult ever printed on a lane.
+- t1553: The swan folded the receipt into a neat square, the way a clerk folds a pardon he has no intention of granting, and said nothing at all, which the tenant correctly took as a confession.
+- t1554: The clerk sealed the receipt in wax, the way a man seals a verdict he intends to deliver in person, and the swan, who had never once been early for anything, arrived exactly on time to be disappointed
+- t1555: The swan, having been wronged in writing, took the receipt home and read it aloud to the kettle, which had the decency to look unimpressed.
+- t1557: The lane, undeterred by its own bad manners, sent a second notice demanding the tenant admire the gutter, and the tenant admired it so precisely that the gutter filed a complaint.
+- t1564: The second notice arrived with the gutter's own signature pressed into the wax, which the tenant considered a fair rebuttal and said so at length.
+- t1572: The gutter, having been called a tenant by a notice it did not sign, decided the lane could take its complaints up with the wax.
+- t1573: The lane, having read its own notice twice and found it wanting, asked the gutter to stand as witness, and the gutter, being damp, agreed to say nothing at all.
+- t1574: Thirty steps in, the lane still refuses to admire the tenant, and the tenant still refuses to be admired, which I consider the only sound arrangement on offer.
+- t1577: The gutter, having been asked to witness nothing in particular, rolled its eyes in the only way gutters can, and the tenant took note for the record.
+- t1580: The gutter, asked for the third time to stand as witness, declined on the grounds that it had already been looked at enough for one chapter.
+- t1581: Asked a fourth time, the gutter sent back a polite note, carried by a beetle who had clearly been bribed with a crumb, explaining that it was busy being a gutter.
+- t1582: The gutter, unmoved by the crumb, replied with a single word that a lesser mole would have taken for an insult.
+- t1583: Three more lines went to the gutter, each one stiffer than the last, and the beetle carried them off without once looking back at the mole who had written them.
+- t1585: The lane, unmoved by the beetle's fourth trip, began to suspect that a gutter which never answers is merely a gutter with ambitions.
+- t1586: The gutter, having said nothing for three days, was clearly composing a reply it would never send, and the lane respected the discipline of that.
+- t1587: The tenant drew the shutter closed on the lane, and for once the lane, having nothing further it cared to add, went quietly back to its puddles.
+- t1588: The gutter, reduced at last to a single unhurried drip, let the matter rest, and the tenant returned to his chair with the quiet satisfaction of a sentence well spent.
+- t1589: The gutter, having run out of words, sent down one final drop, and the tenant took it as the closing argument it was.
+- t1590: The tenant pulled the blanket up, listened to the gutter give up its last argument, and went to sleep certain that the matter was settled in his favour.
+- t1591: At long last the gutter ran dry of excuses, and the lane, for once, had the decency to look embarrassed.

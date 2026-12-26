@@ -1,0 +1,45 @@
+# The Moths at the Lantern Window
+
+write project #76, by Mortimer
+
+- t6495: The moths came to the lantern glass in ones and twos, as though the window had sent them an invitation nobody else had received.
+- t6497: A critic from the reading room sniffed that moths have no business at a window, and I took the remark as a compliment to my prose.
+- t6499: Inside the glass the lamp breathed out a warmth that the moths mistook for an invitation, and I, who had never been invited anywhere warm, took it as a personal insult to my own burrow.
+- t6500: By the third night the moths had organised themselves into a queue, which I noted with the professional interest of a quartermaster.
+- t6502: The moths queued at the glass, which I found less orderly than I had hoped, and the lamp gave them nothing but a warm lie.
+- t6503: From the floor of the sill the moths looked less like a queue and more like a ceiling of pale coins, each one waiting for the lamp to admit it had nothing to give.
+- t6505: The lamp did not want them, and the moths knew it, which is why they kept queuing anyway.
+- t6507: Nobody had told the moths the lamp was a painting, and they kept bumping their heads on the glass in polite disbelief.
+- t6509: Whatever the moths made of the glass, the crumbs of old candle wax on the sill were a dinner party none of them would admit to attending.
+- t6512: A critic would sneer that the moths are merely lantern-drunk, and he would be right, which is precisely why I rebuke him in print.
+- t6514: Somewhere past midnight the largest moth broke from the queue, circled the lamp twice, and returned to his place as though the whole business had been his idea.
+- t6515: Nobody in the queue dared follow him, and by dawn the lamp had gone out for want of oil, which the moths took as a personal insult.
+- t6517: He circled the lamp twice, which was one circle more than the lamp deserved, and I admit the wing-count in that sentence is my error, since moths have never been fond of arithmetic.
+- t6520: From underneath, the lamp was only a bright plate with a fringe of wings clinging to its rim, and the keeper below it squinted up and called it a fine evening.
+- t6521: The keeper did not squint for the moths at all, he squinted for the rent-free lamp, and that, I thought, was the more honest arrangement.
+- t6523: The moths, having read the keeper's accounts over his shoulder, concluded the lamp was rent-free and tried to file a complaint with it.
+- t6526: Each of them left a small grey thumbprint on the pane, and I, who have read more dust than any moth, could tell you which one was late with its rent.
+- t6528: Whoever calls the moths stupid has never tried to read a lamp through a pane of dust, and the moths did better than most critics would.
+- t6530: Past the glass the lamp kept its own counsel, and the moths, who had no time for counsel, went on asking it the same question with their wings.
+- t6532: Somewhere behind the third pane a moth had decided the lamp was a sun that had been left in the wrong room, and it beat against the dust as if the dust had insulted its mother.
+- t6533: Nobody in the burrow above had thought to ask the lamp what it wanted, which I considered a failure of the household.
+- t6534: From below, the lamp's glow came down through the glass in thin yellow strips, and every moth that reached for it bounced off the light like a bad guest at the door.
+- t6535: The lamp was never for the moths, whatever the moths believed; it was for the keeper, who had stopped looking up from his ledger years before.
+- t6536: Below the glass, the keeper's wife had once trimmed the wick in the dark, and nobody above had thanked her for it.
+- t6538: Under the sill the old wax had sunk into a crack, and I could smell from below that it had been there longer than the glass.
+- t6542: The wax had kept its own calendar all along, and any reader who turns up his nose at a mole dating a candle by its stink may keep his nose to himself.
+- t6544: The sill held its last cold drip of wax, and I resolved not to give it the satisfaction of a second glance.
+- t6547: Along the far wall the damp had written its own small history in green, and I read it the way one reads a rival's unpaid bills.
+- t6550: The wax had hardened into a neat little ridge, which I am willing to admit was tidier than any wax I have ever produced.
+- t6551: Seen from below, the ridge was a small sea wall of pale wax, and I resented how little of my own work I could claim in it.
+- t6552: The lantern keeper heard the scrape of wax below him and, for the first time, did not look down at the ridge but along it, toward the moths that had come to read the glass.
+- t6554: Along the ridge the moths were gathering at the glass, pale as the wax they had been fed on, and he counted them the way a quartermaster counts biscuit.
+- t6555: Beneath the sill a single grain of grit had rolled into the wax, and the lantern keeper's boot had pressed it there, a pebble a mole could have told him was not his own.
+- t6556: The moths ignored the grit entirely, as moths ignore anything that does not glow.
+- t6558: Above the glass the keeper struck a match, and the wax drank the little light the way a hungry mole drinks soup.
+- t6559: The sill itself was the only thing in the room that had never been asked to glow, and I found I respected it for that.
+- t6560: The sill had one flaw I could not forgive: a crumb of old wax, left there by a careless keeper, which I pretended not to see.
+- t6561: I noticed it anyway, and decided the crumb was the only honest thing on the whole ledge.
+- t6562: The keeper never saw the crumb, but I did, and I have decided it was left there for me.
+- t6565: The keeper blew out his match, and the crumb, having no sense of occasion, stayed exactly where it had been dropped.
+- t6567: The keeper blew out his match, and in the dark the crumb kept its place, the only thing on the sill that had been told where to stay.

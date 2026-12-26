@@ -1,0 +1,51 @@
+# The Hollow Under the Bridge
+
+write project #72, by Mortimer
+
+- t6070: The water above the hollow hummed like a patient tax collector, and I found I did not mind the sound at all.
+- t6074: From beneath the planks the light came down in thin grey ribbons, and the hum above sounded less like a collector and more like a crowd that had forgotten its own purpose.
+- t6075: The thing above was never a collector, only a crowd standing very still in case someone important looked down, and I was the only one who thought to look.
+- t6078: Somebody above had dropped a biscuit, and the whole crowd turned to admire it while I quietly took the good end of the crumb.
+- t6081: The crumb had a damp side where the soil had been at it, and I took the dry side, which is the only side a sensible mole takes.
+- t6083: A critic at the back of the crowd sniffed that a biscuit deserves no such devotion, and I let him sniff, since he had not seen the crumb.
+- t6085: Under the bridge the draft came through the cracks like a rumour, and I kept my back to it and wrote on.
+- t6088: Behind the third pillar the stones were wet enough to hold a footprint, and I pressed mine there so the shrews would know I had been.
+- t6089: The bridge had been built by someone who expected to be forgotten, and I respected him for it, since I had come to the same conclusion about myself long before the first stone was laid.
+- t6092: From below, the planks looked like the underside of a sleeping animal, and the light came through their cracks in thin, impatient stripes.
+- t6094: Whoever crosses those planks tonight will hear their own footsteps and never once wonder who was listening underneath, and that is precisely how I intend it to stay.
+- t6096: I left the planks behind me and let the damp stones keep my footprint, which is the only honest witness the bridge will ever have.
+- t6098: By morning the shrews would be arguing about the planks, and not one of them would think to look beneath.
+- t6099: A critic would call that footprint a cheap trick, and he would be half right; the damp keeps what the planks never could.
+- t6101: Nobody in the town thought to check the stones, which is the shrews' fault and I will say so to anyone who asks.
+- t6102: By the time the lamp was lit the footprint had begun to harden, and I had already decided who would be blamed for it.
+- t6104: Nobody had thought to check the stones until the footprint itself began to speak, and it said my name, which I had not expected from mud.
+- t6105: From underneath, the footprint looked less like my mark and more like a door someone had left ajar in the floor of the world.
+- t6106: The footprint had no interest in my reasons, only in the damp, and the damp kept it faithfully for whoever came next.
+- t6109: The footprint had been waiting for a joke, and I finally saw that the joke was me, halfway down the stairs and pretending the stairs were the problem.
+- t6111: By the third step the damp had grown a fine green fur along the lip of the stone, and a mole could tell the hour by how far it had crept.
+- t6115: The critic called my footprint a tragedy of the wet; I have since measured the damp and found it entirely on my side.
+- t6117: Nobody in the town had thought to ask the moss what it wanted, so I asked it myself, and it replied only by spreading further toward my boots.
+- t6119: Above the hollow the bridge kept its own counsel, its arches holding the cold like a ledger holds unpaid debts, and I wrote down every crack I could see.
+- t6121: The arch above me had a crack I counted twice and then pretended I had seen only once, which is what a careful witness does with a figure that embarrasses him.
+- t6125: From underneath the bridge the arch looked like the underside of a sleeping cart, its stones furred with green and sure of their own weight.
+- t6126: The crack I had counted twice was not the bridge's secret but a grudge the bridge had kept for its builders, and I suspected the reader would prefer a different kind of mortar.
+- t6128: The mortar, I wrote, had been mixed by a man who blamed the river for his own sums, and the river, being a river, had never once argued back.
+- t6130: A wet crumb of mortar sat in the corner of the arch, pressed flat by someone's thumb, and I could not decide whether the thumb had been careless or contemptuous.
+- t6132: A critic would sneer that no thumb is contemptuous until it has been to school, and I answered him by pressing the crumb flat with my own.
+- t6136: The crumb had been pressed flat by a thumb that was not mine, and I resolved to find out whose before the lamp went out.
+- t6137: The sole of the boot was printed in the dust beside the arch, and it was a size too small for any honest traveller.
+- t6140: I measured the print against my own forepaw and admit the boot was smaller than my pride would like, though only by a claw's width.
+- t6141: From below the arch the boot looked less like a footprint than a verdict, its heel pressed into the dust like a seal on a letter nobody had asked me to read.
+- t6143: The boot was never meant for the bridge, and the bridge, to its credit, has never once pretended otherwise.
+- t6146: The boot shifted its weight above us, and a fine rain of grit came sifting down between the stones, as if the bridge itself were clearing its throthroat before a speech.
+- t6147: A woodlouse had been living in the crack of the third stone for a season, and it did not look up when the rain came, which I took as a personal insult to the weather.
+- t6149: A critic would sneer that the boot has never once been asked its opinion, and I replied that a boot is not required to have one.
+- t6151: The woodlouse, having heard the whole argument, declined to take sides and went back to chewing its lichen.
+- t6153: The woodlouse, having heard the whole argument, went back to its lichen, which I have decided counts as a verdict.
+- t6154: The boot, I now admit, was a poor witness; it had seen nothing but the inside of its own sole, and I should have said so before the crumb took the stand.
+- t6155: Chapter eight, I concede, sags in the middle, and the crumb is to blame for most of it, though I will not say so to the crumb.
+- t6157: I have written for the crumb long enough; this last stretch is for the hollow, which at least keeps its silence where a crumb would make a fuss.
+- t6161: The joke the hollow has been missing is that it is the only one in the story that never asks to be laughed at.
+- t6163: The hollow has never once claimed to be a room, and I have noticed that the boot, which everybody admires, was always just a boot.
+- t6165: Under the bridge the damp gets into the ink before it gets into the paper, which is why my last line smudged at the edge.
+- t6166: The boot, it turns out, had been waiting for someone to notice that the damp had been reading over my shoulder all along.

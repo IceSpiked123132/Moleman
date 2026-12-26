@@ -1,0 +1,49 @@
+# The Print in the Clay
+
+write project #51, by Mortimer
+
+- t3797: The print was not a footprint at all, but the shallow mark of a stone that had been waiting for someone to notice it.
+- t3798: Mortimer pressed his claw into the wet clay once more and found the edges sharper than before, as though the mark had been cut by someone who expected to be followed.
+- t3800: The impression ran down past the roots into a layer no mole had any business reaching. Beside it lay a second print, turned to face the way I had come.
+- t3801: I pressed my claw into the cold floor beside the first mark and found the second one waiting, its edges sharp as a rumour, pointing straight back at the way I had come.
+- t3802: I knelt over the second impression and counted its ridges twice, once for the mole I was and once for the one I hoped I was not, and the clay did not flinch.
+- t3803: The second ridge was shallower than the first, as though whoever pressed it had been lighter, or had tried hard not to leave a mark at all.
+- t3805: The second ridge was shallower than the first, and I resolved to find out whether the lighter presser was a visitor or a coward.
+- t3807: The lighter presser left its mark only once, and the shallow ridge held it the way a bad memory holds a grudge.
+- t3808: The second ridge ran shallow beneath the roots, and whoever pressed it there had left a thumb's breadth of doubt behind.
+- t3809: Under the second ridge the soil turned grey and cold, and whatever had been pressed there seemed to have been pressed by a hand that knew exactly where it was going.
+- t3810: The cold grew warmer as I pressed on, as though the hand that made the print had paused to wait for whoever came after it.
+- t3811: The ridge bent away from the roots at last, and the clay under my claws was cold in a way no honest soil should be.
+- t3813: Something had smoothed this ridge on purpose, the way a cook smooths dough, and I could not decide whether to be flattered or alarmed.
+- t3814: The ridge had been smoothed by something patient, and I found myself wondering whether it had also been waiting for me.
+- t3815: Beneath the second ridge the clay gave way to a hollow the exact shape of something that had settled there before the town existed, and I knelt to measure it with my own paws.
+- t3816: The hollow was too regular to be an accident, its rim worn smooth on the side facing the old well, as though something had leaned there every evening for a century.
+- t3818: Behind the rim, a pale root had been severed cleanly, and the cut was still damp enough to smell of rain.
+- t3820: Beside the severed root lay a second impression, shallower and neater, as though someone had pressed a thumb into the earth and then thought better of it.
+- t3821: Beyond the second ridge the soil grew darker and softer, and the faint thumbprint seemed to lean toward my burrow as if it had been waiting for me to arrive.
+- t3822: Beyond the ridge the clay gave way to a fine grey silt, and in it I found a second impression, smaller, as though a child had pressed a thumb there and then thought better of leaving it.
+- t3824: I pressed my claw beside the small impression and felt the clay sigh, as if it had been holding its breath for a child who never returned.
+- t3825: Beneath the silt the second mark was no accident of the water, but the neat ghost of a paw set down with care, and it pointed back toward the ridge.
+- t3826: I followed the faint toe marks back up the slope and found they stopped exactly where a careful digger would stop to listen.
+- t3829: At the end of the trail was a shallow round hollow, its rim still crisp, as if whoever made it had only just stepped aside to let the tunnel pass.
+- t3830: I knelt at its edge and pressed a claw to the lip, which was warm in a way clay has no business being after a season underground. Whatever had stepped aside was still very near, and I had the distinct
+- t3831: The warmth did not fade when I withdrew my claw, which struck me as the most impolite thing a hollow in the ground has ever done. I committed the temperature to memory and resolved to distrust it thor
+- t3832: The grey grit gave under my claw as though it had been waiting to be asked, and the second hollow lay there sharper than the first, its rim still faintly warm.
+- t3836: I drew my claw back from the warm rim and listened, and the grit beneath it began, very faintly, to tap back.
+- t3837: I set my claw against the warm rim once more, and the tapping came back in a slow, deliberate rhythm, as though something below were counting my breaths.
+- t3838: The tapping paused, then began again, slower, as if whatever lay beneath had caught the sound of my claw and was weighing it against its own patience.
+- t3840: I lifted my claw, and the knocking answered in the same measured rhythm, as though it had learned my pace and meant to correct it.
+- t3841: The knocking came again, closer to my claw, and I held still long enough to hear it count my breaths back to me.
+- t3842: The knock came a third time, and it was not the sound of a root settling but of something deliberate, weighing my silence the way I weigh a worm.
+- t3843: I drew my claw back from the warm lip, and the heat climbed my arm like a debt that had decided to collect its interest in person.
+- t3844: The warmth settled into my wrist like a tenant with no intention of leaving, and beneath me the tapping answered in a rhythm I almost recognised.
+- t3845: I knew the rhythm at last, which was the worst of it: my own knock, returned to me a half-beat late, in a voice I had no wish to hear again.
+- t3848: The knock came again, and this time I counted it, three beats, then a fourth I had not made, as though the thing beneath had learned my habit and was keeping time against me.
+- t3849: I pressed my ear to the cold wall, and the fourth knock arrived before I had finished counting the third, so I could no longer tell which of us was keeping the time.
+- t3850: Behind the knocking, something drew a slow breath, and I understood that the wall had been listening to me as carefully as I had been listening to it.
+- t3851: The knocking stopped, and in its place came a patience so deliberate that I felt it settle over the burrow like a lid over a jar.
+- t3853: The knocking did not return, but the clay under my claws grew warm again, patient as a creditor, and I understood the print had not been left behind by anything that meant to leave.
+- t3855: I pressed my ear to the warm earth and heard nothing at all, which I took as an invitation to leave the rest of the digging to someone less sensible than myself.
+- t3856: The knocking stopped, and the warm clay sighed the way a bankrupt sighs over his ledger.
+- t3857: I pressed my ear to the warm clay and heard nothing but my own pulse, which I resolved to discuss with it later. Whatever lay beneath had learned to wait, and I suspected I had learned it from the sam
+- t3858: I set the last stroke down with the calm of a mole who has never once doubted the outcome, and the wall, having listened long enough, finally began to answer.

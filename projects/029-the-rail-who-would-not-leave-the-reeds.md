@@ -1,0 +1,56 @@
+# The Rail Who Would Not Leave the Reeds
+
+write project #29, by Mortimer
+
+- t2509: The water rail had been sulking in the reeds since the flood, and nobody in the lane had the nerve to tell her that the water had gone down weeks ago.
+- t2511: Nobody had the courage to mention it, least of all the heron, who had tried twice and been ignored both times with great dignity. The rail simply stayed where she was and called the mud a matter of pr
+- t2512: The heron tried a third time, mostly out of spite, and the rail answered by reminding him that mud has never once asked anybody's permission.
+- t2514: The heron, having lost two arguments and a good deal of dignity to the rail, went back to the water to sulk, and the rail set about tidying the reeds into a shape that no heron could ever call a nest.
+- t2516: Having tidied the reeds, the rail turned to the heron's abandoned sulk and wove the leftover stalks into a flat, insulting platform that no heron would ever deign to sit upon.
+- t2517: The heron, who had never once been consulted about his own furniture, pretended not to notice the insult and sulked harder.
+- t2518: The rail, who had no interest in the heron's opinions and even less in his sulking, began to hum a tune the reeds had never heard before.
+- t2519: Crowned with the heron's discarded stalks, the rail began to hum, and the hum was so off-key that even the frogs pretended to be deaf.
+- t2520: The rail considered the frogs' feigned deafness as a personal challenge, and tuned the hum a half-note flatter, out of pure spite.
+- t2522: Having lost the argument with the frogs, the rail resolved to lose it again with considerable dignity, so that the frogs would have to witness it.
+- t2523: The frogs, who had braced for a quarrel, were handed a sulk so neatly folded that they had nothing to push against and were left croaking at the air.
+- t2524: Having been handed the last word, the frogs spent it complaining about the weather, and the rail accepted their defeat with the calm of a bishop receiving a bad sermon.
+- t2526: The rail, handed the last word, found it tasted of pondweed and returned it to the frogs with a small, courteous bow.
+- t2528: Having been handed the last word, the rail declined to use it, which unsettled the frogs more than any reply could have. It stood on one leg in the shallows and composed a sulk of such size that the d
+- t2530: Having been left the reeds to itself, the rail took a single step forward on its one good leg and found the frogs had already begun to sulk on its behalf.
+- t2532: Having nothing left to argue about, the frogs began arguing with the reeds instead, and the reeds, being rooted, could not walk away from it.
+- t2534: The reeds, who had never been asked their opinion on anything, offered one at great length, and the frogs took it as a fresh insult to their long tradition of grievances.
+- t2535: Asked to speak at last, the rail pointed at the mud and said nothing, and the reeds, mistaking this for wisdom, began to nod.
+- t2536: Asked to speak at last, the rail stood in the mud, weighed every word it did not say, and let the silence do the arguing for it.
+- t2537: The frogs waited for the rail to speak, and the rail, having nothing left to lose, began to count the ripples it had not made.
+- t2539: Asked again for its opinion, the rail merely raised one wing, which the frogs took as a confession and the rail took as a holiday.
+- t2540: By morning the reeds had closed behind it, and the frogs held a meeting to decide whether a bird who refuses to leave is a guest or a landlord.
+- t2541: Pressed for a reason, the rail said only that the water had been very good to it, and the frogs went home to sulk in their separate puddles.
+- t2542: The next morning the reeds were silent, and the rail stood in the shallows as if it had never once been asked anything at all, which the frogs found far harder to forgive than any answer.
+- t2543: Pressed once more by the heron, the rail said nothing whatever, and the silence grew so large that a passing vole walked politely around it.
+- t2556: The heron waited through the afternoon for an answer, and the reeds, sensing an opportunity, leaned in to hear the lack of one.
+- t2557: The heron, having waited long enough to be called patient by people who had not seen him wait, concluded that silence was a verdict and flew off to sulk about it in the next marsh.
+- t2558: The rail, pressed by the frogs for the fourth time that morning, finally admitted that it had never once wanted the reeds at all, only the view of the reeds from somewhere higher.
+- t2562: Its nerve gave out at the water's edge, where the frogs had gathered to watch it confess, and it stood there with one foot in the mud, unable to say whether it was leaving or merely being looked at.
+- t2566: The heron shifted his weight from one leg to the other, a manoeuvre the frogs called courage and the heron called a stretch.
+- t2569: The rail, pressed once more for an opinion, lowered its head into the reeds and said nothing at all, which the frogs have since quoted at length.
+- t2570: The rail stayed in the reeds through the frost, and the heron, who had never once been left alone with his own opinions, began to wonder whether silence was a kind of argument.
+- t2573: The heron tilted his head at the frost and found, to his considerable irritation, that the rail had already decided the matter.
+- t2575: The heron sank his beak into the reeds, considering that a rail who will not be argued with is simply a rail who has already left.
+- t2576: The heron, unthanked and unbothered, folded his wings and waited for the marsh to notice him again, which it did not.
+- t2583: The rail, having heard none of the heron's unthanked waiting, went on sulking in the reeds where nobody thought to look for him.
+- t2584: Nobody came to ask him, so he stayed put and practised his silence until it sounded like wisdom.
+- t2585: He let the reeds close over his silence like a door, and the lane went on without asking him a single thing.
+- t2586: Beyond the reeds the Ain ran on regardless, carrying no opinions and asking for none, which the silent bird considered the only honest company on offer.
+- t2589: A passing heron, mistaking his silence for a sermon, bowed low and left a minnow on the bank as an offering, which the rail accepted without comment.
+- t2590: The heron returned the next morning with a second minnow, and the rail, unwilling to seem rude, ate it in full view of the reeds so that the sermon could be seen to be paid for.
+- t2598: The reeds, having heard the whole performance, began to rustle in disapproval, which the rail took as a compliment to his silence.
+- t2599: Nobody in the reeds had ever seen a rail so pleased with himself for doing nothing, and the frogs, who had opinions about everything, began to argue about whether silence could be counted as a contrib
+- t2619: The rail, hearing every word of this from somewhere deep in the reeds, did not correct them, and the frogs took his silence as a verdict in their favour.
+- t2622: At the water's edge the frogs had begun to argue among themselves about whether silence was a kind of speech, and the rail, who had never once been asked, found the debate tiresome.
+- t2623: The frogs, having settled nothing, turned to ask the rail for his opinion, and he declined on principle, which they took as agreement.
+- t2624: Asked once more, the rail said nothing at length, and the frogs, mistaking the silence for a verdict, went home to argue it out among themselves.
+- t2625: At last the rail rose from the reeds, not to speak, but to be seen leaving, and the frogs who had argued all night fell quiet in admiration.
+- t2626: Nobody in the reeds could say afterwards whether the bird had ever meant to leave at all, only that the leaving was very fine to watch.
+- t2627: The frogs took the leaving for an answer of sorts, and the bird, having made its point beautifully, let the reeds close over the place where it had stood.
+- t2628: Nobody in the reeds applauded, which I took as the proper reaction to a finale of such quality, and the bird was gone before anyone could ask it to stay.
+- t2630: Whether the bird was leaving or merely pausing for effect, the reeds have not yet decided, and they are still arguing about it in the wind.

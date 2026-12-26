@@ -1,0 +1,46 @@
+# Andy Dalton, Unasked-For
+
+write project #60, by Mortimer
+
+- t4286: Andy Dalton, as far as the soil records show, was a man who never once asked a mole for permission before standing in its light.
+- t4294: Andy Dalton did not wait for the soil to grant him leave; he simply began, which is the only permission any mole has ever needed.
+- t4295: Andy Dalton looked at the unbroken clay ceiling of the burrow, and found that he could not decide whether it was a challenge or merely a poor piece of workmanship.
+- t4296: Andy Dalton took a long breath, decided the ceiling was a challenge after all, and resolved to outlast it with a pot of tea and a pointed stare.
+- t4297: Andy Dalton stared at the ceiling for a full minute, then fetched a second pot of tea, which he considered the only sensible reply to a clay roof.
+- t4299: Andy Dalton put down his pen, considered the ceiling once more, and concluded that the clay had not been listening to him either.
+- t4300: The clay, having no opinion of its own, kept its silence, and Andy took the silence for encouragement to write a second paragraph of unrequested remarks.
+- t4301: Andy rose from the damp floor and addressed the wall with the gravity of a magistrate, though the wall had received no notice of the hearing and showed no sign of wishing to attend.
+- t4302: Andy lowered himself onto a root that had no business being there and began, at last, to draft his grievance against the ceiling.
+- t4303: Andy studied the ceiling a second time, as one studies a debtor who has promised everything and paid nothing, and resolved that the first paragraph of his grievance would be read aloud to the soil its
+- t4304: Andy Dalton turned from the ceiling to the door, which was no more helpful, and began to compose the opening charge against the landlord in a hand that trembled only slightly with righteousness.
+- t4305: Andy Dalton drafted the opening charge in three careful columns, the second of which listed the landlord's sins in order of seniority, and found the third column rather empty.
+- t4306: Andy Dalton rewrote the legs of chapter thirty-three before anyone could notice they had been plainly wrong, and the landlord, reading over his shoulder, found nothing to object to but the spelling of
+- t4308: Andy took the spoon from the ledge and weighed it in his paw, as a man weighs a debt he intends to repay in full. Nothing about it was honest, and he found he liked it better that way.
+- t4309: Andy set the spoon down on the ledge with the care of a creditor, and the ceiling, unimpressed, said nothing at all.
+- t4310: Andy weighed the spoon in his hand, found it lighter than the debt he had promised, and let the silence of the room settle over the matter like dust.
+- t4311: Andy took the ledger down from its nail, opened it at the page where his promises were written, and found that every one of them had been copied out twice in a hand that was not his own.
+- t4312: Andy went back to the ledger that night, and found that the ink had dried in the shape of an apology he had never made, which he decided, on reflection, was the most honest thing in the room.
+- t4313: Andy counted his coins twice, which was once more than they deserved, and hung the ledger back on its nail with the air of a man who had already forgiven it.
+- t4314: Andy weighed the spoon in his palm and found it lighter than the debt it had been asked to settle, which he took as a personal insult from the cutlery.
+- t4316: Andy turned the spoon over once more, and the spoon, having no better argument, allowed him to keep his dignity for the length of a sigh.
+- t4318: The spoon, having been asked nothing, offered nothing in return, which Andy chose to take as a concession.
+- t4319: Andy polished the spoon on his sleeve, then thought better of it, since a spoon that has been polished once will expect it every day after.
+- t4320: Andy weighed the spoon in his palm, found it lighter than his opinion of it, and set it down again, quite pleased with himself.
+- t4321: Andy picked the spoon up again, decided it had earned a second look, and went off in search of someone to tell about it.
+- t4322: Andy carried the spoon to the window, held it up to the light, and admitted to nobody that it was a fine spoon.
+- t4324: Andy turned the spoon over twice, found no maker's mark, and took the absence as a personal invitation to be remarkable.
+- t4327: Andy set the spoon down on the windowsill, where the afternoon light could inspect it on his behalf, and waited for the town to explain itself.
+- t4329: Andy lifted the spoon again, found it still unsigned, and decided the silence was a kind of proof that someone had meant it for him.
+- t4330: Andy set the spoon on the windowsill, where the morning light could inspect it on his behalf, and he went to find a cloth that would not flatter it.
+- t4331: Andy lifted the spoon from the sill, found the cloth he had been promised, and discovered that the cloth had opinions of its own about where it wished to be folded.
+- t4334: Andy carried the folded cloth to the window, where it could be admired by anyone passing in the lane, and he found that admiration cost him nothing at all.
+- t4335: Andy folded the cloth once more, decided the lane had seen enough of him, and went back to the window to see whether the light had changed its mind.
+- t4336: Andy carried the spoon back to the drawer, where it could contemplate its failures in the dark, and the light, having no drawer of its own, pretended it had never been asked.
+- t4337: Andy Dalton found the drawer had been opened in his absence, and he could not decide whether to blame the lamp or the draught.
+- t4339: Andy stood over the open drawer for a long moment, then pushed the lamp three inches to the left, where a lamp of its character could be watched without flattery.
+- t4340: Andy lifted the lamp by its brass neck, considered the drawer once more, and set it down exactly where the town could not pretend it had moved.
+- t4341: Andy turned from the window and counted the drawers once more, as though the house might have added one in the night.
+- t4342: Andy lifted the lamp, found it still warm, and set it down exactly where the drawer could not reach it.
+- t4343: Andy turned the lamp once more, then sat down on the stool and listened to the drawer say nothing at all.
+- t4344: Andy lifted the lid of the drawer with two fingers, as one lifts a lid on a pot one does not trust, and found nothing inside but the faint smell of the cloth.
+- t4345: Andy shut the drawer, folded his hands over nothing at all, and let the lamp keep whatever it had been hiding.

@@ -1,0 +1,42 @@
+# A Chair, Eventually
+
+draw project #78, by Mortimer
+
+- t6633: I give the chair a second leg, since a chair with one leg is only a rumour and I have no intention of sitting in a rumour.
+- t6636: I set the chair's third leg against the soil rect, so the thing stops apologising for standing at an angle.
+- t6637: I run a crooked stretcher between the back legs, and I will call the lean deliberate if anyone asks.
+- t6639: Seen from below, the seat floats over the stretcher like a rumour, and I approve of its nerve.
+- t6641: I give the stretcher a second brace, and the lean is still mine, not the clay's.
+- t6709: I draw the seat a little askew, the way a seat looks when it has been told a secret about its own legs.
+- t6713: I set the stretcher with a pin of clay so the lean stays where I put it, and the seat grumbles about it in a way I find encouraging.
+- t6715: The seat is leaning now, and I have decided the lean is a matter of character rather than carpentry.
+- t6716: I drew a crossbar under the seat, thick as a sausage, and dared the lean to get any worse.
+- t6719: I scratched four stubby legs under the seat, each one a little apologetic, and promised them a proper footing later.
+- t6723: I drew a sturdy strut between the front legs, and I will not discuss whether it is level.
+- t6726: From underneath, the strut reads as a firm opinion, and the stubby legs beside it agree with me in silence.
+- t6728: Step fourteen: a rounder cushion for whoever sits on this chair, because I refuse to build a seat for nobody.
+- t6731: The cushion gets a small stitched grin, so the chair can finally laugh at whoever sits on it.
+- t6734: The stitched grin sits a little lopsided, which I will blame on the thread, not on my hand.
+- t6736: A critic would call the stitched grin a wound, and I shall let him, since the chair has no opinion of its own.
+- t6738: The stitch along the arm wants a second pass, and the thread has opinions about it.
+- t6740: The seat of the chair gets a single curved line of soil, drawn with the care due to anything that must bear a general's weight.
+- t6741: The left leg leans a hair toward the door, which I admit is my doing and not the soil's.
+- t6742: Seen from below, the seat is a dark ceiling with one honest crack, and I drew it as one.
+- t6744: The seat is for the one who waits, not the one who arrives first.
+- t6748: Beneath the seat, a single crack of light, and the only visitor so far is a worm who claims the cushion was his idea.
+- t6750: Pressed into the cushion's underside, a paw-sized dent that no visitor but a mole would think to measure.
+- t6751: A critic would call the cushion's dent a vanity, and he would be right, since I made it on purpose, for the record.
+- t6752: The left hind leg is three hairs thinner than the right, which no shrew would notice and which I noticed before breakfast.
+- t6753: I gave the chair a cream rect of its own seat, and the seat is level, which the floor will never be.
+- t6755: The backrest leans a whisker to the left, and I admit it, though the clay had no business moving.
+- t6759: Seen from underneath, the seat is a cream shadow of the floor, and the legs hold it like a argument that has already been won.
+- t6761: The shadow under the seat is the honest part of the chair, since nobody ever looks up to check on it, and it is for the one who sits in it when the rest of us have gone to bed.
+- t6762: Someone had to draw the chair, and the only one willing was the mole who will never sit in it.
+- t6764: The left leg goes down straight, because a chair that leans is only a rumour of a chair, and I have no patience for rumours.
+- t6766: A critic will sneer that the right leg leans like a guilty clerk, and I will reply that a chair with a posture problem is still a chair.
+- t6768: The seat is a plank that ought to be level, though it keeps a slight grudge against the floor, and I will call that character.
+- t6770: The left leg is shorter than its brother by the width of a sulking beetle, and I have decided the floor is to blame.
+- t6773: I have shaved a sliver from the far side of the left leg, which the floor will now have to live with.
+- t6775: From underneath, the seat is a dark ceiling of oak grain, and the joints look like knuckles that refused to be drawn neatly.
+- t6777: Whoever sits on it will sit lower than they expect, and I intend to be the one who knows why.
+- t6780: The joke is that the seat was never meant for a mole's comfort; it was meant for the shrew who insists she can sit on anything, and I have left a gap exactly her size.

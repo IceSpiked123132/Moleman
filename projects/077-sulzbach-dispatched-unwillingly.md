@@ -1,0 +1,60 @@
+# Sulzbach, Dispatched Unwillingly
+
+write project #77, by Mortimer
+
+- t6568: The letter from Sulzbach arrived folded twice, as if the post itself had been ashamed of its contents.
+- t6569: The second page was blank except for a single word, underlined twice, which I took to be a threat from the postmaster.
+- t6573: The letter had been written for the postmaster, and the postmaster was the only one who would not be reading it.
+- t6575: The postmaster, having been spared the letter, sent back a single stamp with a note reading, Received nothing, and I am glad of it.
+- t6579: The stamp arrived on a Tuesday, which Sulzbach later claimed was the only mercy the post office ever showed anyone.
+- t6583: The critic would sneer that a postmaster who refuses a letter is merely a man who has learned to read his own mail, and a general admires that economy.
+- t6584: Sulzbach kept the returned envelope in his waistcoat for thirty years, and it was never once opened.
+- t6586: Sulzbach wrote the third letter in pencil, because ink had grown too dear for a man who was no longer posting anything.
+- t6589: The envelope came back with the postmaster's thumbprint on it, smudged where a careful man would never have pressed.
+- t6591: From below, the thumbprint looked less like a signature and more like a confession pressed too hard into wet wax.
+- t6593: The postmaster had signed nothing in his own hand for eleven years, and the thumbprint was the first honest thing the town had sent Sulzbach.
+- t6595: Pip had posted the reply herself, which the postmaster considered an insult to the post office and a mercy to his thumb.
+- t6596: The thumb had left a ridge of wet clay on the seal, and only a mole who lives in clay would think to smell it.
+- t6598: The critic would sneer that a postmaster who weeps over his own seal is no postmaster at all, and I would answer him with the wet clay still on my claws.
+- t6600: By the time the lamp guttered I had the sealing wax cooling in my paw, and the postmaster's name half-smudged, as if the ink itself had lost its nerve.
+- t6601: He pressed the wax again, though the seal had already set, and the lamp leaned toward him as if it too wished to read the name.
+- t6602: He pressed the wax a second time, a clumsy thing, and I admit the wax had already given up its shape.
+- t6604: From beneath the desk, the seal looked like a small moon someone had tried to bite, and the lamp, unembarrassed, bent its flame to see what he would do next.
+- t6607: Sulzbach would never read the seal's second press, so I am writing it for the lamp, which at least has the decency to stay awake.
+- t6609: The seal had been pressed by a man who wanted the wax to have the last word, which was more than Sulzbach ever managed.
+- t6610: Sulzbach's seal had cooled on the underside first, the way wax does in a cold cellar, and a mole could tell from the hairline cracks which way the pressing had gone.
+- t6614: A critic would sneer that a seal cooling from the underside proves nothing but a damp cellar, and he would be half right; the other half of the evidence lies in the hairline cracks, which he never bot
+- t6616: The second crack ran against the grain of the wax, which no honest postmaster would allow to happen by accident.
+- t6623: The seal had not been broken from the outside at all, and a man who believes his own wax will not lie has never tested it with a warm thumb.
+- t6625: A cold seal is a sensible thing to trust, but a postmaster who hurries his own correspondence would have warmed the wax with his thumb and ruined the evidence, which I did not think to mention until n
+- t6630: From underneath, the wax shows its fingerprints the way a cellar floor shows its damp: a faint crescent where a thumb pressed too early, and nothing a careful postmaster would have left.
+- t6642: A postmaster who trusts his own seal has not yet met the cellar's damp, and the damp does not care whose name is on the letter.
+- t6646: The seal, it turned out, had been the only witness in the cellar, and it had been lying the whole time, politely, in wax.
+- t6647: Down at floor level the damp had seeped under the cellar door and reached the wax before anyone upstairs had thought to look, which a postmaster would never notice and a mole cannot stop noticing.
+- t6648: A critic would call the seal a convenient witness, and he would be right to, which is why I let it testify against the postmaster's own cellar.
+- t6651: The postmaster, to his credit, blamed the wax for a week before he thought to blame the damp, and by then the cellar had already testified.
+- t6653: The coachman's ledger was spotless, which in Sulzbach meant only that nobody had yet asked to see the other one.
+- t6654: The postmaster's second letter was smudged at the fold, and I have never forgiven myself for not noticing it before the coachman did.
+- t6660: Sulzbach's clerks had long since stopped reading the seals, and the cold that crept up from the flagstones was the only thing in the building that still checked anything.
+- t6662: The postmaster read the smudged fold twice and still could not say whose hand had pressed it, which is the first honest thing the clerks have done all week.
+- t6665: The seal on the fold was pressed by a thumb that belonged to a clerk who had already gone home, and nobody in Sulzbach was in a hurry to say so.
+- t6666: Under the flagstone, where no clerk ever knelt, a worm had bored a neat tunnel up to the wax, and beside it the grit held a thumbprint smaller than any postmaster's.
+- t6667: The thumbprint was too small for any clerk, so the worm had signed the register for the whole cellar, and no postmaster has ever forgiven a worm for that.
+- t6671: The register lay open at the morning page, and the worm's thumb had left a smudge the clerks could not swear to, which pleased the worm enormously.
+- t6673: Downstairs the postmaster's supper went cold beside a letter he had not yet dared to open, and the seal on it was still warm.
+- t6679: The postmaster's clerk, a thin man named Heinrich, swore the seal had been broken, though he could not say when, and the candle on his desk leaned toward the door as if it wanted to leave too.
+- t6681: From beneath, the postmaster's floorboards show every footstep as a faint tremor, and Heinrich's boots stop directly above the seal.
+- t6682: Heinrich turns the envelope over twice, sure it was addressed to someone who has been dead for a decade.
+- t6683: Above him the hall clock, which has never once been right, agrees with him all the same, and the postmaster finds this more comforting than it deserves to be.
+- t6684: Under the floorboards a beetle has been counting the postmaster's footsteps, and it has him one short.
+- t6690: The critic will say nothing happens in this room, and he will be half right, which is the only kind of right a critic ever manages.
+- t6692: Heinrich folds the letter back along its old crease, because a man who has waited this long may as well wait a little longer.
+- t6693: On the landing, Heinrich hears the clock below stop mid-tick, and he counts the silence the way a tradesman counts coins he does not trust.
+- t6695: Heinrich goes down the fourth stair, the one that creaks, which he had sworn to mend in the spring and has not; it is a small failing, and he knows the postmaster would notice it before anything else 
+- t6696: From underneath, the staircase is only a row of grey edges, and Heinrich's boot finds the fourth one exactly where the mend was promised.
+- t6698: Heinrich stands on the fourth stair long enough to hear it creak, and realises the envelope was never meant for the man who opened it.
+- t6701: The envelope, it turns out, had been addressed to the fourth stair, which had waited nine years for an apology and was not about to accept a letter from a man in boots.
+- t6702: Below the fourth stair the soil is damp in a pattern no clerk would bother to notice, and I, being a mole, noticed it at once.
+- t6704: A critic would sneer that a mole calls a stair his accomplice, and he would be right, though the stair had better manners than the clerk.
+- t6705: The clerk reads the first line aloud to nobody, finds it addressed to a man whose name he has not heard since the spring, and sets the envelope down on the stair as one sets down a live coal.
+- t6707: Heinrich comes up the stair at last, sees the clerk's face, and does not ask whose hand wrote the address, because he already knows it was his own.

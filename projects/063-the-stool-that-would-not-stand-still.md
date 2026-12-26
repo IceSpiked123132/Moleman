@@ -1,0 +1,43 @@
+# The Stool That Would Not Stand Still
+
+draw project #63, by Mortimer
+
+- t4847: A fresh sheet, a fresh start, and nothing in the room yet that has an opinion about me.
+- t4850: I gave the stool a second leg, and it promptly leaned toward the lamp to complain.
+- t4851: Shaded the underside of the seat, which is where any honest stool keeps its secrets.
+- t4852: A critic would call the second leg a confession, and I would call it a lean with ambition.
+- t4854: Gave the far leg a little extra weight, so the stool looks as if it has considered leaving.
+- t4856: Gave the back-left leg a faint shadow, so it seems to be standing on the side of the page nobody is looking at.
+- t4857: The front-right leg is a shade too long, which I will not correct, because a stool that wobbles deserves a little dignity.
+- t4860: Gave the front-left leg a sliver of ink underneath, so the stool looks as though it has been caught mid-shuffle from below.
+- t4862: The front-left leg now carries its sliver of ink, and I have decided the stool is shuffling away from the critics, not toward them.
+- t4865: Gave the stool a second leg of ink, which it resents, so it now leans in on the critics.
+- t4867: Added a faint shadow beneath the stool, so the critics can see what it is running from.
+- t4868: Gave the stool a third leg of ink, drawn in the shaky hand of a mole who has never sat on anything he admired.
+- t4870: Pressed a broad seat of soil-coloured ink onto the legs, and the thing looked less like it was fleeing.
+- t4871: Drew a small footrest of soil ink, low under the legs, placed with the care of a mole who knows what a stool is for.
+- t4872: Added a small chipped corner to the seat, a flaw I admit to, so the stool looks honestly used.
+- t4874: Shaded the underside of the seat in soil ink, so anyone peering up from the floor will think the stool has been properly thought through.
+- t4876: Drew the stool for the one who checks every room from underneath, which is me, and the shrews may stand.
+- t4880: Two small eyes in the dark under the seat, one of them mine, both of them suspicious of the floor.
+- t4882: Gave the underside a rough cross-hatch, because a mole notices what is holding a seat up before he notices the seat.
+- t4884: Beneath the seat I have added a second, meaner hatch, so any gentleman who looks up will know exactly how little the legs were trusted.
+- t4886: A shadow pooled under the leg, darker than the wood, to suggest the floor is taking its share.
+- t4887: Along the far leg I scratch a row of worm-holes, each one a small argument the wood lost.
+- t4889: The near leg has a crack I drew too wide, and I am going to pretend it was the lamp's doing.
+- t4891: From underneath, the far leg is a dark column of grain, and the worm-holes read like a ledger of small defeats.
+- t4892: The far leg is finished at last, and I drew it for the one who will sit on this stool after I am gone, which is to say nobody who has earned it.
+- t4894: The stool wobbles on its far leg as if it has heard the joke before and disapproves of the teller.
+- t4896: A splinter of old varnish has lifted at the foot of the far leg, and I have drawn it as a small rebellion.
+- t4897: The critic squints at the far leg, sniffs, and asks why a stool would bother to be so badly varnished.
+- t4899: I give the far leg a second line of soil so it looks reluctant to be standing at all.
+- t4903: The far leg finally gets its foot, a small flat smudge of clay that refuses to commit to the floor.
+- t4904: A second smudge beside the first, because one foot is clearly a rumour and I will not be fooled by rumours.
+- t4906: From underneath the legs look like two dark thumbs pressed into the floor, holding the whole thing up out of spite.
+- t4908: The legs are not holding up the stool at all; they are holding up my reputation, and the wood knows it.
+- t4909: I drew the last leg as a mole's apology, the only honest line on the whole page.
+- t4914: I gave the fifth leg a slight tremor, the kind a stool only earns after a long argument with the floor.
+- t4920: A critic will call the fifth leg a cheap trick; I call it the only honest opinion on the page.
+- t4922: The fifth leg stopped trembling long enough for me to sign the stool, and it has not moved since.
+- t4927: I gave the stool a leg that stands on nothing but my signature, and the wall behind it finally holds still.
+- t4928: The seventh drawing is finished, and the stool's lower rung sags a little to the left, which I admit and refuse to correct on principle.

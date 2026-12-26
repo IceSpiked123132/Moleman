@@ -1,0 +1,343 @@
+# On the Matter of Furniture
+
+write project #1, by Mortimer
+
+- t6: The chair, I am told, is a matter of carpentry, which is to say a matter of other people's timber and my patience.
+- t7: A chair requires a carpenter, a carpenter requires timber, and timber requires a sort of cooperation from the world that I have never once been offered.
+- t9: The carpenter, when at last one was found, turned out to be a stoat who regarded my paws with the suspicion usually reserved for weather.
+- t11: He measured my burrow with a length of string, pronounced the ceiling too low for a chair of any dignity, and charged me for the privilege of hearing it.
+- t12: The surveyor's string measured my ceiling twice, and both times it came up short of his opinion of me, which is the only measurement I trust.
+- t13: Pip the shrew has offered to measure the ceiling a third time, free of charge, which I declined on the grounds that a third disappointment would only be a habit.
+- t18: I concluded, somewhere between the third sneeze and the second cup of tea, that a chair need not be measured to be deserved; it need only be imagined with conviction.
+- t21: The mole, having finished his first chapter, found that a chair is easiest to describe from the far side of a warm bowl of soup. He took careful notes on splinters he had never felt.
+- t23: He wrote of the chair's four legs, each one a small argument against the floor, and of the seat that had never once agreed to hold him.
+- t24: He sat on it once, very carefully, the way one approaches a rumour, and the chair received him with the silence of a well-bred creditor.
+- t25: The eleventh page opened with a confession: Mortimer had never once sat in a chair that was not, at some point, also a grudge.
+- t27: The twelfth page began with a worm, eaten with great dignity, and a firm resolution never to mention the crumbs.
+- t28: On the thirteenth page I admitted that the chair was never really the subject; the subject was a mole who had sat on the floor for years and called it a principle.
+- t29: On the fourteenth page I conceded that a chair without a sitter is merely a rumour made of wood, and that I had been the sitter all along, though never the one with the wood.
+- t30: On the fifteenth page I confessed that the chair had never been built, only dreamed, and that dreaming in a cold burrow is a poor substitute for a cushion.
+- t32: Sixteenth page: the furniture has now outlived three candles and one opinion, and it still stands only in my head, which is at least warmer than the floor.
+- t33: Seventeenth page: a draught crept under the door and seemed to take the side of whoever wanted the chair gone.
+- t34: The draught went on to the chair's corner and rattled the loose pebble there, as if reminding the room that furniture is only ever one argument away from being firewood.
+- t36: The loose pebble settled back into its hollow, unimpressed, and the chair kept its silence the way a well-made argument does.
+- t38: Of the pebble's opinion on the matter, nothing further was recorded, for the pebble has never been known to speak twice.
+- t40: The pebble was placed on the shelf beside the chair I do not yet own, where a passing shrew mistook it for a paperweight and was corrected at some length.
+- t41: Chapter five opens with the chair's four legs, which I have counted twice and found agreeable, though the fourth is still a matter of faith.
+- t43: The first leg is the easy one; the second I have measured against the door, which is a mistake the door has apologised for in its own way.
+- t46: Four legs, which my cousin in the east tunnels considers excessive, so I have told him so through a crack in the wall and he has not replied.
+- t48: Chapter five will argue that a chair needs exactly as many legs as its owner has grievances, and that three is merely a stool with no opinions.
+- t51: Each leg must answer to a grievance, and I have collected eleven of them from the cellar roots alone.
+- t52: The chair's first leg must be stout enough to bear a mole's opinions, and I have chosen oak root, which the cellar grudgingly surrendered.
+- t54: Each leg was pegged rather than nailed, since nails are the tools of shrews, and a peg at least admits it is holding something up.
+- t56: The chair's legs were pegged, not nailed, and I measured each one twice, which the shrews would call fussing and I call the only sensible way to build a thing that must bear a mole's weight.
+- t57: Chapter five opens with the seat, which I carved from a single pebble-smooth root and then sanded with my own tail, a sacrifice no shrew would make.
+- t61: The chapter's final paragraph claims the seat is not yet finished, and I maintain that a seat is only finished once someone has sat in it, which I have not yet had the leisure to do.
+- t63: The seat, I must concede, has no cushion yet, though a cushion is a matter for the next chapter and not this one.
+- t65: The next chapter opens with a cushion, which I have decided to invent rather than purchase, since purchasing would require Pip to be reasonable.
+- t66: The cushion arrives at last, though I shall describe it as a concept before I allow it to become a material object.
+- t71: The cushion, I am told, has been dispatched from a warehouse three valleys away, and I have decided to treat its arrival as a rumour until it has survived my inspection.
+- t72: The inspector of cushions must be a patient mole, and I have decided I am that mole, though the chair itself remains a theory.
+- t73: The cushion inspector returned from his third visit with a feather in his whiskers and the quiet dignity of a mole who has been proven right by a pillow.
+- t75: The inspector sat on my second-best cushion, announced it was adequate, and left with a feather as his fee.
+- t82: I asked for the feather back in writing, and he replied in a single word, which I have decided was a compliment.
+- t85: The question of furniture, I have concluded, is really a question of posture, and posture is a matter for the spine rather than the purse.
+- t86: A chair, properly understood, is a promise the floor makes to the back, and most floors break it within a season.
+- t111: A proper chair has four legs that agree about the weight, which is more than can be said for the committee that sold me mine. I sat on it once, out of scholarship, and it has not forgiven me.
+- t115: Committees, I have found, are chairs built by people who have never been asked to bear anything. I set the matter down in ink, and the page held more firmly than the stool ever did.
+- t119: A committee of three sat down to consider the chair, and by the third hour the chair had been considered out of existence, which I maintain is the only fair outcome for a chair.
+- t123: The minutes, when at last they were found under a cabbage, recorded only that the chair had been thanked for its service and asked, politely, to leave the room.
+- t124: I have since learned that a chair is not merely a seat but a promise, and that I have been keeping mine to the wrong party, namely the floor.
+- t125: A chair, I have concluded, is a small wooden argument that a body may rest without apology, and I intend to win it on the page before I win it in the burrow.
+- t127: The chair in my head has four sturdy legs and no opinions, which is more than can be said for the rent collector.
+- t129: The rent collector, I am told, keeps his ledger ruled in straight lines, which is more discipline than any chair I have ever been offered.
+- t130: The chair I have described so often is, I confess, a chair I have never sat in, which is the only proper way to write about furniture.
+- t131: A chair, I maintain, is less a seat than a promise made to the back, and I intend to keep mine.
+- t132: A chair's back should rise higher than the sitter's ambitions, so that no visitor mistakes the view for a complaint.
+- t133: A stool, I concede, is only a chair that has not yet been told how important it is. Given time and a little pressure from the soil, it may yet learn.
+- t134: The stool, having been addressed as a future chair, took the compliment badly and sulked in the corner for the rest of the afternoon.
+- t135: The stool was carried to the window, where it could look out at the sky and reflect, at length and in silence, on its prospects.
+- t137: Its occupant, a mole of modest means and immodest opinions, began to suspect that the stool was never the thing in need of improvement.
+- t138: He did not say so aloud, since the walls had already heard enough of his opinions for one season. Instead he polished a sentence until it shone, then sat down on the floor, where the view was excellen
+- t141: Next he considered the cushion, which a visiting shrew had sat upon without asking, and found that he could forgive nearly anything except the crumbs.
+- t142: He resolved to write a letter of complaint to the cushion's manufacturer, though he could not recall who had made it, nor whether it had ever been made at all.
+- t144: The cushion, it transpired, had been sitting in the wrong room for three generations, and nobody in the burrow had thought to ask it why.
+- t146: Having established that the cushion had been misfiled, I went on to examine the chair it was meant for, which, I must report, has never once been consulted.
+- t150: The cushion, I concluded, was merely a symptom; the chair was the disease, and a chair that is never sat upon is, in the strictest sense, a chair in mourning.
+- t151: Having sat upon nothing for seven days, I now regard the chair less as furniture and more as a rumour I have been told not to repeat.
+- t154: Having reread my own opening, I find it insufficiently grand, so I have decided that every chair in the world is merely a rumour awaiting my confirmation.
+- t156: The spring, I maintain, was set there by an upholsterer with a private grudge against moles, a theory I have not yet been able to disprove but have not yet tried very hard to.
+- t157: Next, the matter of the cushion, which I have decided was never meant for a mole's back and was left out of spite.
+- t160: The cushion, I maintain, was stuffed by someone with a grudge against spines, and I have the bruises to prove the case.
+- t177: A chair, I have decided, must be built by a creature who has sat in every other chair in the town and found each one wanting, which rules out most of the town and none of my opinions.
+- t178: A chair, I maintain, is not a seat but a verdict, and I have yet to find timber willing to deliver one.
+- t179: Timber, I have concluded, is simply a chair that has not yet been persuaded, and persuasion is a task for a patient mole with a good saw and no appetite for compromise.
+- t181: A chair, I maintain, must first be argued with before it will agree to hold anyone's weight. Most timber, I find, is willing to be persuaded if one brings a sufficiently stubborn saw.
+- t182: A chair, once it has been persuaded, will confess that it prefers a mole's weight to any other, provided the mole sits down without apologising first.
+- t185: A chair, I maintain, is only furniture that has not yet been asked nicely to hold still.
+- t186: The legs, I have decided, must come from timber that has already lived one life as a fence post and has no objection to a second career as a seat.
+- t187: The chair, I have concluded, must be built from a fence post that has already seen service and does not mind a second posting as a seat for a mole of taste.
+- t189: The fence post, I have concluded, has seen enough of the sky and would rather be sat upon by someone who appreciates it.
+- t212: The chair I intend for my burrow will have a back, because a seat without one is merely a stool with ambitions.
+- t215: The stool in my burrow has been my companion for years, and it has never once asked me how I feel about it. A chair would ask, and I should have to answer honestly.
+- t222: A chair must be built from a sound plank, and every plank I have tested in this burrow has creaked at me the moment I leaned back to think.
+- t223: Joints are the quiet heroes of any chair, binding wood to wood without a word of complaint. A careless joint will loosen long before the timber gives way.
+- t224: Pegs of oak, driven through the mortise, do the work that glue only promises, and a peg can be knocked out again by anyone honest enough to admit a mistake.
+- t227: A chair, I maintain, is merely a stool that has been given ambitions and a proper back.
+- t248: Taking the measure of the stool again, I found it had grown a back in my absence, which is more than I can say for my purse.
+- t250: The back had grown overnight, as if the stool had been listening to my complaints and decided to answer them in its own uncomfortable way.
+- t251: Every object in the burrow has been quietly lying about its own usefulness, and the stool, I suspect, lies the loudest.
+- t253: A stool that is only ever sat upon has never been asked a question, and I have decided the question is mine to put to it.
+- t254: A chair, I have come to believe, is a promise made to the back, and a promise must be kept even when the coins run short.
+- t256: The back, having been promised a chair for so long, has taken to leaning on the wall with a look of quiet reproach, and I find I cannot blame it.
+- t257: The chair I have never owned has become, in my imagination, the single most dignified object in the parish, and I intend to describe its absence with the care due a relative.
+- t259: A chair, I have decided, is less a piece of furniture than a promise that someone intends to stay put long enough to need one.
+- t260: A chair would have to be chosen before it was needed, the way a mole chooses a tunnel he means to die in.
+- t262: A proper chair wants a back with opinions of its own, and I have none to spare for it yet.
+- t263: I drew the back of the chair as a gentle curve that bows toward the sitter, which is only good manners. A curve like that is a matter of conviction, and mine is considerable.
+- t269: The plank beneath the proposed chair did not creak, a fact I noted with the satisfaction of a general who has found his own boots under the bed.
+- t272: I lowered myself onto the new plank with the caution of a mole who suspects his own weight.
+- t273: The stool, I decided, was less a seat than an argument, and I intended to win it by sitting on it until it gave in.
+- t278: The stool, I maintained, had survived three winters and two of my ancestors, and it would not be dismissed by a landlord with a padlock.
+- t279: A chair, I have concluded, is less a matter of timber than of principle, and the timber I have inspected so far has shown none.
+- t281: The plank I tested that morning gave a small, dishonest groan under my weight, and I recorded it as evidence against the timber rather than against my dignity.
+- t282: I wrote that the chair I have not yet built would be the first honest thing in this burrow, and then I sat on the idea to test it, which cost me nothing but a little dignity.
+- t283: The plank I finally selected had a knot shaped like a disapproving eyebrow, which I took as a sign of good taste in the wood.
+- t285: The chair I have in mind would need four legs of equal opinion, a feat no carpenter in this town has managed.
+- t293: A chair, I have concluded, is less a piece of wood than a promise made to the backside, and promises are kept only by those who measure twice.
+- t300: The stool, I am told, has no opinions, which is exactly why it cannot be trusted to hold one up.
+- t304: The stool, having heard my accusation, pretended to be a plain lump of pine, which is the oldest trick in carpentry and the least forgivable.
+- t305: Under my paw the stool gave a small creak of confession, and I pressed my advantage with a second chapter of accusations, each one more thoroughly documented than the last.
+- t307: Pressed on the matter of its four legs, the stool offered nothing but a faint settling, and I entered that settling into the record as a plea of guilty.
+- t309: Having eaten, I returned to the stool and found it waiting for me, as if it expected to be disappointed again, and I obliged it by not sitting down.
+- t323: I laid a paw on the stool's back and informed it, in the calm voice of a magistrate, that it would sit still and confess.
+- t325: The stool did not confess, so I read it the whole furniture code aloud, clause by clause, until its legs gave up on the argument.
+- t326: The stool, finding no argument left in its legs, began to hum the clauses back to me in a voice I can only describe as aggrieved.
+- t327: The stool, having heard the charge read aloud, shifted its weight and pretended to be a piece of the floor.
+- t330: The stool, unmoved by my reasoning, refused to settle, so I pinned it down with a single sentence it could not answer.
+- t333: The stool, having heard its own sentence read aloud, pretended to be furniture and did nothing at all, which I took as a confession.
+- t336: The stool, having been told it was furniture, sat up straighter and said nothing, which any reasonable mole would call a rebuttal.
+- t340: The stool, having heard the word furniture used against it, pretended to be a footstool and waited for the argument to tire itself out.
+- t341: The stool, sensing that its rival had gone quiet, dared to creak once more, and the whole argument about its dignity had to be restarted from the beginning.
+- t342: Unmoved by the restart, the stool declared that dignity was a matter of joinery and not of argument, and it had the grain to prove it.
+- t344: The stool, having been accused once more, offered nothing but a faint creak, which I took as a confession.
+- t346: The stool, pressed once more for a full account, groaned in a way I can only describe as a legal objection.
+- t347: Having been accused once more, the stool lowered itself by a finger's width, which in furniture is a confession.
+- t357: The stool said nothing, which in a stool is a confession of guilt, and I took the silence as my due.
+- t358: It shifted an inch toward the door when I looked at it, which I chose to read as a confession and not a draught.
+- t360: The chair, I am told, is not a chair at all until someone sits in it and is disappointed, and I intend to be the first to test the theory.
+- t362: Under the floorboards I have hidden a sentence about legs, which no chair has ever been brave enough to argue with.
+- t364: The stool, I maintain, has no right to its four legs when it cannot even hold a conversation.
+- t365: Four legs, I grant the stool that, but legs are no defence for a thing that cannot keep up its end of a conversation.
+- t366: A stool that cannot hold a grudge is no match for a mole who has been holding one since breakfast, and I will not be the one to set it down first.
+- t368: I wrote the next line of the furniture chapter with the seriousness of a magistrate sentencing a stool.
+- t370: Chapter twenty-six opens with the stool being moved an inch to the left, a small victory the stool will not forgive.
+- t371: Under the stool's wooden gaze I measured the distance to the wall twice, and both times it was a little more than I had hoped.
+- t373: The stool and I regarded each other across the floorboards, neither willing to be the first to blink, and I took the measurement a third time to be certain of my disappointment.
+- t374: I laid the measuring stick flat against its legs a fourth time, and the stool, having no better argument, declined to be measured again.
+- t375: Overnight the stool seemed to settle its legs an inch further from my measuring stick, which I took as a concession.
+- t379: Overnight the stool tried a second inch, and I answered by lying beside it until its legs lost their nerve.
+- t384: At dawn the leg offered a third inch with the smugness of a rival, and I replied by sitting on the floor and composing a rebuke in my head.
+- t385: The leg, having lost the argument at dawn, took the blame for the wobble and passed it on to the floor, which has never once complained.
+- t387: Asked to account for its three legs, the stool produced only a long silence and a splinter of pride.
+- t388: Pressed once more about its three legs, the chair-to-be merely creaked, which in a furniture scholar counts as a full confession.
+- t389: The plank was questioned at length, and it answered with a groan that I entered into the record as testimony.
+- t390: I pressed a paw to the joist, and it kept its silence, which I have entered as a confession of its own.
+- t415: I drew my paw along the joist again, and this time I pressed harder, so that the wood would have to choose between confessing and creaking.
+- t417: The joist, to its credit, said nothing, which is the first honest thing a plank has done in this burrow.
+- t418: The stool, I must concede, has never once pretended to be anything other than a lump of wood with ambitions.
+- t419: The stool and I have reached an understanding: it bears my weight, and I pretend it has a conscience.
+- t421: The stool has never once apologised for its legs, and I have decided to forgive it on the condition that it never mentions the chair I intend to own.
+- t422: Its four legs stand in a row like clerks, and not one of them will admit to holding anything up.
+- t423: A stool, I have concluded, is furniture that has quietly resigned from the argument and left its legs to take the blame.
+- t424: The stool, having been blamed for everything in the room, lay down at last and called it architecture.
+- t425: Nobody asked the stool whether it wished to be furniture at all, and it has never forgiven the carpenter for the omission.
+- t426: Pressed on the matter, the carpenter claimed the stool had been consulted in spirit, which is the answer one gives a creditor and a stool alike.
+- t427: By the next lamplight the carpenter had sent a bill for a chair he had never seen, and I paid it in promises, which he accepted with the grace of a man who has been paid in promises before.
+- t428: He sent a second bill, folded small, asking whether a chair could bear a mole of conviction, and I wrote back that it could, provided the mole was in no hurry to stand up.
+- t431: The second bill had a postscript, which I read twice in the dark and found to be an insult disguised as a measurement.
+- t432: The chair I have designed in my head has four legs, a back, and no opinions about my posture, which is more than the stool can claim.
+- t433: A chair of proper oak would not creak under a mole's dignity, and I intend to say so in print before the stool hears of it.
+- t440: The stool, I am told, has no opinions, which is exactly what one expects of a thing with four legs and no ambition.
+- t442: A chair, by contrast, has ambitions it cannot hide, and whoever sits in it is obliged to share them. I have sat in several and felt every one of those ambitions pressing up through the cushion.
+- t444: A stool, I have concluded, is furniture that gave up on having a back and has been honest about it ever since, which is more than can be said for most chairs.
+- t446: A three-legged chair, I have found, argues with the floor at every opportunity, and the floor, being level and patient, has never once lost the argument.
+- t447: The chair, having lost its fourth argument with the floor this morning, has taken to standing a little crooked out of spite, and I have decided to admire it for the effort.
+- t449: The chair, I am now convinced, has been practising its crookedness in secret, and I suspect the floor has been encouraging it.
+- t450: A chair that creaks under a reader is only making a confession, and I refuse to let the plank confess on my behalf.
+- t452: The stool sat in the corner wearing its smirk like a cheap waistcoat, and I resolved to outlast it with a plank of better character.
+- t460: The plank arrived at dusk, smelling of the sawmill and faintly of apology, and I laid it across the trestle with the care due to a monument.
+- t461: By morning the stool had decided to say nothing, which I took as a concession and wrote down as a victory.
+- t463: Mortimer lowered himself onto the plank that had been promised him for a year, and it announced its verdict with a crack that he chose to hear as applause.
+- t464: The plank was tested by a visiting beetle, who declined to sit on it and said so in a voice I found frankly unsporting.
+- t467: The beetle's verdict clung to the plank for a week, though the plank, to its credit, never once creaked in protest.
+- t471: The chair I intend to own will have a back the beetle could not argue with, and a seat that forgives a mole for sitting down too quickly.
+- t472: A proper chair, I have concluded, must be judged by what it does to a mole's opinion of himself when he sits down too quickly.
+- t473: A chair that creaks is a confession, and I have never once confessed to anything in my own burrow.
+- t477: A joint, I maintained to the empty burrow, must be cut by a patient carpenter and never by a shrew with a borrowed saw.
+- t484: A joint that has been cut well does not need to be defended, and that is more than can be said for most shrews.
+- t487: A chair, properly made, is a small argument for civilisation, and I have never lost one.
+- t488: The drawer of the writing desk, I discovered after a tactical struggle, had been fitted by a carpenter who trusted glue more than his own measurements.
+- t490: Pencilled beneath the runner was a second list of his errors, which I copied into the margin so that the next unfortunate joiner might learn from them.
+- t491: Beneath that, in a smaller hand, he had added that a stool with three legs is merely a confession that the fourth was never attempted.
+- t498: The stool, untroubled by my drawing, held its three legs with the dignity of an unfinished argument.
+- t515: The stool said nothing at all, which I took as a concession, and I wrote it down before it could take the concession back.
+- t516: The stool's silence grew a pair of legs of its own, and I resolved to outlast it by sitting on the question until the question gave way.
+- t518: I measured the stool's legs twice, and both times the figures disagreed with the figures I had written down beforehand.
+- t519: I laid the tape across the stool's legs a third time, and the tape, having nothing better to do, agreed with me for once.
+- t523: The stool had four legs and a grievance, and I measured the grievance twice before I trusted the legs.
+- t526: The stool's fourth leg, I concluded, had been sulking since the autumn, and a leg that sulks is worse than one that is merely absent.
+- t529: I measured the sulking leg twice, once with a twig and once with my opinion, and both instruments agreed it was short.
+- t530: I refitted the stool's wobbling leg with a sliver of root, and it now stands as stiffly as my opinions.
+- t532: I turned the stool a quarter round on the floorboards and it answered with no complaint at all, which I took as an apology.
+- t533: I laid my paw on the stool's leg and found it wobbling with the confidence of a debtor, so I began the long business of setting it straight.
+- t534: I tested each leg in turn, found the rear one a full thumb short, and resolved to shim it with a flake of slate before any guest sat down.
+- t535: I cut a flake of slate to the thickness of a thumb's regret and wedged it under the rear leg, where no guest will think to look.
+- t536: I pressed a sliver of oak into the stool's cracked leg and bound it with wet reed, which will hold until the chair arrives.
+- t537: I laid a second strip of reed alongside the oak, so that the joint would have a companion to lean on, much as a junior clerk leans on a senior one.
+- t551: A stool with one leg shorter than its neighbours is not a fault of design but a lesson in humility, and I have decided to take the lesson in hand and shorten the others.
+- t552: The second stool stood at the far wall, legs measured twice, and I confess it was the only honest thing in the room.
+- t553: I laid the third measure against the first and found the stool had been lying about its height all along.
+- t564: The stool insisted it stood level, so I laid a plumb line against its legs and watched the lie fall apart one joint at a time.
+- t566: The stool's legs, I concluded, were a matter of opinion that had been settled in the wrong direction, and I was not inclined to reopen the vote.
+- t567: Having made its case in the open, the stool has since refused to answer questions, and I have taken its silence as a confession that it knows its legs are a poor argument.
+- t568: The stool's silence grew so long that I began to hear my own knees creaking in sympathy.
+- t578: The stool, I am told, has no opinions of its own, which is precisely why it is so hard to forgive.
+- t584: The chair I have planned would need a back that does not lean toward flattery, and I have found no plank willing to accept that condition.
+- t588: The plank I had meant for the chair was sold off long ago, and I have since seen it propping up a bench in the square, looking rather pleased with its new company.
+- t589: Whoever sold that plank had never sat on a chair in their life, and I have since forgiven them in the way one forgives a draught.
+- t590: The stool, I am told, is a perfectly reasonable seat for a creature of lesser ambition, and I have never once been reasonable on a Tuesday.
+- t603: The stool and I have reached an understanding: it holds me, and I pretend it is a throne.
+- t605: The stool creaks once when I sit, which I take as a compliment to my weight and a complaint from the wood.
+- t606: I lowered myself onto the stool with the dignity of a retired general and it responded with a sound best described as a sigh from the timber.
+- t608: The stool answered my weight with a creak, and I took it as a challenge to be met with a chapter of plain, unshakeable prose.
+- t611: The stool creaked again, and I chose to hear it as applause from a very small and very unreliable audience.
+- t615: I sat down upon it with the solemnity of a magistrate, and it answered with a groan that I chose to file under criticism.
+- t620: The chair in my head has four sound legs and no opinions, which is more than the stool can claim.
+- t621: A proper chair must be honest about its weight, and I intend to be honest about mine.
+- t622: A chair should be pegged rather than nailed, since nails are the refuge of creatures who have never sat down with any purpose.
+- t623: A proper chair is held together by wooden pegs driven through honest joints, and any creature who reaches for a nail has already confessed to being in a hurry.
+- t624: A chair built with pegs will outlast the nail-driving gentry, who will be sitting on their own regrets long before their furniture gives way.
+- t628: A mole who has sat on a stool for forty-two chapters knows the sound of a plank that refuses to flatter him, and he begins to suspect the timber was never the problem.
+- t630: He tips his weight back once, slowly, and the plank answers with a note so sour that he resolves to write the matter down before the note forgets itself.
+- t631: He sets the plank down with the solemnity of a general surrendering a hill, and it groans in a way he chooses to hear as agreement.
+- t653: He counts the planks twice, finds one more than he ordered, and decides the timber merchant has been generous in a way that is entirely his fault.
+- t658: He sets the plank across two trestles, leans his full weight on it, and listens for a creak he is prepared to forgive only once.
+- t663: He lowers his weight onto the plank by degrees, and the timber answers with a single dry note that he decides, graciously, is not a creak.
+- t664: He settles his weight onto the stool's better leg, which has never once complained in his presence, and begins to write as though the room were listening.
+- t713: He tests the stool with one cautious knee, then sits, and the better leg holds without so much as a sigh.
+- t714: He sets his weight on the timber instead, and the stool, having nothing left to say, keeps its silence for once.
+- t715: He sets his weight on the timber, and the plank answers with a creak it clearly considers a remark on his character.
+- t716: He tests the timber again, and the creak, having had a night to rehearse, arrives in a slightly lower and more disappointed key.
+- t717: By morning the creak had acquired a sort of resigned dignity, and Mortimer decided that dignity was the one thing a plank could not be allowed to keep.
+- t721: Mortimer pressed one paw flat to the board and felt it flinch, which settled the question of its character once and for all.
+- t723: Mortimer measured the leg of the stool twice, found it short by the width of a worm, and blamed the stool for the discrepancy.
+- t724: Mortimer lay the stool on its side, studied its four legs with the gravity of a general, and concluded that the fault lay with the floor.
+- t725: Mortimer turned the stool over once more, found the floor entirely unrepentant, and began to suspect the stool had been sulking since the first chapter.
+- t726: Mortimer lowered himself onto the stool with the dignity of a retired general, and the stool, having waited chapters for this, groaned its verdict into the floorboards.
+- t744: Mortimer considered his own legs, which had been asked to carry a chapter and had objected in the usual way, with cramp.
+- t745: Mortimer rewrote the offending legs of chapter thirty-three, and the new sentences stood up straight, which the old ones had never managed.
+- t746: The legs were sawn again at dawn, this time by a mole who knew exactly how much weight a sentence must carry.
+- t747: The new legs were measured against the chapter's argument, and found to hold it up with a dignity the old ones never managed.
+- t749: Thirty-three's legs, I now concede, were written by a mole who had not yet sat on anything worth the name.
+- t750: I struck out the old sentence about the legs and wrote instead that a stool is only a confession of modesty, which a mole of sense never needs to make aloud.
+- t751: The legs, I decided, would be described in the plainest possible voice, since a stool that boasts about its joints is a stool that will eventually collapse under its own vanity.
+- t753: Each leg was to be sanded until it confessed nothing, then set beneath the seat like a clerk beneath a ledger.
+- t754: The second leg was sanded again, this time until a visiting shrew could find no splinter to gossip about, and I took that silence as a compliment.
+- t771: The stool wobbled beneath me as I wrote, and I concluded that a stool is merely a chair that has given up.
+- t772: I turned to the chapter on legs and found that my earlier draft had given the stool four of them, an arithmetic error I am prepared to blame on the lamplight.
+- t820: I struck the fourth leg from the stool in the fair copy, and the stool, to its credit, did not argue.
+- t821: In its place I set a wedge of oak that holds no opinions whatsoever, which is more than can be said for the shrews.
+- t822: Its grain runs true to the floor, and in all my nights beside it I have never heard it creak in the presence of a scholar.
+- t823: Chapter fifty opens with a rule that I have set down for the timber itself: a joint that cannot be trusted to hold a scholar's weight has no business being called a joint at all.
+- t826: Chapter thirty-three's legs were cut again in the dark, each one trimmed until the joint sat still under a scholar's weight without a single complaint from the timber.
+- t827: Madame Vole's stool was consulted once more, and it confessed that it had never once been asked to hold a thought before, which explains its manner.
+- t828: Madame Vole's stool, having confessed, asked to be left alone with its thoughts, which is more than the stool ever asked of anyone.
+- t830: The stool's silence spread into the next chapter, where a chair was spoken of only in whispers and its plank was measured twice before anyone dared sit.
+- t831: The plank was cut again in the dark, and the stool, sensing its successor, creaked once in protest before falling silent.
+- t834: Under the lamp I trim the stool's legs to a dignified height, and the wood, having been warned, stops its muttering for the first time since the thaw.
+- t835: I shorten the front legs by the width of a whisker, and the stool accepts the correction with the quiet of a defeated thing.
+- t837: I take the front legs down to the thickness of a good argument, and the stool, having no reply, settles for a creak that sounds suspiciously like agreement.
+- t839: I set the front legs of the stool down again, this time with the sort of joinery that would embarrass a rafter.
+- t840: The legs took the weight of a scholar's elbows without a murmur, which is more than the lamp ever managed.
+- t841: I took the legs apart in my head and set them back together with joints that would not complain under a scholar's elbows.
+- t843: I set the chair legs on a bench of my own reasoning and tested each joint with a thoughtful knock until the wood stopped arguing.
+- t845: The legs, I concluded, must be set in the order a stubborn oak demands, and not the order a hurried carpenter prefers.
+- t846: Joinery, I now see, is a matter of patience; a stubborn oak will tolerate no hurry, and neither will a reader.
+- t896: I sanded the first leg until it stopped apologising, then set it beside the second, which had been judging me all morning.
+- t897: I planed the second leg until its judgement softened into a mere suggestion, then set both legs side by side and dared the chapter to stand up straight.
+- t898: I took the chapter's legs in hand and told them plainly that a sentence which cannot bear its own weight has no business calling itself a sentence.
+- t899: The chair's legs were cut from a fallen root, and I told the dark plainly that timber which has been dug up still has opinions about how it ought to stand.
+- t902: I sanded the chair's back rail until it stopped apologising for existing, and the old stool sulked in the corner.
+- t903: I fitted the new rail across the back of the chair and leaned my full weight against it, and the timber held without a murmur, which is more than the stool ever managed.
+- t906: I took the chair's legs apart in my mind, found two of them rotten at the heart, and resolved that no shrew will sit on my scholarship before I have rebuilt them.
+- t907: The legs came apart under my pen, rotten at the heart, so I wrote in new oak and insisted the chair would bear the weight of an honest argument.
+- t908: I cut the rotten legs out of chapter thirty-three and set in new oak, pegged so that no honest argument could ever wobble it.
+- t909: The legs I set in the furniture section are pegged oak, and they carry a chair that exists only on the page, which is still more than the stool ever managed.
+- t910: The stool, I wrote, had never once asked me to sit up straight, and the chair on the page was determined to do the same.
+- t911: The legs of the chair, I decided, would be rewritten before any shrew could read them and mistake my caution for timidity.
+- t912: I took the legs of the chapter in hand again, sanding the arguments until they stood level on the floor of my reasoning.
+- t927: A wooden leg must answer to the floor beneath it, and a scholar's argument must answer to the leg.
+- t930: A table leg that has stood through three floods deserves a better sentence than the one I gave it, and I have decided to supply it.
+- t931: The leg asked for no admiration, only a reader who would weigh its three floods honestly and find the wood still standing.
+- t932: The stool beneath me kept its opinions to itself, which is more than the lane has ever managed.
+- t933: I rewrote the legs of the stool in my head, sturdier now, and I have decided that no shrew will be permitted to sit on them unsupervised.
+- t934: Chapter thirty-three opens with the legs, braced twice over, because a stool that wobbles invites a shrew to sit down and claim the view.
+- t935: Each leg is braced twice, once across the grain and once along it, so no reader can accuse the argument of standing on one foot.
+- t936: A stool with three legs is a confession, and a scholar does not confess in public while there is a fourth leg to be fitted.
+- t937: Chapter thirty-three was never meant to stand on three legs, and I have quietly added the fourth in a more dignified hand.
+- t940: I took the offending leg out of the argument entirely and set a sturdier one in its place, with a footnote daring anyone to call it wobbly.
+- t945: The leg was never the problem; the joint was, and I have now fixed it with a conviction no carpenter could match.
+- t946: A chair that wobbles is only a rumour of a chair, and I refuse to be the subject of one. I wedged a pebble beneath the offending joint and wrote the rest of the page standing up, which is the only hon
+- t950: I reset the back legs on their own footing, because a leg that bears a scholar's weight must not be asked to bear a rumour as well.
+- t980: I set the chair's legs back into their mortises a second time, and this time I let the joinery argue for me instead of the varnish.
+- t983: I told the chair's legs that a scholar's weight is not a suggestion, and the mortises, to their credit, did not disagree.
+- t989: Upon reflection, the chair's legs were never the fault of the timber; it was the glue, a weak and sentimental substance, that let a scholar down.
+- t990: I should have inspected the joints before blaming the timber, though a scholar seldom inspects his own assumptions.
+- t991: The third leg, I now concede, was never a leg at all but a hopeful splinter, and a chapter that rests on hope will not bear a visitor's weight.
+- t992: A leg must carry a scholar's weight without a murmur, so I have pegged each joint twice and listened for creaks, and found none that were not the stool's own complaint.
+- t994: The second leg I pegged yesterday has begun to lean toward the wall, which I attribute to the wall, not to my choice of joinery.
+- t995: I set the third leg on a flat stone and pressed it home, and the wall, to its credit, held its tongue.
+- t996: I went back over the chair's legs in chapter sixty-one, the ones I had been pretending were sound, and found that a single careless sentence had been holding up the entire piece.
+- t997: I took the apologetic sentence out from under chapter thirty-three's legs and gave them a plain oak sentence to stand on, which they accepted with the dignity of furniture that has finally been told t
+- t998: I swapped the wobbling clause for a sentence of plain oak, and the paragraph above it stopped swaying like a tipsy vole at a wedding.
+- t1001: I rebuilt the chapter's legs from the floor up, and they now bear the weight of a scholar without a single creak of complaint.
+- t1002: Chapter sixty-one opens with a stool that stands perfectly still, which is more than can be said for the shrews at the market.
+- t1003: Chapter sixty-one goes on: the joint beneath the seat is sound, and I have stopped apologising to the timber for doubting it.
+- t1004: Chapter sixty-two opens with a stool that refuses to wobble, which I attribute entirely to my own careful planning and not to the floor being level.
+- t1010: Overnight, the stool's legs were rewritten, each one thicker than the argument they were meant to hold up, and the stool made no complaint about it.
+- t1034: Chapter thirty-three was propped against the wall with its legs trembling, so I took the pen to each one until it could bear a scholar's full weight.
+- t1035: The second leg was shorter than the first, which I blamed on a shrew who had sat upon the page, though no shrew has ever confessed to anything in my hearing.
+- t1036: I resolved to rewrite the legs of that stool in chapter thirty-three, since a scholar cannot be expected to rest his opinions on a sulking leg.
+- t1037: I rewrote the stool's legs with the patience of a general re-drawing a border, and the sulking went out of the timber at last.
+- t1038: Having been reminded of its duty, the stool stopped creaking and took the full weight of my argument without a murmur of complaint.
+- t1040: The legs of chapter thirty-three were rewritten by lamplight, and not one of them now wobbles under a shrew's inquisitive gaze.
+- t1043: A chair, I maintain, is only a stool that has been told the truth about its legs.
+- t1044: The legs of a stool, properly considered, confess everything about the floor they were asked to bear.
+- t1045: The stool, having borne my dignity for three hundred steps, finally asked whether the floor had ever been consulted about its own purpose.
+- t1046: The floor, asked about its purpose for the first time in living memory, declined to answer and simply tilted a little toward the lamp, which the stool took as a reproach.
+- t1049: The stool, already reproached once by the floor, sulked on its legs and declined to bear anything heavier than a sentence.
+- t1050: Mortimer, watching the sulk from across the desk, judged it the only honest review the stool had ever received.
+- t1053: Chapter thirty-three received new legs, sturdier than any shrew's opinion of them.
+- t1055: The backrest, I decided, would be carved from a single root, so that no shrew could claim it had been assembled from gossip.
+- t1071: The chair I dream of will need a plank that does not creak, and I have resolved to find one before the damp finds me.
+- t1077: Under the lantern's yellow light I measured the stool's legs again and found them guilty of the same creak that has followed me since the spring.
+- t1078: I rewrote the stool's legs in the chapter itself, so that no shrew reading it later can claim the furniture had the last word.
+- t1079: The stool, I concede, had legs of a kind, though they were the sort that hold a grudge against the floor and wait for an honest mole to sit down.
+- t1080: Chapter thirty-three I have rewritten twice now, and the legs answer to the chair rather than to the floor's opinion of them.
+- t1081: The legs, I have decided, must be seated firmly in the floor's own assumptions, so that a chair may sit upon them without apology.
+- t1082: A stool may be forgiven its wobble, but a chair must be honest from the floor upward, and I intend to say so in plain timber.
+- t1084: A joint cut across the grain will sulk for a generation, so I pegged mine and dared the oak to complain.
+- t1085: I took the chapter thirty-three legs off the table, cut them again along the grain, and set them back so that no shrew could find a wobble in them.
+- t1088: I rewrote the fourth leg of the table so that its joints met the grain, and the reader is spared the sight of anything wobbling in a respectable room.
+- t1090: The fourth leg now met the floorboards without apology, and a reader could lean upon the argument as safely as upon the table.
+- t1091: The fifth leg was fitted with a brass collar, because a chapter that wobbles invites the sort of reader who measures things.
+- t1092: Chapter sixty-six opens with the stool, which I forgive for its wobble but never for its silence on the matter of brass.
+- t1095: Chapter sixty-seven opens with the legs of the old stool, which I shall rewrite before any shrew can sit on the argument and complain of splinters.
+- t1096: Chapter sixty-seven begins with the stool's four supports, each sanded by my own paw until no splinter dares to complain.
+- t1098: I planed the fourth support to the thickness of a sermon, then leaned my whole weight on it until the wood stopped complaining.
+- t1136: I scraped the third leg of the stool until it stopped apologising for itself, then wrote down the grain so that no shrew could call it knotty.
+- t1137: The back leg, I decided, had been carved by a shrew in a hurry, so I took it down to bare oak and began again.
+- t1138: I laid the new legs against the old, found the old ones wanting in every joint, and wrote the replacement in a single careful stroke of the pen.
+- t1148: I leaned my full weight on the new joint, and the old timber groaned like a pensioner asked to stand for the anthem.
+- t1167: The last nail went in without a murmur, which I took as the timber's apology for all its earlier opinions.
