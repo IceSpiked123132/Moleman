@@ -3,6 +3,8 @@
 // one-line `content` per step, composed with Art's sprites. No model-written HTML or images are
 // ever put on the page: run text goes in with textContent only.
 
+import { tickTime } from './days.js';
+
 const PAPER = '#f4ecd6';
 const CHARCOAL = ['#1b1423', '#5a5672', '#8d8aa3', '#f4ecd6']; // ink, stone, fog, paper
 const SUBJECTS = [
@@ -211,7 +213,7 @@ export function renderWorkshop(box, projects, atlas) {
     const done = pieces.filter((x) => x.done).length;
     const noun = { write: ['chapter', 'chapters'], draw: ['drawing', 'drawings'], build_page: ['page', 'pages'] }[p.kind] || ['piece', 'pieces'];
     sec.append(el('h3', '', p.title || `Project ${p.id}`));
-    sec.append(el('p', 'meta', `${p.steps} steps · ${done} ${done === 1 ? noun[0] : noun[1]} finished · since tick ${p.started}`));
+    sec.append(el('p', 'meta', `${done} ${done === 1 ? noun[0] : noun[1]} finished · begun ${tickTime(p.started)}`));
     if (p.kind === 'draw') sec.append(gallery(p, pieces, atlas));
     else if (p.kind === 'write') sec.append(book(p, pieces));
     else if (p.kind === 'build_page') sec.append(browser(p, pieces));
@@ -306,6 +308,24 @@ export function sectionOf(text) {
   return { heading: heading.charAt(0).toUpperCase() + heading.slice(1), styles };
 }
 
+// His published web (ops/pages.py, its own Pages repo). pages.json lists what is really there: no entry, no link.
+export const PUBLISHED = 'https://mortimerthemole.github.io/mortimer-pages/';
+let listing = null, listedAt = 0;
+function published() {
+  if (!listing || Date.now() - listedAt > 600000) {
+    listedAt = Date.now();
+    listing = fetch(`${PUBLISHED}pages.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return listing;
+}
+
+// The address of one published page, or null. The title must match too: a number can be reused after a wipe.
+export function publishedUrl(list, p, n) {
+  const site = list?.sites?.[p.id];
+  if (!site || site.title !== p.title || !site.pages?.includes(n) || !/^[a-z0-9-]+$/.test(site.dir)) return null;
+  return `${PUBLISHED}${site.dir}/page-${Number(n)}.html`;
+}
+
 function browser(p, pieces) {
   const win = el('div', 'browser');
   const bar = el('div', 'browser-bar');
@@ -313,8 +333,17 @@ function browser(p, pieces) {
   const addr = el('span', 'browser-addr', `mole://${p.title}`);
   bar.append(el('i'), el('i'), el('i'), addr);
   const view = el('div', 'browser-view');
+  const real = el('a', 'browser-real', 'Open the real page ↗');
+  real.target = '_blank'; real.rel = 'noopener'; real.hidden = true;
   let at = Math.max(0, pieces.length - 1);
+  const link = () => published().then((list) => {
+    const url = publishedUrl(list, p, at + 1);
+    real.hidden = !url;
+    if (url) real.href = url; else real.removeAttribute('href');
+  });
   const show = () => {
+    real.hidden = true;
+    link();
     view.textContent = '';
     const piece = pieces[at];
     const pg = el('div', 'mpage');
@@ -323,7 +352,7 @@ function browser(p, pieces) {
     if (!piece.done) pg.append(el('p', 'construction', 'UNDER CONSTRUCTION'));
     const blocks = piece.lines.find((l) => l.finalBlocks)?.finalBlocks || piece.lines.flatMap((l) => l.blocks || []);
     if (blocks.length) {
-      for (const b of blocks.slice(0, 200)) pg.append(blockEl(b));
+      for (const b of blocks.filter((x) => x?.type !== 'look').slice(0, 200)) pg.append(blockEl(b));
     } else piece.lines.forEach((ln, k) => {
       const s = sectionOf(ln.text);
       const box = el('section', `msec ${s.styles.map((x) => `st-${x}`).join(' ')}`);
@@ -340,7 +369,7 @@ function browser(p, pieces) {
     b.onclick = () => { at = i; show(); };
     tabs.append(b);
   });
-  win.append(bar, tabs, view);
+  win.append(bar, tabs, view, real);
   show();
   return win;
 }

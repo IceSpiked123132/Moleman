@@ -174,12 +174,12 @@ CANVAS = 32
 COLORS = ("ink", "soil", "clay", "cream", "moss", "sky", "gold", "rose")
 SHAPES = {"circle": ("x", "y", "r"), "rect": ("x", "y", "w", "h"), "line": ("x", "y", "x2", "y2"), "dot": ("x", "y")}
 MAX_STROKES, MAX_CANVAS = 3, 60
-BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee")
-BLOCK_STYLES = ("plain", "blink", "rainbow", "border")
+BLOCK_TYPES = ("heading", "text", "list", "quote", "marquee", "callout", "divider", "look")
+BLOCK_STYLES = ("plain", "blink", "rainbow", "border", "shake", "shadow", "stamp", "glow", "tilt")
 MAX_BLOCKS_PAGE, KEEP_FINISHED = 16, 12
 
 # kind (for the split and the ledger) and boredom key of each action
-KIND = {"post": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
+KIND = {"post": "care", "jar": "care", "bone": "care", "bottle": "care", "fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
         "write": "workshop", "draw": "workshop", "build_page": "workshop", "read": "workshop",
         "eat": "care", "rest": "care"}
 BORED_KEY = {"fill": "market", "dig": "market", "sell": "market", "buy": "market", "craft": "market",
@@ -250,6 +250,7 @@ def upgrade_state(st):
             st.setdefault("world_pending", []).extend(letters)
             st["benefactor_logged"] = True
     st["desk_locked"] = desk_locked(st)
+    deep_state(st)
     st.setdefault("fullness", FULL_START)
     if not isinstance(st.get("feelings"), dict):
         start = st.get("mood", FEEL_START)
@@ -272,6 +273,7 @@ def upgrade_state(st):
     st.setdefault("commission", None)
     st.setdefault("commission_log", [])
     st["shelf"] = shelf(st)
+    shop_view(st)
     for p in st["projects"]:
         for k, v in empty_work(p["kind"]).items():
             p.setdefault(k, v)
@@ -386,12 +388,12 @@ def refuse(text, event="refused_invalid"):
 
 
 # ---------------------------------------------------------------- market actions
-def haggle(rng, tr, t_cfg, x, nerves=False):
+def haggle(rng, tr, t_cfg, x, nerves=False, bonus=1.0):
     """x = how far the mole pushes beyond the fair price. True, False, or None (refuses to deal).
     nerves: his calm is under 30, so he haggles worse."""
     if tr["mood"] < 0.25:
         return None
-    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0) * tr.get("folk_mult", 1.0)
+    tol = t_cfg["haggle"] * tr["mood"] * (0.6 if nerves else 1.0) * tr.get("folk_mult", 1.0) * bonus
     if x <= tol:
         return True
     if x <= 2 * tol:
@@ -460,7 +462,7 @@ def do_sell(st, rng, a):
     gate = _haggle_gate(st, tid, pct > 1)
     if gate:
         return gate
-    ok = haggle(rng, tr, cfg, pct - 1, st["feelings"]["calm"] < 30) if pct > 1 else True
+    ok = haggle(rng, tr, cfg, pct - 1, st["feelings"]["calm"] < 30, HAT_HAGGLE if "hat" in shop_state(st)["owned"] else 1.0) if pct > 1 else True
     if ok is None:
         return refuse(f"{cfg['name']} is in too foul a mood to deal.", "refused_mood")
     if not ok:
@@ -619,6 +621,238 @@ def commissions_step(st, added):
     added.append({"tick": st["tick"], "kind": "commission",
                   "text": f"{TRADERS[tid]['name']} wants one {g} by day {due // TICKS_PER_DAY + 1} and will pay "
                           f"{pay} coins for it: {reason}."})
+
+
+# ---------------------------------------------------------------- Magpie & Sons (Jonathan, 2026-12-22)
+# A shop he may want things from. Everything in the window is on offer at once, at fixed prices. Saving is
+# his own choice: nothing is taken from him, nothing grows on its own. A jar per item keeps what he sets aside
+# out of the landlord's reach (rent takes `coins` only). What nudges him is a REASON that shows up in his
+# situation (a refusal, a finished chapter, a letter, Bram wearing the thing); he can save, ignore, or let go.
+SHOP_ITEMS = [  # (id, name, price, what it is)
+    ("hat", "the top hat", 2000, "a top hat he will wear on screen"),
+    ("spectacles", "the gilt spectacles", 6000, "gilt spectacles for reading his own chapters"),
+    ("plaque", "the brass name plaque", 15000, "a brass plaque for the burrow door"),
+]
+ITEM_MEANS = {"hat": "being taken seriously", "spectacles": "being taken for a scholar", "plaque": "being remembered"}
+ITEM_EFFECT = {"hat": "traders hear your haggles out a little more", "spectacles": "writing, drawing and reading feel like scholarship",
+               "plaque": "every letter you read feels like it was meant for someone who matters"}
+HAT_HAGGLE = 1.15
+JAR_KEEP = 150                 # coins he keeps in his pocket before a deposit option shows
+JAR_MATCH = 0.2                # Mrs. Magpie adds this share to a deposit he chooses
+WANT_GAP = 30 * TICKS_PER_DAY   # between wants, at least (about 1.5 real days)
+WANT_CHANCE = 1 / 60           # a tick, with a reason at hand, scaled by his mood
+WANT_LAST = 20 * TICKS_PER_DAY # an unanswered want fades after about a real day
+NUDGE_TICKS = 360              # after the shop is new to a state, the shop is called out for this long, until he mentions it
+SHOP_WORDS = re.compile(r"magpie|\bshop\b|flyer|top hat|spectacles|plaque|\bjar\b|\bfreehold\b", re.I)
+SHOW_TICKS = 5                 # ticks the wish line stays on his screen
+WANT_SHOW_EVERY = 10 * TICKS_PER_DAY
+LET_GO_DAYS = 60 * TICKS_PER_DAY
+# Bram the rival: he eyes an item that Mortimer has set coins aside for (or wants), with about 2 real days of
+# warning; if its jar is not full by then he buys it and wears it. It is back about 1.5 real days later.
+RIVAL_WARN, RIVAL_BACK, RIVAL_GAP, RIVAL_CHANCE, RIVAL_MIN_JAR = 40 * TICKS_PER_DAY, 30 * TICKS_PER_DAY, 140 * TICKS_PER_DAY, 1 / 48, 0.3
+
+
+def shop_state(st):
+    sh = st.setdefault("shop", {})
+    for k, v in (("jars", {}), ("owned", []), ("want", None), ("want_closed", -999), ("shown_tick", -999), ("show", False),
+                 ("let_go", {}), ("sold_out", {}), ("bram_wears", []), ("rival", None), ("rival_closed", -999), ("announced", False), ("show_until", -1), ("nudge_until", None), ("nudge", False)):
+        sh.setdefault(k, v)
+    for k in ("deposits", "shown_pct", "opened"):   # first draft of the jar (never live): forced saving is gone
+        sh.pop(k, None)
+    return sh
+
+
+def item_by_id(i):
+    return next((x for x in SHOP_ITEMS if x[0] == i), None)
+
+
+def want_item(st):
+    w = shop_state(st)["want"]
+    return item_by_id(w["item"]) if w else None
+
+
+def jar_of(st, i):
+    return round(shop_state(st)["jars"].get(i, 0))
+
+
+def shop_view(st):
+    """What the viewer reads: state.shop.wish (the wanted item id or null), jar (its jar), items (names, prices, jars)."""
+    sh = shop_state(st)
+    w = sh["want"]
+    sh["wish"] = w["item"] if w else None
+    sh["jar"] = jar_of(st, w["item"]) if w else 0
+    sh["items"] = [{"id": i, "name": n, "price": pr, "owned": i in sh["owned"], "sold_out": i in sh["sold_out"],
+                    "jar": jar_of(st, i)} for i, n, pr, _ in SHOP_ITEMS]
+
+
+def spare_coins(st):
+    return 0 if st["debt"] > 0 or rent_shortfall(st) else max(0, st["coins"] - JAR_KEEP - rent_due(st["tick"]))
+
+
+def reason_for(st, i):
+    """A reason, in his own situation, to want item i right now; None if there is none."""
+    sh = shop_state(st)
+    if i in sh["bram_wears"]:
+        return f"Bram walked out of Magpie & Sons wearing {item_by_id(i)[1]} on purpose."
+    if i == "hat":
+        if any(st["tick"] - t <= 36 for t in (st.get("last_refusal") or {}).values() if isinstance(t, int)) or \
+                any(tr.get("refused_tick") is not None and st["tick"] - tr["refused_tick"] <= 36 for tr in st["traders"].values()):
+            return "A trader refused you lately. Nobody refuses a mole in a top hat."
+        if st["coins"] >= 600:
+            return "You have never had this much in your pocket, and a top hat is what that looks like."
+    if i == "spectacles" and (st.get("finished_work") or len(st.get("interests", [])) >= 2):
+        return "Your chapters keep being taken for a hobby. Spectacles are what scholarship looks like."
+    if i == "plaque" and (st.get("inbox") or (st.get("postbox") or {}).get("read")):
+        return "People write to you now. A plaque on the door would help them find you, and help you be remembered."
+    return None
+
+
+def want_step(st, added):
+    sh, t = shop_state(st), st["tick"]
+    w = sh["want"]
+    if w:
+        if w["item"] in sh["owned"] or t - w["tick"] > WANT_LAST:
+            sh["want"], sh["want_closed"] = None, t
+        return
+    if t - sh["want_closed"] < WANT_GAP:
+        return
+    rnd = random.Random(f"want:{st['seed']}:{t}")
+    mood = 1.5 if st["feelings"]["joy"] >= 65 else 0.5 if st["mood"] < 40 else 1.0
+    if rnd.random() >= WANT_CHANCE * mood:
+        return
+    cands = [(i, r) for i, _, _, _ in SHOP_ITEMS if i not in sh["owned"] and i not in sh["sold_out"]
+             and t >= sh["let_go"].get(i, 0) and (r := reason_for(st, i))]
+    if not cands:
+        return
+    i, r = rnd.choice(cands)
+    sh["want"] = {"item": i, "reason": r, "tick": t}
+    sh["show"], sh["shown_tick"] = True, t
+    added.append({"tick": t, "kind": "shop", "item": i, "price": item_by_id(i)[2], "text": f"Magpie & Sons: he catches himself thinking about {item_by_id(i)[1]}. {r}"})
+
+
+def rival_step(st, added):
+    sh, t = shop_state(st), st["tick"]
+    for i, back in list(sh["sold_out"].items()):
+        if t >= back:
+            del sh["sold_out"][i]
+            sh["bram_wears"] = [x for x in sh["bram_wears"] if x != i]
+            added.append({"tick": t, "kind": "shop", "text": f"Mrs. Magpie has found another of {item_by_id(i)[1]} and put it back in the window."})
+    r = sh["rival"]
+    if r:
+        item = item_by_id(r["item"])
+        if r["item"] in sh["owned"]:
+            sh["rival"], sh["rival_closed"] = None, t
+        elif t >= r["due"]:
+            sh["rival"], sh["rival_closed"] = None, t
+            if jar_of(st, item[0]) >= item[2]:
+                added.append({"tick": t, "kind": "shop", "text": f"Bram came for {item[1]} and found the jar already full. He left grumbling."})
+            else:
+                sh["sold_out"][item[0]] = t + RIVAL_BACK
+                sh["bram_wears"].append(item[0])
+                added.append({"tick": t, "kind": "shop", "item": item[0], "text":
+                              f"Bram bought {item[1]} from Magpie & Sons, and wears it out of the shop on purpose."})
+        return
+    if t - sh["rival_closed"] < RIVAL_GAP:
+        return
+    w = sh["want"]
+    target = [i for i, n, pr, _ in SHOP_ITEMS if i not in sh["owned"] and i not in sh["sold_out"]
+              and (jar_of(st, i) >= pr * RIVAL_MIN_JAR or (w and w["item"] == i))]
+    if not target or random.Random(f"rival:{st['seed']}:{t}").random() >= RIVAL_CHANCE:
+        return
+    i = max(target, key=lambda x: jar_of(st, x))
+    sh["rival"] = {"item": i, "due": t + RIVAL_WARN}
+    added.append({"tick": t, "kind": "shop", "text":
+                  f"Bram has been seen eyeing {item_by_id(i)[1]} at Magpie & Sons. He says he will buy it by day {(t + RIVAL_WARN) // TICKS_PER_DAY + 1}."})
+
+
+def shop_step(st, added):
+    sh = shop_state(st)
+    if not sh["announced"]:
+        sh["announced"] = True   # one time, the way the benefactor's letter came: town news, and a line in the logbook
+        added.insert(0, {"tick": st["tick"], "kind": "shop_open", "text":
+                      "A flyer is pushed under the door: MAGPIE & SONS, FINE THINGS FOR MOLES, NOW OPEN at the end of the street. "
+                      "Hats, spectacles and brass plaques; coins accepted, compliments not. Bram has already been in twice, 'just looking'. "
+                      "(News, not an order: a shop has opened. Whether you want anything from it is your own business.)"})
+    rival_step(st, added)
+    want_step(st, added)
+    # The wish line stays on his screen for a few ticks, so a model call (one every 2-3 ticks) never misses it.
+    if sh["want"] and st["tick"] - sh["shown_tick"] >= WANT_SHOW_EVERY:
+        sh["shown_tick"] = st["tick"]
+        sh["show_until"] = st["tick"] + SHOW_TICKS
+    if sh["want"] and sh["want"]["tick"] == st["tick"]:
+        sh["show_until"] = st["tick"] + SHOW_TICKS
+    # Live states that were saved before this existed: call the shop out again for a while, until he mentions it
+    # in a thought (then never again), and only on some ticks so it cannot nag.
+    if sh["nudge_until"] is None:
+        sh["nudge_until"] = st["tick"] + NUDGE_TICKS
+    mentioned = any(SHOP_WORDS.search(str(t)) for t in st.get("thoughts", [])[-20:])
+    sh["nudge"] = st["tick"] < sh["nudge_until"] and not mentioned and st["tick"] % 6 < 3
+    sh["show"] = bool(sh["want"]) and (st["tick"] <= sh["show_until"] or sh["nudge"])
+    shop_view(st)
+
+
+def want_line(st):
+    w, sh = want_item(st), shop_state(st)
+    if not w:
+        return ""
+    jar = jar_of(st, w[0])
+    return (f"On your mind: {w[1]} at Magpie & Sons ({w[2]} coins; {ITEM_MEANS[w[0]]}). {sh['want']['reason']} "
+            f"Your jar for it holds {jar}. You may save for it, ignore it, or let it go; it is only a thought, not an order. "
+            f"Owning it would mean: {ITEM_EFFECT[w[0]]}.")
+
+
+def do_jar(st, rng, a):
+    sh, op = shop_state(st), a.get("op")
+    item = item_by_id(a.get("item") or (sh["want"] or {}).get("item"))
+    if op == "let_go":
+        if not sh["want"]:
+            return refuse("There is no wish to let go of.")
+        i = sh["want"]["item"]
+        sh["let_go"][i] = st["tick"] + LET_GO_DAYS
+        sh["want"], sh["want_closed"] = None, st["tick"]
+        return Outcome(True, f"Decided he never really wanted {item_by_id(i)[1]}. (He did, a little.)", "jar_let_go",
+                       moods=[("calm", "let go of a want", 2), ("joy", "pride in not needing it", 1)])
+    if not item:
+        return refuse("Nothing in the window to do that with.")
+    i = item[0]
+    if op == "deposit":
+        spare = spare_coins(st)
+        n = max(20, spare // 2)
+        if spare < 20 or n > spare:
+            return refuse("Not enough spare coins to put in the jar.")
+        extra = int(n * JAR_MATCH)
+        st["coins"] -= n
+        sh["jars"][i] = round(sh["jars"].get(i, 0) + n + extra, 2)
+        return Outcome(True, f"Put {n} coins in Mrs. Magpie's jar for {item[1]}; she added {extra} of her own. The jar holds {jar_of(st, i)} of {item[2]}.",
+                       "jar_deposit", moods=[("calm", "put coins toward a want", 2), ("wonder", "a want getting closer", 1)])
+    if op == "take":
+        n = int(sh["jars"].get(i, 0))
+        if n < 1:
+            return refuse("That jar is empty.")
+        sh["jars"][i] = 0
+        st["coins"] += n
+        short = rent_shortfall(st) or st["debt"] > 0
+        return Outcome(True, f"Took the {n} coins back out of the jar for {item[1]}" + (" to cover the rent." if short else "."),
+                       "jar_taken", moods=[("joy", "broke into the jar", -4 if short else -2), ("calm", "broke into the jar", -3 if short else -1)])
+    if op == "buy":
+        if i in sh["owned"] or i in sh["sold_out"]:
+            return refuse(f"{item[1].capitalize()} is not for sale right now.")
+        jar = sh["jars"].get(i, 0)
+        pocket = min(spare_coins(st), item[2] - jar) if jar < item[2] else 0
+        if jar + pocket < item[2]:
+            return refuse(f"The jar holds {round(jar)} of {item[2]}.")
+        sh["jars"][i] = round(jar + pocket - item[2], 2)
+        st["coins"] -= int(pocket)
+        sh["owned"].append(i)
+        if sh["want"] and sh["want"]["item"] == i:
+            sh["want"], sh["want_closed"] = None, st["tick"]
+        sh["show"] = True
+        st["news"].append({"tick": st["tick"], "kind": "shop", "item": i,
+                           "text": f"Mrs. Magpie hands over {item[3]}, ribbon and all. Bram stares."})
+        shop_view(st)
+        return Outcome(True, f"Bought {item[3]} from Magpie & Sons ({item[2]} coins). Now: {ITEM_EFFECT[i]}.",
+                       "jar_bought", moods=[("joy", f"bought {item[1]}", 10), ("wonder", f"bought {item[1]}", 6)])
+    return refuse("Unknown jar move.")
 
 
 # ---------------------------------------------------------------- burrow actions
@@ -902,7 +1136,133 @@ def do_work(st, rng, a):
                             "content": content, "strokes": strokes, "block": block, "finished": finished})
 
 
-ACTIONS = {"fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
+# ---------------------------------------------------------------- the deep places (Jonathan, 2026-12-22)
+# Two places in the empty underground, both his own choice, nothing forced:
+#  - the Fossil Dig: a fossil he sets into the giant skeleton is a fossil he does not sell (about 40 coins).
+#    It takes BONES_NEEDED bones. Then Madame Vole offers SKELETON_PRICE; he may sell it or leave it standing.
+#  - the Deep Stream: once per real day it brings a bottle (a line from an article he read, or a neighbour's story).
+#    The viewer shows the bottle to visitors whether or not he fetches it; an unfetched one drifts away at midnight (UTC).
+BONES_NEEDED, SKELETON_PRICE, BONE_ENERGY, BOTTLE_ENERGY = 30, 4000, 2, 2
+BOTTLE_MAX = 150
+BOTTLE_STOCK = ["A bottle with a tiny map inside. It leads to the stream it is floating in.",
+                "A bottle holding one very old worm joke. The worm is gone; the joke is not.",
+                "A bottle with a note: 'Dear whoever. It is damp here too.'"]
+
+
+def deep_state(st):
+    d = st.setdefault("deep", {})
+    for k, v in (("bones", 0), ("need", BONES_NEEDED), ("sold", 0), ("offered", False), ("bottle", None),
+                 ("bottle_day", ""), ("fetched", 0), ("used", [])):
+        d.setdefault(k, v)
+    return d
+
+
+def bottle_day(st):
+    """The real day (UTC date, set by the runner as st['wall']) or, with no clock, game days / 23 (~one real day)."""
+    return str(st.get("wall") or f"g{st['tick'] // TICKS_PER_DAY // 23}")
+
+
+def bottle_text(st, d):
+    """One line from what he already has: a recent article, or a neighbour's story. No model call."""
+    day = bottle_day(st)
+    arts = [r for r in st.get("reading", []) if r.get("gist") and f"a{r.get('tick')}" not in d["used"]]
+    folk = [(tid, f) for tid, f in sorted((st.get("folk") or {}).items()) if f.get("story") and f"f{tid}{st.get('folk_ts')}" not in d["used"]]
+    prefer_art = sum(map(ord, day)) % 2 == 0
+    for kind in (("art", "folk") if prefer_art else ("folk", "art")):
+        if kind == "art" and arts:
+            r = arts[-1]
+            d["used"] = (d["used"] + [f"a{r.get('tick')}"])[-40:]
+            gist = clean_text(r["gist"], BOTTLE_MAX)
+            return "article", f'A damp page torn from a book about {r["title"]}: "{gist}"'
+        if kind == "folk" and folk:
+            tid, f = folk[0]
+            d["used"] = (d["used"] + [f"f{tid}{st.get('folk_ts')}"])[-40:]
+            return "neighbour", f"A bottle with gossip in it, in {TRADERS[tid]['name']}'s handwriting: \"{clean_text(f['story'], BOTTLE_MAX)}\""
+    return "stock", BOTTLE_STOCK[sum(map(ord, day)) % len(BOTTLE_STOCK)]
+
+
+def deep_step(st, added):
+    d = deep_state(st)
+    day = bottle_day(st)
+    if d["bottle_day"] != day:
+        d["bottle_day"] = day
+        src, text = bottle_text(st, d)
+        d["bottle"] = {"tick": st["tick"], "src": src, "text": text, "fetched": False}
+        added.insert(0, {"tick": st["tick"], "kind": "bottle", "src": src, "text": text})
+    if d["bones"] >= d["need"] and not d["offered"]:
+        d["offered"] = True
+        added.append({"tick": st["tick"], "kind": "deep", "text":
+                      f"Madame Vole has heard about the giant skeleton at the Fossil Dig. She would pay {SKELETON_PRICE} coins for it, "
+                      "carted away, and says it would 'go beautifully in the hall'. (News, not an order: the skeleton is his, "
+                      "and it can stand where it is as long as he likes.)"})
+
+
+def do_bone(st, rng, a):
+    d = deep_state(st)
+    if a.get("op") == "sell":
+        if d["bones"] < d["need"]:
+            return refuse("The skeleton is not finished yet.")
+        st["coins"] += SKELETON_PRICE
+        d["bones"], d["offered"] = 0, False
+        d["sold"] += 1
+        return Outcome(True, f"Sold the finished skeleton to Madame Vole for {SKELETON_PRICE} coins (+{SKELETON_PRICE} coins). "
+                       "The dig is bare again, with a new set of chalk marks.", "skeleton_sold",
+                       moods=[("joy", "sold the skeleton", 8), ("calm", "an empty dig", -2), ("wonder", "sold the skeleton", -2)])
+    if d["bones"] >= d["need"]:
+        return refuse("The skeleton is finished. It only needs admiring.")
+    if st["inv"].get("fossil", 0) < 1:
+        return refuse("No fossil to carry to the dig.")
+    if st["energy"] < BONE_ENERGY:
+        return refuse("Too tired to carry a fossil down.", "refused_tired")
+    st["inv"]["fossil"] -= 1
+    d["bones"] += 1
+    if d["bones"] >= d["need"]:
+        return Outcome(True, f"Set the last bone into the giant skeleton ({d['bones']} of {d['need']}). It stands. "
+                       "Something enormous, whole again, in the dark.", "skeleton_done", energy=-BONE_ENERGY,
+                       moods=[("joy", "finished the skeleton", 12), ("wonder", "finished the skeleton", 25), ("calm", "finished the skeleton", 6)])
+    return Outcome(True, f"Set a fossil into the giant skeleton at the Fossil Dig (-{BONE_ENERGY} energy): bone {d['bones']} of {d['need']}.",
+                   "bone_set", energy=-BONE_ENERGY,
+                   moods=[("wonder", "a bone in its place", 4), ("joy", "a bone in its place", 2), ("calm", "a bone in its place", 2)])
+
+
+def do_bottle(st, rng, a):
+    d = deep_state(st)
+    b = d["bottle"]
+    if not b or b["fetched"] or d["bottle_day"] != bottle_day(st):
+        return refuse("The stream has no bottle for him today.")
+    if st["energy"] < BOTTLE_ENERGY:
+        return refuse("Too tired to go down to the stream.", "refused_tired")
+    b["fetched"] = True
+    d["fetched"] += 1
+    return Outcome(True, f"Fished today's bottle out of the Deep Stream (-{BOTTLE_ENERGY} energy). {b['text']}", "bottle_fetched",
+                   energy=-BOTTLE_ENERGY, moods=[("wonder", "a message from nowhere", 5), ("calm", "the cold stream", 4)])
+
+
+def deep_options(st, add):
+    d = deep_state(st)
+    if d["bones"] >= d["need"]:
+        add("x2", {"action": "bone", "op": "sell"},
+            f"Sell the finished skeleton to Madame Vole for {SKELETON_PRICE} coins (or leave it standing at the Fossil Dig, as long as you like)")
+    elif st["inv"].get("fossil", 0) > 0 and st["energy"] >= BONE_ENERGY:
+        add("x1", {"action": "bone"},
+            f"Carry a fossil down to the Fossil Dig and set it into the giant skeleton: bone {d['bones'] + 1} of {d['need']} "
+            f"(-{BONE_ENERGY} energy; the fossil will not sell, it is worth about 40 coins)")
+    b = d["bottle"]
+    if b and not b["fetched"] and d["bottle_day"] == bottle_day(st) and st["energy"] >= BOTTLE_ENERGY:
+        add("x3", {"action": "bottle"}, f"Go down to the Deep Stream and fish out today's bottle (-{BOTTLE_ENERGY} energy): it looks like "
+            f"{'an old page' if b['src'] == 'article' else 'a bottle with gossip' if b['src'] == 'neighbour' else 'something odd'}")
+
+
+def deep_line(st):
+    d = deep_state(st)
+    out = []
+    if d["bones"] or st["inv"].get("fossil", 0):
+        out.append(f"The Fossil Dig: a giant skeleton, {d['bones']} of {d['need']} bones in place."
+                   + (" It is yours to leave standing or sell." if d["bones"] >= d["need"] else ""))
+    return " ".join(out)
+
+
+ACTIONS = {"jar": do_jar, "bone": do_bone, "bottle": do_bottle, "fill": do_fill, "dig": do_dig, "sell": do_sell, "buy": do_buy, "craft": do_craft, "eat": do_eat, "rest": do_rest,
            "write": do_work, "draw": do_work, "build_page": do_work, "read": do_work}
 
 
@@ -984,6 +1344,27 @@ def options(st):
     if c and st["inv"].get(c["good"], 0) > 0:
         add("f1", {"action": "fill"}, f"Bring a {c['good']} to {TRADERS[c['trader']]['name']} for the commission: "
             f"+{c['pay']} coins ({c['reason']})")
+    sh = shop_state(st)
+    w = want_item(st)
+    if w and spare_coins(st) >= 20:
+        spare = spare_coins(st)
+        n = max(20, spare // 2)
+        add("j1", {"action": "jar", "op": "deposit", "item": w[0]},
+            f"Put {n} coins in Mrs. Magpie's jar for {w[1]} (she adds {int(n * JAR_MATCH)}; the landlord can't touch it; jar {jar_of(st, w[0])} of {w[2]})")
+    k = 0
+    for i, name, price, what in SHOP_ITEMS:
+        if i in sh["owned"] or i in sh["sold_out"]:
+            continue
+        if sh["jars"].get(i, 0) + spare_coins(st) >= price:
+            k += 1
+            add(f"jb{k}", {"action": "jar", "op": "buy", "item": i}, f"Buy {name} from Magpie & Sons for {price} coins (the jar pays first): {ITEM_EFFECT[i]}")
+    full = [i for i, c in sh["jars"].items() if c >= 1 and i not in sh["owned"]]
+    if full:
+        i = max(full, key=lambda x: sh["jars"][x])
+        add("j3", {"action": "jar", "op": "take", "item": i}, f"Take the {int(sh['jars'][i])} coins back out of the jar for {item_by_id(i)[1]}")
+    if w:
+        add("j4", {"action": "jar", "op": "let_go", "item": w[0]}, f"Let go of wanting {w[1]} for a long while (you decide you never needed it)")
+    deep_options(st, add)
     for oid, g in (("e1", "worm"), ("e2", "root")):
         if st["inv"][g]:
             add(oid, {"action": "eat", "good": g},
@@ -1106,6 +1487,11 @@ def execute(st, rng, a):
             what = "earning coins" if bkey == "market" else bkey.replace("_", " ")
             causes += [{"stat": "joy", "cause": f"bored of {what}", "delta": -3},
                        {"stat": "wonder", "cause": f"bored of {what}", "delta": -2}]
+        owned = shop_state(st)["owned"]
+        if "spectacles" in owned and name in ("write", "draw", "read"):
+            causes.append({"stat": "joy", "cause": "felt like a scholar in his spectacles", "delta": 1})
+        if "plaque" in owned and name == "post":
+            causes.append({"stat": "joy", "cause": "a letter to the mole on the brass plaque", "delta": 2})
         st["recent"] = (st["recent"] + [name])[-24:]
         st["last_sig"] = signature(a)
         st["attention"][kind] = st["attention"].get(kind, 0) + 1
@@ -1446,11 +1832,13 @@ def step_world(st, rng):
                               f"and you are {warn[0]} coins short."})
     st["rent"] = rent_due(st["tick"])
     commissions_step(st, added)
+    shop_step(st, added)
+    deep_step(st, added)
     st["desk_locked"] = desk_locked(st)
     st["shelf"] = shelf(st)
     sync_mood(st)
     st["news"] += added
-    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12}
+    keep = {"neighbour": 12, "gift": 24, "creator": 24, "interest": 24, "benefactor": 24, "commission": 24, "visitor": 12, "shop": 96, "shop_open": 96, "deep": 96, "bottle": 24}
     st["news"] = [n for n in st["news"] if st["tick"] - n["tick"] <= keep.get(n["kind"], 8)]
     for tid in TRADERS:
         for g in TRADERS[tid]["buys"]:
@@ -1504,6 +1892,15 @@ def observe(st):
         off = " (no help while the padlock is on)" if desk_locked(st) else ""
         lines.append("On the shelf: " + ", ".join(
             f"{'a' if n == 1 else n} {g}{'' if n == 1 else 's'} ({SHELF_WORDS[g]})" for g, n in sh.items()) + off + ".")
+    if shop_state(st).get("show") and want_item(st):
+        lines.append(want_line(st))
+    dl = deep_line(st)
+    if dl:
+        lines.append(dl)
+    r = shop_state(st).get("rival")
+    if r:
+        lines.append(f"Bram is eyeing {item_by_id(r['item'])[1]} at Magpie & Sons and will buy it in "
+                     f"{max(0, r['due'] - tick)} ticks unless the jar is full by then.")
     c = st.get("commission")
     if c:
         lines.append(f"Open commission: {TRADERS[c['trader']]['name']} wants one {c['good']} by day "
@@ -1530,7 +1927,7 @@ def observe(st):
         f = (st.get("folk") or {}).get(tid)
         if f:
             lines.append(f"{TRADERS[tid]['name']} is {f['mood']}. Wants: {f['goal']} Heard: {f['gossip']}")
-    news = [n for n in st["news"] if n["kind"] not in ("creator", "neighbour")]
+    news = [n for n in st["news"] if n["kind"] not in ("creator", "neighbour", "bottle")]
     if news:
         lines.append("News: " + " ".join(n["text"] for n in news))
     for n in st["news"]:

@@ -4,7 +4,7 @@
 2. Every sprite frame and animation the viewer names exists in design/sprites.
 3. The demo run matches CONTRACTS.md v1 on every field the viewer reads.
 4. The platformer level is playable (node): see test_platform.mjs and test_physics_reach.mjs.
-   The market screen reads prices right: test_market.mjs. Rare goods logbook notes: test_curio.mjs. Moments: test_moments.mjs.
+   The market screen reads prices right: test_market.mjs. Rare goods logbook notes: test_curio.mjs. Moments: test_moments.mjs. His life (the book): test_life.mjs.
 5. Run text never reaches the page as HTML (no innerHTML in the viewer code).
 """
 import json
@@ -35,6 +35,51 @@ class Files(unittest.TestCase):
         meta = json.loads(read(base, "parallax.json"))
         for f in [meta["street"]] + [layer["image"] for layer in meta["layers"]]:
             self.assertTrue(os.path.exists(os.path.join(base, f)), f)
+
+    def test_deep_places(self):
+        # the Fossil Dig and the Deep Stream (design/tools/make_deep.py): every picture is there and the right size
+        base = os.path.join(ROOT, "design", "deep")
+        meta = json.loads(read(base, "deep.json"))
+
+        def size(name):
+            with open(os.path.join(base, f"{name}.png"), "rb") as f:
+                head = f.read(24)
+            return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        for name, frames in [("dig", 31), ("fall", meta["fall"]["frames"]), ("surface", meta["surface"]["frames"]), ("glow", 2), ("bottle", 2),
+                             ("kept", len(meta["kept"]["at"]))]:
+            (w, h), (fw, fh) = size(name), meta[name]["frame"]
+            self.assertEqual((w % fw, h % fh), (0, 0), name)
+            self.assertGreaterEqual((w // fw) * (h // fh), frames, name)
+            self.assertLessEqual(max(w, h), 2048, f"{name}: too big for an old phone")
+        self.assertEqual(len(meta["dig"]["bones"]), 30)
+        for name in ["cave", "spring"]:
+            self.assertGreater(size(name)[0], 0)
+
+    def test_upper_places(self):
+        # the upper two layers (design/tools/make_upper.py) and the street (make_street.py)
+        base = os.path.join(ROOT, "design", "upper")
+        meta = json.loads(read(base, "upper.json"))
+
+        def size(path):
+            with open(path, "rb") as f:
+                head = f.read(24)
+            return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        for name in ["walls", "trim"]:
+            self.assertEqual((size(os.path.join(base, f"{name}.png"))[0], meta[name]["x"], meta[name]["y"]), (960, 0, 66), name)
+        for name in ["glow", "eyes"]:
+            (w, h), (fw, fh) = size(os.path.join(base, f"{name}.png")), meta[name]["frame"]
+            self.assertEqual((w % fw, h % fh, (w // fw) * (h // fh)), (0, 0, 2), name)
+        # his curios are drawn at shelf size: one picture pixel per world pixel, or they flicker as the camera moves
+        self.assertEqual(size(os.path.join(base, "curios.png")), (10 * len(meta["curios"]["names"]), 10))
+        self.assertNotRegex(read(WEB, "js", "world.js"), r"setScale\(0\.\d+\)")
+        # every quiet colour has a name the viewer knows, and no two share a colour
+        art = read(WEB, "js", "levelart.js")
+        for name, colour in meta["soft"].items():
+            self.assertRegex(colour, r"^#[0-9a-f]{6}$")
+            self.assertRegex(art, rf"\b{name}\b")
+        self.assertEqual(len(set(meta["soft"].values())), len(meta["soft"]))
+        for name in ["street", "counters", "lights"]:
+            self.assertEqual(size(os.path.join(ROOT, "design", "world", "parallax", f"{name}.png")), (960, 68), name)
 
     def test_scripts_parse(self):
         # Regression (22 Dec): a name declared twice in main.js left the whole site blank.
@@ -215,10 +260,19 @@ class Platformer(unittest.TestCase):
         self.node("test_pace.mjs")
 
     def test_market(self):
+        self.node("test_life.mjs")
         self.node("test_market.mjs")
         self.node("test_curio.mjs")
         self.node("test_neighbours.mjs")
         self.node("test_letters.mjs")
+        self.node("test_shop.mjs")
+        self.node("test_deep.mjs")
+        self.node("test_indoor.mjs")
+        self.node("test_habits.mjs")
+        self.node("test_talk.mjs")
+
+    def test_one_day_count(self):
+        self.node("test_days.mjs")
 
     def test_moments(self):
         self.node("test_moments.mjs")

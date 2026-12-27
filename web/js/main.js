@@ -1,10 +1,16 @@
 // Playback: replays a run's ledger tick by tick, then follows it live as new lines arrive.
 import { runConfig, resolveLatest, RunSource, faceFor, projectsUpTo, isHighlight, CONTRACT_VERSION, pace, released } from './data.js';
 import { makeGame } from './world.js';
-import { Panel, clock, stamp } from './panel.js';
-import { findMoments, drawCard, SITE } from './moments.js';
-import { MarketView, board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { readShop } from './shop.js';
+import { deriveDeep } from './deep.js';
+import { Panel, clock } from './panel.js';
+import { drawCard, SITE } from './moments.js';
+import { board, seriesAt, tradesUpTo, headlines } from './market.js';
+import { LifeBook } from './life.js';
+import { icon, sticker, stamp } from './icons.js';
+import { Talk, NAMES, fillPrompt } from './talk.js';
 import { countVisit, track as countStep } from './visits.js';
+import { setDays, dayOf, dayTime } from './days.js';
 import { postOffice, send, checkName, checkText, myName, myLetters, rememberLetter, readCodes, answerFor, setAnswers, TEXT_MAX, GIFTS, PALETTE, ART_CHARS, BLANK_ART, artInk, drawArt } from './letters.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +24,7 @@ let playing = true;
 let speed = 1;
 let scene = null;
 let panel = null;
-let market = null;
+let life = null;
 let busy = false;
 let atlas = null;
 // ?video=1: for screen recording. No rabbit, no panels, the camera stays on Mortimer, big bubble.
@@ -73,6 +79,7 @@ function fitWorld() {
   const canvas = $('world').querySelector('canvas');
   if (!canvas || !scene) return;
   document.documentElement.style.setProperty('--dock-h', `${document.querySelector('.dock').offsetHeight}px`);
+  requestAnimationFrame(insetWorld);
   const w = wrap.clientWidth;
   if (phone.matches) {
     // portrait phone: the world fills the screen above the dock, about 120 world px across (3x on a normal phone)
@@ -89,6 +96,21 @@ function fitWorld() {
   const viewH = Math.ceil(h / s);
   const viewW = Math.min(scene.worldBounds.w, Math.ceil(w / s));
   size(canvas, viewW, viewH, s);
+}
+
+// the open book covers part of the world: the camera then keeps to the part you can still see
+function insetWorld() {
+  const c = $('world').querySelector('canvas').getBoundingClientRect();
+  const k = c.width / scene.scale.width;
+  if (talk?.open) {   // the talk box lies along the foot of the world: keep the two of them above it
+    scene.setInset(0, Math.max(0, (c.top + c.height - $('world-wrap').getBoundingClientRect().top - $('talk-box').offsetTop) / k));
+    return;
+  }
+  if (!life?.open) { scene.setInset(0, 0); return; }
+  // where the book comes to rest: the offsets leave out its slide into view
+  const b = $('life'), m = $('life-marks');
+  if (phone.matches) scene.setInset(0, Math.max(0, (c.bottom - b.offsetTop - m.offsetTop) / k));
+  else scene.setInset(Math.max(0, (c.right - b.offsetLeft - m.offsetLeft) / k), 0);
 }
 
 function size(canvas, vw, vh, s) {
@@ -112,6 +134,8 @@ function toScreen(x, y) {
 }
 
 function pop(x, y, text, cls) {
+  // said in another map (indoors while you are out, or the other way round): not on this screen
+  if (scene && Math.abs(x - scene.camX() - scene.scale.width / 2) > 1500) return;
   const d = document.createElement('div');
   d.className = `pop ${cls || ''}`;
   d.textContent = text;
@@ -165,7 +189,7 @@ function sayThought(i) {
 // ---------- placing a box over the world: near its anchor, inside the screen, off the panels ----------
 // the bubble and the caption never squeeze against an edge (they keep their own width) and never
 // sit on the logbook, the map or the HUD: they slide aside, or flip below, by the shortest way
-const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'tray'];
+const PANELS = ['logbook', 'minimap', 'secrets', 'hud', 'nap', 'welcome', 'back', 'life', 'life-marks', 'talk-box'];
 function panelRects(wr) {
   const out = [];
   for (const id of PANELS) {
@@ -214,7 +238,7 @@ function rentCaption(fallback) {
   const st = src?.state;
   if (!st || !Number.isFinite(st.rent)) return fallback;
   const owes = st.debt > 0 ? ` He owes ${st.debt}c in arrears.` : '';
-  return `RENT ${st.rent}c. Due every day, like a bad joke.${owes}`;
+  return `RENT ${st.rent}c. Due whenever he has just paid it, like a bad joke.${owes}`;
 }
 function readOnce(place) {
   const now = performance.now();
@@ -244,6 +268,7 @@ function track() {
     // in the logbook only (no box pinned to the edge of the screen)
     const away = mp.x - cx < 0 || mp.x - cx > scene.scale.width || mp.y - cy < 0 || mp.y - cy > scene.scale.height;
     b.classList.toggle('offstage', away);
+    document.body.classList.toggle('mole-away', away);   // on a phone his latest words then show on the logbook's handle
     const wr = $('world-wrap').getBoundingClientRect();
     const rects = panelRects(wr);
     if (!b.hidden && !away) {
@@ -265,40 +290,47 @@ function track() {
     }
     $('btn-find').setAttribute('aria-pressed', String(!!scene.vState.chase));
     {
-      // Talk: only beside a neighbour; what they say comes from the notes already written for them (no model call per click)
-      const nb = scene.nearNeighbour?.();
-      const tb = $('talk-btn'), tx = $('talk-box');
-      if (!nb) talkId = null;
-      tb.hidden = !nb;
-      if (nb) { const w = phone.matches || matchMedia('(pointer: coarse)').matches ? 'Talk' : 'Press T to talk'; if (tb.textContent !== w) tb.textContent = w; }
-      if (nb) {
-        const q = toScreen(nb.x - cx, nb.y);
-        tb.style.left = `${Math.max(4, Math.min(wr.width - tb.offsetWidth - 4, q.x - tb.offsetWidth / 2))}px`;
-        tb.style.top = `${Math.max(4, q.y - tb.offsetHeight - 4)}px`;
-        tb.dataset.id = nb.id;
-        if (talkId === nb.id && !tx.hidden) {
-          // like a speech bubble: above the neighbour's head (above the Talk hint), never over them or you;
-          // if there is no room up there it goes under the stall
-          tx.style.left = `${Math.max(4, Math.min(wr.width - tx.offsetWidth - 4, q.x - tx.offsetWidth / 2))}px`;
-          const btnTop = Math.max(4, q.y - tb.offsetHeight - 4);
-          let top = btnTop - tx.offsetHeight - 8;
-          const above = top >= 4;
-          if (!above) top = Math.min(wr.height - tx.offsetHeight - 4, q.y + 34 * (q.k || 1) + 10);
-          tx.style.top = `${top}px`;
-          tx.classList.toggle('above', above);
-          // your rabbit under it? it goes see-through
-          const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y), k = v.k || 1;
-          const r = { l: tx.offsetLeft, t: tx.offsetTop, r: tx.offsetLeft + tx.offsetWidth, b: tx.offsetTop + tx.offsetHeight };
-          tx.classList.toggle('see-through', v.x + 8 * k > r.l && v.x - 8 * k < r.r && v.y + 14 * k > r.t && v.y - 14 * k < r.b);
-        }
+      // the sign over a neighbour's head while your rabbit stands by them, and over the shop door; walking off ends the talk
+      const nb = scene.nearNeighbour?.(), door = scene.atShopDoor?.();
+      if (talk?.open && (nb?.id !== talk.id || life?.open)) talk.close();
+      const touch = phone.matches || matchMedia('(pointer: coarse)').matches;
+      const sign = (b, at, key, pic, label) => {
+        b.hidden = !at;
+        if (!at) return;
+        fillPrompt(b, touch, key, pic, label);
+        const q = toScreen(at.x - cx, at.y), x = Math.max(6, Math.min(wr.width - b.offsetWidth - 6, q.x - b.offsetWidth / 2));
+        b.style.left = `${Math.round(x)}px`;
+        b.style.top = `${Math.round(Math.max(6, q.y - b.offsetHeight - (phone.matches ? 8 : 12)))}px`;
+        b.style.setProperty('--tail', `${Math.round(Math.max(12, Math.min(b.offsetWidth - 12, q.x - x)))}px`);
+      };
+      if (nb) $('talk-btn').dataset.id = nb.id;
+      sign($('talk-btn'), talk?.open || performance.now() < byeUntil ? null : nb, 'T', 'talk', nb ? `Talk to ${NAMES[nb.id]}` : '');
+      sign($('shop-btn'), door, 'E', 'door', 'Go in');
+    }
+    {
+      // somebody in the room saying something
+      const line = scene.indoor?.view && !talk?.open ? scene.indoor.line : null, el = $('npc-line');
+      el.hidden = !line;
+      if (line) {
+        const q = toScreen(line.x - cx, line.y);
+        // somebody off the picture is named, so a phone can tell who is talking
+        const text = q.x < 0 || q.x > wr.width ? `${NAMES[line.who]}: ${line.text}` : line.text;
+        if (el.textContent !== text) el.textContent = text;
+        el.style.left = `${Math.max(4, Math.min(wr.width - el.offsetWidth - 4, q.x - el.offsetWidth / 2))}px`;
+        // over the sign, when the one talking also has one over their head
+        const over = !$('talk-btn').hidden && $('talk-btn').dataset.id === line.who ? $('talk-btn').offsetHeight + 12 : 0;
+        el.style.top = `${Math.max(4, q.y - el.offsetHeight - 6 - over)}px`;
       }
-      tx.hidden = !nb || talkId !== nb.id;
     }
     const you = $('you');
     {
-      const np = scene.nearPlace();
+      // a stall's own words are in the talk box now; its caption shows only while nobody is behind the counter
+      let np = talk?.open ? null : scene.nearPlace();
+      if (np && np.name === scene.nearNeighbour?.()?.id) np = null;
       if (np?.name === 'rent_board') np.caption = rentCaption(np.caption);
-      const near = readOnce(np);
+      // he has the floor: while his thought is up on screen, a place says nothing
+      const speaking = !b.hidden && !away;
+      const near = np?.keep && !speaking ? np : readOnce(speaking ? null : np);
       const text = near ? near.caption : 'you';
       if (you.textContent !== text) { you.textContent = text; you.classList.toggle('caption', !!near); }
       const v = toScreen(scene.visitorPos().x - cx, scene.visitorPos().y);
@@ -307,6 +339,7 @@ function track() {
       // the plain "you" tag stays above your rabbit even under the logbook or map (Jonathan, 12 Dec), and
       // goes see-through there; a place caption still steps around them
       const near2 = near ? [...rects] : [];
+      if (near && !away) { const q = toScreen(mp.x - cx, mp.y), k = q.k || 1; near2.push({ l: q.x - 13 * k, t: q.y - 6 * k, r: q.x + 13 * k, b: q.y + 10 * k }); }   // nor over him
       if (!b.hidden && !away) { const q = b.getBoundingClientRect(); near2.push({ l: q.left - wr.left - 4, t: q.top - wr.top - 4, r: q.right - wr.left + 4, b: q.bottom - wr.top + 18 }); }
       const p = placeBox(you, v.x, v.y, 2, feet, wr, near2);
       you.style.left = `${p.x}px`;
@@ -335,36 +368,26 @@ function track() {
 }
 
 // ---------- talking to a neighbour (visitor only; Mortimer does not know) ----------
-let talkId = null;
-const NAMES = { pip: 'Pip', bram: 'Bram', vole: 'Madame Vole' };
-const talkTurn = {};
-function talk(id) {
-  const f = src?.state?.folk?.[id];
-  const lines = [];
-  if (f) {
-    for (const h of f.hello || []) lines.push([h, null]);
-    if (f.gossip) lines.push([f.gossip, 'gossip']);
-    if (f.story) lines.push([f.story, 'lately']);
-    if (f.goal) lines.push([f.goal, 'wants']);
-  }
-  if (!lines.length) lines.push([`${NAMES[id]} nods, busy with the stall.`, null]);
-  const [text, tag] = lines[(talkTurn[id] = ((talkTurn[id] ?? -1) + 1) % lines.length)];
-  const box = $('talk-box');
-  box.replaceChildren();
-  const head = document.createElement('div'); head.className = 'talk-head';
-  const h = document.createElement('b'); h.textContent = NAMES[id];
-  head.append(h);
-  if (f?.mood) { const m = document.createElement('span'); m.className = 'talk-mood'; m.textContent = f.mood; head.append(m); }
-  const p = document.createElement('p'); p.textContent = text;     // text from the notes, never HTML
-  box.append(head, p);
-  const foot = document.createElement('div'); foot.className = 'talk-foot';
-  if (tag) { const t = document.createElement('span'); t.className = 'talk-tag'; t.textContent = tag; foot.append(t); }
-  if (lines.length > 1) { const n = document.createElement('span'); n.className = 'talk-more'; n.textContent = phone.matches || matchMedia('(pointer: coarse)').matches ? 'tap Talk again' : 'T again for more'; foot.append(n); }
-  if (foot.childNodes.length) box.append(foot);
-  talkId = id; box.hidden = false;
-  tried('talk'); countStep('talk');
+// the box itself, and what everybody says, is in talk.js
+let talk = null;
+let byeUntil = 0;   // the sign waits until the goodbye has risen
+function makeTalk() {
+  talk = new Talk({
+    box: $('talk-box'), atlas,
+    state: () => src?.state,
+    reduced: () => scene.reduced,
+    onOpen: (id) => { life?.close(); document.body.classList.add('talking'); scene.neighbourFaces(id, true); insetWorld(); countStep('talk'); },
+    onSpeak: (id, on) => scene.neighbourSpeaks(id, on),
+    onClose: (id, bye) => {
+      document.body.classList.remove('talking');
+      insetWorld();
+      scene.neighbourFaces(id, false);
+      const at = bye && scene.nearNeighbour?.();
+      if (at?.id === id) { pop(at.x, at.y, bye); byeUntil = performance.now() + 1200; }
+    },
+  });
 }
-$('talk-btn').onclick = () => talk($('talk-btn').dataset.id);
+$('talk-btn').onclick = () => talk?.start($('talk-btn').dataset.id);
 
 // ---------- the minimap: the whole world small, a marker for him and one for you ----------
 // drawn from the level itself (1 px per 8 world px; secrets stay soil until you find them),
@@ -395,8 +418,8 @@ function drawMinimap() {
     ctx.fillStyle = fill; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
   dot(scene.homeFeet(), 'home', '#8c5234');
-  dot(scene.visitorPos(), 'visitor', '#ffffff');
-  dot(scene.molePos(), 'mortimer', '#f0b13b');
+  if (!scene.indoor.id) dot(scene.visitorPos(), 'visitor', '#ffffff');
+  dot(scene.moleMapPos(), 'mortimer', '#f0b13b');
 }
 
 // the secrets your rabbit has found (remembered in this browser only)
@@ -419,40 +442,45 @@ function show(i, announce = false) {
   scene.setCurios?.(src.state?.shelf, src.state?.commission, announce);
   scene.setPostWaiting?.(t.post_waiting || 0);
   scene.setRent?.(src.state?.rent);
+  scene.setShop?.(readShop(src.state), announce);
   $('hud-time').textContent = hudClock(t);
   liveHud();
   sayThought(i);
   panel.renderLogbook(ticks, i);
+  showPeek(i);
   showMarket(i);
+  life?.feed(ticks, i, src.state);
   const digs = { 1: 0, 2: 0, 3: 0 };
   for (let k = 0; k <= i; k++) {
     const a = ticks[k].action;
     if (ticks[k].accepted && a?.action === 'dig' && digs[a.layer] != null) digs[a.layer] += 1;
   }
   scene.setDigs(digs);
+  scene.setDeep?.(deriveDeep(ticks, i), announce);
 }
 
-// the market: the big screen in town always, the dialog when it is open
+// the logbook's handle on a phone: his latest words in one line, for when he is off screen and has no bubble
+function showPeek(i) {
+  let k = i;
+  while (k > 0 && !(ticks[k].thought || '').trim()) k--;
+  const said = (ticks[k].thought || '').trim();
+  $('log-peek').textContent = said ? `“${said}”` : 'Logbook';
+}
+
+// the market: the big screen in town
 function showMarket(i) {
   const t = ticks[i];
   if (!t) return;
   const rows = board(seriesAt(src.state, t.tick));
   scene.setMarket?.(rows, headlines(rows, tradesUpTo(ticks, i), src.state?.news, t.tick));
-  if ($('dlg-market').open) market.render(ticks, i, src.state);
 }
 
 // the HUD clock: Day N counts real days since his first ledger line; the time is real (now when
 // live, the moment's own time when you look back). Runs without ts keep his world clock.
 function hudClock(t) {
-  const first = ticks.find((x) => x.at != null);
-  if (t.at == null || !first) return clock(t);
-  // his first day online: from totals.json when Ops publishes only his last days, else the first line
-  const f0 = src.totals?.first_ts ? new Date(src.totals.first_ts).getTime() : NaN;
-  const day0 = new Date(Number.isFinite(f0) ? Math.min(f0, first.at) : first.at); day0.setHours(0, 0, 0, 0);
-  const live = idx >= released(ticks);
-  const when = live ? new Date() : new Date(t.at);
-  const d = new Date(when); d.setHours(0, 0, 0, 0);
-  const n = Math.round((d - day0) / 86400000) + 1;
+  if (t.at == null) return clock(t);
+  const when = idx >= released(ticks) ? new Date() : new Date(t.at);
+  const n = dayOf(when.getTime());
   return `DAY ${n} · ${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
 
@@ -521,9 +549,16 @@ function rewindTo(i) {
   rewindUi();
 }
 
+function setPlay(on) {
+  playing = on;
+  const b = $('rw-play');
+  b.textContent = on ? '⏸\uFE0E Pause' : '▶\uFE0E Play';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 function enterRewind() {
   rewinding = true;
-  playing = false;   // time stops where you put it; nothing plays until you go back to live
+  setPlay(false);   // time stops where you put it; nothing plays until you go back to live
   $('rewind').hidden = false;
   $('btn-rewind').setAttribute('aria-expanded', 'true');
   $('btn-rewind').setAttribute('aria-pressed', 'true');
@@ -535,6 +570,7 @@ function exitRewind() {
   if (!rewinding) return;
   rewinding = false;
   playing = true;
+  document.body.classList.remove('rw-hidden');
   $('rewind').hidden = true;
   $('btn-rewind').setAttribute('aria-expanded', 'false');
   $('btn-rewind').setAttribute('aria-pressed', 'false');
@@ -548,7 +584,11 @@ function wireRewind() {
   if (!REWIND) return;
   $('btn-rewind').hidden = false;
   document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return;
+    const k = e.key.toLowerCase();
+    // text boxes keep their letters; the replay slider is an input too, and must not swallow R or C
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('textarea,input:not([type=range])')) return;
+    if (k === 'c') { scene.camOnMole = !scene.camOnMole; scene.lookAt = null; return; }   // C: camera on Mortimer / on the rabbit
+    if (k !== 'r') return;
     if (rewinding) { busy = false; exitRewind(); jump(released(ticks)); } else enterRewind();
   });
   $('btn-rewind').onclick = () => {
@@ -556,6 +596,8 @@ function wireRewind() {
     enterRewind();
   };
   $('rw-live').onclick = () => { busy = false; exitRewind(); jump(released(ticks)); };
+  // Play: he moves and speaks through the past from here (waiting time between runs is skipped).
+  $('rw-play').onclick = () => { if (!playing && idx >= released(ticks)) return; setPlay(!playing); };
   $('rw-prev').onclick = () => rewindTo(idx - 1);
   $('rw-next').onclick = () => rewindTo(idx + 1);
   // a day at a time: the first thought of the previous day, or of the next one
@@ -581,10 +623,15 @@ function wireRewind() {
   document.addEventListener('keydown', (e) => {
     if (!rewinding || e.target.closest?.('input[type=text],textarea')) return;
     if (e.key === 'Escape') { busy = false; exitRewind(); jump(released(ticks)); }
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'p') $('rw-play').click();                                   // P: play / pause
+    else if (k === 'h') document.body.classList.toggle('rw-hidden');       // H: hide / show the rewind bar (replay keeps going)
   });
 }
 
 let lastActed = performance.now();
+let nextHabit = lastActed + 8000;
 async function loop() {
   for (;;) {
     if (playing && !busy && idx < released(ticks)) {
@@ -593,6 +640,7 @@ async function loop() {
       const t = ticks[idx];
       show(idx, true);
       const mine = idx;
+      if (rewinding) rewindUi();
       await scene.playTick(t);
       // a thought worth reading holds the story until it can be read
       if (mine === idx && bubbleAt === mine) {
@@ -603,15 +651,23 @@ async function loop() {
       busy = false;
       lastActed = performance.now();
       if (mine === idx) await new Promise((r) => setTimeout(r, 400 / speed));
+      if (rewinding && idx >= released(ticks)) setPlay(false);   // caught up with now: stop, nothing to wait for
     } else {
       liveHud();
       // live, waiting for the next tick: every half minute or so he potters about (looks only)
-      if (playing && !busy && idx >= 0 && idx >= released(ticks) && performance.now() - lastActed > 25000 + Math.random() * 20000) {
+      if (playing && !rewinding && !busy && idx >= 0 && idx >= released(ticks) && performance.now() - lastActed > 25000 + Math.random() * 20000) {
         busy = true;
         const mine = idx;
         await scene.potter(ticks[idx]);
         if (mine === idx) busy = false;
         lastActed = performance.now();
+      } else if (playing && !rewinding && !busy && idx >= 0 && idx >= released(ticks) && performance.now() > nextHabit) {
+        // and every ten seconds or so a little habit where he stands
+        busy = true;
+        const mine = idx;
+        await scene.habit(ticks[idx]);
+        if (mine === idx) busy = false;
+        nextHabit = performance.now() + 7000 + Math.random() * 8000;
       }
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -628,80 +684,116 @@ function wire() {
   scene.reduced = rm.checked;
   document.body.classList.toggle('reduced', rm.checked);
   rm.onchange = () => { scene.reduced = rm.checked; document.body.classList.toggle('reduced', rm.checked); };
-  $('btn-more').onclick = () => { $('more').hidden = !$('more').hidden; };
-  $('mini').onclick = () => {
-    const pop = $('stats-pop');
-    pop.hidden = !pop.hidden;
-    $('mini').setAttribute('aria-expanded', String(!pop.hidden));
+  for (const [id, pic] of [['btn-life', 'diary'], ['btn-write', 'letters'], ['btn-find', 'find']]) $(id).prepend(icon(pic));
+  $('purse').before(icon('money'));
+  // the two cards over the bar: one at a time, and a tap anywhere else puts them away
+  const cards = [['btn-more', 'more', '#btn-more'], ['mini', 'stats-pop', '#him']];
+  const card = (open) => {
+    for (const [b, c] of cards) { $(c).hidden = c !== open; $(b).setAttribute('aria-expanded', String(c === open)); }
+    panel.paintGauges();
   };
-
-  // the journal: one drawer, the diary, the ledger and his mind as tabs (it remembers the last one)
-  const drawer = $('drawer');
-  let tab = 'diary';
-  let view = 'diary';   // inside the Diary tab: the diary, its highlights (moments) or the ledger
-  const TABS = ['diary', 'letters', 'mind'];
-  const VIEWS = ['diary', 'moments', 'ledger'];
-  try { const saved = localStorage.getItem('moleman.journal'); if (TABS.includes(saved)) tab = saved } catch { /* fine */ }
-  const showTab = (t) => {
-    tab = t;
-    try { localStorage.setItem('moleman.journal', t); } catch { /* fine */ }
-    const shown = t === 'diary' ? view : t;
-    for (const k of [...VIEWS, ...TABS]) if ($(k)) $(k).hidden = k !== shown;
-    $('views').hidden = t !== 'diary';
-    for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-    for (const k of TABS) {
-      $(`tab-${k}`).setAttribute('aria-selected', String(k === t));
-      $(`tab-${k}`).tabIndex = k === t ? 0 : -1;
-    }
-    if (!drawer.hidden) panel.render(ticks, idx, src.state);
-    if (!drawer.hidden && shown === 'moments') renderMoments();
-  };
-  for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => { view = b.dataset.view; showTab('diary'); };
-  const setDrawer = (open) => {
-    if (open) tried('diary');
-    drawer.hidden = !open;
-    $('btn-journal').setAttribute('aria-expanded', String(open));
-    $('btn-journal').setAttribute('aria-pressed', String(open));
-    if (open) { showTab(tab); $(`tab-${tab}`).focus({ preventScroll: true }); }
-  };
-  $('btn-journal').onclick = () => setDrawer(drawer.hidden);
-  document.querySelectorAll('[data-tab]').forEach((t) => {
-    t.onclick = () => showTab(t.dataset.tab);
-    t.onkeydown = (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault(); e.stopPropagation();
-      const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-      showTab(next); $(`tab-${next}`).focus();
-    };
+  $('btn-more').onclick = () => card($('more').hidden ? 'more' : null);
+  $('him').onclick = () => card($('stats-pop').hidden ? 'stats-pop' : null);
+  document.addEventListener('pointerdown', (e) => {
+    for (const [, c, from] of cards) if (!$(c).hidden && !e.target.closest?.(`#${c}, ${from}`)) card(null);
   });
-  $('drawer-close').onclick = () => setDrawer(false);
+
+  // the book of his life: diary, works, letters, mind and money (it remembers the last ribbon)
+  makeTalk();
+  life = new LifeBook({
+    atlas, panel,
+    onWrite: () => openWrite(),
+    onShare: (m) => openCard(m),
+    onOpen: (tab, was) => {
+      if (tab === 'works') countStep('workshop');
+      if (was) return;
+      leaveWelcome();
+      card(null);
+      if (phone.matches) setLog(false);
+      scene.reading = true;
+      $('btn-life').setAttribute('aria-expanded', 'true');
+      insetWorld();
+    },
+    onClose: () => { scene.reading = false; $('btn-life').setAttribute('aria-expanded', 'false'); insetWorld(); },
+  });
+  $('btn-life').onclick = () => { if (life.open) life.close(); else life.show(); };
   const logT = $('log-toggle');
   const setLog = (open) => { document.body.classList.toggle('log-open', open); $('log-rows').hidden = !open; logT.setAttribute('aria-expanded', String(open)); };
   // on a short screen (a phone on its side) the logbook starts folded, so the world shows
   setLog(!matchMedia('(max-height: 500px) and (orientation: landscape), (max-width: 760px)').matches);
-  logT.onclick = () => setLog($('log-rows').hidden);
-  $('every').onchange = () => panel.renderDiary(ticks, idx);
+  // on a phone the logbook is a sheet under the world: tap its handle, or pull it up and push it down
+  let pull = null, pulled = false;
+  logT.addEventListener('pointerdown', (e) => { pull = e.clientY; pulled = false; logT.setPointerCapture?.(e.pointerId); });
+  logT.addEventListener('pointermove', (e) => {
+    if (pull == null || pulled || !phone.matches || Math.abs(e.clientY - pull) < 16) return;
+    pulled = true;
+    setLog(e.clientY < pull);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) logT.addEventListener(ev, () => { pull = null; });
+  logT.onclick = () => { if (pulled) { pulled = false; return; } setLog($('log-rows').hidden); };
 
   // your rabbit: only on your screen, Mortimer never sees it. This walks it over to him.
-  $('btn-find').onclick = () => scene.chaseMole();
+  $('btn-find').onclick = () => { leaveWelcome(); if (phone.matches) life.close(); scene.reading = life.open; scene.chaseMole(); };
   $('world').addEventListener('pointerdown', (e) => {
+    leaveWelcome(6000);
+    if (phone.matches && (life.open || !$('log-rows').hidden)) { setLog(false); life.close(); return; }   // a tap on the world puts the sheet away
     const c = $('world').querySelector('canvas').getBoundingClientRect();
-    // the big screen in town opens the market
-    if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { openMarket(); return; }
-    scene.visitorTo(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY());
+    // the big screen in town opens the book at the graphs
+    if (scene.screenHit?.(((e.clientX - c.left) / c.width) * scene.scale.width, ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY())) { life.go('money', 'graphs'); return; }
+    const tx = ((e.clientX - c.left) / c.width) * scene.scale.width, ty = ((e.clientY - c.top) / c.height) * scene.scale.height + scene.camY();
+    // a tap on the neighbour you are standing by starts the talk, like the sign over their head
+    const nb = scene.nearNeighbour?.();
+    if (nb && !talk?.open && Math.abs(tx + scene.camX() - nb.x) < 12 && ty > nb.y - 6 && ty < nb.y + 34) { talk?.start(nb.id); return; }
+    scene.visitorTo(tx, ty);
   });
   // your rabbit: arrows or WASD run and climb, Space (or Up, or Z) jumps, Down drops through planks
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyZ: 'jump', KeyK: 'jump' };
   const hold = (what, on) => {
+    if (on) leaveWelcome(6000);
     const k = scene.vState.keys;
     if (on && !k[what] && (what === 'jump' || what === 'up' || what === 'down')) scene.press(what);
     k[what] = on;
   };
+  // Walking the world, Tab does not wander onto the bar and Space jumps, whatever button you clicked
+  // last. Inside an open window (letters, the book of his life, the little pop-ups) Tab works as usual.
+  const WINDOWS = 'dialog, .life, .stats-pop, .more, .welcome, .talk-box';
+  let tabbed = false;   // moving through a window's buttons by keyboard since the last click
+  document.addEventListener('pointerdown', () => { tabbed = false; }, true);
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest?.('textarea, input[type=text], dialog')) return;
-    if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) hold(KEYS[e.code], true); return; }
-    if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('talk-btn').hidden && !e.repeat) { talk($('talk-btn').dataset.id); return; }
-    if (e.code === 'Escape' && !drawer.hidden) { setDrawer(false); $('btn-journal').focus(); return; }
+    if (e.key === 'Tab') {
+      if (document.querySelector('dialog[open]') || e.target.closest?.(WINDOWS)) tabbed = true;
+      else {
+        e.preventDefault();
+        if (talk?.open) { tabbed = true; $('talk-box').querySelector('.talk-ask')?.focus(); }   // mid-talk, Tab goes to the questions
+      }
+      return;
+    }
+    if (e.target.closest?.('textarea, input[type=text], input:not([type]), dialog')) return;
+    if (e.code === 'Escape' && (!$('more').hidden || !$('stats-pop').hidden)) { card(null); return; }
+    if (e.code === 'Escape' && life.open) {
+      if (!$('life-back').hidden) $('life-back').click();   // from one work back to all of them, then out of the book
+      else { life.close(); $('btn-life').focus(); }
+      return;
+    }
+    // reading: the arrows belong to the book; Space only presses a button you have reached with Tab
+    if (e.code === 'Space' && tabbed && e.target.closest?.(WINDOWS)) return;
+    if (e.code !== 'Space' && KEYS[e.code] && e.target.closest?.('.life, .stats-pop, .more')) return;
+    if (KEYS[e.code]) {
+      e.preventDefault();
+      // let go of a clicked button, or releasing Space would press it again
+      if (e.code === 'Space' && e.target.matches?.('button, a, input')) e.target.blur();
+      if (!e.repeat) hold(KEYS[e.code], true);
+      return;
+    }
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat;
+    if (talk?.open && plain) {
+      if (e.code === 'Escape') { talk.close(true); return; }
+      if (e.code === 'KeyT') { talk.more(); return; }
+      if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { talk.ask(Number(e.code.slice(-1)) - 1); return; }
+    }
+    if (e.code === 'KeyT' && plain && !$('talk-btn').hidden) { talk?.start($('talk-btn').dataset.id); return; }
+    if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('shop-btn').hidden && !e.repeat) { openShop(); return; }
+    if (e.code === 'Escape' && scene.indoor.id) { scene.onDoor(() => scene.leaveRoom()); return; }
   });
   document.addEventListener('keyup', (e) => { if (KEYS[e.code]) hold(KEYS[e.code], false); });
   window.addEventListener('blur', () => { for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false; });
@@ -717,19 +809,20 @@ function wire() {
   });
   scene.onSecret = (s, found, of) => {
     showSecrets(found, of);
-    tried('secret');
     const v = scene.visitorPos();
     pop(v.x, v.y - 8, `Secret found: ${s.name}!`, 'gold');
   };
   showSecrets(scene.secretCount().found, scene.secretCount().of);
 
-  const openGallery = () => { countStep('workshop'); panel.renderGallery(ticks, idx); $('dlg-gallery').showModal(); };
-  $('btn-gallery').onclick = openGallery;
-  const openMarket = () => { market.render(ticks, idx, src.state); if (!$('dlg-market').open) $('dlg-market').showModal(); };
-  $('btn-market').onclick = openMarket;
-  $('btn-write').onclick = () => { openWrite(); $('more').hidden = true; };
+  wireDoors();
+  const openShop = () => {
+    for (const k of Object.keys(scene.vState.keys)) scene.vState.keys[k] = false;
+    scene.onDoor(() => scene.enterShop());
+  };
+  $('shop-btn').onclick = openShop;
+  $('btn-write').onclick = () => openWrite();
   $('btn-share').onclick = async () => {
-    $('more').hidden = true;
+    card(null);
     const url = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;   // the plain page: no ?t=, no ?s= tags
     const text = 'Mortimer is an AI mole running his own life, live. Nobody tells him what to do.';
     try {
@@ -742,22 +835,6 @@ function wire() {
   wireWelcome();
   wireSupport();
   wireCard();
-  $('btn-raw').onclick = () => {
-    $('more').hidden = true;
-    const ul = $('raw-links');
-    ul.textContent = '';
-    for (const f of ['ledger.jsonl', 'state.json', 'diary.md']) {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = cfg.base + f; a.textContent = f; a.target = '_blank'; a.rel = 'noopener';
-      li.append(a);
-      ul.append(li);
-    }
-    const li = document.createElement('li');
-    li.textContent = `${ticks.length} ticks, contract v${ticks[0]?.v ?? '?'}, source ${cfg.base}`;
-    ul.append(li);
-    $('dlg-raw').showModal();
-  };
   // the minimap: drag its window to look around (it snaps back to your rabbit when you let go);
   // click a spot to walk there, or click Mortimer's marker to walk to him
   const mm = $('minimap');
@@ -787,7 +864,7 @@ function wire() {
     scene.look(null);
     if (was.moved || cancelled) return;
     const p = mapAt(e);
-    const m = scene.moleFeet();
+    const m = scene.moleMapFeet();
     const b = scene.worldBounds;
     const k = mm.getBoundingClientRect().width / b.w;   // screen px per world px on the map
     if (Math.hypot(p.x - m.x, p.y - m.y) * k < 12) scene.chaseMole();
@@ -796,6 +873,8 @@ function wire() {
   mm.addEventListener('pointerup', (e) => release(e, false));
   mm.addEventListener('pointercancel', (e) => release(e, true));
   window.addEventListener('resize', fitWorld);
+  // the bar can change height after the first fit (its words and meters arrive later)
+  new ResizeObserver(() => requestAnimationFrame(fitWorld)).observe($('world-wrap'));
   phone.addEventListener('change', fitWorld);
 }
 
@@ -806,31 +885,6 @@ const site = () => {
   return `${location.host}${location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '')}`;
 };
 let shown = null;
-const momentShelf = 'all';
-function renderMoments() {
-  const ol = $('moments-rows');
-  const letters = momentShelf === 'letters';
-  const all = findMoments(ticks, Math.max(0, idx)).reverse().filter((m) => !letters || m.kind === 'post' || m.kind === 'letter').slice(0, 60);
-  const key = `${momentShelf}:${all.length}:${all[0]?.tick}`;
-  if (ol.dataset.key === key) return;
-  ol.dataset.key = key;
-  ol.textContent = '';
-  if (!all.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = letters ? 'No letters read yet. His post box stands outside his front door.' : 'Nothing worth a clip yet. Give him an hour.'; ol.append(li); return; }
-  for (const m of all) {
-    const li = document.createElement('li');
-    li.className = `moment k-${m.kind}`;
-    const head = document.createElement('span'); head.className = 'when';
-    const tag = document.createElement('b'); tag.textContent = m.tag;
-    head.append(tag, ` · ${stamp(ticks[m.i])}`);
-    const q = document.createElement('q'); q.textContent = m.quote;
-    li.append(head, q);
-    if (m.note) { const n = document.createElement('span'); n.className = 'res'; n.textContent = m.note; li.append(n); }
-    const b = document.createElement('button'); b.className = 'ui-button btn small share'; b.textContent = 'Share';
-    b.onclick = () => openCard(m);
-    li.append(b);
-    ol.append(li);
-  }
-}
 async function openCard(m) {
   shown = m;
   try { await Promise.all(['64px "Pixelify Sans"', '44px "Atkinson Hyperlegible"'].map((f) => document.fonts.load(f))); } catch { /* system fonts then */ }
@@ -857,49 +911,61 @@ let officeP = null;                      // the same, as a promise, so it is fet
 const getOffice = () => (officeP = officeP || postOffice());
 countVisit(getOffice);                   // cookieless page-load tally (legal.html#counter)
 async function openWrite() {
+  leaveWelcome();
   countStep('write');
   office = await getOffice();
-  $('write-closed').hidden = office.open;
-  $('write-form').hidden = !office.open;
-  $('write-close-only').hidden = office.open;
   if (office.open && !$('w-name').value) $('w-name').value = myName();
+  $('w-posted').hidden = true;
   showMine();
+  writePage('new');
   if (!$('dlg-write').open) $('dlg-write').showModal();
+  $('w-page').focus();
+}
+// its two pages, by ribbon once this browser has posted something: a new letter, and your own letters
+function writePage(tab) {
+  const mine = tab === 'mine';
+  for (const [id, on] of [['w-mark-new', !mine], ['w-mark-mine', mine]]) $(id).setAttribute('aria-selected', String(on));
+  $('w-mine').hidden = !mine;
+  $('write-closed').hidden = mine || office.open;
+  $('write-form').hidden = mine || !office.open;
+  $('write-close-only').hidden = mine || office.open;
+  $('write-h').textContent = mine ? 'Your letters' : 'A letter for Mortimer';
+  $('write-sub').textContent = mine ? 'Only this browser remembers which ones are yours.' : office.open ? 'It waits in his post box until he feels like collecting it. He may answer. He may keep it.' : 'He would have read it. Eventually.';
 }
 // this browser's own letters: read (with the day) or still waiting in his post box
 function showMine() {
   const mine = myLetters().slice().reverse();
-  $('w-mine').hidden = !mine.length;
+  $('w-marks').hidden = !mine.length;
   const ul = $('w-mine-rows');
   ul.textContent = '';
   const read = readCodes(ticks);
   setAnswers(ticks);
-  for (const l of mine.slice(0, 5)) {
-    const li = document.createElement('li');
-    const st = document.createElement('b');
-    const at = read[l.code];
-    st.textContent = at != null ? `Read on day ${ticks[at].day ?? '?'}` : 'Waiting in his post box';
-    st.className = at != null ? 'read' : 'waiting';
-    const q = document.createElement('q');
-    q.textContent = l.text || '';
-    li.append(st, ' ', q);
+  const add = (box, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; box.append(e); return e; };
+  for (const l of mine) {
+    const li = add(ul, 'li', 'pc', ''), at = read[l.code];
+    li.append(stamp());
+    add(add(li, 'h4', '', ''), 'span', at != null ? 'tag read' : 'tag', at != null ? `Read on ${dayTime(ticks[at])}` : 'Waiting in his post box');
+    add(li, 'p', '', l.text || '');
     const ans = answerFor(l.code);
-    if (ans) { const a = document.createElement('p'); a.className = 'w-answer'; const b = document.createElement('b'); b.textContent = 'He answered: '; a.append(b, document.createTextNode(ans)); li.append(a); }
-    ul.append(li);
+    if (ans) { const a = add(li, 'p', 'answer', ''); add(a, 'b', '', 'He answered: '); a.append(`“${ans}”`); }
   }
 }
 // the gift picker and the 16x16 drawing pad
 let pick = { gift: null, art: BLANK_ART, ink: 14 };
+let resetPictures = () => {};
 function wirePictures() {
   const gifts = $('w-gifts');
-  for (const [id, ch] of Object.entries(GIFTS)) {
+  const tell = () => { $('w-gift-say').textContent = pick.gift ? GIFTS[pick.gift] : 'One fits in the envelope, if you like.'; marks(); };
+  // a dot on the button of the page you are not looking at, so you know what is already in the envelope
+  const marks = () => { $('w-pick-gift').classList.toggle('has', !!pick.gift); $('w-pick-draw').classList.toggle('has', artInk(pick.art)); };
+  for (const id of Object.keys(GIFTS)) {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = ch; b.title = id; b.setAttribute('aria-label', `Gift: ${id}`); b.setAttribute('aria-pressed', 'false');
-    b.onclick = () => { pick.gift = pick.gift === id ? null : id; for (const x of gifts.children) x.setAttribute('aria-pressed', String(x === b && pick.gift === id)); };
+    b.type = 'button'; b.append(sticker(id)); b.title = id; b.setAttribute('aria-label', `Gift: ${id}`); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { pick.gift = pick.gift === id ? null : id; for (const x of gifts.children) x.setAttribute('aria-pressed', String(x === b && pick.gift === id)); tell(); };
     gifts.append(b);
   }
   const cv = $('w-canvas'), pal = $('w-pal');
-  const paint = () => drawArt(cv, pick.art, 16);
+  const paint = () => { drawArt(cv, pick.art, 13); marks(); };
   PALETTE.forEach((hex, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.style.background = `#${hex}`; b.setAttribute('aria-label', `Colour ${i + 1}`); b.setAttribute('aria-pressed', String(i === pick.ink));
@@ -926,18 +992,32 @@ function wirePictures() {
   cv.onpointermove = (e) => { if (down) dot(e); };
   cv.onpointerup = cv.onpointercancel = () => { down = false; last = null; };
   $('w-clear').onclick = () => { pick.art = BLANK_ART; paint(); };
-  $('w-draw-toggle').onclick = () => { const open = $('w-draw').hidden; $('w-draw').hidden = !open; $('w-draw-toggle').setAttribute('aria-expanded', String(open)); if (open) paint(); };
-}
-function resetPictures() {
-  pick = { ...pick, gift: null, art: BLANK_ART };
-  for (const x of $('w-gifts').children) x.setAttribute('aria-pressed', 'false');
-  $('w-draw').hidden = true; $('w-draw-toggle').setAttribute('aria-expanded', 'false');
+  const show = (draw) => {
+    $('w-gift').hidden = draw; $('w-draw').hidden = !draw;
+    $('w-pick-gift').setAttribute('aria-pressed', String(!draw)); $('w-pick-draw').setAttribute('aria-pressed', String(draw));
+  };
+  $('w-pick-gift').onclick = () => show(false);
+  $('w-pick-draw').onclick = () => show(true);
+  resetPictures = () => {
+    pick = { ...pick, gift: null, art: BLANK_ART };
+    for (const x of gifts.children) x.setAttribute('aria-pressed', 'false');
+    show(false); paint(); tell();
+  };
+  resetPictures();
 }
 function wireWrite() {
   wirePictures();
   const f = $('write-form'), say = (t, bad = false) => { $('w-status').textContent = t; $('w-status').classList.toggle('bad', bad); };
   $('w-text').oninput = () => { $('w-count').textContent = `${$('w-text').value.length} / ${TEXT_MAX}`; };
   $('w-close').onclick = $('w-x').onclick = () => $('dlg-write').close();
+  $('w-mark-new').prepend(icon('letters')); $('w-mark-mine').prepend(icon('read')); $('w-send').prepend(icon('letters'));
+  $('w-mark-new').onclick = () => writePage('new');
+  $('w-mark-mine').onclick = () => writePage('mine');
+  // a press on the dark around it puts it away; a half written letter is still there next time
+  $('dlg-write').addEventListener('click', (e) => {
+    const r = $('dlg-write').getBoundingClientRect();
+    if (e.target === $('dlg-write') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $('dlg-write').close();
+  });
   f.onsubmit = async (e) => {
     e.preventDefault();
     const user = $('w-name').value.trim(), text = $('w-text').value.trim();
@@ -951,51 +1031,21 @@ function wireWrite() {
       const r = await send(office.url, user, text, $('w-site').value, pick.gift, hadArt ? pick.art : null);
       if (r.ok) {
         rememberLetter(r.code, text);
-        tried('letter');
         resetPictures();
-        panel.lastDiaryKey = panel.lastLogKey = null;   // so a card already on screen can say "Your letter"
+        panel.lastLogKey = null; life.forget();   // so a card already on screen can say "Your letter"
         $('w-text').value = '';
         $('w-count').textContent = `0 / ${TEXT_MAX}`;
-        say(hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look in the Letters tab tomorrow for what he made of it.');
+        say('');
+        $('w-posted').textContent = hadArt ? 'Posted. A person checks drawings before he can see them, then it waits in his post box.' : 'Posted. It is waiting in his post box. He collects when he feels like it, so look under Letters in the book of his life tomorrow for what he made of it.';
+        $('w-posted').hidden = false;
         showMine();
+        writePage('mine');
+        $('w-page').focus();
       } else say(r.say, true);
     } catch {
       say('The post office did not answer. Try again in a bit.', true);
     } finally { $('w-send').disabled = false; }
   };
-}
-
-// ---------- first visit: what am I looking at? ----------
-// "Things to try": four small doors that tick off as the visitor uses them (moleman.tried, this browser only)
-const TRY = [
-  ['letter', 'Write him a letter', () => openWrite()],
-  ['talk', 'Talk to a neighbour', () => { scene.goToNeighbour('pip'); }],
-  ['secret', 'Find a secret in the burrows', () => scene.chaseMole()],
-  ['diary', 'Read his diary', () => $('btn-journal').click()],
-];
-let triedSet = new Set();
-try { triedSet = new Set(JSON.parse(localStorage.getItem('moleman.tried') || '[]')); } catch { /* fresh */ }
-function tried(k) {
-  if (triedSet.has(k)) return;
-  triedSet.add(k);
-  try { localStorage.setItem('moleman.tried', JSON.stringify([...triedSet])); } catch { /* fine */ }
-  renderTray();
-}
-function renderTray(show) {
-  const t = $('tray');
-  if (show) t.hidden = false;
-  if (VIDEO || t.dataset.off) { t.hidden = true; return; }
-  const ul = $('tray-list');
-  ul.replaceChildren();
-  for (const [k, label, go] of TRY) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tray-item'; b.textContent = `${triedSet.has(k) ? '✓ ' : '○ '}${label}`;
-    b.classList.toggle('done', triedSet.has(k));
-    b.onclick = () => go();
-    li.append(b); ul.append(li);
-  }
-  if (TRY.every(([k]) => triedSet.has(k))) { t.hidden = true; t.dataset.off = '1'; }
 }
 
 // every popup gets an X at its top right, so nobody has to scroll to the bottom to close it
@@ -1015,29 +1065,34 @@ function wireDialogX() {
   }
 }
 
+// ---------- first visit: one strip that says who he is ----------
+// It never covers him, and it goes after the first thing you do (at once when a window opens, a few
+// seconds later when you start to walk).
+let leaving = 0;
+function leaveWelcome(ms = 0) {
+  const w = $('welcome');
+  if (w.hidden) return;
+  if (ms) { leaving = leaving || setTimeout(leaveWelcome, ms); return; }
+  w.hidden = true;
+  try { localStorage.setItem('moleman.welcome', '1'); } catch { /* private mode: it shows again next time */ }
+}
 function wireWelcome() {
   wireDialogX();
-  const w = $('welcome');
   let seen = false;
   try { seen = localStorage.getItem('moleman.welcome') === '1'; } catch { /* private mode: show it */ }
-  const close = () => { w.hidden = true; try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } renderTray(true); };
   if (!seen && !VIDEO) {
-    w.hidden = false;
-    const t = ticks[released(ticks)];
-    if (t && (t.thought || '').trim()) {
-      const now = $('welcome-now');
-      const said = t.thought.trim();
-      now.textContent = `Right now, he is thinking: “${said.length > 150 ? said.slice(0, 147) + '…' : said}”`;
-      now.hidden = false;
-    }
+    const c = $('welcome-face').getContext('2d');
+    c.imageSmoothingEnabled = false;
+    panel.drawFrame(c, 'feelings', 'joy_portrait');
+    $('welcome').hidden = false;
   }
-  $('welcome-find').onclick = () => { close(); scene.chaseMole(); };
-  $('welcome-write').onclick = () => { close(); openWrite(); };
-  $('welcome-neigh').onclick = () => { close(); scene.goToNeighbour('pip'); };
-  $('welcome-close').onclick = close;
-  $('welcome-how').onclick = () => { try { localStorage.setItem('moleman.welcome', '1'); } catch { /* fine */ } };
-  $('tray-x').onclick = () => { $('tray').hidden = true; $('tray').dataset.off = '1'; };
-  if (seen && !VIDEO) renderTray(true);
+  $('welcome-find').onclick = () => {
+    leaveWelcome();
+    scene.chaseMole();
+    const m = scene.molePos();
+    if (!document.body.classList.contains('mole-away')) pop(m.x, m.y - 16, 'Here he is', 'gold');   // already in view: point at him
+  };
+  $('welcome-x').onclick = () => leaveWelcome();
   welcomeBack(seen);
 }
 
@@ -1059,10 +1114,10 @@ function welcomeBack(seen) {
   if (letters) bits.push(`${letters} letter${letters === 1 ? '' : 's'} read`);
   if (rent) bits.push('a rent day');
   const el = $('back');
-  el.textContent = `Welcome back. While you were away: ${bits.join(', ')}. The Journal has it all.`;
+  el.textContent = `Welcome back. While you were away: ${bits.join(', ')}. His diary has it all.`;
   el.hidden = false;
   setTimeout(() => { el.hidden = true; }, 12000);
-  el.onclick = () => { el.hidden = true; };
+  el.onclick = () => { el.hidden = true; life.go('diary', null); };
 }
 
 // ---------- optional tip jar: a plain link, shown only when web/support.json holds a Ko-fi address ----------
@@ -1077,13 +1132,33 @@ async function wireSupport() {
   } catch { /* no tip jar */ }
 }
 
+// ---------- doors: a short wipe, and the phone's back button leads out again ----------
+function wireDoors() {
+  const wipe = $('door-wipe');
+  let going = false;
+  scene.onDoor = (through) => {
+    if (going) return;
+    if (scene.reduced) { through(); return; }
+    going = true;
+    wipe.classList.add('shut');
+    setTimeout(() => { through(); setTimeout(() => { wipe.classList.remove('shut'); going = false; }, 80); }, 190);
+  };
+  scene.indoor.onEnter = () => { history.pushState({ room: 'shop' }, ''); leaveWelcome(); };
+  scene.indoor.onLeave = () => { if (history.state?.room) history.back(); };
+  scene.indoor.onChange = (room) => $('world-wrap').classList.toggle('indoors', !!room);
+  window.addEventListener('popstate', () => { if (scene.indoor.id && !history.state?.room) scene.onDoor(() => scene.leaveRoom()); });
+  // a reload inside leaves the history entry behind, with you back on the street
+  if (history.state?.room) history.replaceState(null, '');
+}
+
 // ---------- video mode ----------
 function videoMode() {
   document.body.classList.add('video');
   document.body.classList.toggle('tall', TALL);
   $('video-mark').hidden = false;
   scene.camOnMole = true;
-  scene.visitor?.setVisible(false);
+  // the replay recorder keeps his rabbit (the narrator); plain ?video=1 hides it
+  if (!REWIND) scene.visitor?.setVisible(false);
 }
 
 async function main() {
@@ -1100,6 +1175,7 @@ async function main() {
   if (!src.ticks.length) { fail(`The run at ${cfg.base} has no ticks yet. Waiting…`); }
   while (!src.ticks.length) { await new Promise((r) => setTimeout(r, cfg.poll * 1000)); await src.load().catch(() => {}); }
   ticks = pace(src.ticks, cfg.spread * 1000);
+  setDays(ticks, src.totals);
   if (ticks[0].v !== CONTRACT_VERSION) {
     const b = $('banner');
     b.hidden = false;
@@ -1107,7 +1183,6 @@ async function main() {
   }
   atlas = await loadAtlases();
   panel = new Panel(atlas);
-  market = new MarketView($('dlg-market'), (ctx, good) => panel.drawFrame(ctx, 'goods', good));
 
   await new Promise((res) => {
     makeGame('world', (sc) => { scene = sc; res(); });
@@ -1129,12 +1204,13 @@ async function main() {
 
   src.onChange((added, prepended = 0) => {
     ticks = pace(src.ticks, cfg.spread * 1000);
+    setDays(ticks, src.totals);
     if (prepended) {
       // older days arrived (the full ledger): everything we point at moves down by that many
       idx += prepended;
       if (bubbleAt >= 0) bubbleAt += prepended;
+      life.forget();
       if (ticks[idx]) show(idx);
-      $('moments-rows').dataset.key = '';
       return;
     }
     if (added < 0) jump(0);

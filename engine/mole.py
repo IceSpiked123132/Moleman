@@ -419,6 +419,7 @@ def main(argv=None):
     end = st["tick"] + ticks
     with open(os.path.join(d, "ledger.jsonl"), "a") as ledger, open(os.path.join(d, "diary.md"), "a") as diary:
         while st["tick"] < end:
+            st["wall"] = time.strftime("%Y-%m-%d", time.gmtime())   # real day: the Deep Stream brings one bottle a day
             try:
                 line = runner.tick()
             except StopIteration as e:

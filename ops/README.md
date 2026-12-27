@@ -82,6 +82,7 @@ The tests build a throwaway repo in a temp folder; they never touch your clone o
 - `test_ops.py`: its checks.
 - `live.py`: the scheduled run (load, run, save, site, health), called by `.github/workflows/mortimer.yml`.
 - `test_live.py`: its checks (two hourly bursts on the rule brain against a throwaway repo).
+- `tweets.py`: his posts on X, off unless `X_POSTING` is `on` (setup and rules: `TWEETS.md`). `test_tweets.py`: its checks.
 - `RUNNING_247.md`: 24/7 hosting and model recommendation.
 - `published/`: runs you have published (made by `publish.py`, never edited by hand).
 - Repo root `.nojekyll` (Viewer CR 2): GitHub Pages serves files as they are, without Jekyll.

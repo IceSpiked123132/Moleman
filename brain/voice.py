@@ -14,7 +14,8 @@ RULES = (
     "- Use grand words for small things: a worm is an asset, a nap is a tactical withdrawal.\n"
     "- An old grudge can surface now and then, but rarely.\n"
     "- Vary your openings and do not lean on pet phrases. Never write \"a mole of my standing\" or \"so I shall\".\n"
-    "- End dry. No exclamation marks. One or two sentences.\n"
+    "- End dry. No exclamation marks. Anything from four words to two sentences.\n"
+    "- Vary the shape: a fragment, a question, a verdict, a scene. Not every thought is a noun plus \"has been\".\n"
 )
 
 BANNED_OPENERS = ("time to", "might as well", "i need to", "i should", "maybe", "hopefully", "let's", "lets ",
@@ -257,3 +258,92 @@ def banned_opener(thought):
         if t.startswith(b):
             return b.strip(" ,")
     return None
+
+
+# Sentence shapes and lenses (22 Dec personality review). Each tick gets one shape, picked by the rules from the tick
+# number, so a run of thoughts cannot all share one skeleton ("The lamp has been X, and I will not Y").
+SHAPES = [
+    ("a fragment with no verb", "Rain on the tiles. Typical."),
+    ("a question you answer badly", "Is a nap a retreat if nobody is chasing me? Apparently so."),
+    ("a direct address to a thing or creature in front of you", "Soil, we need to talk about your attitude."),
+    ("an opening that says where or when", "By the third root, the argument was already lost."),
+    ("the verdict first, the reason second", "Unacceptable. The stool is crooked and so is its maker."),
+    ("a list of three where the last item is absurd", "Roots, pebbles and a growing sense of injustice."),
+    ("a grand comparison for a tiny thing", "Like a general inspecting a very small, very muddy army."),
+    ("what somebody else would say, quoted", "Pip would call this a bargain. Pip calls rain a bargain."),
+    ("an understatement in under eight words", "Mildly disastrous. I have had worse Tuesdays."),
+    ("a line from your memoirs, in the past tense", "He took the news standing, which in a mole is a kind of fainting."),
+    ("a plan said out loud, then doubted", "Tomorrow I begin again. Tomorrow has a poor record with me."),
+    ("a complaint addressed to the whole town", "Somebody ought to be told. I will tell whoever is nearest."),
+]
+LENSES = [
+    "the weather or the light, whatever it is up above",
+    "something you remember from an earlier day",
+    "what one of the neighbours is probably up to right now",
+    "what you would buy with a hundred coins and no witnesses",
+    "the view from your burrow",
+    "a small superstition of yours",
+    "what the Benefactor would think of this",
+    "a stranger who might one day read this",
+    "a part of your body, complaining",
+    "something you are pretending not to care about",
+]
+HEAVY_OPENERS = ("rent is", "rent has", "the rent", "my stomach", "the stomach", "the landlord has")
+SKELETON_AUX = {"has", "is", "had", "can", "will", "was", "needs", "wants", "does", "would", "must", "may"}
+WORN_CHAINS = ("and i intend to", "which is more than", "can wait its turn", "i shall let the",
+               "bored beyond endurance", "and i refuse to", "is more than the")
+
+
+def shape_hint(tick):
+    """One sentence shape for this tick, and on about every second tick a lens too. Deterministic, no model."""
+    import random
+    rng = random.Random(int(tick) * 7919 + 13)
+    name, sample = SHAPES[rng.randrange(len(SHAPES))]
+    line = f'Shape of this thought: {name}, for example "{sample}" (for the shape only, write your own words).'
+    if rng.random() < 0.5:
+        line += " What it touches: " + LENSES[rng.randrange(len(LENSES))] + ", unless something just happened that matters more."
+    return line
+
+
+def heavy_opener(thought, state):
+    """Rent and stomach openers are fine on rent day or when hungry, and a habit the rest of the time."""
+    t = re.sub(r"^[\s\"'(*-]+", "", thought.lower())
+    if not t.startswith(HEAVY_OPENERS):
+        return None
+    if {"rent_paid", "rent_short", "hungry"} & set(situations(state)):
+        return None
+    return " ".join(t.split()[:2])
+
+
+def skeleton(thought):
+    """"The lamp has...", "My stomach has...", "The rent is..." share one shape: determiner, noun, verb.
+    28% of his model-brain thoughts were built on it."""
+    w = re.findall(r"[a-z']+", thought.lower())
+    if len(w) > 3 and w[0] in ("the", "my", "a") and w[2] in SKELETON_AUX:
+        return "det-noun-aux"
+    return None
+
+
+def worn_chain(thought):
+    t = " ".join(re.findall(r"[a-z']+", thought.lower()))
+    return next((c for c in WORN_CHAINS if c in t), None)
+
+
+SAYS = re.compile(r'(Pip|Bram|Madame Vole) says: "([^"]{6,200})"')
+
+
+def trader_quote(state):
+    """The last thing a trader said to him, from his last result ("Pip says: ..."), or None."""
+    last = (state.get("last") or [""])[-1]
+    m = SAYS.search(last)
+    return (m.group(1), m.group(2)) if m else None
+
+
+def quote_hint(state):
+    """On about every fourth quote, offer it to him as something he may react to in his logbook. Never an answer to
+    the trader (Jonathan, 22 Dec: he should not talk back), only a thought, and only if it interests him."""
+    q = trader_quote(state)
+    if not q or (int(state.get("tick", 0)) // 1) % 4:
+        return None
+    return (f'{q[0]} just said: "{q[1]}" If that interests you, let your thought react to it (in your head, '
+            "never a reply to them). If it does not, ignore it.")

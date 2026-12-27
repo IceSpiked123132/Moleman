@@ -198,6 +198,15 @@ def acted_on(entry, line):
 
 
 # ---------------------------------------------------------------- the night
+FLIP_LIMIT = 3   # falls back a stage; at the third, he lets the thought go instead of climbing again
+
+
+def flip_flops(e):
+    """How many times this entry has fallen back a stage."""
+    arc = e.get("arc", [])
+    return sum(1 for a, b in zip(arc, arc[1:]) if b["stage"] < a["stage"])
+
+
 def _move(e, stage, day, text=None):
     e["stage"], e["since"], e["last"] = stage, day, day
     e["acted"] = e["score"] = 0
@@ -236,6 +245,9 @@ def prepare(state, lines, day):
     keep = []
     for e in soul["entries"]:
         st, idle = e["stage"], day - e.get("last", day)
+        if st >= 2 and flip_flops(e) >= FLIP_LIMIT:  # 22 Dec review: one Pip belief fell and rose about 10 times
+            changes.append(_gone(soul, e, day, "he kept changing his mind about it"))
+            continue
         if st == 1:
             if e["born"] < day and e["_said"] >= NOTION_AT:
                 due.append((e, 2))

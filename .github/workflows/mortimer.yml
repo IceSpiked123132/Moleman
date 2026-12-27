@@ -103,6 +103,19 @@ jobs:
           TICKS: ${{ github.event.inputs.ticks || '6' }}
         run: python ops/live.py run --ticks "$TICKS" --max-calls 10 --brain claude --model claude-haiku-5-5 --steps 3
 
+      - name: Post a thought on X
+        # Off unless the repo variable X_POSTING is "on". At most four a day, his own words, no model call; see ops/TWEETS.md.
+        # Before the save, so what he posted is remembered. A problem here never stops him.
+        if: steps.go.outputs.due == 'true' && vars.X_POSTING == 'on'
+        continue-on-error: true
+        env:
+          X_POSTING: ${{ vars.X_POSTING }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: python ops/tweets.py post
+
       - name: Save his run
         if: steps.go.outputs.due == 'true'
         run: python ops/live.py save

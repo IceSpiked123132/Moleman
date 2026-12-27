@@ -58,10 +58,14 @@ export function snowify(img, { depth = 3, seed = 7 } = {}) {
 }
 
 // Everything added on top of the street (world px, the street is 960 wide, home view starts at homeX)
-const AWNINGS = [[328, 383], [512, 571], [580, 637]];            // worm, bones-and-bits and bones stalls
-const ROOFS = [[8, 47], [52, 86], [205, 251], [645, 690]];       // bread, socks, town hall, tea
-const WREATHS = [[26, 56], [69, 56], [228, 57], [663, 57]];      // front doors
-const TREES = [[99, 40, 9], [800, 40, 9]];                       // the two green trees: x centre, top, radius-ish
+const AWNINGS = [[327, 384], [511, 573], [579, 639]];            // worm, bits-and-pieces and bones stalls
+const ROOFS = [[3, 49], [49, 89], [203, 253], [643, 685]];       // bread, socks, town hall, tea
+const WREATHS = [[37, 55], [76, 56], [229, 55], [671, 55]];      // front doors
+const TREES = [[100, 31], [802, 27]];                            // the two trees: x centre, top of the leaves
+const SHOP = [727, 789];                                         // Magpie & Sons' awning (only if the shop is there)
+// a string of lights sagging in four swags from a to b, hung at y
+const swag = (a, b, y, x) => Math.round(y + 2 * Math.sin(Math.PI * ((((x - a) / (b - a)) * 4) % 1)));
+const AWNING_Y = 46, SHOP_Y = 32;
 
 export class Xmas {
   constructor(scene, street, L, homeX, reduced) {
@@ -71,27 +75,22 @@ export class Xmas {
     const top = (x) => topOf(d, w, h, Math.max(0, Math.min(w - 1, x)));
     // bulbs: along the awnings (a sagging string) and just under the snow on the roofs
     const bulbs = [];
-    for (const [a, b] of AWNINGS) {
-      for (let x = a + 2; x < b; x += 5) {
-        const t = (x - a) / (b - a);
-        bulbs.push([x, Math.round(42 + 2 * Math.sin(Math.PI * ((t * 4) % 1)))]);
-      }
-    }
+    for (const [a, b] of AWNINGS) for (let x = a + 2; x < b; x += 5) bulbs.push([x, swag(a, b, AWNING_Y, x)]);
     for (const [a, b] of ROOFS) for (let x = a; x <= b; x += 4) { const y = top(x); if (y >= 0) bulbs.push([x, y + 4]); }
     for (const [cx, ty] of TREES) for (let i = 0; i < 7; i++) bulbs.push([cx - 7 + i * 2 + (i % 2), ty + 6 + ((i * 5) % 11)]);
     this.bulbs = bulbs;
 
-    const mk = (phase) => {
+    const shopBulbs = [];
+    for (let x = SHOP[0] + 2; x < SHOP[1]; x += 5) shopBulbs.push([x, swag(...SHOP, SHOP_Y, x)]);
+
+    const paint = (list, strings, phase) => {
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
       const g = c.getContext('2d');
       // wires first
       g.fillStyle = '#3b3552';
-      for (const [a, b] of AWNINGS) for (let x = a; x <= b; x++) {
-        const t = (x - a) / (b - a);
-        g.fillRect(x, Math.round(42 + 2 * Math.sin(Math.PI * ((t * 4) % 1))) - 1, 1, 1);
-      }
-      bulbs.forEach(([x, y], i) => {
+      for (const [a, b, y] of strings) for (let x = a; x <= b; x++) g.fillRect(x, swag(a, b, y, x) - 1, 1, 1);
+      list.forEach(([x, y], i) => {
         const on = (i + phase) % 2 === 0;
         const k = i % BULBS.length;
         if (on) {
@@ -109,8 +108,8 @@ export class Xmas {
     const g = st.getContext('2d');
     const r = rng(3);
     for (const [a, b] of AWNINGS) for (let x = a + 1; x < b; x += 3) {
-      g.fillStyle = WHITE; g.fillRect(x, 40, 1, 1 + (r() < 0.5 ? 1 : 0));
-      g.fillStyle = SHADE; g.fillRect(x, 42, 1, 1);
+      g.fillStyle = WHITE; g.fillRect(x, 46, 1, 1 + (r() < 0.5 ? 1 : 0));
+      g.fillStyle = SHADE; g.fillRect(x, 48, 1, 1);
     }
     for (const [x, y] of WREATHS) {
       g.fillStyle = '#3e6a3e'; g.fillRect(x - 2, y - 2, 5, 5);
@@ -130,13 +129,19 @@ export class Xmas {
     }
     // little gifts by the tea house and under each tree
     const gift = (x, y, c1, c2) => { g.fillStyle = c1; g.fillRect(x, y, 5, 4); g.fillStyle = c2; g.fillRect(x + 2, y, 1, 4); g.fillRect(x, y + 1, 5, 1); };
-    gift(106, 62, '#a8384a', '#ffe48f'); gift(792, 62, '#2f4f86', '#f4ecd6'); gift(798, 63, '#3e6a3e', '#ea8f9b');
+    gift(107, 62, '#a8384a', '#ffe48f'); gift(790, 62, '#2f4f86', '#f4ecd6'); gift(808, 62, '#3e6a3e', '#ea8f9b');
 
     const key = (n) => `xmas-${n}`;
-    this.texs = [mk(0), mk(1)].map((c, i) => scene.textures.addCanvas(key(`lights-${i}`), c).key);
+    const awnings = AWNINGS.map(([a, b]) => [a, b, AWNING_Y]);
+    const textures = (name, list, strings) => [0, 1].map((i) => scene.textures.addCanvas(key(`${name}-${i}`), paint(list, strings, i)).key);
+    this.texs = textures('lights', bulbs, awnings);
+    this.shopTexs = textures('shoplights', shopBulbs, [[...SHOP, SHOP_Y]]);
     scene.textures.addCanvas(key('dress'), st);
     this.dress = scene.add.image(-homeX, 0, key('dress')).setOrigin(0).setDepth(0.3);
-    this.lights = scene.add.image(-homeX, 0, this.texs[0]).setOrigin(0).setDepth(20.5);
+    // once on the wall and once over the night, as the street's own lamps do, so they shine through it
+    const hung = (tex) => [0.95, 20.2].map((z) => scene.add.image(-homeX, 0, tex).setOrigin(0).setDepth(z));
+    this.lights = hung(this.texs[0]);
+    this.shopLights = hung(this.shopTexs[0]);
     this.t = 0; this.phase = 0; this.reduced = reduced;
 
     // falling snow: flakes in two depths, only in the sky above the street
@@ -151,14 +156,20 @@ export class Xmas {
 
   setReduced(v) { this.reduced = v; }
 
-  update(dt) {
+  // night: how dark it is (0..1), from the street's own lamps
+  update(dt, night = 0) {
     const cam = this.scene.cameras.main, wv = cam.worldView, ground = this.L.top;
     // the lights blink in turn; in Less motion they stay lit, steady
-    if (!this.reduced) {
-      this.t += dt;
-      const p = Math.floor(this.t / 0.7) % 2;
-      if (p !== this.phase) { this.phase = p; this.lights.setTexture(this.texs[p]); }
-    } else if (this.phase !== 0) { this.phase = 0; this.lights.setTexture(this.texs[0]); }
+    if (!this.reduced) this.t += dt;
+    const p = this.reduced ? 0 : Math.floor(this.t / 0.7) % 2;
+    if (p !== this.phase) {
+      this.phase = p;
+      for (const l of this.lights) l.setTexture(this.texs[p]);
+      for (const l of this.shopLights) l.setTexture(this.shopTexs[p]);
+    }
+    this.lights[1].setAlpha(night * 0.8);
+    this.shopLights.forEach((l, i) => l.setVisible(!!this.scene.shop).setAlpha(i ? night * 0.8 : 1));
+    const indoors = !!this.scene.indoor?.id;
     const top = Math.min(wv.y, 0) - 4;
     const span = ground - 4 - top;
     for (const f of this.flakes) {
@@ -168,7 +179,7 @@ export class Xmas {
       const sway = this.reduced ? 0 : Math.sin(f.sw) * 2;
       const wy = top + f.y;
       f.obj.setPosition(Math.round(wv.x + sx + sway), Math.round(wy));
-      f.obj.setVisible(wy > wv.y - 2 && wy < wv.bottom);
+      f.obj.setVisible(!indoors && wy > wv.y - 2 && wy < wv.bottom);
     }
   }
 }

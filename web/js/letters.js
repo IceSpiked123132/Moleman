@@ -6,6 +6,7 @@
 // Everything visitors wrote is data: it only reaches the page through textContent.
 
 import { track } from './visits.js';
+import { sticker } from './icons.js';
 
 export const NAME_RE = /^[A-Za-z0-9 _.\-]{3,16}$/;
 export const TEXT_MAX = 200;
@@ -29,12 +30,21 @@ export function checkText(s) {
 
 // ---------- pictures: a gift sticker (one of a fixed list) and a 16x16 drawing in Mortimer's palette ----------
 // The drawing is 256 characters, one palette index (0-9, a-n) a cell. It is data, drawn onto a canvas, never a file.
-export const GIFTS = { acorn: '🌰', worm: '🪱', coin: '🪙', mushroom: '🍄', flower: '🌼', candle: '🕯️', cheese: '🧀', bread: '🍞', star: '⭐', key: '🗝️', jewel: '💎', feather: '🪶', button: '🔘', clover: '🍀', pebble: '🪨', teacup: '🍵' };
+// Each gift: what the visitor reads when it is picked. The pictures are STICKERS in icons.js, by the same id.
+export const GIFTS = {
+  acorn: 'An acorn. He will call it an investment.', worm: 'A worm. Not for eating. Probably.',
+  coin: 'A pretend coin. He will bite it to check.', mushroom: 'A mushroom. Decorative, he hopes.',
+  flower: 'A daisy. He has never seen one from this side.', candle: 'A candle, for writing by.',
+  cheese: 'Cheese. The holes are his favourite part.', bread: 'A loaf, only slightly squashed by the post.',
+  star: 'A star. He will assume he earned it.', key: 'A key. He will spend days looking for the door.',
+  jewel: 'A jewel. The postmaster looked at it twice.', feather: 'A feather. It tickles the envelope.',
+  button: 'A button. He has nothing to sew it on.', clover: 'A lucky clover. Rent is still due.',
+  pebble: 'A pebble. A mole can always use one more.', teacup: 'A teacup. Tea not included.',
+};
 export const PALETTE = '1b1423 2a2338 3b3552 5a5672 8d8aa3 f4ecd6 5e3a2e 8c5234 c07a42 e6b876 43333f 6e5662 a3878f ea8f9b a8384a d9533b f0b13b ffe48f 3e6a3e 74a84e c2dc72 2f4f86 5c8fca 8fe0d4'.split(' ');
 export const ART_CHARS = '0123456789abcdefghijklmn';
 export const ART_RE = /^[0-9a-n]{256}$/;
 export const BLANK_ART = ART_CHARS[5].repeat(256);   // paper colour
-export const giftLabel = (id) => (GIFTS[id] ? `${GIFTS[id]} ${id}` : '');
 export function artInk(art) {   // enough on the page to count as a drawing: 8+ cells differ from the commonest colour
   if (!ART_RE.test(art || '')) return false;
   const n = {};
@@ -60,7 +70,7 @@ export function extrasNode(p) {
   if (!p || (!p.gift && !p.art)) return null;
   const d = document.createElement('div');
   d.className = 'pc-extras';
-  if (GIFTS[p.gift]) { const g = document.createElement('span'); g.className = 'pc-gift'; g.textContent = GIFTS[p.gift]; g.title = `A gift: ${p.gift}`; g.setAttribute('role', 'img'); g.setAttribute('aria-label', `A gift sticker: ${p.gift}`); d.append(g); }
+  if (Object.hasOwn(GIFTS, p.gift || '')) { const g = document.createElement('span'); g.className = 'pc-gift'; g.append(sticker(p.gift)); g.title = `A gift: ${p.gift}`; g.setAttribute('role', 'img'); g.setAttribute('aria-label', `A gift sticker: ${p.gift}`); d.append(g); }
   if (ART_RE.test(p.art || '')) d.append(artCanvas(p.art));
   return d.childNodes.length ? d : null;
 }

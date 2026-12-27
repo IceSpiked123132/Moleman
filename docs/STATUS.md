@@ -180,3 +180,76 @@ Open for Jonathan: run the gate on the local model and share `runs/gate2`; econo
 - Files: `design/tools/make_parallax.py` (new), `design/world/parallax/*`, `design/tools/make_style_board.py` and `make_town_map.py` (a `backdrop=False` switch; their own output is unchanged), `web/js/world.js`, `web/test_web.py`.
 - Test: `py web/test_web.py`. Redraw the layers: `py design/tools/make_parallax.py`.
 - Next step: Jonathan looks at it on the live site and says what to push further.
+
+## 2026-12-22 Art + Viewer: Magpie & Sons, the shop you can walk into
+
+- Done: shopfront past TOWN LIMIT with goods and prices; a room your rabbit enters ("Go in" or E) and leaves by the door; glass case with what he wishes for, coin jar, Mrs. Magpie, Mortimer and Bram visiting; the top hat on his head once owned. All from `state.shop` (PR 119); without it nothing is shown.
+- Files: `design/tools/make_shop.py`, `design/shop/*`, `web/js/shop.js` (new), `web/js/world.js`, `web/js/main.js`, `web/index.html`, `web/viewer.css`, `web/test_shop.mjs`, `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Open: the Freehold is only a "one day" sign; no furniture (reserved for the video).
+- Next step: merge together with PR 119 after Jonathan has looked.
+
+### Viewer: the shop is a real place
+- Done: going into Magpie & Sons is now a walk through the door into its own map (no dialog). Same keys, tap-to-walk, camera and scale as outside; Mortimer, Bram and Mrs. Magpie are in it with bubbles; prices and captions are read by walking up; a ladder leads to her hoard. Leave by the door (walk, tap it, Up, Escape, or the phone's back button). `web/js/indoor.js` `ROOMS` takes further indoor places.
+- Files changed: `web/js/{indoor,world,main,shop}.js`, `web/index.html`, `web/viewer.css`, `web/test_{indoor,web}`, `design/tools/make_shop.py`, `design/shop/`.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks at the clip and decides on the merge.
+
+## 2026-12-22 Art and Viewer: the Fossil Dig and the Deep Stream (PR 122)
+
+- Done: the two deep places have rules (Engine: `bone`, `bottle`) and a new look Jonathan approved from stills. The skeleton is a giant ancestral mole that grows bone by bone from a chalk sketch; the stream has a spring, a waterfall, a lit grotto, glow-worms, a daily bottle and a shelf for the ones he keeps. Less motion holds all of it still.
+- Files: `design/tools/make_beast.py`, `design/tools/make_deep.py` (writes `design/deep/`), `web/js/deep.js`, `web/js/deepview.js`, `web/js/levelart.js` (cave walls stamped into the level), `web/js/world.js`, `web/js/level.js`, tests; `engine/world.py`, `engine/mole.py`.
+- Test: `py web/test_web.py`, `py -m unittest discover -s engine`.
+- Change request to Engine: add to CONTRACTS.md the actions `bone` (op `sell`) and `bottle`, options `x1/x2/x3`, events `bone_set`, `skeleton_done`, `skeleton_sold`, `bottle_fetched`, news kinds `bottle` and `deep`, state `deep` and the runner-set `wall`.
+- Next step: around 25 December, check in the live ledger whether he ever picks `x1` or `x3`. If not, make it more rewarding, never forced.
+
+## 2026-12-22 Viewer: one book for his life, a new bar and new meters
+
+- Done: "His life" (Diary, Works, Letters, Mind, Money) replaces the Journal, Workshop, Market and gallery windows; the bar has his card and four buttons; the five meters are corked glass tubes; the explainer page is now "Is he real?". Works that were wiped (their numbers were used again) no longer show.
+- Files: `web/js/life.js`, `gauges.js`, `icons.js` (new), `web/js/{main,panel,data,world,workshop,market}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/legal.html`, `web/README.md`, `web/test_life.mjs` (new), `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-22 Art and Viewer: Mortimer's new moves
+
+- Done: 26 new moves (99 frames). He climbs ladders hand over hand, reads a real book, opens his post, fishes the bottle out, sets bones, haggles, holds up what he found, gets bonked by a cave-in, and fogs up the shop glass. Between ticks he has habits (`web/js/habits.js`). Filling an order now shows him walking to that trader, collecting post shows him at the post box, and a finished work gets a dance; none of these were shown before. Fixed: a walk that was called off by a jump in time went on moving him.
+- Files: `design/tools/make_mortimer_moves.py`, `design/sprites/moves*` (new), `design/tools/make_mortimer_sprites.py` (option to take his spectacles off; the old sheet is unchanged), `web/js/habits.js`, `web/test_habits.mjs` (new), `web/js/{world,main,indoor}.js`, `web/test_web.py`, READMEs.
+- Test: `py web/test_web.py`.
+- Next step: Jonathan looks at the clip and decides on the merge.
+
+## 2026-12-22 Art + Viewer: the upper world, lifted to the deep's level
+- Done: the street, his home, the top tunnels and the whole middle layer repainted (palette only, light from the upper left, soil kept as it was plus buried odds and ends). Middle layer now has the Old Root, the Mole Street line (one train, never opened) and a mushroom cellar; the abandoned burrow has a conspiracy board. Traders stand behind their counters; windows and lamps light up at night. No change to the level map, collisions or the engine.
+- Files: `design/tools/make_upper.py` -> `design/upper/`; `design/tools/make_street.py` -> `design/world/parallax/{street,counters,lights}.png`; `design/tools/make_parallax.py`; `web/js/{levelart,world,level,upperview}.js`; `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Open: the Christmas look (PR 116) hangs its wreaths and lights on the old house fronts and needs its positions moved. His bed, desk and shelf are the same ones, drawn better; no new furniture.
+- Next: Jonathan's word on the look.
+
+## 2026-12-22 Viewer: a new letter window, our own stickers, a smaller book on phones
+
+- Done: "Write to him" looks like "His life" (leather, paper, ribbons "Write" and "Yours"). The 16 gift emoji are now pixel stickers in our palette, also on letters already sent (the ids did not change). Every postcard has a stamp with his face. On phones "His life" uses smaller text and tighter rows, so more fits in one view.
+- Files: `web/js/{icons,letters,life,main}.js`, `web/index.html`, `web/viewer.css`, `web/test_letters.mjs`, `web/README.md`.
+- Test: `py web/test_web.py`.
+- Open: the share card still has the old purple look.
+- Next step: Jonathan looks and decides on the merge.
+
+## 2026-12-22 Art + Viewer: a calmer background, the drain is back, a steady curio shelf
+- Done: everything behind the figures is quieter: soil and back walls mixed with a neutral umber, the sky, hills and far houses seen through haze, his wallpaper almost plain. People, stalls, signs, lamps and furniture keep their full colours. The old drain (lost by accident when the street got its depth) is back as a bigger cast-iron one with a valve, a sock for a bandage and a drip. The curios on his shelf and on the WANTED note were 16 px pictures shrunk to 10 and 8; they are now drawn at 10 px.
+- How: `design/tools/quiet.py` holds the quiet colours and how far they go (CALM 1 = softer, 2 = quiet). `make_upper.py` writes them to `upper.json` ("soft"), where `web/js/levelart.js` reads them. After changing them run `make_upper.py` and `make_parallax.py`.
+- Files: `design/tools/{quiet,make_upper,make_parallax}.py`, `design/upper/`, `design/world/parallax/`, `web/js/{levelart,world,level,upperview}.js`, `web/test_web.py`.
+- Test: `py web/test_web.py`.
+- Decided: Jonathan picked 1, softer (the default in quiet.py).
+
+## 2026-12-23 Ops: Mortimer on X, switched off
+- Done: up to four times a day he can post his best recent diary thought on X, in his own words, without a model call. Off until the repo variable `X_POSTING` is `on` and four `X_*` secrets exist. He never replies or mentions anyone, and nothing near or about a letter goes out.
+- Files: `ops/tweets.py`, `ops/test_tweets.py`, `ops/TWEETS.md`, `ops/README.md`, `.github/workflows/mortimer.yml`.
+- Test: `py -m unittest discover -s ops -t .`
+- Open: Jonathan makes the X account, the app and the credit (steps in `ops/TWEETS.md`). Real sending is untested until then.
+- Next step: Jonathan reads the week of samples and decides.
+
+## 2026-12-23 Viewer: talking to the neighbours, redesigned
+- Done: a paper sign with a T key (a speech bubble to tap on phones) over whoever your rabbit stands by, and the same sign on the shop door. Talking opens a leather and paper box at the foot of the world: their picture at their own stall, their mood, their words letter by letter, and things to ask (What's new? Any gossip? Need anything? And Mortimer?). They greet the rabbit as a rabbit; lines written for Mortimer are quoted. Walking off, Esc or the cross ends it. Works for Pip, Bram, Madame Vole and Mrs. Magpie. No model calls.
+- Keys: T starts and goes on, 1 to 4 ask, Esc says goodbye.
+- Files: `web/js/{talk,main,world,icons}.js`, `web/index.html`, `web/viewer.css`, `web/how.html`, `web/test_talk.mjs`, `web/test_web.py`, `web/README.md`.
+- Test: `py web/test_web.py`.
+- Open: while Bram has his eye on something in the shop (`state.shop.rival`), `inShop()` keeps him there all the time, so his own stall stands empty until the rival date. Not changed here.
+- Next step: Jonathan looks and decides on the merge.

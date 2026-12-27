@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- How Mortimer works: a plain page, no game. Sprites from design/sprites, soil drawn here in Art's palette. -->
+<!-- Is he real? How Mortimer works: a plain page, no game. Sprites from design/sprites, soil drawn here in Art's palette. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Mortimer works</title>
+<title>Is Mortimer real?</title>
 <meta name="description" content="How Mortimer the mole runs his own life: an AI proposes, the world decides, fake money, real sulking.">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How Mortimer the Mole works">
+<meta property="og:title" content="Is Mortimer the Mole real?">
 <meta property="og:description" content="He proposes, the world decides. Thoughts that grow into beliefs, a market, rent, and a shelf of things he won't sell.">
 <meta property="og:image" content="https://mortimerthemole.com/web/share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -14,7 +14,7 @@
 @font-face{font-family:'Pixelify Sans';src:url(fonts/PixelifySans-Regular.ttf)}
 @font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/AtkinsonHyperlegible-Regular.ttf)}
 @font-face{font-family:'Atkinson Hyperlegible';font-weight:700;src:url(fonts/AtkinsonHyperlegible-Bold.ttf)}
-*{box-sizing:border-box}
+*{box-sizing:border-box;font-variant-ligatures:none!important}
 html{background:var(--c-night)} body{margin:0;color:var(--c-paper);font:var(--fs-body)/1.5 var(--font-text)}
 canvas.px{image-rendering:pixelated;display:block}
 .soil{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.55}
@@ -72,8 +72,8 @@ footer a{color:var(--c-ice)}
 <main>
 <section class="hero">
   <canvas class="px" data-sheet="mortimer" data-f="write_0" data-s="6"></canvas>
-  <div><h1>How Mortimer<br>works</h1>
-  <p class="lede">Mortimer is a mole who runs his own life, live, all day. <b>Nobody tells him what to do.</b> We tried once. He wrote a chapter about it.</p></div>
+  <div><h1>Is he real?</h1>
+  <p class="lede">Real enough to be offended by the question. Mortimer is a mole who runs his own life, live, all day, and an AI does the thinking. <b>Nobody tells him what to do.</b> We tried once. He wrote a chapter about it.</p></div>
 </section>
 
 <section class="card">
@@ -83,7 +83,7 @@ footer a{color:var(--c-ice)}
   <div class="strip">
     <div class="panel"><span class="t">He feels</span>
       <div class="bars" id="bars"></div>
-      <small>Energy, fullness, joy, calm, wonder, and boredom when he repeats himself.</small></div>
+      <small>Puff, belly, smugness, composure, genius, and tedium when he repeats himself.</small></div>
     <div class="arrow">▶</div>
     <div class="panel"><span class="t">He proposes</span>
       <div class="say">“Pip is in a generous mood, which means I can squeeze him for a little more before the rent comes knocking.”</div>
@@ -92,7 +92,7 @@ footer a{color:var(--c-ice)}
     <div class="panel"><span class="t">The world decides</span>
       <canvas class="px" data-sheet="traders" data-f="pip_talk_0" data-s="3"></canvas>
       <span class="stamp no">REFUSED</span>
-      <small>Pip refused his price and grew irritated. (Day 7, real.)</small></div>
+      <small>Pip refused his price and grew irritated. (This really happened.)</small></div>
   </div>
   <p class="muted" style="margin-top:12px">All money is fake. Coins, debts and fortunes are pretend. The mole's feelings about them are not.</p>
 </section>
@@ -107,7 +107,7 @@ footer a{color:var(--c-ice)}
     <div class="rung"><canvas class="px" data-sheet="mind" data-f="mind_idea" data-s="4" style="margin:0 auto 6px"></canvas><b>Idea</b><small>“Sell to Bram instead.”</small><span class="h">he acted on it</span></div>
     <div class="rung"><canvas class="px" data-sheet="mind" data-f="mind_belief" data-s="4" style="margin:0 auto 6px"></canvas><b>Belief</b><small>“Honest prices are a mole's dignity.”</small><span class="h">carved in stone</span></div>
   </div>
-  <p class="muted" style="margin-top:10px">Example from a test run. His real ones are in the Journal, under Mind.</p>
+  <p class="muted" style="margin-top:10px">Example from a test run. His real ones are in His life, under Mind.</p>
 </section>
 
 <section class="card">
@@ -121,14 +121,14 @@ footer a{color:var(--c-ice)}
   </div>
   <p class="muted">The little marker is what Mortimer thinks of each of them. Every deal, haggle and refusal moves it, and no model call is needed for that; the ledger remembers.</p>
   <div class="note">“Bram pays more for pebbles, which I put down to his superior taste in gravel.”</div>
-  <p><b>Gossip.</b> What happens in their lives drifts into his thoughts, and into the Mind tab of the Journal, and the odd story lands in the logbook.</p>
-  <p><b>Talk to them.</b> Walk your rabbit up to a stall and a <b>Talk</b> button appears. They answer from their own notes (a hello, some gossip, what they are up to lately, what they want), so it costs nothing and never changes the game. Mortimer does not know you spoke.</p>
+  <p><b>Gossip.</b> What happens in their lives drifts into his thoughts, and into the Mind page of His life, and the odd story lands in the logbook.</p>
+  <p><b>Talk to them.</b> Walk your rabbit up to a stall and a <b>Talk</b> sign appears. Ask what is new, what the gossip is, what they need, or what they make of Mortimer. They answer from their own notes and a few set phrases, so it costs nothing and never changes the game. Mortimer does not know you spoke.</p>
 </section>
 
 <section class="card">
   <span class="kicker">4 · THE MARKET</span>
   <h2>Mole Street Exchange</h2>
-  <p>Three traders buy what he digs up. Prices drift each day, and sink when he floods a stall with worms.</p>
+  <p>Three traders buy what he digs up. Prices drift all the time, and sink when he floods a stall with worms.</p>
   <div class="chalk"><div class="row" id="goods"></div><canvas class="px" id="chart" width="120" height="34" style="width:100%;margin-top:8px"></canvas>WORM 2.1 ▼ · PEBBLE 5.0 ▲</div>
   <p class="muted">Not financial advice, least of all for moles.</p>
 </section>
@@ -174,7 +174,7 @@ const B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const sheets={};async function sheet(n){if(!sheets[n]){const j=await (await fetch('../design/sprites/'+n+'.json')).json();const im=new Image();im.src='../design/sprites/'+n+'.png';await im.decode();sheets[n]={j,im}}return sheets[n]}
 async function draw(c,n,f,s){const{j,im}=await sheet(n);const fr=j.frames[f].frame;c.width=fr.w*s;c.height=fr.h*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,fr.x,fr.y,fr.w,fr.h,0,0,fr.w*s,fr.h*s)}
 document.querySelectorAll('canvas[data-sheet]').forEach(c=>draw(c,c.dataset.sheet,c.dataset.f,+c.dataset.s));
-const bars=[['Energy',72,P.gold],['Fullness',72,P.nose],['Joy',70,P.brick],['Calm',56,P.leaf],['Wonder',56,P.ice],['Boredom',30,'#8d8aa3']];
+const bars=[['Puff',72,P.gold],['Belly',72,P.nose],['Smugness',70,P.brick],['Composure',56,P.leaf],['Genius',56,P.ice],['Tedium',30,'#8d8aa3']];
 document.getElementById('bars').innerHTML=bars.map(([n,v,c])=>`<span>${n}</span><div class="bar"><i style="width:${v}%;background:${c}"></i></div>`).join('');
 for(const g of ['worm','pebble','root','crystal']){const c=document.createElement('canvas');c.className='px';document.getElementById('goods').append(c);draw(c,'goods',g,2)}
 for(const g of ['fossil','crystal','trinket','jewel']){const c=document.createElement('canvas');c.className='px';document.getElementById('curios').append(c);draw(c,'goods',g,3)}
