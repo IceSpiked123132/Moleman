@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
 sys.path.insert(1, ROOT)
 import world as W  # noqa: E402
-from brain import checks, prompt, soul, voice, workshop  # noqa: E402
+from brain import checks, plan, prompt, soul, voice, workshop  # noqa: E402
 from brain.test_brain import view_of  # noqa: E402
 
 
@@ -81,3 +81,26 @@ class SoulFlips(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Habits29Dec(unittest.TestCase):
+    def test_no_sample_sentences_to_copy(self):
+        hints = " ".join(voice.shape_hint(t) for t in range(200))
+        self.assertNotIn('for example "', hints)
+        self.assertNotIn("general", hints + prompt.system_prompt())
+
+    def test_status_openers_and_which_tail_are_flagged(self):
+        self.assertEqual(voice.state_opener("Energy is full and the soil waits."), "energy is")
+        self.assertEqual(voice.state_opener("Peckish, and the lamp can wait."), "peckish")
+        self.assertIsNone(voice.state_opener("The lamp can wait."))
+        st = W.new_state(1)
+        st["thoughts"] = ["Pip sells string, which is a crime."]
+        view = view_of(st)
+        probs = checks.problems({"thought": "Bram naps on his bench, which is no surprise.",
+                                 "choice": view["options"][0]["id"]}, view)
+        self.assertTrue(any(", which" in p for p in probs))
+
+    def test_planned_rest_is_dropped_when_he_is_fresh(self):
+        reply = {"choice": "d1", "then": [{"choice": "r1"}, {"choice": "d2"}]}
+        self.assertEqual(plan.tidy(dict(reply), 3, 96)["then"], [{"choice": "d2"}])
+        self.assertEqual(len(plan.tidy(dict(reply), 3, 30)["then"]), 2)

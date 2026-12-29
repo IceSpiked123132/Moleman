@@ -305,7 +305,7 @@ class HTTPBrain:
             a["thought"] = checks.clean_thought(a["thought"], view["state"])
             self.past = (self.past + [a["thought"]])[-20:]
         a = checks.clean_replies(a, view["state"])
-        a = plan.tidy(a, self.steps)
+        a = plan.tidy(a, self.steps, view["state"].get("energy"))
         a = soul.because(a, view["state"])
         a = interests.fill(a, view)
         if not a.get("note"):

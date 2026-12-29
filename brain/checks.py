@@ -130,6 +130,11 @@ def problems(reply, view, past=None):
         heavy = voice.heavy_opener(thought, view["state"])
         if heavy:
             out.append(f'you opened with "{heavy}" and nothing about rent or hunger just happened. Open on something else.')
+        state_word = voice.state_opener(thought)
+        if state_word:
+            out.append(f'you opened with "{state_word}", a status report. Open on a thing, a creature or an event.')
+        if ", which " in thought and any(", which " in old for old in hist[-4:]):
+            out.append('you keep tacking ", which ..." on the end. Make it its own sentence or leave it out.')
         chain = voice.worn_chain(thought)
         if chain:
             out.append(f'"{chain}" is worn out. Put it another way.')

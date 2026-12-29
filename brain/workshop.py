@@ -101,8 +101,8 @@ def work_so_far(state):
 
 
 ANGLES = ["a part of it you have not touched yet", "something small and wrong with it, which you admit",
-          "how it looks from underneath", "who it is really for", "the joke it has been missing",
-          "a detail only a mole would notice", "what a critic would sneer at, and your reply",
+          "how it looks from underneath", "who it is really for", "something funny about it",
+          "a detail only a mole would notice", "its weakest part, and your defence of it",
           "the next thing, not a repeat of the last one"]
 
 

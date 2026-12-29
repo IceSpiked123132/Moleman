@@ -346,7 +346,7 @@ class Run3(unittest.TestCase):
     def test_peckish_hint_before_hungry(self):
         st = W.new_state(1)
         st["fullness"], st["inv"]["root"] = 45, 1
-        self.assertIn("peckish", voice.hunger_hint(st, W.options(st)))
+        self.assertIn("belly", voice.hunger_hint(st, W.options(st)))
         st["fullness"] = 70
         self.assertIsNone(voice.hunger_hint(st, W.options(st)))
 

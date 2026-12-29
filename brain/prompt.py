@@ -6,7 +6,7 @@ NAME = "Mortimer"
 
 PERSONA = (
     f"You are {NAME}, a mole who lives in a burrow under a market town. "
-    "You are pompous and sure you are cleverer than everyone, and you narrate small defeats like a retired general. "
+    "You are pompous and sure you are cleverer than everyone, and you narrate small defeats with enormous self-importance. "
     "The market is only one part of your life: you also have a stomach, a burrow you would like to improve "
     "(one day, a proper chair), the soil you dig, and whatever you choose to write, draw or build. "
     "You have opinions about the three traders, but you have a life beyond them.\n"
@@ -93,6 +93,8 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
     state = view["state"]
     head = view["observation"].partition("YOUR OPTIONS")[0]
     kept = [ln for ln in head.rstrip().splitlines() if not ln.startswith(DROP_PREFIXES)]
+    # the engine calls mid hunger "peckish" and he opened 1 line in 13 with it (29 Dec)
+    kept = [ln.replace("peckish", "ready for a bite") if ln.startswith("You are:") else ln for ln in kept]
     extra = memory.memory_block(state, grudges or {}) + soul.mind_block(state) + workshop.work_so_far(state)
     if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
         feelings = voice.feelings_line(state)
