@@ -34,6 +34,7 @@ TILE = ["ink", "night", "deep slate", "stone", "fog", "paper"]
 PAPER_G = ["paper 0", "paper 1", "paper 2", "paper 3"]    # his wallpaper: it hangs behind everything
 BACK = [soft(c) for c in EARTH]               # packed soil and wainscot, quieter than the things in front
 PAPER_B = ["ink", "fur dark", "berry", "brick"]   # the rival's
+BROADCAST = 258
 HOME, HALL, RIVAL, CELLAR, ROOTS = 170, 338, 186, 322, 322   # floors
 
 GLYPHS.setdefault("X", "101101010101101")
@@ -93,8 +94,9 @@ GLOBES = [(552, 250), (644, 250)]                                               
 AMBER = ([(x, y + 3, 62, 2.1) for x, y in LANTERNS] + [(x, y + 8, 84, 2.0) for x, y in SHADES]
          + [(x, y + 3, 92, 2.3) for x, y in GLOBES] + [(545, 158, 34, 1.0), (888, 178, 26, .9), (236, 316, 22, 1.2), (640, 322, 46, 1.2),
             (66, 160, 44, 1.0), (16, 160, 44, .9), (46, 312, 46, .9),
-            (403, 162, 36, .8), (437, 162, 40, 1.0), (146, 230, 34, 1.3), (584, 316, 66, 1.0), (750, 318, 44, 1.1), (230, 112, 36, 1.0)])
-GREENS = [(118, 314, 48, 1.9), (196, 316, 44, 1.7), (252, 316, 34, 1.2), (180, 256, 46, 1.1), (100, 292, 40, 1.0), (204, 288, 36, .9)]
+            (403, 162, 36, .8), (437, 162, 40, 1.0), (146, 230, 34, 1.3), (584, 316, 66, 1.0), (750, 318, 44, 1.1), (230, 112, 36, 1.0), (887, 246, 34, 1.0), (756, 238, 34, 1.0)])
+GREENS = [(118, 314, 48, 1.9), (196, 316, 44, 1.7), (252, 316, 34, 1.2), (180, 256, 46, 1.1), (100, 292, 40, 1.0), (204, 288, 36, .9),
+          (817, 226, 62, 1.5)]                                                                      # the screen in the broadcasting cave
 PINKS = [(808, 300, 56, 2.1), (846, 304, 50, 1.9), (884, 298, 46, 1.6), (836, 276, 40, .8)]
 
 
@@ -482,10 +484,10 @@ def home_things(cv):
     # days he has paid the rent, scratched above the wainscot
     for g in range(3):
         for k in range(4):
-            cv.rect(515 + g * 9 + k * 2, 142, 516 + g * 9 + k * 2, 147, "paper")
+            cv.rect(500 + g * 9 + k * 2, 142, 501 + g * 9 + k * 2, 147, "paper")
         if g < 2:
             for k in range(8):
-                cv.set(514 + g * 9 + k, 146 - k // 2, "paper")
+                cv.set(499 + g * 9 + k, 146 - k // 2, "paper")
 
 
 # ---------------------------------------------------------------- the top tunnels
@@ -1023,6 +1025,56 @@ def cellar(cv):
     cv.rect(826, f - 7, 828, f, "loam"); cv.rect(828, f - 7, 829, f, "ink")
 
 
+PAINTED = {                                                # what moles posted before there were machines
+    "mole": ["....bbbbbb....", "..bbbbbbbbbb..", ".bbbbbbbbb.bb.", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbb.", ".bbbbbbbbbbb..", "..bb.b..bb.b.."],
+    "worm": [".bb...b", "b..b.b.", "....b.."],
+    "sun": ["b..b..b", ".bbbbb.", ".b...b.", "bb...bb", ".b...b.", ".bbbbb.", "b..b..b"],
+    "paw": ["b.b.b", ".....", ".bbb.", "bbbbb", ".bbb."],
+}
+
+
+def cave(cv):
+    """The broadcasting cave: old paintings, a candle, drafts on the floor and a bench for the audience."""
+    f = BROADCAST
+    def paint(name, x, y, c="brick"):
+        for j, row in enumerate(PAINTED[name]):
+            for i, ch in enumerate(row):
+                if ch != "." and h2(x + i, y + j) > .06:
+                    cv.set(x + i, y + j, c)
+    paint("mole", 858, 219); paint("worm", 875, 223, "lamp"); paint("paw", 896, 231, "sand"); paint("paw", 859, 232, "sand")
+    paint("sun", 889, 222, "gold")
+    for k in range(5):                                     # five wins, one worm each
+        cv.rect(874 + k * 2, 229, 875 + k * 2, 234, "lamp")
+    # stone teeth
+    for x, n in ((842, 9), (847, 5), (868, 6), (876, 10), (898, 7), (831, 6)):
+        y = roof(x, f - 8)
+        for k in range(n):
+            w = (n - k) // 3
+            cv.rect(x - w, y + k, x + w + 1, y + k + 1, "stone"); cv.set(x - w, y + k, "fog"); cv.set(x + w + 1, y + k, "ink"); cv.set(x - w - 1, y + k, "ink")
+    # crystals nobody has found yet
+    for x, h, w in ((896, 12, 3), (902, 17, 4), (908, 9, 3)):
+        for k in range(h):
+            q = min(w, k + 1)
+            for i in range(-q, q + 1):
+                cv.set(x + i, f - h + k, "ink" if abs(i) == q else "ice" if i < 0 else "sky" if i < q - 1 else "sky deep")
+        cv.set(x - 1, f - h + 4, "paper")
+    # a bench of three stones and a candle on the last of them
+    for x, r in ((864, 5), (876, 5), (887, 4)):
+        for i in range(-r, r + 1):
+            hh = round(5 * math.sqrt(max(0, 1 - (i / (r + .6)) ** 2)))
+            cv.rect(x + i, f - hh, x + i + 1, f, "stone"); cv.set(x + i, f - hh, "fog"); cv.set(x + i, f - hh - 1, "ink")
+        cv.rect(x + r - 1, f - 3, x + r + 1, f, "deep slate")
+    cv.rect(885, f - 11, 889, f - 5, "paper"); cv.rect(888, f - 10, 889, f - 5, "fog"); cv.set(887, f - 12, "ink")
+    for x, y, c in ((887, 13, "gold"), (887, 14, "lamp"), (887, 15, "paper"), (886, 14, "gold"), (888, 14, "gold"), (887, 16, "gold")):
+        cv.set(x, f - y, c)
+    # two snails came to listen
+    for x, c in ((863, "berry"), (875, "sky deep")):
+        cv.rect(x - 1, f - 11, x + 4, f - 6, "ink"); cv.rect(x, f - 10, x + 3, f - 7, c); cv.set(x + 1, f - 9, "paper"); cv.set(x, f - 10, LIGHTER[c])
+        cv.rect(x - 4, f - 7, x + 4, f - 6, "sand"); cv.set(x - 4, f - 8, "sand"); cv.set(x - 5, f - 9, "sand"); cv.set(x - 3, f - 9, "sand"); cv.set(x - 5, f - 10, "ink")
+    for x, y in ((852, 2), (856, 3), (854, 5), (842, 2), (898, 2)):       # drafts that did not go out
+        cv.rect(x, f - y, x + 3, f - y + 2, "paper"); cv.set(x + 2, f - y + 1, "fog")
+
+
 # ---------------------------------------------------------------- on and in the soil
 def trim(cv):
     def boards(x0, x1, y):
@@ -1166,7 +1218,7 @@ def build(out):
     home_walls(cv, dist)
     rival_walls(cv, dist)
     station_walls(cv, dist)
-    for things in ((drain,), (dangling_home, home_things), (pantry, stash, east, rival), (old_root, boot_nook, platform, station, specs, cellar)):
+    for things in ((drain,), (dangling_home, home_things), (pantry, stash, east, rival), (old_root, boot_nook, platform, station, specs, cellar, cave)):
         for t in things:
             ly = Layer()
             t(ly)

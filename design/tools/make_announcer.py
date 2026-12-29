@@ -1,4 +1,4 @@
-"""The thing he tells the town things with, in his home between the ladder and the desk.
+"""The thing he tells the town things with, in a cave of its own under the end of town.
 
 Usage:  python design/tools/make_announcer.py [--out DIR]
 Two designs to choose from, palette only, in level pixels. Writes per design (announcer, laptop):
@@ -17,9 +17,9 @@ from make_style_board import Canvas
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "design", "announcer")
-X, Y, W, H = 474, 84, 44, 86          # the box, down to the floor of his home (y 170)
+X, Y, W, H = 785, 172, 44, 86          # the box, down to the floor of his home (y 170)
 MAST = 27                             # how much taller the thing in the street stands
-SOIL = 18                             # from the box up to the street
+SOIL = 106                            # from the box up to the street
 F = H                                 # floor, inside the box
 
 
@@ -59,7 +59,8 @@ def lines(cv, x, y, w, frame, on, dim):
 
 def announcer(f):
     """Half church organ, half typewriter: a round-topped set on a cabinet, with a brass pipe to the street."""
-    cv = Canvas(W, H, None)
+    pipe, cv = Canvas(W, H, None), Canvas(W, H, None)
+    body, cv = cv, pipe
     # the pipe: out of the set's shoulder, up through the roof
     for y in range(0, 50):
         for i, c in enumerate(("ink", "topsoil", "lamp", "gold", "topsoil", "ink")):
@@ -69,8 +70,15 @@ def announcer(f):
     if f == 2:                                             # the words on their way up
         for y in (12, 18, 31, 36):
             cv.rect(33, y, 36, y + 2, "paper")
+    cv = body
+    for y in range(H):                                     # it goes up on his left
+        for x in range(31, 39):
+            if pipe.get(x, y):
+                cv.set(x - 29, y, pipe.get(x, y))
     # elbow into the set
-    cv.rect(27, 49, 38, 56, "ink"); cv.rect(28, 50, 37, 55, "gold"); cv.rect(28, 50, 37, 51, "lamp"); cv.rect(28, 54, 37, 55, "topsoil")
+    cv.rect(2, 49, 14, 56, "ink"); cv.rect(3, 50, 13, 55, "gold"); cv.rect(3, 50, 13, 51, "lamp"); cv.rect(3, 54, 13, 55, "topsoil")
+    front = Canvas(W, H, None)
+    back, cv = cv, front
     # the set: an arch of polished wood
     arch = (9, 6, 4, 3, 2, 1, 1)
     for k, inset in enumerate(arch):
@@ -107,7 +115,11 @@ def announcer(f):
                 cv.set(x, y, "berry")
     cv.rect(16, 75, 17, 83, "topsoil")
     cv.rect(3, 85, 6, F, "gold"); cv.rect(26, 85, 29, F, "gold")
-    return cv
+    for y in range(H):
+        for x in range(W - 9):
+            if front.get(x, y):
+                back.set(x + 9, y, front.get(x, y))
+    return back
 
 
 def footstool():
@@ -227,7 +239,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     rgba(footstool(), 0, 0, 26, 8).save(os.path.join(out, "footstool.png"), optimize=True)
     meta = {"x": X, "y": Y - SOIL, "frame": [W, H + SOIL], "top": {"frame": [26, 28]}}
-    for name, draw, top, tx in (("announcer", announcer, horn, 503), ("laptop", laptop, hanger, 498)):
+    for name, draw, top, tx in (("announcer", announcer, horn, 785), ("laptop", laptop, hanger, 498)):
         sheet([up_to_the_street(rgba(draw(f), 0, 0, W, H).convert("RGBA")) for f in range(3)], 3).save(os.path.join(out, f"{name}.png"), optimize=True)
         mast(rgba(top(), 0, 0, 26, 28).convert("RGBA")).save(os.path.join(out, f"{name}-top.png"), optimize=True)
         meta["top"][name] = [tx, 38 - MAST]
