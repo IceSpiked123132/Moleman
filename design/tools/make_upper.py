@@ -482,10 +482,10 @@ def home_things(cv):
     # days he has paid the rent, scratched above the wainscot
     for g in range(3):
         for k in range(4):
-            cv.rect(500 + g * 9 + k * 2, 142, 501 + g * 9 + k * 2, 147, "paper")
+            cv.rect(515 + g * 9 + k * 2, 142, 516 + g * 9 + k * 2, 147, "paper")
         if g < 2:
             for k in range(8):
-                cv.set(499 + g * 9 + k, 146 - k // 2, "paper")
+                cv.set(514 + g * 9 + k, 146 - k // 2, "paper")
 
 
 # ---------------------------------------------------------------- the top tunnels
