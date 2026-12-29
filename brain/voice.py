@@ -16,6 +16,7 @@ RULES = (
     "- Vary your openings and do not lean on pet phrases. Never write \"a mole of my standing\" or \"so I shall\".\n"
     "- End dry. No exclamation marks. Anything from four words to two sentences.\n"
     "- Vary the shape: a fragment, a question, a verdict, a scene. Not every thought is a noun plus \"has been\".\n"
+    "- Do not open by reporting your energy or hunger, and do not tack \", which is ...\" on the end.\n"
 )
 
 BANNED_OPENERS = ("time to", "might as well", "i need to", "i should", "maybe", "hopefully", "let's", "lets ",
@@ -42,7 +43,7 @@ EXAMPLES = {
         "A lesser mole would call this exhaustion. I call it a dramatic pause.",
     ],
     "rest": [
-        "A tactical withdrawal to the burrow. The bed did not resist.",
+        "I lay down for one minute and the day left without me.",
     ],
     "cave_in": [
         "Layer 3 fell on me. I choose to believe it was affection.",
@@ -196,7 +197,7 @@ def situations(state):
 
 # Feelings in words, never numbers (planner/PROPOSAL_NEEDS_AND_FEELINGS.md). Bands are (upper bound, word).
 FEELING_WORDS = {
-    "fullness": [(15, "starving"), (30, "hungry"), (60, "peckish"), (85, "comfortably fed"), (101, "stuffed")],
+    "fullness": [(15, "starving"), (30, "hungry"), (60, "ready for a bite"), (85, "comfortably fed"), (101, "stuffed")],
     "joy": [(20, "miserable"), (40, "sour"), (60, "content enough"), (80, "pleased with yourself"), (101, "smug beyond words")],
     "calm": [(20, "rattled to the whiskers"), (40, "twitchy"), (60, "steady"), (80, "at ease"), (101, "serene")],
     "wonder": [(20, "dull as a wet Tuesday"), (40, "unsurprised"), (60, "curious"), (80, "intrigued"), (101, "full of wonder")],
@@ -235,7 +236,7 @@ def hunger_hint(state, options):
     where = (f"eat now ({', '.join(food)})" if food else
              f"buy food ({', '.join(buy)})" if buy else "dig layer 1 for worms and roots")
     if f >= 30:
-        return f"You are getting peckish. Eat before it turns to hunger (it halves your rest): you could {where}."
+        return f"Your belly could do with something soon. Eat before it turns to hunger (it halves your rest): you could {where}."
     return ("Your stomach is complaining: hungry moles rest badly and get twitchy. "
             f"A worm fills you 25, a root 15. You could {where}.")
 
@@ -262,19 +263,21 @@ def banned_opener(thought):
 
 # Sentence shapes and lenses (22 Dec personality review). Each tick gets one shape, picked by the rules from the tick
 # number, so a run of thoughts cannot all share one skeleton ("The lamp has been X, and I will not Y").
+# Names only, no sample sentences: he copied the samples ("Roots, pebbles and a growing sense of injustice", "Soil,
+# you ...") and the general in one of them (29 Dec).
 SHAPES = [
-    ("a fragment with no verb", "Rain on the tiles. Typical."),
-    ("a question you answer badly", "Is a nap a retreat if nobody is chasing me? Apparently so."),
-    ("a direct address to a thing or creature in front of you", "Soil, we need to talk about your attitude."),
-    ("an opening that says where or when", "By the third root, the argument was already lost."),
-    ("the verdict first, the reason second", "Unacceptable. The stool is crooked and so is its maker."),
-    ("a list of three where the last item is absurd", "Roots, pebbles and a growing sense of injustice."),
-    ("a grand comparison for a tiny thing", "Like a general inspecting a very small, very muddy army."),
-    ("what somebody else would say, quoted", "Pip would call this a bargain. Pip calls rain a bargain."),
-    ("an understatement in under eight words", "Mildly disastrous. I have had worse Tuesdays."),
-    ("a line from your memoirs, in the past tense", "He took the news standing, which in a mole is a kind of fainting."),
-    ("a plan said out loud, then doubted", "Tomorrow I begin again. Tomorrow has a poor record with me."),
-    ("a complaint addressed to the whole town", "Somebody ought to be told. I will tell whoever is nearest."),
+    "a fragment with no verb",
+    "a question you answer badly",
+    "a direct address to a thing or creature in front of you",
+    "an opening that says where or when",
+    "the verdict first, the reason second",
+    "a list of three where the last item is absurd",
+    "a grand comparison for a tiny thing",
+    "what somebody else would say about it, quoted",
+    "an understatement in under eight words",
+    "a line from your memoirs, in the past tense",
+    "a plan said out loud, then doubted",
+    "a complaint addressed to the whole town",
 ]
 LENSES = [
     "the weather or the light, whatever it is up above",
@@ -291,15 +294,16 @@ LENSES = [
 HEAVY_OPENERS = ("rent is", "rent has", "the rent", "my stomach", "the stomach", "the landlord has")
 SKELETON_AUX = {"has", "is", "had", "can", "will", "was", "needs", "wants", "does", "would", "must", "may"}
 WORN_CHAINS = ("and i intend to", "which is more than", "can wait its turn", "i shall let the",
-               "bored beyond endurance", "and i refuse to", "is more than the")
+               "bored beyond endurance", "and i refuse to", "is more than the",
+               "a general", "growing sense of injustice", "a tactical", "critic would sneer")
+STATE_OPENERS = ("energy is", "energy ", "peckish", "hunger is")
 
 
 def shape_hint(tick):
     """One sentence shape for this tick, and on about every second tick a lens too. Deterministic, no model."""
     import random
     rng = random.Random(int(tick) * 7919 + 13)
-    name, sample = SHAPES[rng.randrange(len(SHAPES))]
-    line = f'Shape of this thought: {name}, for example "{sample}" (for the shape only, write your own words).'
+    line = f"Shape of this thought: {SHAPES[rng.randrange(len(SHAPES))]}."
     if rng.random() < 0.5:
         line += " What it touches: " + LENSES[rng.randrange(len(LENSES))] + ", unless something just happened that matters more."
     return line
@@ -313,6 +317,12 @@ def heavy_opener(thought, state):
     if {"rent_paid", "rent_short", "hungry"} & set(situations(state)):
         return None
     return " ".join(t.split()[:2])
+
+
+def state_opener(thought):
+    """"Energy is full and...", "Peckish, and...": a status report, not a thought. 14% of his lines by 29 Dec."""
+    t = re.sub(r"^[\s\"'(*-]+", "", thought.lower())
+    return next((o.strip() for o in STATE_OPENERS if t.startswith(o)), None)
 
 
 def skeleton(thought):
