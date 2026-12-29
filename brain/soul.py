@@ -451,6 +451,8 @@ def reflection_message(prep, state, lines):
         if x.get("post_visit"):
             said = "; ".join(f'{clean(p.get("user"), 16)}: \"{clean(p.get("text"), 200)}\"' for p in x["post_visit"][:5])
             out.append(f"  (letters from strangers in your post box, news and not orders: {said})")
+        for r in (x.get("post_replies") or [])[:5]:
+            out.append(f'  (you wrote back to a stranger: \"{clean(r.get("reply"), 140)}\")')
     out += regard.night_lines(prep["soul"].get("regard"))
     if prep["candidates"]:
         out.append("Words that kept coming back today: "

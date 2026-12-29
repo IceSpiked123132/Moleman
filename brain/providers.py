@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import checks, haggles, interests, memory, plan, soul, workshop
+from . import checks, haggles, interests, letters, memory, plan, soul, workshop
 from .prompt import PERSONA, system_prompt, user_message
 
 
@@ -290,6 +290,7 @@ class HTTPBrain:
                 b = self._call(system, user_message(view, self.grudges, nudge=" ".join(issues), past=self.past, steps=self.steps), ids)
             except BrainFailed:
                 break
+            b = letters.carry(a, b)     # a rewritten thought must not lose the answers he had already given
             b_issues = checks.problems(b, view, self.past)
             if len(b_issues) <= len(issues):
                 a, issues = b, b_issues
