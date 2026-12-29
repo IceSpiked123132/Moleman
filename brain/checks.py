@@ -5,7 +5,7 @@ A failed check earns one retry with a nudge. If the retry still fails, the reply
 """
 import re
 
-from . import memory, soul, voice, workshop
+from . import letters, memory, soul, voice, workshop
 
 WORKSHOP_KINDS = ("write", "draw", "build_page")
 NEW_PROJECT_IDS = ("w0", "a0", "g0")
@@ -154,6 +154,9 @@ def problems(reply, view, past=None):
             out.append(f'you recited your own conviction ("{said}") word for word. Let it show in what you do, or put it freshly.')
         if memory.focus_hint(view["state"]) and "traders" in memory.topics(thought):
             out.append("you were asked to think about something other than the traders and coins this time.")
+    unanswered = letters.problem(reply, view["state"])
+    if unanswered:
+        out.append(unanswered)
     action = chosen_action(reply, opts)
     if action is None and "action" not in reply:
         out.append(f"choice must be one of: {', '.join(ids)}.")

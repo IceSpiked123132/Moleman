@@ -1502,8 +1502,12 @@ def execute(st, rng, a):
         causes.append({"stat": "wonder", "cause": f"named a new interest: {interest}", "delta": 3})
     for c in causes:
         feel(st, c["stat"], c["delta"])
-    sync_mood(st)
     replies, new_kept, gone = handle_mail(st, a)
+    joy = reply_joy(st) if replies else 0
+    if joy:
+        causes.append({"stat": "joy", "cause": "wrote back to a stranger", "delta": joy})
+        feel(st, "joy", joy)
+    sync_mood(st)
     return {
         "post_replies": replies or None, "post_kept": new_kept or None, "post_let_go": gone or None,
         "action": {k: v for k, v in a.items() if k not in ("thought", "note", "interest", "strokes", "block", "replies", "keep", "let_go")},
@@ -1558,7 +1562,35 @@ def postbox(st):
     pb.setdefault("mail", [])
     pb.setdefault("replied", [])
     pb.setdefault("kept", [])
+    pb.setdefault("recent", [])
     return pb
+
+
+# Letters he has read stay with him for a while (state.postbox.recent): he can still answer them, and the Brain brings
+# one back to mind now and then (brain/letters.py). Read letters are public already; unread ones are never put here.
+RECALL_TICKS, RECALL_MAX = 288, 12      # about half a real day
+REPLY_JOY = 2                           # writing back is a pleasure; inside the same daily cap as reading
+
+
+def recall(st, code, user, text, read_tick, gift=None):
+    """Put one letter he has read in postbox.recent. `since`/`until`: how long it stays; `tick`: when he read it."""
+    pb = postbox(st)
+    pb["recent"] = ([e for e in pb["recent"] if e["code"] != code]
+                    + [{"code": code, "user": user, "text": text, "tick": read_tick,
+                        "since": st["tick"], "until": st["tick"] + RECALL_TICKS,
+                        **({"gift": gift} if gift else {})}])[-RECALL_MAX:]
+
+
+def recall_old(st, lines):
+    """Once, for a run saved before `recent` existed: the letters he read and never answered come back to mind."""
+    if "recent" in (st.get("postbox") or {}):
+        return
+    pb = postbox(st)
+    for line in lines:
+        for v in line.get("post_visit") or []:
+            if isinstance(v, dict) and v.get("code") and v["code"] not in pb["replied"] and v.get("user") not in (None, "", "removed"):
+                recall(st, str(v["code"])[:16], clean_visitor(v["user"], 16), clean_visitor(v.get("text"), 200),
+                       line.get("tick", 0), v.get("gift") if v.get("gift") in GIFTS else None)
 
 
 def saveable(st):
@@ -1619,6 +1651,7 @@ def do_post(st, rng, a):
             pb["day_lift"][f] += lift
             moods.append((f, "letters from strangers", lift))
     for e in picked:
+        recall(st, e["code"], e["user"], e["text"], st["tick"], e["gift"])
         extra = (f" It came with a small gift sticker: {'an' if e['gift'][0] in 'aeiou' else 'a'} {e['gift']}." if e["gift"] else "") \
             + (" It came with a little pixel drawing, which you cannot make out from here." if e["art"] else "")
         st["news"].append({"tick": st["tick"], "kind": "visitor", "code": e["code"], "user": e["user"], "body": e["text"],
@@ -1637,15 +1670,27 @@ ACTIONS["post"] = do_post
 REPLY_MAX, KEEP_MAX = 140, 20
 
 
+def reply_joy(st):
+    """The joy of writing back, within the day's cap for letters (shared with reading them)."""
+    pb, day = postbox(st), st["tick"] // TICKS_PER_DAY
+    if pb["day_lift"].get("day") != day:
+        pb["day_lift"] = {"day": day, "joy": 0, "wonder": 0}
+    joy = max(0, min(REPLY_JOY, POST_DAY_CAP["joy"] - pb["day_lift"]["joy"]))
+    pb["day_lift"]["joy"] += joy
+    return joy
+
+
 def _code_list(v):
     return [str(c)[:16] for c in v if isinstance(c, (str, int))][:5] if isinstance(v, list) else []
 
 
 def handle_mail(st, a):
-    """Apply his answers and keepsake choices. A reply needs a letter he has read (still in the news, or kept) that he
+    """Apply his answers and keepsake choices. A reply needs a letter he has read (postbox.recent, or kept) that he
     has not answered; a letter is kept once, up to KEEP_MAX; he can let one go. Returns (replies, kept, let_go)."""
     pb = postbox(st)
-    recent = {n["code"]: n for n in st["news"] if n.get("kind") == "visitor" and n.get("code")}
+    pb["recent"] = [e for e in pb["recent"] if e.get("until", 0) > st["tick"]]
+    recent = {e["code"]: {**e, "body": e["text"]} for e in pb["recent"]}
+    recent.update({n["code"]: n for n in st["news"] if n.get("kind") == "visitor" and n.get("code")})
     kept = {k["code"]: k for k in pb["kept"]}
     replies, new_kept, gone = [], [], []
     for r in (a.get("replies") if isinstance(a.get("replies"), list) else [])[:5]:

@@ -282,14 +282,15 @@ def redact(code):
             stt["news"] = [n for n in stt["news"] if not (isinstance(n, dict) and n.get("code") == code)]
             with open(sp, "w", encoding="utf8") as f:
                 json.dump(stt, f)
-        if isinstance(pb, dict) and any(k.get("code") == code for k in pb.get("kept") or []):
-            for k in pb["kept"]:
-                if k.get("code") == code:
-                    texts.add(str(k.get("text") or ""))
-            pb["kept"] = [k for k in pb["kept"] if k.get("code") != code]
-            with open(sp, "w", encoding="utf8") as f:
-                json.dump(stt, f)
-            print("Removed the letter from his keepsake box.")
+        for box, name in (("kept", "keepsake box"), ("recent", "recent letters")):
+            if isinstance(pb, dict) and any(k.get("code") == code for k in pb.get(box) or []):
+                for k in pb[box]:
+                    if k.get("code") == code:
+                        texts.add(str(k.get("text") or ""))
+                pb[box] = [k for k in pb[box] if k.get("code") != code]
+                with open(sp, "w", encoding="utf8") as f:
+                    json.dump(stt, f)
+                print(f"Removed the letter from his {name}.")
     if not texts:
         print(f"No letter with code {code} in his ledger. If it is still unread, remove it in the post box "
               "(py ops/postbox.py review redact CODE).")

@@ -1,5 +1,5 @@
 """System prompt and per-tick message. Same text for every provider (see providers.py)."""
-from . import checks, haggles, interests, memory, plan, soul, voice, workshop
+from . import checks, haggles, interests, letters, memory, plan, soul, voice, workshop
 from .checks import overlap
 
 NAME = "Mortimer"
@@ -22,8 +22,9 @@ FORMAT = (
     '{"thought":"one or two sentences in your voice about this exact moment","choice":"<option id>"}\n'
     'For a write, draw or build step also give "content": one line of the actual work, in your voice.\n'
     'To start a new project (w0, a0, g0) also give "new_title": your own title.\n'
-    'A letter from a stranger shows its code, e.g. (letter ab3d5f). You may answer it: "replies":[{"code":"ab3d5f","text":"a short answer, 140 characters at most, in your voice"}]. '
-    'Answer only letters you have read, once each. You have a keepsake box (20 letters): "keep":["ab3d5f"] keeps a letter you love, "let_go":["ab3d5f"] lets one go. Both are optional; most letters need neither.\n'
+    'A letter from a stranger shows its code, e.g. (letter ab3d5f). You answer nearly every letter, because being written to is the best proof of your importance: "replies":[{"code":"ab3d5f","text":"a short answer, 140 characters at most, in your voice"}]. '
+    'Answering costs you nothing and you still pick an option as usual. Answer only letters you have read, once each, and speak to what that stranger actually said. '
+    'You have a keepsake box (20 letters): "keep":["ab3d5f"] keeps a letter that flattered, puzzled or annoyed you, "let_go":["ab3d5f"] lets one go.\n'
     'Optional: "note" (a short fact worth remembering), '
     '"interest" (name something you keep coming back to, once a project has 3 steps).\n'
     "Never start the thought with: Time to, Might as well, I need to, I should, Maybe, Hopefully, Let's.\n"
@@ -92,6 +93,8 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
     he is stuck on, and options grouped. Letters and visitor text only appear inside the observation as news."""
     state = view["state"]
     head = view["observation"].partition("YOUR OPTIONS")[0]
+    post = letters.block(state)
+    head = letters.once(head, post, state)
     kept = [ln for ln in head.rstrip().splitlines() if not ln.startswith(DROP_PREFIXES)]
     extra = memory.memory_block(state, grudges or {}) + soul.mind_block(state) + workshop.work_so_far(state)
     if "You feel" not in head:  # the engine already words his feelings; ours is the fallback
@@ -120,6 +123,7 @@ def user_message(view, grudges=None, nudge=None, past=None, steps=1):
         if (sh.get("rival") or {}).get("item") in items:
             bits.append(f"Bram has been eyeing {items[sh['rival']['item']]} there.")
         extra.append(" ".join(bits) + " You may mention it, wonder about it, or let it pass; no one is telling you to buy anything.")
+    extra += post
     said = voice.quote_hint(state)
     if said:
         extra.append(said)
