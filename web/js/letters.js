@@ -95,11 +95,12 @@ export function readCodes(ticks) {
   return out;
 }
 
+// (a second one, after he looked up what the letter asked about, is a P.S.)
 // his answers, from the ledger's post_replies lines (he answers on the tick after he has read a letter): {code: text}
 let answered = {};
 export function setAnswers(ticks) {
   const out = {};
-  for (const t of ticks || []) for (const r of t.post_replies || []) if (r?.code && typeof r.reply === 'string') out[r.code] = r.reply;
+  for (const t of ticks || []) for (const r of t.post_replies || []) if (r?.code && typeof r.reply === 'string') out[r.code] = out[r.code] ? `${out[r.code]} P.S. ${r.reply}` : r.reply;
   answered = out;
   return out;
 }

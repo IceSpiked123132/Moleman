@@ -112,7 +112,8 @@ class LiveTest(unittest.TestCase):
         with open(os.path.join(d, "state.json"), "w") as f:
             json.dump({"tick": 3, "news": [{"kind": "visitor", "code": "abc234", "body": text, "text": f'From "Grub42": "{text}"'}],
                        "postbox": {"kept": [{"code": "abc234", "user": "Grub42", "text": text}, {"code": "zzz999", "user": "Moss", "text": "x"}],
-                                   "recent": [{"code": "abc234", "user": "Grub42", "text": text, "tick": 3, "until": 291}]}}, f)
+                                   "recent": [{"code": "abc234", "user": "Grub42", "text": text, "tick": 3, "until": 291}],
+                                   "asks": [{"code": "abc234", "user": "Grub42", "topic": "train", "since": 3, "tries": 0}]}}, f)
         with open(os.path.join(d, "diary.md"), "w") as f:
             f.write(f"- Letter: {text}\n")
         with self.assertRaises(SystemExit):
@@ -123,6 +124,7 @@ class LiveTest(unittest.TestCase):
         kept = json.load(open(os.path.join(d, "state.json")))["postbox"]["kept"]
         self.assertEqual([k["code"] for k in kept], ["zzz999"])        # keepsake copy gone, others stay
         self.assertEqual(json.load(open(os.path.join(d, "state.json")))["postbox"]["recent"], [])
+        self.assertEqual(json.load(open(os.path.join(d, "state.json")))["postbox"]["asks"], [])
         self.assertEqual(led["post_visit"][0], {"code": "abc234", "user": "removed", "text": L.REMOVED})
         self.assertEqual(led["post_visit"][1]["user"], "Moss")          # other letters untouched
         for name in ("state.json", "diary.md"):
