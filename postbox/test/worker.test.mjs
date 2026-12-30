@@ -289,3 +289,35 @@ test("unique visitors, steps and visit lengths are counted per day without keepi
   await cleanup(e, NOW + 91 * 86400);
   assert.equal(q(e, "SELECT * FROM uniques").length + q(e, "SELECT * FROM events").length, 0);
 });
+
+// The dashboard's sums, taken from the page itself (its script puts them on window.counter).
+async function counter() {
+  const vm = await import("node:vm");
+  const html = await (await handle(new Request("https://post.test/stats"), env(), NOW)).text();
+  const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+  const box = { window: {}, document: { getElementById: () => ({}) }, Intl };
+  vm.createContext(box); vm.runInContext(js, box);
+  return box.window.counter;
+}
+const load = (day, n) => ({ day, path: "/", ref: "direct", src: "", country: "NL", device: "phone", n });
+
+test("the dashboard fills in quiet days, starts at the first counted day and marks days without visitor counts", async () => {
+  const { digest } = await counter();
+  const v = digest({ rows: [load("2026-12-20", 11), load("2026-12-22", 23), load("2026-12-24", 6)],
+    uniques: [{ day: "2026-12-22", n: 8 }, { day: "2026-12-24", n: 4 }], events: [{ day: "2026-12-24", step: "talk", n: 2 }, { day: "2026-12-24", step: "nonsense", n: 9 }] }, 30, "2026-12-25");
+  assert.deepEqual([...v.days.map((d) => [d.day.slice(8), d.loads, d.people, d.split].join(" "))],
+    ["20 11 0 false", "21 0 0 false", "22 23 8 true", "23 0 0 true", "24 6 4 true", "25 0 0 true"]);
+  assert.equal(v.total.loads, 40); assert.equal(v.total.people, 12); assert.equal(v.total.talk, 2);
+  assert.equal(v.best.day, "2026-12-22"); assert.equal(v.today.people, 0); assert.equal(v.split, 4);
+  assert.equal(v.prev, null, "no comparison with days before visitors were counted");
+});
+
+test("the dashboard compares with the period before only when that was fully counted, and keeps it out of the totals", async () => {
+  const { digest } = await counter();
+  const rows = [], uniques = [];
+  for (let d = 1; d <= 14; d++) { const day = "2027-01-" + String(d).padStart(2, "0"); rows.push(load(day, d <= 7 ? 2 : 5)); uniques.push({ day, n: 1 }); }
+  const v = digest({ rows, uniques, events: [] }, 7, "2027-01-14");
+  assert.equal(v.days.length, 7); assert.equal(v.total.loads, 35); assert.equal(v.prev.loads, 14); assert.equal(v.rows.length, 7);
+  assert.equal(digest({ rows, uniques, events: [] }, 90, "2027-01-14").prev, null);
+  assert.equal(digest({ rows: [], uniques: [], events: [] }, 30, "2027-01-14").best, null);
+});
