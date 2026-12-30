@@ -1418,7 +1418,7 @@ def read_article(st, offer):
     asked = next((e for e in postbox(st).get("asks") or [] if e["code"] == offer.get("asked") and "read" not in e), None)
     if asked:
         asked.pop("found", None)
-        asked.update(read=st["tick"], title=title, gist=entry["gist"])
+        asked.update(read=st["tick"], title=title, gist=clean_text(offer.get("gist"), 300))   # whole sentences: he tells it on
     st["reading"] = (st["reading"] + [entry])[-READING_KEEP:]
     if interest:
         for i in st["interests"]:
