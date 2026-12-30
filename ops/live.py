@@ -282,7 +282,7 @@ def redact(code):
             stt["news"] = [n for n in stt["news"] if not (isinstance(n, dict) and n.get("code") == code)]
             with open(sp, "w", encoding="utf8") as f:
                 json.dump(stt, f)
-        for box, name in (("kept", "keepsake box"), ("recent", "recent letters")):
+        for box, name in (("kept", "keepsake box"), ("recent", "recent letters"), ("asks", "list of things to look up")):
             if isinstance(pb, dict) and any(k.get("code") == code for k in pb.get(box) or []):
                 for k in pb[box]:
                     if k.get("code") == code:

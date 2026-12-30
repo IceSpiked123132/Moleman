@@ -134,6 +134,8 @@ class Runner:
         self.today = []          # this day's ledger lines, for the night's reflection
         if run_dir and "recent" not in (st.get("postbox") or {}):   # once: letters he read before he could remember them
             W.recall_old(st, read_postbox(os.path.join(run_dir, "ledger.jsonl")))
+        if run_dir and "asks" not in (st.get("postbox") or {}):     # once: what they asked him to look up
+            W.ask_old(st, read_postbox(os.path.join(run_dir, "ledger.jsonl")))
 
     def _day_lines(self, day):
         """That day's ledger lines: the run's ledger file (earlier processes wrote most of the day: live runs are

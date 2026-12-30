@@ -29,6 +29,8 @@ import { setAnswers, answerFor } from './js/letters.js';
 setAnswers([{}, { post_replies: [{ code: 'a1b2c3', reply: 'Thank you.' }] }]);
 assert.equal(answerFor('a1b2c3'), 'Thank you.');
 assert.equal(answerFor('nope'), '');
+setAnswers([{ post_replies: [{ code: 'a1b2c3', reply: 'Later.' }] }, { post_replies: [{ code: 'a1b2c3', reply: 'It is a cat.' }] }]);
+assert.equal(answerFor('a1b2c3'), 'Later. P.S. It is a cat.');
 console.log('answers ok');
 import { artInk, GIFTS, PALETTE, BLANK_ART, ART_CHARS } from './js/letters.js';
 assert.equal(PALETTE.length, 24); assert.equal(ART_CHARS.length, 24);

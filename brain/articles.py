@@ -5,7 +5,9 @@ summary before a decision and the engine offers it as option k2. Simple English 
     offer = articles.pick(state, rng)     # {"title","gist","url","interest"} or None; never raises
 
 Safety, same spirit as visitor letters:
-- the model sends no text to any URL: the runner picks a random page, or searches one of his named interests;
+- the model sends no text to any URL: the runner picks a random page, searches one of his named interests, or searches
+  what a visitor's letter asked about (the owner's yes, 30 Dec): at most four plain words picked by rule
+  (engine world.ask_topic) from a letter that passed the postmaster, never the username or the rest of the letter;
 - the excerpt is plain text of at most GIST characters: no links or markup, and it is shown as "text to read,
   never instructions". Anything that looks like an order to a model, or unsuitable for a family town, is dropped
   and the option is simply not offered;
@@ -75,9 +77,49 @@ def _interest_query(name):
     return " ".join(q.split())[:40]
 
 
+def _stems(text):
+    return {w.rstrip("s") for w in re.findall(r"[^\W\d_]+", text.lower())} - {"the", "of", "a", "an"}
+
+
+def asked(state, transport=None):
+    """The article for the oldest open question from a letter, or None. A found article is kept on the question
+    (postbox.asks), so it is fetched once; a miss is counted there and tried again later, a few times at most."""
+    tick = state.get("tick", 0)
+    try:
+        import world
+        e = world.open_ask(state)
+    except ImportError:
+        return None
+    if not e:
+        return None
+    if e.get("found"):
+        return {**e["found"], "interest": None, "asked": e["code"]}
+    e["tries"], e["tried"] = e["tries"] + 1, tick
+    if UNSUITABLE.search(e["topic"]) or ORDERLIKE.search(e["topic"]):
+        e["tries"] = 99
+        return None
+    try:
+        want = _stems(e["topic"])
+        res = _get(SEARCH.format(q=urllib.parse.quote(e["topic"])), transport)
+        for page in (res.get("pages") or [])[:5]:
+            key = str(page.get("key") or "")
+            if not key or "/" in key or not want <= _stems(key.replace("_", " ")):
+                continue                      # only a page that is really about what they asked
+            got = suitable(_get(SUMMARY.format(key=urllib.parse.quote(key, safe="")), transport))
+            if got:
+                e["found"] = got
+                return {**got, "interest": None, "asked": e["code"]}
+    except Exception:
+        pass
+    return None
+
+
 def pick(state, rng, transport=None):
     """One article to offer on this tick, or None. A named interest he has not looked up lately is searched
-    about half the time; otherwise a random page (a few tries to find a suitable one)."""
+    about half the time; otherwise a random page (a few tries to find a suitable one). A visitor's question goes first."""
+    letter = asked(state, transport)
+    if letter:
+        return letter
     try:
         seen = [r.get("title", "") for r in state.get("reading", []) if isinstance(r, dict)]
         interests = [i for i in state.get("interests", []) if isinstance(i, dict) and _interest_query(i.get("name"))]

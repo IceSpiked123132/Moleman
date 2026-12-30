@@ -127,7 +127,7 @@ class Files(unittest.TestCase):
         self.assertIn('id="letters"', html)
         letters = html.split('id="letters"')[1].split("</section>")[0]
         for must in ["200 characters", "7 days", "1 day after reading", "fingerprint", "Cloudflare", "Anthropic",
-                     "GitHub", "Under 16", "hello@mortimerthemole.com", "Report this letter"]:
+                     "GitHub", "Wikipedia", "Under 16", "hello@mortimerthemole.com", "Report this letter"]:
             self.assertIn(must, letters, "small print letters section must say: " + must)
         self.assertIn('href="legal.html#letters"', read(WEB, "index.html"))
         # the visit counter: cookieless tally, no identifiers, honest about what it keeps
