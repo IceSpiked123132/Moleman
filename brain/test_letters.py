@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, "engine"))
 sys.path.insert(1, ROOT)
 import mole  # noqa: E402
 import world as W  # noqa: E402
-from brain import articles, letters, prompt  # noqa: E402
+from brain import articles, checks, letters, prompt  # noqa: E402
 from brain.providers import HTTPBrain  # noqa: E402
 from brain.test_brain import view_of  # noqa: E402
 
@@ -72,6 +72,12 @@ class Asked(unittest.TestCase):
         b = claude({"thought": "Maybe the soil will apologise to me today.", "choice": "r1", "replies": ANSWERS},
                    {"thought": SILENT, "choice": "r1"})
         self.assertEqual(len(b.decide(view_of(just_read()))["replies"]), 2)
+
+    def test_a_long_answer_ends_on_a_whole_sentence(self):
+        long = ("The snow leopard was once thought a distant cousin of the ordinary leopard, and it is not. "
+                "Field guides are often wrong, and this one was merely wrong with confidence.")
+        self.assertEqual(checks.fit(long), long.split(" Field")[0])
+        self.assertTrue(checks.fit("mole " * 40).endswith("mole.") and len(checks.fit("mole " * 40)) <= 140)
 
     def test_no_letters_no_change(self):
         st = W.new_state(1)

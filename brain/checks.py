@@ -297,6 +297,16 @@ def update_grudges(grudges, state, limit=4):
     return grudges
 
 
+def fit(text, cap=140):
+    """Cut a too long answer at the end of a sentence, or else after a whole word, never in the middle of one."""
+    text = " ".join(text.split())
+    if len(text) <= cap:
+        return text
+    cut = text[:cap + 1]
+    stop = max(cut.rfind(p) for p in (". ", "? ", "! "))
+    return cut[:stop + 1] if stop >= 30 else cut[:cap].rsplit(" ", 1)[0].rstrip(" ,;:-") + "."
+
+
 def clean_replies(a, state):
     """His answers to visitor letters get the same screening as his thoughts: no machinery words, no stat talk,
     a short length. A reply that fails is dropped (the letter stays unanswered); nothing is invented."""
@@ -307,7 +317,7 @@ def clean_replies(a, state):
     for r in rs if isinstance(rs, list) else []:
         if not isinstance(r, dict) or not isinstance(r.get("text"), str) or not isinstance(r.get("code"), str):
             continue
-        text = " ".join(r["text"].split())[:140]
+        text = fit(r["text"])
         if len(text) < 2 or meta_word(text) or stat_talk(text) or voice.banned_opener(text):
             continue
         good.append({"code": r["code"].strip()[:16], "text": text})
