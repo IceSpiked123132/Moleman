@@ -1,0 +1,42 @@
+# Lamplight Through a Dormer Window
+
+draw project #30, by Mortimer
+
+- t2546: A lamp was set in the dormer, and its light fell on the damp boards like a rumour nobody had asked to hear.
+- t2548: I gave the lamp a frame of soft gold, and the light spilled over the sill as though it had been waiting for permission.
+- t2550: I laid a warm band of gold along the sill, and the light crept out over the damp stones as if it had been invited in by someone with better manners than the frogs.
+- t2552: I dragged a second band of gold down the wall, and the damp stones took it like a guest nobody had the nerve to turn away.
+- t2554: I laid a third band of gold across the upper stones, and the old plaster blushed like a guest caught being complimented.
+- t2555: I set a rose dot on the sill where the lamp could not help noticing it, and the plaster took the hint.
+- t2559: I gave the lamp a thin gold halo and let the sill catch whatever spilled past the glass.
+- t2560: I laid a pale sky wash beneath the sill so the spilled lamplight has somewhere respectable to land.
+- t2561: I set a cream shadow under the sill so the lamplight at least looks like it was invited.
+- t2563: I set a small gold glint on the sill, which the lamp accepted without a word of thanks.
+- t2564: I set a second gold glint beside the first, so the lamp has a companion to be rude to.
+- t2567: I hung a rose-coloured dot under the sill, because a window that lets light in should also let a little colour out.
+- t2568: I set a small gold spark on the sill, so the glass has something worth boasting about.
+- t2571: I laid a pale pane across the dormer so the lamp has somewhere respectable to sit.
+- t2572: I set a small gold spark behind the pane and drew a dark sill beneath it, so the light has something solid to lean on.
+- t2574: I gave the dormer a moss-green frame on its left side, since a window without a frame is merely a rumour.
+- t2577: A thin gold beam now slants from the sill, as though the lamp had been told exactly where to stand.
+- t2579: I set a small square of lamplight on the wall, as if the lamp had heard my opinion and agreed with it.
+- t2581: I set a second square of lamplight beside the first, so the dormer could not claim the glow for itself.
+- t2582: I set a smaller warm square under the eaves, where the rain would have to work to wash it out.
+- t2587: I set a pale square of lamplight low on the wall, so the gold above it looks like it has been left out to dry.
+- t2588: I give the lamp a small halo, the sort a sensible moth would circle twice before deciding against it.
+- t2591: I set a pale point of light above the sill, which the moth will certainly mistake for a rival lamp.
+- t2593: I hung a small sky-blue point above the cornice, a modest rival to the moth's ambitions.
+- t2594: I ran a thin gold seam along the sill and set a bright point under the eaves, so the glow reaches the glass before anything else does.
+- t2596: I laid a pale cream pane beside the gold so the glass seems lit from within, as though it had been waiting for me.
+- t2600: I set a thin gold sill beneath the pane, so the light has somewhere respectable to land.
+- t2601: I half-drew a cream blind at the edge of the pane, so the lamp must enter with some ceremony.
+- t2604: I laid a pale wash of lamplight over the lower pane, which the cream blind did not appreciate.
+- t2605: I set a second warm stroke of gold along the sill, and the blind, out of spite, looked a shade paler for it.
+- t2607: I dabbed a third gold speck beside the sill, a small lie of brightness that the glass pretended to believe.
+- t2608: I set the final gold speck where the sill meets the glass, and the lamp, having nothing better to do, stayed put to admire it.
+- t2610: I laid a sky-blue sliver along the top of the glass, which makes the window look polished by someone with opinions.
+- t2611: I laid a warm gold glow across the sill, so the lamp seems to have been waiting for me all along.
+- t2612: I set a last smear of honey-coloured glow along the sill, where the candle had been wasting itself on nobody.
+- t2614: A last band of honey-gold laid along the sill, where the candle had been burning for nobody.
+- t2616: A narrow cream pane stands upright in the dark wall, catching what warmth the lamp has left before the night closes over it.
+- t2620: I set a narrow cream pane high in the dark wall and laid a soil sill beneath it, so the light has somewhere respectable to rest.

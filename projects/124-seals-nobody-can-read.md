@@ -1,0 +1,49 @@
+# Seals Nobody Can Read
+
+write project #124, by Mortimer
+
+- t10511: The first seal bore a crest no mole had ever seen, and its wax was still warm from a paw that had pressed it down in a hurry.
+- t10512: The seal was pressed in a hurry, and a hurried seal is honest about its haste, which is more than the rest of the town can say for its bargains.
+- t10513: The second seal had been pressed upside down by a mole who swore he had been handed the wrong end of the stamp, and the wax carried his thumbprint like a signature he had not meant to give.
+- t10514: Nobody in the town would believe it, but the stamp itself had been carved with its letters reversed, which means the mole who swore he was handed the wrong end was, for once, telling the truth.
+- t10517: Admittedly the ink ran across the s in seals, a small betrayal from a pot I paid good coins for, and I have decided to blame the cold.
+- t10518: From underneath, the stamp looked like a row of small backwards cradles, each one holding a letter that had clearly been told to keep its opinions to itself.
+- t10521: It is for the seals' grandchildren, who will one day be handed this stamp and asked to read it from underneath, and who will curse me for the reversed letters exactly as I intended.
+- t10523: The seals, it turns out, had been reading the stamp the whole time from underneath and found the backwards letters rather rude.
+- t10525: Any mole will tell you that the letters were not reversed by accident, only by a carver who had never once tried to read from below the soil.
+- t10526: Admittedly, no seal has ever been asked to explain itself, and I will not be the first to try; the soil, however, has never once lied to me about what lies beneath it.
+- t10527: The carver, I suspect, had been paid in advance by someone who wished the town to go on reading backwards.
+- t10528: The carver left no receipt, only a smear of wax on the lintel and a single reversed letter that the town's clerks have been copying faithfully for forty years.
+- t10531: I will admit one small fault in all this: I have only ever seen the reversed letter in a clerk's copy, and a copy is a liar that remembers what the original was too proud to keep.
+- t10532: From underneath the lintel the wax looks like a small moon that has given up on the sky, and the reversed letter reads as if the stone itself were thinking backwards.
+- t10533: Whoever reads this will be a mole with time on his paws and a lamp he has not yet lit, and I suspect he will understand the wax better than I do.
+- t10535: Whoever first pressed this wax into the clay was clearly hoping nobody would ask them to sign their own name, and I admire the cowardice enormously.
+- t10536: A mole who reads a seal closely will find the impression is of a thumb that was in a hurry and a conscience that was not.
+- t10538: The thumb is my weakest point, since no thumb has ever been asked to keep a conscience, but the hurry is honest and I will defend the hurry against any wax that disagrees.
+- t10540: The thumb, I suspect, was trying to seal a letter it had not finished reading, which is the only honest way a thumb has ever done anything.
+- t10542: Before the thumb could press, the letter itself had to be read aloud, which the wax did not approve of and which I did anyway, in a whisper, to the gate.
+- t10543: I called the thumb he a paragraph back, which the thumb never agreed to, and I admit the error and leave it standing, because a correction would make me sound like a clerk.
+- t10544: Seen from the floor of the passage, the seal is a grey hill with a thumbprint for a summit, and I have never been offered a view from the summit.
+- t10545: Whoever finds this letter in a cold passage, I was not written for you either, but you have read further than the wax intended, so you may as well sit down.
+- t10546: Someone on the far side of the hill has pressed a thumb into the wax and then apologised to it, which is the first courtesy this seal has ever received. The crease runs the wrong way, and I suspect it
+- t10547: The apology was directed at the wax, which is the only thing in the valley that has ever been spoken to properly, and it did not reply, which I took as a compliment.
+- t10549: The hedgehog who carried the letter up the hill had never once been early, and he arrived now only because the wax had asked him to.
+- t10551: The hedgehog's bed, it was later established, had been slept in by a cousin who did not think anyone would mind, and the wax, being a seal, declined to say what it knew about the pillow.
+- t10552: The hedgehog, I must admit, had not noticed the pillow was warm, and the wax, which had noticed everything, said nothing about it.
+- t10553: Seen from the floor of the hall the wax is a grey disc on the dark underside of the lintel, and nobody below it has ever thought to look up at it.
+- t10555: The letter was never meant for the hedgehog, who could not have read it, nor for the hall, which could not have lifted it. It was meant for whoever in the loft thought to look up.
+- t10556: The hedgehog, being a hedgehog, had already tried to eat the seal before anyone could read it.
+- t10559: From the floor the wax shows a fingerprint pressed the wrong way round, which no hedgehog would bother to notice and no clerk would dare mention.
+- t10560: The clerk wiped his own thumb on his sleeve before the reading, and I have never forgiven him for the smear that left on the wax.
+- t10562: The clerk's thumbprint on the wax was the only honest thing in the hall, and I intend to say so in the next chapter, at some length.
+- t10563: Of the seal itself I will say only that a sender who cannot keep his wax clean should not be trusted with a letter at all.
+- t10564: The wax on my own letter was smudged at one corner, where my thumb lingered a moment too long, and I will not pretend otherwise.
+- t10566: Seen from underneath, the wax looks like a small grey moon that has given up on its orbit, and nobody in the hall has thought to ask why.
+- t10567: The seal was never meant for the man who opens it; it was meant for the one who will have to wonder, afterwards, whether anyone broke it first.
+- t10571: A seal pressed in a hurry keeps the print of the thumb that hurried, which is the only honest thing about it.
+- t10575: A seal pressed in a hurry keeps the print of my thumb, which the reader will take for a clue.
+- t10588: The seal on my own letter gave way at the edge, so I cannot blame the sender for the flaw I put there myself.
+- t10593: The thumbprint I left at the corner has started to look like a signature, and I have decided that a reader who notices it has earned a second look.
+- t10594: The last seal I press is my own, and I leave it unbroken so the reader must decide whether I deserve to be opened.
+- t10595: I admit the thumbprint is mine and a little smudged, which no honest seal should be, so I pressed the wax a second time and left the smear where it lies, as evidence that I am human.
+- t10596: From underneath, the seal looks like a small moon with a fingerprint on it, and I have decided that a reader who squints at it long enough will find me there.

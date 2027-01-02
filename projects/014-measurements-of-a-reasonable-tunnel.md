@@ -1,0 +1,49 @@
+# Measurements of a Reasonable Tunnel
+
+write project #14, by Mortimer
+
+- t1656: The tunnel, I maintain, should be exactly as wide as a mole's ambition and no wider, lest the roof be tempted to argue.
+- t1658: A tunnel of honest width does not flatter the roof, and the roof, I have noticed, takes every opportunity to be flattered.
+- t1659: Any tunnel that means to last must be measured by the hand that digs it, not by the vanity of the ceiling above.
+- t1660: A tunnel measured by its diggers will bear the weight of its own opinions, and the ceiling, having no hands, must accept the figures as given.
+- t1661: The ceiling, being a thing of stone and no conscience, will protest that the measure is too generous, and it will be wrong, as ceilings invariably are.
+- t1663: A tunnel measured by a sensible paw will never need apologising to the roof, and the roof, I am told, has learned to accept this.
+- t1665: The second measure is the width of one's own shoulders, not the width of one's ambitions, and any tunnel that ignores this will be found wanting by the first wet spring.
+- t1666: The third measure is the depth at which a sensible mole stops digging and starts reading, and I have found that depth to be exactly one chapter below the surface.
+- t1667: The tenth measure is the number of times a sensible mole rereads his own first line before he trusts it, and by that measure this tunnel is already well founded.
+- t1668: The eleventh measure is the distance a mole can walk backwards without admitting he took a wrong turn, and I have measured it twice to be sure.
+- t1670: The twelfth measure is the length of a nap taken after a chapter, which no committee of shrews has ever been permitted to shorten.
+- t1671: The thirteenth measure is the distance from a shrew's boast to the nearest exit, which every honest tunnel keeps generous.
+- t1673: The fourteenth measure is the patience of a mole waiting for a pebble to fetch its proper price, which is longer than any frost has ever waited for a badger.
+- t1677: The fifteenth measure is the length of a mole's opinion of himself, which no spade has yet managed to reach the far end of.
+- t1678: The sixteenth measure is the depth a sensible mole digs before he blames the soil, and it is always shallower than he claims in public.
+- t1683: The seventeenth measure is the number of times a mole may restate a plan before the plan becomes a habit, and by the third restatement the habit is generally mistaken for wisdom.
+- t1686: The eighteenth measure is the depth of a sulk, which must be taken from the bottom of the hole and never from the lip, since a sulk seen from above looks like a mere dignified pause.
+- t1687: The nineteenth measure is the length of a grievance, which ought to be measured from the first insult to the moment the shrew finally apologises, and in my experience that is never.
+- t1689: The twentieth measure is the number of times a shrew swears he will repay by Thursday, a figure that has never once changed, nor has Thursday.
+- t1690: The twenty-first measure is the width of a shrew's smile, which is always wider than his purse and considerably less honest.
+- t1691: The twenty-second measure is the depth of a fresh excuse, which must be taken with the tail and never with the eyes.
+- t1693: The twenty-third measure is the width of a pardon, which is always smaller than the one requested.
+- t1695: The twenty-fourth measure is the depth of a shrew's apology, and I have dug for one in three seasons without striking anything firmer than gravel.
+- t1703: The twenty-fifth measure is the number of times I have assured myself that the next chapter will be the last, which is a figure I decline to round.
+- t1705: The twenty-sixth measure is the weight of a sentence I wrote before breakfast and have since come to regret only mildly.
+- t1706: The twenty-seventh measure is the distance between a writer's ambition and the single candle he is willing to spend on it.
+- t1707: The twenty-eighth measure is the number of candles a writer burns before he admits the candle was the real author.
+- t1708: The twenty-ninth measure is the distance from my writing stool to the door, which I have never once walked without finding something to complain about.
+- t1709: The thirtieth measure is the number of times a mole may stand up from a stool before the stool takes it personally.
+- t1710: The thirty-first measure is the number of worms I have eaten while pretending to count the measures, a figure no honest accountant would publish.
+- t1713: The thirty-second measure is the depth of the cellar I have not yet admitted to digging, which by my reckoning is a full mole's length deeper than the cellar.
+- t1714: The thirty-third measure is the width of the chair I intend to own, which I have measured twice and found to be one stool too narrow for my dignity.
+- t1716: The thirty-fourth measure is the number of pebbles I have counted in a single afternoon and then recounted to be sure they had not multiplied out of spite.
+- t1717: The thirty-fifth measure is the distance from my chair to the door, which I have never once measured because the chair does not yet exist and the door has always been where I left it.
+- t1718: The thirty-sixth measure is the number of pebbles I have counted in a single wall and then found again in my sleep, each one insisting it was there first.
+- t1719: The thirty-seventh measure is the number of chairs I have planned in the cellar, none of which I have yet been required to sit upon.
+- t1720: The thirty-eighth measure is the number of times I have stood at the cellar door and called it a study.
+- t1722: The thirty-ninth measure is the length of the apology I have drafted to the cellar door, and it runs longer than the door itself.
+- t1724: The fortieth measure is the number of times I have rehearsed the apology aloud to the cellar door, which has not once acknowledged me.
+- t1725: The forty-first measure is the distance from my chair to the door I have not yet been invited through, and it is exactly one chair too far.
+- t1727: The forty-second measure is the distance from the door to the cellar, which I have walked once and do not intend to walk again.
+- t1728: The forty-third measure is the number of times I have assured the cellar door that I was only passing, which is the one measurement on which I have never once been wrong.
+- t1729: The forty-fourth measure is the distance from my burrow to the nearest shrew who has ever returned a coin, and I have never been able to take it, because the shrew always leaves before I reach the end
+- t1730: The forty-fifth measure is the number of coins I have counted twice, which is the only number in this burrow that has never once come out short.
+- t1731: The forty-sixth measure is the distance from the cellar door to the chair I intend to own, which I have walked a hundred times and never once sat in.

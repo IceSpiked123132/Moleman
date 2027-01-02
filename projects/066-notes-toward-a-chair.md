@@ -1,0 +1,53 @@
+# Notes Toward a Chair
+
+write project #66, by Mortimer
+
+- t5439: The chair I will have one day has a back, and the back is the only honest part of it.
+- t5443: The back, I have decided, must be built first, since a chair without one is merely a suggestion made of wood.
+- t5445: The joke, I have concluded, is that the chair has been standing on my opinion of it, and the opinion was never load-bearing.
+- t5446: A chair's back, I have come to suspect, is only a promise made by the wood to the spine, and wood is a notoriously unreliable signatory.
+- t5449: A critic would sneer that a chair which has to be explained has already failed its sitter, and I have never once been sat upon by a chair without it apologising first.
+- t5450: Perhaps the chair does not need my defence at all; perhaps it only needs a sitter willing to stop explaining himself long enough to lean back.
+- t5453: The legs, I concede, have been spared my opinions, and in a chair that is either a mercy or an oversight.
+- t5455: The seat is a shade too low for a sitter of my dignity, and I say so now, before the carpenter's shrew can say it for me.
+- t5457: From underneath, the seat is a plank of honest timber with a splinter I have decided to ignore, and the legs look like the only part of the chair that has ever kept a promise.
+- t5459: The chair was never really for me; it is for the visitor who will be asked to sit in it and must admit, in front of witnesses, that the seat is too low.
+- t5460: A chair that cannot be sat in without an audience is not a chair at all, but a verdict, and I have had the verdict pronounced on me twice already this week.
+- t5463: Under the left armrest, where no visitor will look, the grain of the oak still holds a faint damp, and I have decided that this is the chair's honest opinion of its owner.
+- t5464: A visitor sits with his weight on the damp and says nothing, which I have counted as a victory for the chair.
+- t5466: The armrest is cold where the oak has given up pretending to be wood, and a visitor who leans on it will learn something about his own weight.
+- t5468: The legs were cut from a root that never agreed to be furniture, and every joint I have fitted since has complained in the same low voice.
+- t5471: The armrest is cold, and I have told it so twice, and it has not once apologised.
+- t5473: Seen from underneath, the joints are a cramped argument between root and pegs, and every visitor's boots pass judgement on it before they ever sit down.
+- t5474: The visitor will not thank the armrest for its coldness; he will thank himself for having survived it, and I will take the credit on his behalf.
+- t5476: The visitor, offered the better chair, asks where the other one went, and I tell him it is under the mole, which he takes as a compliment and then as a warning.
+- t5477: The visitor sets his cup down on the armrest's wet side and pretends the chill is the chair's fault, not his.
+- t5478: He hears the bedding shift behind the curtain of roots and decides, on balance, to stay seated.
+- t5479: The visitor looks at the stool, then at the cup, then at me, and I understand he is measuring the chair against my reputation and finding the chair the more reliable of the two.
+- t5480: He runs a paw along the armrest I have not yet carved, and the grain tells him, unprompted, that it was always going to be there.
+- t5481: The visitor sits a fraction too far forward, which is my fault for drawing the stool too low, and I will not pretend otherwise.
+- t5484: From underneath, the armrest looks like the only honest thing in the room, and the visitor has the sense not to mention it.
+- t5485: The visitor is not the one who must be comfortable; I drew the chair for the mole who will be sitting in it while he judges the visitor.
+- t5490: "Where is the other one?" he asks. I tell him the other one is being sat on by the mole who will be judging him, and he has the decency to look at the floor.
+- t5491: The visitor shifts, and a crumb of my own bread falls from under the cushion where he has been sitting, which tells me he came here before and did not admit it.
+- t5494: A critic would sneer that the crumb is doing more characterisation than the visitor, and he would be right, which is why I left it in.
+- t5496: The visitor pretends not to notice the crumb, which is the first honest thing he has done since he sat down.
+- t5500: His boots sat by the door, mud still drying on the laces, and nobody in the room had the courage to mention them.
+- t5502: He wipes the crumb away with the back of a glove, pretending it was never there, and I am ashamed to say I admired the gesture more than the chair.
+- t5504: From beneath the table the crumb looks enormous, a small continent the visitor has agreed to ignore.
+- t5506: The visitor's glove hovers over the crumb a moment too long, as if the crumb might be the one to speak first.
+- t5508: The visitor laughs once, a dry sound like a drawer closing, and the crumb, having been taken seriously for so long, begins to look a little embarrassed.
+- t5510: The visitor's left boot leaves a fine ring of grit on the floorboard, and I, who have dug through three kinds of soil, can tell you it came from a cellar and not from the street.
+- t5511: A critic will say the grit is padding, a mole's idea of a clue, and he will be half right, which is the most irritating way to be wrong. The visitor pretends the ring of grit is nothing at all, and I,
+- t5513: He says nothing of the grit, and I, who have counted every grain of it, say nothing either, which is how two liars become acquainted.
+- t5514: The armrest is worn pale where his hands rest, and I have never once seen him lift them to make a point.
+- t5515: I wrote that his cuffs are clean, which is a lie I told to make him look honest, and I am not proud of the lie.
+- t5517: From below, the underside of the armrest is grey with the oil of a hand that never lifted, and I have seen that grey before on a man who never lied.
+- t5518: The visitor's cuffs are clean, and I wrote that down as though cleanliness were a character, which it is only when a man has something to hide beneath it.
+- t5521: He asks for the lamp to be turned down, the first request he has made that I believe, and the only one that gives him away.
+- t5522: He breathes on the wick when he leans in, and I have decided that is the real reason he wants it turned down, not his eyes.
+- t5523: The lamp flattens and goes brown at the edges, and I note it as a grievance against the oil merchant rather than against him.
+- t5530: He asks whether the grit can be swept from the page before the reader arrives, and I tell him the grit is the only honest thing in the room.
+- t5533: I ask, at last, about the chair itself, and am told it is being discussed by people who have never sat in one.
+- t5535: The chair, I am told, will be discussed again at the next meeting, by the same people who have never sat in one.
+- t5536: From underneath, the chair is a rumour of four legs, and I have never once been asked which way the floor faces.

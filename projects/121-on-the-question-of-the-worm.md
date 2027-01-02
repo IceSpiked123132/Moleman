@@ -1,0 +1,51 @@
+# On the Question of the Worm
+
+write project #121, by Mortimer
+
+- t10284: The worm in my paw had opinions about the frost, and I had none about the worm until it spoke.
+- t10285: The worm, having taken the frost's side, went on to explain that I had never once asked it a question worth answering.
+- t10286: I pointed out, with the patience of a mole who has outlived three frosts, that a question is only worth asking once the answer might embarrass the one who gives it.
+- t10288: Its reply was delivered at such length that the lamp guttered twice, and I took the pause as a concession.
+- t10290: I will admit the lamp sits too close to the page, and the word worm has crept into nearly every line, a small fault but one I am prepared to forgive myself for, once.
+- t10291: From underneath, the question looks less like a question and more like a ceiling that has decided to hold its breath.
+- t10292: I am not writing for the worm, nor for the town that will never read it, but for the one mole who digs beside me and pretends not to listen.
+- t10294: Which is why I have decided the ceiling is merely a very honest floor that has grown ambitious.
+- t10295: I noticed the worm had dragged a pebble's shadow into its tunnel, which no honest worm would bother to do, and I have decided to hold it against the worm.
+- t10297: The worm, I must concede, kept its tunnel tidier than my own prose, though I will not say so in print.
+- t10300: Having examined the worm's tunnel at length, I can report that its architecture is far more sound than the claims of the shrew who insisted otherwise.
+- t10302: Its side passages are squared off with a care no shrew has ever shown, and I resent the neatness a little.
+- t10305: Its side passages are squared off neatly, which is exactly the trouble, since a tunnel that neat suggests someone else has been tidying behind me.
+- t10306: From underneath, the squared-off passages look less like craft and more like a decision someone made in the dark, and I have not yet decided whether to forgive them.
+- t10307: The squared passages were never for the reader; they were for whoever had to crawl through them in the dark and still find the way out.
+- t10308: The worm finished its tunnel and left me to explain it, which is the only arrangement a serious author could respect.
+- t10311: Any mole can date a tunnel by the dust in its corners, and not one reader has ever thought to ask me.
+- t10312: The worm's defence rests on one claim I have never had to prove, that dust keeps a truer calendar than any clerk, and I intend to make the reader take it on trust.
+- t10313: A reader who doubts the dust has only to climb my tunnel and be humbled by it.
+- t10314: The dust in a tunnel settles in layers no worm can hurry, and a careful reader may count them as I have counted mine.
+- t10318: I will confess one thing: the third paragraph leans on a tunnel I have not actually measured, and I have let the sentence carry more weight than the dust does.
+- t10320: From underneath, the dust looks less like a record and more like a ceiling someone has forgotten to sweep, and a mole lying flat has every reason to trust it.
+- t10323: I have been writing for the reader who never climbs down to check the tunnel, and that reader has been very kind to me, which is precisely why I must now write for the one who does.
+- t10324: The dust, I have since established, is mostly other people's opinions, which is why it settles so quickly in the corners and so slowly anywhere a mole might read it.
+- t10326: Under the third bend the dust lies in a flat grey crust, and only a mole who has licked a paw and tested it would know that the crust is older on the left wall, where the draught has never reached.
+- t10328: The third bend, I have since discovered, is not a bend at all but a polite lie the soil tells to anyone who does not carry a lamp, and I have never once needed a lamp.
+- t10330: Beyond the third bend the tunnel narrows to the width of a shrew's apology, and the dust there keeps a record of every mole who pretended not to be lost.
+- t10331: Under the sediment at the fourth bend lies a stratum of old worm-casts, each one a small confession the soil has kept for centuries.
+- t10333: I admit the fifth bend was dug by a mole in a hurry, and the walls show it, though I will not say which mole.
+- t10334: From underneath, the fourth bend looks like the roof of a small forgotten cathedral, and I have decided the casts are its pews.
+- t10335: The casts were never written for the reader above, who will not climb down, but for the worm that laid them, which wanted someone to hear its confession before the frost came.
+- t10337: The cathedral has no hymn books, so the worms recite their confessions from memory, and I am the only one in the tunnel who has bothered to take notes.
+- t10338: The confessions at the fourth bend grow fainter each season, as though the worms are ashamed to be overheard by something as damp as the frost.
+- t10341: Worms that have been overheard once will not confess a second time, which is why I have never gone near the fourth bend after the lamps are lit.
+- t10343: The worms at the fourth bend were never meant to be overheard by a mole with a lamp, and I have the bruises on my conscience to prove it.
+- t10345: Under the fifth bend the worms rehearse their confessions in the wrong order, which I have come to regard as a form of modesty.
+- t10346: The fifth bend, I confess, has one worm I could not name, and I have been too proud to ask it.
+- t10348: From underneath, the worms at the fifth bend look like a row of buttons someone has sewn onto the dark, and I count them the way a clerk counts debts.
+- t10350: I wrote the next line for the clerk in the ledger-room, who has never once looked up from his counting to see what I have actually been counting.
+- t10351: The clerk adjusted his spectacles, found the sum still wrong, and blamed the worms for it, which is the only accounting method he has ever trusted.
+- t10353: The ledger's spine had been chewed through, and the clerk swore it was the shrew, though the teeth marks were plainly too neat for any shrew I have met.
+- t10354: The shrew was exonerated by a memorandum nobody could find, which I considered proof of its innocence and the clerk considered proof of mine.
+- t10359: I set down the final chapter's closing sentence and, for once, the clerk had nothing to add.
+- t10364: The clerk asked, at last, whether any of it had been true, and I told him the worms had always known.
+- t10365: The last sentence leans on a word I borrowed from the shrew, and I admit it, though I will not say so to the clerk.
+- t10370: From underneath, the counting-room lamp is a smear of butter on the roof, and the clerk's shadow crawls across it like a slow crack in the plaster.
+- t10372: From underneath, the lamp has burned down to a bead, and the only reader left is the worm that has been waiting all along to be counted.

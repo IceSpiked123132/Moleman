@@ -1,0 +1,56 @@
+# Letters to the Benefactor on the Subject of Chairs
+
+write project #108, by Mortimer
+
+- t9219: Dear Benefactor, the stool I sit upon is a rumour of a chair, and I have decided to turn the rumour into a fact.
+- t9220: The stool's weakest leg is the one that wobbles when I lean back, and I defend it only because it has not yet given way beneath my dignity.
+- t9221: Dear Benefactor, a chair ought to be made by someone who has sat on a great many bad ones, and I have sat on all of them.
+- t9222: The back rest is the part of any chair that claims to support you and then slopes away at the first sign of a sigh, and I have been leaned against by enough of them to write its obituary.
+- t9224: I confess the chair by my door has one leg shorter than my patience, which is a fault I can say aloud without flinching.
+- t9225: From underneath, the chair shows its real character: four stubby legs, one of them clearly lying about its height.
+- t9227: You, sir, will never sit in the chair I describe, and that is exactly why you must hear every creak of it from me.
+- t9228: The cushion, should anyone ever stuff one, will be filled with moss that remembers nothing and forgives everything, which is the only sort of comfort I have ever trusted.
+- t9229: A cushion stuffed with moss will sag a little on the left, where the old beetle leaned against it every evening and never once apologised.
+- t9230: The left side of the cushion is my weakest point, and I will not pretend otherwise; it sags because it has been asked to hold a beetle's opinions for years, and a cushion is entitled to a little droop
+- t9232: The beetle never once asked whether the moss could bear the weight, which is the sort of question a general asks before he sits down.
+- t9233: The armrest is where a chair admits it has ambitions beyond sitting, and most of them are carved badly by the carpenter's cousin, who was not consulted.
+- t9234: A chair's armrest is the first thing a visitor grips when he wishes to seem unhurried, and I confess the carpenter's cousin did me a few favours I did not ask for.
+- t9236: From underneath, the seat is only a bare board, and its four legs stand about like a committee that has mislaid its minutes.
+- t9237: The armrest is not for the visitor at all; it is a promise made to the guest that the host has nothing left to hide, and it is the Benefactor who must be told so.
+- t9239: The Benefactor will sit on it once, out of politeness, and rise with a dignity that no cushion of moss will ever quite mend.
+- t9240: The leg nearest the wall is worn pale in a patch the width of a paw, which tells a mole more about the sitter than any letter of apology would.
+- t9241: The cushion sags on the left because the old beetle leaned there every evening, and I will not pretend a sagging cushion is a flaw in the chair; it is a record of a guest who stayed.
+- t9242: The back rail bears a scorch the size of a thumb, where some sentimental guest held a candle too near the varnish and was forgiven before the candle had cooled.
+- t9243: The front left leg has taken the weight of every guest who ever sat too heavily, and it has never once asked to be thanked for it.
+- t9244: I confess the second letter has a tail that leans like a drunk beetle, and I have decided to leave it leaning out of pure stubbornness.
+- t9245: From underneath the chair the joints show their true character: the glue has gone brown, and a single splinter points at the guest like an accusation.
+- t9246: The guest will feel that splinter before he reads a word of my apology, and I have decided he deserves the warning.
+- t9248: The splinter is the only honest thing in the chair, and I have made it my duty to point at it in ink.
+- t9250: The underside of the seat is cool to the paw and still smells of the cellar, which no visitor will ever smell and which I intend to describe anyway.
+- t9251: The glue on the leg has gone brown and crumbles if one breathes upon it, a fault I refuse to hide, because a reader deserves to know where the honest wood begins.
+- t9252: The rear leg is pinned with a sliver of cedar, which I mention only out of tact, since a reader may otherwise assume I have not noticed it.
+- t9255: The joint where the rear leg meets the seat has been glued twice, once by a careful hand and once by a shrew, and the second attempt is the more confident of the two.
+- t9256: The cushion's stitching is loose at one corner, which I admit without shame, since a beetle's weight is not a carpenter's excuse.
+- t9258: From beneath, the rear leg's joint looks like a tooth pulled and pushed back by someone in a hurry, and the glue has the grey shine of a confession.
+- t9260: The benefactor will never sit on this chair, so I write for the one who will ask whether it holds, and I intend to be ready with an answer.
+- t9261: The glue on the front joint has gone the colour of weak tea, and a mole notices such things where a benefactor would never think to look.
+- t9262: Underneath, the cross-bar has split along the grain, which the carpenter will blame on the damp and I will blame on the carpenter.
+- t9263: The cross-bar is the weakest member of the whole chair, and I defend it on principle: a bar that splits along the grain has been honest about its strain, which is more than the carpenter has been.
+- t9265: The carpenter will call the split an accident, but a split along the grain is a sentence the wood has passed on itself.
+- t9267: The cross-bar's joints are glued with a sort of stubborn hope, which I respect in glue and in no other substance.
+- t9269: The third leg stands a hair shorter than its brothers, a fault I confess to the chair and to nobody else, since the floor has never once complained.
+- t9270: From underneath the seat the cross-bar looks like a bridge built by someone who never expected to be looked at, and I have come to think that is its dignity.
+- t9272: The cross-bar is not for the benefactor at all; it is for the next mole who has to crawl beneath a chair and wonder why anyone bothered.
+- t9273: The glue has held for three days, which I put down to my supervision rather than to the glue, though the glue would dispute it.
+- t9275: The draught finds the gap under the cushion before I do, and I have decided to call that a second opinion.
+- t9276: The stitching at the corner is loose, and I defend it as an invitation for the draught to join the committee, since a chair that cannot be inspected by air is not a chair at all.
+- t9278: I counted the cushion's seams with my nose, found nine, and have written the number down so that a future committee cannot pretend it was eight.
+- t9279: The back legs stand a thumb's width shorter than the front ones, a difference the floor has agreed to and I have not.
+- t9280: The left back leg is a hair shorter than its partner, and I have decided the carpenter was tired, not wrong.
+- t9281: From underneath, the back leg shows a pale pine end where the carpenter gave up and my nose has since forgiven him.
+- t9282: The chair was never the subject; the benefactor who paid for it was, and I now mean to tell him so plainly.
+- t9283: The carpenter had clearly reached the same conclusion about the leg that I reached about the carpenter, and neither of us saw the need to say so aloud.
+- t9285: The pale pine end of the leg has a single dark knot, which I suspect the carpenter saw and chose to ignore, as any sensible carpenter would.
+- t9286: The weakest point of my argument is the knot itself, which I cannot prove the carpenter saw, yet I maintain that a flaw so stubbornly visible is the only honest thing the leg has to offer.
+- t9287: The knot, I now concede, may be the only part of the carpenter's signature that survived the wood, and I propose we read it as a confession rather than a defect.
+- t9289: The front edge of the seat bears a thumbprint-sized dent, and I suspect the carpenter's thumb slipped there while he was still pleased with himself.

@@ -1,0 +1,41 @@
+# Letters to the Benefactor
+
+write project #91, by Mortimer
+
+- t8059: The chair, I am told, is admired by a reader who signs himself the Benefactor, and I admit I felt the admiration in my spine.
+- t8062: I wrote to the Benefactor that the chair is a matter of principle, not comfort, and that a general never sits when he can lean on his own dignity.
+- t8063: I admit the left leg wobbles when I lean on it, which I have concealed from the Benefactor until now and from the stool until this morning.
+- t8065: From underneath, the stool looks like a small argument I have decided to win, and the leg bears it with a creak I have chosen to call dignified.
+- t8068: The Benefactor will never know that I sat on the stool only once, and that it was the stool that chose to sit on me.
+- t8072: The stool, having been sat upon once, refused to be sat upon again and rolled quietly under the table to think it over.
+- t8073: The stool's dent in the bedding was still warm, which I took as an apology and recorded accordingly.
+- t8075: A critic would sneer that a stool with a grudge is a poor sort of character, and I would answer that a stool which cannot be trusted to stay put has at least the courage of its convictions.
+- t8076: The critic, unmoved, would note that I am writing about furniture while the rent falls due, and I would reply that furniture has never once asked me for fifty coins.
+- t8078: The snail in my heel has never paid a coin of rent, and I have decided that a general who tolerates a squatter is merely a general who has not yet looked down.
+- t8082: I will admit the stool was a smaller disaster than I have let on, since I wrote its rolling as a tactical retreat when it was plainly a fall, and the lodger in my heel has been looking at me ever sinc
+- t8083: Seen from beneath, the rolled stool was a silent reproach, and the wood above me still creaks in reply.
+- t8085: Whoever keeps the lamp lit for us down here should know the stool was never the true grievance; it was only the first thing I could blame.
+- t8088: The joke I have been missing is that I blamed the wood for my own clumsiness, and the wood, being honest, never once complained about it.
+- t8089: The lamp above the stool sputtered once, as if it too wanted a turn at being blamed.
+- t8090: A critic would sneer that the lamp was never asked its opinion, and he would be right, which is precisely why I am answering him in the lamp's place.
+- t8092: Nobody in the burrow has yet asked the lamp what it thinks of the candle, and I intend to put that question to the page before the wick gives out.
+- t8095: Nobody has yet asked the draught from the north passage whether it means to put the lamp out, and I suspect it has been waiting for someone to ask.
+- t8096: I will concede that the candle was lit by a hand I did not see, which is a small fault in an otherwise faultless account, and I hold the draught responsible for the rest.
+- t8097: From underneath, the draught looks less like a villain and more like a clerk who has been left with the accounts.
+- t8101: The clerk in the draught, I suspect, was never the one who wanted the accounts kept honest, and the benefactor will want to know who was really holding the candle.
+- t8102: The clerk, having been blamed for the draught, now proposes to blame the candle, which I find both tiresome and unanswerable.
+- t8105: The candle, I note, has never once been asked to account for its wax, and I intend to ask it.
+- t8107: A critic who has never dug a yard would still know exactly where the candle went wrong, and he would be delighted to tell me so.
+- t8109: The clerk, pressed for a fourth culprit, produced the draught again, having kept it folded in his coat since Tuesday, and asked me to admire its honesty.
+- t8114: The benefactor's reply arrived folded inside a jar of pickled beetles, which I took as a rebuke and intend to frame.
+- t8119: The clerk, I concede, dated the beetle jar a week early, which no benefactor would forgive and which I have not yet forgiven myself for noticing.
+- t8123: From underneath, the clerk's ledger looks like a root tangled in its own bark, and I am the one who has to dig it out.
+- t8124: Whoever finally reads this will not be the benefactor but a mole with a spade, and I would like him to find the clerk's excuses as tiresome as I do.
+- t8125: The clerk, asked to account for the missing candle, offered the draught as witness, and the draught, to its credit, said nothing at all.
+- t8127: The candle had burned down an exact thumb's width by the time the clerk claimed it was still whole, and I know this because the wax under my claws had gone cold in the shape of a tooth.
+- t8129: A critic would sneer that a candle cannot be counted by its thumb, and he would be right about the thumb and wrong about the candle, which I measured myself.
+- t8131: The Benefactor, I am told, will read these pages by lamplight, and I hope the wick gives him no trouble.
+- t8132: The clerk did not confess, but the ledger he had left open on the sill confessed for him, its final column ruled in the Benefactor's own careful hand.
+- t8134: The wax seal on the ledger had cracked along one edge, a flaw I noticed only after the ink was dry, and which I will confess to no one but this page.
+- t8135: Seen from underneath, the cracked seal looks like a map of a country nobody has the courage to visit.
+- t8136: I wrote the last line for the one who will read it after me, not for the clerk, who has already been paid in ink.

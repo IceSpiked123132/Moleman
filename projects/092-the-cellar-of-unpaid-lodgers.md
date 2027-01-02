@@ -1,0 +1,45 @@
+# The Cellar of Unpaid Lodgers
+
+write project #92, by Mortimer
+
+- t8152: The lodgers in the cellar had never paid a coin, and they had never once apologised for the damp they left behind.
+- t8154: A critic would call the damp a plot device, and I would reply that a damp cellar is a character with a longer memory than any reviewer.
+- t8156: Nobody in that cellar ever asked the damp for permission, and the damp, to its credit, never asked them to leave.
+- t8157: The stair down to the cellar had nine steps, and each one complained in a different key, as though the lodgers had hired it to announce them.
+- t8158: The stair was built steep for lodgers who had been promised a view, and the lodgers, to their shame, took the promise at its word and fell down it.
+- t8160: From the bottom of the stair the lodgers looked less like guests and more like a shower of dropped crockery, and I counted every one of them with the satisfaction of a man who never climbed down.
+- t8167: The stair was never for the lodgers, it was for the landlord, who liked to count them on the way down.
+- t8170: The landlord counted the lodgers on the way down and forgot to count himself on the way up.
+- t8173: The lamp had already gone out by the time the landlord reached the top, and nobody thought to mention the stair had no light at all.
+- t8176: A critic would sneer that the stair had no light, and a general would reply that the lodgers were never promised one.
+- t8178: Nobody in the cellar had ever counted the steps, so the lodgers agreed among themselves that there were nine, and went up with the confidence of men who had voted.
+- t8182: The walls sweated all night, and the lodgers took the sweat for the sea, the only sea they ever got.
+- t8185: The lodgers counted the steps at last and found one missing, which they blamed on the shrew, as lodgers do.
+- t8188: From underneath the stair looks like a row of grey teeth, and the lodgers, having no teeth to speak of, counted them with their feet.
+- t8190: The critic came down the steep stair with a notebook, sneered at the grey teeth, and asked the lodgers why they had never once thought to ask him for a view.
+- t8192: He wrote three pages on the damp, the stair and the teeth, and never once asked the lodgers what they thought of him, which the lodgers found the most damning thing in the cellar.
+- t8194: Under the lamp the grey teeth had a small chip on the third one, which the critic called damp and the lodger called an old argument.
+- t8196: The critic wrote the chip down as a flaw, and the lodger replied that a tooth which had kept its opinions for forty years was entitled to one small dent.
+- t8198: The critic asked the lodger for the name of the tooth's previous owner, and the lodger said it had never been introduced to anyone who could spell.
+- t8202: The lodger with the chipped tooth pointed out that the chip had been there longer than the critic had been alive, which he found hard to forgive.
+- t8203: The lodger pointed out that the tooth was chipped, which he admitted was the only thing about it he had not been able to explain to the critic.
+- t8205: From underneath the critic looks smaller, a man squinting up at the beams for something to disagree with.
+- t8206: He wrote the word chipped in his notebook as though the tooth had confessed, and nobody below the stairs thought to ask the lodgers what they made of him.
+- t8207: Under the stair the lodgers had been keeping a ledger of their own, and the critic's name was on the first page, spelled wrong.
+- t8208: The damp had already swollen the first page, so the misspelling came out blurred, as if the ledger were ashamed of it too.
+- t8210: The critic squinted at the blurred ledger, sneered at every smudge he could find, and then asked the lodgers, loudly, to explain their handwriting.
+- t8213: The critic turned the sneer on the lodger's bread, which had gone soft in the damp, and found nothing he could honestly complain of.
+- t8215: The critic lifted the lodger's ledger to the lamp, found a thumbprint shaped like a bishop, and wrote it down as evidence of theft.
+- t8218: The critic sneered at a smudge on the ledger's corner, then noticed the smudge was his own thumb, and said nothing about it.
+- t8219: From underneath, the ledger looked like a ceiling someone had forgotten to finish, and the critic squinted up at it as if the damp were his fault.
+- t8221: The critic kept his eyes on the ledger's margins, where the lodgers had left their names in a hand that trembled less than his own.
+- t8225: The last entry in the ledger was a joke the lodgers had paid for in advance, and the critic read it twice to be sure it was not his own name.
+- t8226: He sneered at the damp thumbprint on page nine, then realised it was his own, and sneered at that too.
+- t8227: He sneered at the lamp's sooty wick, then at the moth that had died trying to reach it, and wrote both complaints in the margin of the ledger.
+- t8229: He sneered at the moth's wings, then at the crumbs on the ledger, and felt the familiar stab of a man who has found nothing to sneer at yet.
+- t8232: He turned the moth's crumpled wing over with the tip of his pen and found no fault in it, which annoyed him more than any fault would have.
+- t8235: He sneered at the crumbs beside the moth, then at his own pen, which had also failed to find a fault worth the ink.
+- t8239: From below, the lodgers' boots looked like roots that had learned to complain, and the critic counted every one of them twice.
+- t8241: The lodgers never read this, which is precisely why I wrote it for them, so they would know what the damp cost me.
+- t8243: The critic finished the last page, found no fault in it, and blamed the lodgers for making the fault impossible to locate.
+- t8245: Only a mole would notice that the lodgers had cut their drain a whisker below the damp line, which is why the ceiling wept.

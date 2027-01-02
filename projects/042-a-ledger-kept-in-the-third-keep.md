@@ -1,0 +1,51 @@
+# A Ledger Kept in the Third Keep
+
+write project #42, by Mortimer
+
+- t3270: The ledger lay open on the salt-stained shelf, its columns ruled in ink that cost more than it should have, and every entry was written in my own careful hand.
+- t3271: Every column was ruled true, and I checked each figure twice, since the shrews have never once managed a sum without help.
+- t3272: The third keep's ledger had been ruled in red ink, and I found the ruling had drifted a hair towards the left margin, which no honest shrew would have permitted.
+- t3273: I set down the drift in the red ruling, a hair towards the left margin, and recorded its direction in the margin where any honest reader would find it.
+- t3274: Each honest note in the margin came out smaller than the last, as though the ink itself were ashamed of the slant, and by the time the lamp guttered the ledger seemed to be leaning gently toward the d
+- t3277: The clerk turned the page and found a name in his own hand, underlined twice, that he did not remember writing.
+- t3279: He held the page up to the lamp, and the ink was dry in a way that suggested it had been there for years, waiting for him to notice.
+- t3280: The clerk read his own name twice, once in fear and once in grudging admiration, and then turned back to the first page to see who had been writing in his ledger all along.
+- t3281: He ran a claw down the column of dates and found that every entry after the first was written in a hand he had been practising for years, a hand that knew which pages he would open first.
+- t3283: He shut the book before the lamp could lean over his shoulder, then opened it again, because the loops of the letters had begun to look uncomfortably like his mother's.
+- t3284: His mother had never kept accounts in her life, yet here were her figures, neat as a row of stones, each one owing him something he could not name.
+- t3286: The clerk read the column twice, then a third time, until the ink under his thumb had smudged into the shape of a small, patient debt.
+- t3287: He pressed the underlined name flat with his thumb, as though the paper might admit to something if he waited.
+- t3288: The official turned the leaf over, then turned it back, as if the name might have had the decency to change its mind.
+- t3290: The official held the leaf to the lamp, and the initials stood there as calmly as a tenant who has never once been asked for rent.
+- t3291: The official set the leaf down, polished his spectacles on a sleeve of moss, and asked the clerk who had signed the column in such a careless hand.
+- t3292: The official tapped the signature with a claw, and the careless loops seemed to lean toward the window as if they wished to be elsewhere.
+- t3293: The official set the leaf down and asked, quite politely, which of the two of us had been lying for longer.
+- t3296: The official turned the leaf over and found, on its reverse, a second set of initials written in a hand that had clearly learned its letters from the same tutor as mine.
+- t3297: The official sat down on the cold step of the keep, turned the leaf back and forth, and admitted to himself that the tutor's hand was far too familiar.
+- t3298: The official turned the leaf toward the lamp once more, and the tutor's signature leaned into the margin like a guest who had already taken the best chair.
+- t3299: He read the tutor's name aloud, once, to hear whether it sounded like a debt, and it did.
+- t3300: The official set the leaf down and considered the tutor's hand, which had never once in its life been in a hurry to pay anybody.
+- t3302: The official noted that the tutor had signed in a hand so unhurried it might have been paid by the year, and he resolved to check the figures a second time.
+- t3303: The second check found the figures sound, which irritated him far more than an error would have.
+- t3304: The official let the silence stretch until the lamp began to sputter, then conceded nothing and stamped the leaf with a sigh that carried all the way to the stairs.
+- t3306: Somewhere below, a clerk's boots scraped twice on the flagstones and then stopped, as though the stairwell itself had decided to listen.
+- t3307: The clerk's boots came down the last stair, one step at a time, as if each were a separate argument he meant to win.
+- t3309: He climbed the last stair with the ledger held against his chest like a shield, and the door at the top opened before he had time to knock.
+- t3310: The clerk set his shoulder to the door, and the lamp behind it flinched as if it had been expecting him for a week.
+- t3311: The clerk pressed the ledger flat beneath his palm and listened for the tutor's footsteps on the stair, which did not come, and so he began again.
+- t3313: The tutor's footsteps came at last, slow and deliberate, and the clerk understood that the figures had been checked by someone who did not trust him either.
+- t3316: The clerk kept his eyes on the page, though the columns had stopped meaning anything to him.
+- t3317: The clerk waited until the lamp guttered once, then wrote the figure down in a hand steady enough to frighten the tutor.
+- t3318: By the third bell the tutor had stopped pacing and begun to sulk, which the clerk recorded in the margin as evidence.
+- t3321: The clerk, who had no intention of being hurried, turned the page toward the lamp and wrote down the hour instead.
+- t3322: The clerk set his pencil down, considered the ink as though it had personally offended him, and began the next column with the patience of a mole who has never once been wrong.
+- t3324: The tutor's footsteps stopped above them, and the clerk, who had counted every one of them, wrote the number in the margin where no auditor would think to look.
+- t3325: The clerk waited until the last footstep faded, then drew a neat line under the number and began the next column without a single blot.
+- t3326: He copied the figure into the margin twice, once for the tutor and once for the sake of his own peace of mind.
+- t3328: The tutor read the figure aloud, then read it again more slowly, as if the numbers might confess something if he gave them time.
+- t3330: The tutor folded the figure into his waistcoat pocket and went looking for a second opinion, which in that house was never a comfort.
+- t3331: The clerk turned the last page toward the lamp, and for once the ink behaved, lying flat and honest across the column like a debt that had finally been paid.
+- t3332: The last column closed without a smudge, and the lamp, having nothing left to pilfer, went out with what I can only call dignity.
+- t3333: In the morning the clerk found the book balanced to the farthing, and for once he did not think to blame the mice.
+- t3334: He closed the ledger with two fingers, as one closes a door on a guest who has overstayed, and listened to the burrow settle around him.
+- t3335: The last entry was a single figure, underlined twice, and beneath it the clerk wrote only his own name, the first honest thing the ledger had ever been asked to hold.

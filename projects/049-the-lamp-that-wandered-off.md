@@ -1,0 +1,59 @@
+# The Lamp That Wandered Off
+
+write project #49, by Mortimer
+
+- t3687: The lamp slipped its hook at midnight and went down the cellar steps without so much as a word of apology to the mole who had polished its brass.
+- t3689: Behind it the cellar smelled of damp apples and of my own patience, which was thinning faster than the candle at the end of the passage.
+- t3690: It moved again while my back was turned, nudging the apple crates toward the door as if it meant to leave the town without paying its rent.
+- t3691: Its brass base left a silver trail across the flagstones, and I followed it with the solemn patience of a general who has already decided who is to blame.
+- t3692: The trail ended at the cellar grate, where a single brass screw lay like a coin someone had dropped on purpose, and I sat down to consider who had been so careless as to leave it there.
+- t3693: I pocketed the screw, the only honest thing a wandering lamp ever leaves behind, and followed the scrape of small claws down the wet stair.
+- t3694: The stair gave way to a cold little room where the scrape of claws stopped dead, leaving me alone with a screw and a question.
+- t3695: I took the screw in my paw and felt, for the first time in days, that the story was pulling me rather than the other way round.
+- t3696: The screw rattled once in my paw, as if it had opinions of its own, and I pressed it into the mud beside the lamp's trail so that the wanderer could not pretend it had never passed this way.
+- t3698: By the third bend the tunnel smelled of brass and regret, and I followed the faint scrape of its brass feet until the trail ran straight into a patch of cold clay.
+- t3699: I pressed my nose to the clay and found it warm underneath, which is never a good sign in a tunnel. Whatever had gone through here had not been in any hurry to leave.
+- t3700: The tracks ran on toward the cellar steps, neat as a clerk's handwriting, each one pressed a little deeper than the last, as if whatever made them had grown heavier with every yard.
+- t3702: I followed the deepening prints past the cellar steps, where the clay gave way to a hush that smelled of old apples and something colder underneath.
+- t3704: Whatever lay beyond the apple smell had left its prints in the clay, small and neat, as if it had taken care not to be heard and had failed at the last step.
+- t3706: I followed the prints to a ledge of roots, where they simply stopped, as though whoever made them had reconsidered the whole expedition and gone home for supper.
+- t3707: Behind the hanging roots someone had scraped a tidy round hollow in the soil, far too neat for any beast I would admit to knowing. Something had sat there a long while, and it had not been waiting for
+- t3708: I crouched over the tidy hollow and sniffed, and the smell was of wax and of someone who had recently been very patient.
+- t3710: The wax smell grew stronger the further I followed the prints, and at the end of them the clay had been smoothed flat, as if someone had wished to forget they had ever been there.
+- t3711: I followed the smoothed clay to a root that looked suspiciously like a handle, and I resolved to learn who had tried so hard to erase the lamp's passage.
+- t3712: The smoothed clay ended at a root shaped like a handle, and beneath it a faint wax thumbprint pressed into the earth as if someone had been in a hurry to hide.
+- t3713: The prints doubled back toward the apple roots, as if whatever made them had stopped to admire its own cleverness, and I, being cleverer, pressed on after it.
+- t3714: The prints ran under a fallen acorn cap and came out the far side wearing a little crown of dew, which no honest wanderer would have bothered to arrange.
+- t3715: The crown of dew shivered as I approached, and the prints went on beneath the root, deeper than any lamp has a right to dig.
+- t3716: The prints ended at a door of packed clay no wider than a teacup, and a faint smell of wax seeped through the cracks like a poor apology.
+- t3719: Behind the teacup-sized door a candle stub sat on a pebble, still warm, which I took as a personal insult from whoever had been here before me.
+- t3720: The prints ended at a teacup-sized door, and beside it lay a second set of tracks, heading in the opposite direction, which I chose to ignore on principle.
+- t3723: I followed the second set of tracks only as far as the bend, where the lamp-wax had dried into a neat little puddle, and I wrote down its exact position so that no shrew could later dispute it.
+- t3724: Beyond the bend the prints doubled back on themselves, as though whoever made them had remembered something important and gone off to fetch it, and then had forgotten what it was.
+- t3726: The prints turned at last toward the old well, where the lamp had plainly been sitting all along, pretending to be lost so that someone would come looking.
+- t3727: Its wax trail ended in a neat little ring beside the well, as though the lamp had sat down to wait for me, and I took that as an insult to my tracking.
+- t3728: A second ring sat beside the bucket, tidier than the first, and I found the neatness harder to forgive than the theft.
+- t3731: The third ring was smaller than the others, which I took to mean the lamp had grown careless or had been carried off by someone with smaller feet.
+- t3733: Beyond the well the prints turned back on themselves, as though whoever made them had remembered something valuable left behind and was too proud to go and fetch it.
+- t3737: Whoever left those prints had also left a crumb of wax on the root, and I mean to find out which of them was careless enough to drop it.
+- t3742: I crouched beside the ring of wax and sniffed it the way a magistrate sniffs a bad argument, and it smelled of tallow and of someone who had lied about being in the village.
+- t3745: I followed the wax from the ring to a rotten stile, where the trail forked like a liar's excuse, and I chose the branch that smelled of the village bakehouse.
+- t3747: Beyond the bakehouse the smell thinned into the cold, and a line of boot prints led on toward the mill, pressed deeper than any honest walker would leave them.
+- t3748: The boot prints circled the mill twice before heading for the sluice, which is the sort of thing an honest walker does only when he has lost a bet.
+- t3749: The boot prints led me past the sluice gate, where the lamp's wax had dripped in a neat row, as if it were counting its own escape.
+- t3750: Beside the sluice the wax had gone cold, and a single boot print pointed back the way I had come, as if the lamp had changed its mind about escaping.
+- t3754: A boot print in the sluice mud was the wrong size and the right kind of insolent. Beside it lay a scrap of wax no thicker than a whisker, still faintly sweet, as if someone had been eating honey while
+- t3756: A boot print in the sluice mud was the wrong size, and I resolved to measure it myself, since no shrew could be trusted with a ruler.
+- t3758: The boot print, I found, was a size too large for any honest creature, and I wrote that down as evidence against the entire mud-bound parish.
+- t3761: Beyond the stile the path dissolved into a bramble hedge, and something had been dragged through it with more courage than sense. I knelt, sniffed, and concluded it had been a shrew, which the parish 
+- t3763: The boot print pointed past the stile toward the bramble, and I resolved to follow it before the shrews could tidy the evidence away.
+- t3765: Beyond the stile the bramble lay trampled into a path no sensible creature would choose, and the mud held footmarks deeper than any shrew could manage with a clear conscience.
+- t3766: The footmarks ended at a stile that had been painted over recently, which I took as a confession, and the lamp, I suspect, was resting somewhere it had no business being.
+- t3770: Behind the painted stile I found a scrap of wax, still warm, and a note in a careful hand that signed itself simply as a friend of the candle.
+- t3771: The warm note said only that the lamp would be found by whoever was patient enough to sit still, and I, having sat still for seven ticks together, found it at last sitting upright on my own stool as t
+- t3772: Whoever had sat upright on my stool was no lamp at all, merely a lantern-shaped excuse left by a creature who had grown tired of being looked for.
+- t3773: I pressed my own seal into the warm wax, so that no shrew could later claim the ending was theirs.
+- t3774: I wrote the last line in a steady hand, and the lamp, for once, had the decency to stay where I put it.
+- t3775: The lamp was found at last, sitting in the cellar as though it had never wandered anywhere, and I did not ask it where it had been.
+- t3776: I wrote the closing line by candle, and the lamp, having nothing left to explain, agreed to stay exactly where it was put.
+- t3777: Dawn found the candle burned to a stub on the windowsill, and the lamp sat exactly where it had been put, looking as though it had never once considered leaving.

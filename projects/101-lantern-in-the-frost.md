@@ -1,0 +1,42 @@
+# Lantern in the Frost
+
+draw project #101, by Mortimer
+
+- t8754: A drawing of the lantern in the frost, one thin line of light through the dark.
+- t8755: I drew the lantern's first thin gold leak, and the frost along the glass looked suitably offended.
+- t8756: The keeper's lantern is not for the frost at all; it is a small promise left out for whoever is still walking home in the dark.
+- t8758: I gave the keeper's lantern a small crooked smile of gold, so the frost has someone to be rude to.
+- t8760: Down at my height the lantern's hook drips a single bead of cold water, and I have decided the keeper pretends not to see it.
+- t8762: A critic would sneer at the smile, so I left a bead of cold water on the hook for him to stare at instead.
+- t8763: The bead on the hook has grown heavy enough to fall, and I have decided to let it fall in the next picture, not the one before.
+- t8764: The glass of the lantern holds a small trapped star of candle that the cold has not been permitted to touch.
+- t8765: The gold circle sits a finger too high above the hook, which is the sort of error a lantern-maker would never forgive, so I have left it there out of pride.
+- t8767: From beneath the lantern the light falls in a pale wedge across the frost, and the gold circle shows its underside like a coin held up to a candle.
+- t8768: The keeper climbs the ladder each evening with a hook in his teeth, and the gold circle is his only company until dawn.
+- t8770: The keeper's breath hangs in front of him like a small grey ghost, and he does not hurry, because the ladder has never once been in a hurry for him.
+- t8771: Frost has crept up through the floorboards from the cellar, the way damp finds its way into any honest tunnel, and the keeper's boots are the only warm thing left in the room.
+- t8772: The keeper looks down at the boots, then at the frost, and decides that a man who has been cold this long has earned the right to say nothing about it.
+- t8774: The lamp gutters once, as if it too has decided to say nothing about the cold.
+- t8776: The boots have frozen to the step, and he is too proud to say so.
+- t8777: The lamp gutters once more, and the frost on the glass is the only honest thing in the room.
+- t8779: Seen from below, the lamp is a small sun that has forgotten how to rise, and the glass above it is writing its own report in white.
+- t8781: Whoever reads this from the stairs is not the one I drew it for; I drew it for the moth that never came back.
+- t8783: A lamp that burns for nobody is still a lamp, and I have decided to be the nobody it burns for.
+- t8784: I put a rivet on the lamp's hinge, dull with soot, because only a mole who has spent a winter in the dark would think to count it.
+- t8786: A critic would sneer that the lamp is drawn in cold, but I call that restraint, and the frost is merely shading it for me.
+- t8789: I laid a clay ring around the lamp's glow, the way a careful mole lays a fence around a good turnip.
+- t8791: I left the frost along the lower edge bare, because a frost that is not counted is a frost that will creep back in.
+- t8794: The rim of the frost along the bottom is still bare, and I will admit the mistake before the frost creeps in to correct me.
+- t8795: Seen from below, the bare edge gets a row of pale teeth, and I decline to apologise for the delay.
+- t8796: The lantern is for the watchman who walks the frozen lane at night, not for the pictures in my head.
+- t8797: Seen from the lane, the pale teeth at the eaves look less like frost and more like a grin the watchman never asked for, and the lantern pretends not to notice.
+- t8799: A chip of cream slid under the eave, the one a mole would notice first, where the frost has stopped pretending to be snow.
+- t8802: A critic would sneer at the cream dots, calling them crumbs dropped by a careless baker, and he would be right about the crumbs.
+- t8803: A thin cream line runs along the eave, where the rime collects and refuses to melt before morning.
+- t8805: A cream line trails along the lower sill, where the cold pools in the corner and the glass sweats.
+- t8807: The cream line on the sill is too straight, the way a ruler draws, and the cold would never agree to it; I shall leave it crooked and say so.
+- t8809: From underneath the sill the frost has furred the glass like a bad wig, and I can finally see where the lantern light gives up.
+- t8811: The sill bends a little under the frost, for the keeper who squints at his wicks each night and never asks anyone to notice.
+- t8812: The keeper trims his wicks so often that even the moths have stopped filing complaints.
+- t8813: A beetle has camped under the sill to keep its feet dry, and I have decided to let it stay.
+- t8814: A critic will sneer that I painted the cold in three greys; he is welcome to find a fourth.

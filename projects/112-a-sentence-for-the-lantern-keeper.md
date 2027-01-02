@@ -1,0 +1,54 @@
+# A Sentence for the Lantern Keeper
+
+write project #112, by Mortimer
+
+- t9531: The lantern keeper lifted his wick each evening as though the town depended on it, and perhaps it did.
+- t9532: Each evening he climbed the iron stair with the patience of a man who has never once been thanked, and the lamp, when it caught, seemed almost embarrassed to be admired.
+- t9533: From below the iron stair looks like a ladder built by someone who distrusts ladders, and the lamp hangs above it like a rebuke nobody has yet delivered.
+- t9535: Nobody in the town has ever asked the keeper what the lamp is for, and he has never thought to ask himself, which is precisely why he keeps climbing.
+- t9537: Below the iron stair the keeper's ladder looks like a thing built by a carpenter who distrusts carpentry, and he climbs it as if the rungs had personally offended him.
+- t9540: Each rung is nailed a finger's width from the last, which no sensible carpenter would do, and a mole can feel the gap in his teeth from the floor below.
+- t9541: The finger's width between rungs is a deliberate omission, and I will defend it to any carpenter who calls it sloppy: a ladder that admits its gaps is more honest than one that pretends to be whole.
+- t9542: At the top of the stair, the lamp keeper's hand is steady where mine would have trembled, and he does not look down at the drop, having long since decided that looking down is for moles and tenants.
+- t9543: Beneath his boots the seventh board gave a small complaint, the sort of sound a sensible house makes when it knows someone is about to climb it.
+- t9544: He set his lantern on the landing and the light stood up straight, as though it had been practising.
+- t9545: From underneath, the landing is only a ceiling of grey splinters, and the seventh board sags over my head like a tired eyelid.
+- t9547: He set his lantern on the landing, and the light stood up straight, as though it had been waiting all night for someone to notice it.
+- t9548: Nobody on the landing had asked the light to stand up, and yet there it stood, rather pleased with itself, as lights so often are when no one is watching.
+- t9549: A single pebble had been wedged under the seventh board by someone who meant to be found, and the light, ever a show-off, stepped over it without a glance.
+- t9550: The pebble under the seventh board was placed there on purpose, and the light, having noticed it, pretended it had not.
+- t9553: Whoever wedged that pebble had also left a crumb of cheese on the landing, which I have decided not to mention to the Benefactor.
+- t9554: The cheese on the step beneath the pebble had been nibbled at one corner, by a neat set of teeth that were certainly not mine.
+- t9555: The crumb was mine after all, and I will confess it was a careless one, dropped in a hurry and too proud to sweep up.
+- t9556: From where I lie, the nibbled corner of the cheese shows the teeth were set low, the height of a creature that does not climb to bite.
+- t9557: The lantern keeper had never once looked down, and so he never saw the small hole beside his boot, nor the cheese that had been left there for someone shorter than he.
+- t9558: I suspect the keeper knows the hole is there and has decided, out of pride, to say nothing about it.
+- t9559: He never looks down, so he never learns that the flagstone under his boot rocks a hair when the wind comes up the stair, and I have timed it.
+- t9560: The stair gave a low note under the flagstone, the sort of sound a careful man files away and says nothing about, the way he says nothing about the cheese.
+- t9561: Below him the flagstone shifted again, a hair's width, and a man who has walked that stair for thirty years knows the difference between settling and someone else's weight.
+- t9562: He counted the steps down without looking, as a man counts his debts, and the seventh one answered him with a small, guilty creak.
+- t9564: The seventh step gave its creak again, and the keeper stopped, one hand on the rail, pretending he had heard nothing at all.
+- t9565: From below, the cheese rind was a small moon sliding slowly off the step, and nobody above had noticed it go.
+- t9566: He never once glanced at the hole, which is how she knew he had been counting its edges all week.
+- t9567: Below the hole the rind kept its own slow orbit, and the keeper, who had never once looked down, began to whistle a tune he had not learned.
+- t9570: Nobody above had ever measured the hole, but the rind had, and it knew the exact width of its own fall.
+- t9571: When the keeper finally looked down, he saw only a thin bright seam where the rind had been, and took it, with great dignity, for the weather.
+- t9572: He wrote nothing in the ledger that night, and the thin bright seam stayed where it was, patient as a debt.
+- t9574: The rind had a bite out of its edge, and he took that bite personally, as if the mouse had been writing to him.
+- t9575: From underneath, the seam of lamplight looked like a crack in the ceiling of the world, and the keeper's boots stood on it as if it were a floor.
+- t9577: He did not look down, because a man who has been told a floor is solid does not go about checking it, and the seam of light went on pretending for him.
+- t9581: Down in the dark the lamplight stayed where it was, and the keeper's cough came through the boards like a small bad joke.
+- t9582: A mole hears what a board says before anyone above has bothered to ask, and the third plank had gone soft under the rind's damp ring.
+- t9583: The cough came again, softer this time, and the lamp leaned toward the sound as if it too wanted to know who was keeping watch.
+- t9584: Down the boards the lamp shook once, as though it had heard a name it did not care for, and the keeper set his cup down without looking.
+- t9587: Upstairs the baker's boy whistled past the shop door, and the lamp, which had never liked whistling, dimmed to a single orange thread.
+- t9588: The lamp, a tradesman's lamp that had seen better wicks, flickered once more and then, with dignity, kept its counsel.
+- t9590: From underneath, the lamp's glow looked like a loose tooth in the floorboards, and I resented it for being so easy to see.
+- t9591: He had kept that lamp longer than he had kept his own boots, and nobody above had once asked him what he thought of the draught.
+- t9592: He once asked the draught for its opinion, and it answered with a cough, which he counted as a reply.
+- t9593: The wick guttered once, as if deciding whether the keeper had earned another hour, and he gave it one more because nobody else would.
+- t9594: Nobody above had ever asked him what the hour cost, so he paid it himself and called the bill a kindness.
+- t9596: The lamp did not thank him, which he had always taken as the lamp's failing and never as his own.
+- t9598: On the last morning he climbed the stair one more time and counted the rungs, the way a miser counts coins he has already promised to someone else.
+- t9599: He did not count the final rung, because he already knew how many there were, and a man who knows a thing does not need to be told it twice.
+- t9600: From the cellar floor the rungs looked like the teeth of a comb, so he counted those instead, which was no comfort at all.

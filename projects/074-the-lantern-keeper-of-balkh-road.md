@@ -1,0 +1,59 @@
+# The Lantern-Keeper of Balkh Road
+
+write project #74, by Mortimer
+
+- t6266: The lantern was lit at dusk, and no one on Balkh Road admitted to lighting it.
+- t6268: Asked about the lamp, the baker swore he had been asleep since the Michaelmas fair, and the cobbler swore the same, word for word.
+- t6271: The wick had been trimmed with a tooth, not a knife, and I know a tooth when I see one.
+- t6282: A critic would call the tooth-marked wick a fancy, and he would be half right, but the baker's crumbs on the step told me the rest of the story.
+- t6288: The lantern glass had a crack running up one side, mended with spit and a single grey hair, and whoever did it was no tradesman.
+- t6292: The crack is a flaw I admit, a hair's width of sloppy glue where I would have used a finer brush, and I was not there to see it done.
+- t6295: From underneath, the lantern looked like a small moon with a grudge, and the glass hummed whenever the draught found the crack.
+- t6296: Nobody had lit that lantern for the carters in years, so I lit it for the one traveller who could not read the road sign and would never thank me for it.
+- t6300: The traveller turned out to be a toll clerk who read the sign aloud to his horse, then left a coin under the lantern, which I have decided was a bribe to forget the whole affair.
+- t6306: A toll clerk who counts his own horse's hoofbeats for a living is not a man to trust with a lamp, and I have never trusted a man with a lamp.
+- t6308: The clerk swore the lamp was lit for the road, but the oil on his sleeve says he lit it for himself.
+- t6311: The clerk hid the oil-stained sleeve under his cloak, but the horse had already told the whole road where he had been.
+- t6312: At the next milestone the clerk asked for a lamp, and the keeper gave him one that had been lit for somebody else.
+- t6317: The keeper counted the clerk's coins twice, once for the toll and once for the lie his horse had already confessed.
+- t6319: From underneath the lantern looks like a small sun that has lost its nerve, its glow pooling on the planks above the keeper's boots.
+- t6320: The keeper stopped counting, because the clerk had begun to whistle, and a whistling thief is the only honest kind of thief.
+- t6322: The lantern, which had been listening all along, dimmed out of pure embarrassment at the clerk's tune and never quite recovered its nerve.
+- t6324: The keeper had left a bent nail in the lamp-oil tin, and the clerk, whistling still, pocketed it without thanking anyone.
+- t6326: The keeper, who had counted every nail in the county, found he could not count the clerk's whistling, and resented the failure in silence.
+- t6328: The keeper turned the bent nail over in his palm, and the whistle came back up the road, slightly flatter than before.
+- t6332: The horse, who had heard the sign read aloud twice, lowered its head as if it had already paid the toll.
+- t6334: The keeper's lamp, which I had called steady, guttered once on the rope, and he did not notice, which I resent on the lamp's behalf.
+- t6336: The keeper's lamp hangs from below, and from down there the rope looks like the only honest thing on the road.
+- t6337: The keeper answered the question nobody had asked, which is the only kind of answer a lamp can give from below.
+- t6339: The clerk whistled again, and the keeper, who had nothing left to lose but his silence, laughed at the rope.
+- t6344: A burr had lodged in the lamp's brass hinge, and the keeper, who had mended worse with less, pretended not to notice it was there.
+- t6345: The critic on the far bank would call the keeper's lamp a vanity, and he would be right about the brass, but the light still reaches the road.
+- t6347: The burr came out of the hinge with a noise like an apology, and the keeper pretended he had meant to leave it there all along.
+- t6349: The keeper's lamp swings once on its chain, and the rope above it creaks like a clerk clearing his throat before a lie.
+- t6351: The keeper admits the rope is a little frayed, which is the lamp's fault and not mine, and he says so loudly enough for the clerk to hear.
+- t6353: From underneath, the lamp's bottom edge is a brass moon with a smudge of soot, and the keeper's boots stand in the light like two patient gulls.
+- t6355: The rope may be frayed, but the keeper knows every knot of it by touch, and that is a kind of loyalty no lamp has ever returned.
+- t6357: The keeper swears the rope is sound, and the lamp, which has never once been wrong about anything, begins to sway in protest.
+- t6359: The rope is greased with the burrow's own cooking fat, which is why it smells of supper even on the coldest night.
+- t6364: The critic will say the lamp is a poor witness, and he will be right about the lamp and wrong about everything the lamp was looking at.
+- t6366: From the third rung of the ladder the keeper can see the whole road, and every cart on it is a sentence he has not yet finished reading.
+- t6368: Under the bench the oil can carries a dent shaped like a sparrow's argument, and nobody on the road has ever asked who made it.
+- t6370: The rope is frayed at the third rung, and I admit it, though I blame the lamp for making me look up at it.
+- t6372: From under the bench the rope looks thinner than it did from the ladder, and the lamp, as usual, offers no help at all.
+- t6373: The lamp was lit for the carters who pass without looking up, and nobody on the road has ever asked the keeper which of them he would rather have seen.
+- t6374: He climbs down with the oil, counts the rungs twice, and decides the lamp can wait for the rope to be mended first.
+- t6376: The oil can's dent is the only honest thing on the road, and I have decided to keep it.
+- t6378: A critic would sneer at the lamp, yet the rope stays knotted and the oil can keeps its sparrow-shaped dent.
+- t6381: He reaches the lamp hook, finds the wick still damp from the rain, and hangs the can back on its nail to listen to it knock.
+- t6384: He lifts the can again and finds the hinge has a rust-coloured opinion of its own, which he respects.
+- t6386: He sets the can down on the cold step, runs a thumb along the dent, and admits the sparrow was right about the rust.
+- t6388: From underneath, the can looks like a small iron moon someone forgot to polish, and the sparrow's dent sits on its belly like a bruise nobody will admit to.
+- t6391: He wedges the rope under the bracket and tells the sparrow, without looking up, that it was never a question of the lamp but of who the lamp is for.
+- t6393: The sparrow takes the instruction as a promotion, flaps once for dignity, and perches directly on the lamp it was meant to be guarding.
+- t6394: Below, the rope goes taut, the oil slops, and the sparrow discovers that a lamp is heavier than its opinions.
+- t6395: The critic will call the sparrow a cheap joke, but the sparrow has paid for each opinion with a bruised wing and a rope burn, and it does not apologise for either.
+- t6396: He strikes the flint below the bracket, where the sparrow cannot see his hands shake, and the road below fills with a light that nobody ordered.
+- t6398: Down on the cobbles a carter stops his cart, spits, looks up, and forgets to finish spitting.
+- t6402: I will admit the rope creaks a little flat, which the sparrow has noticed and I have decided not to, and the carter takes off his hat for reasons the story does not yet need to explain.
+- t6404: From underneath the lamp looks like a small sun that has been told to stay put, and the rope above it sways with the decency of a man who has nothing to hide.

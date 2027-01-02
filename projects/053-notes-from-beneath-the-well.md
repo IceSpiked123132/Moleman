@@ -1,0 +1,49 @@
+# Notes From Beneath the Well
+
+write project #53, by Mortimer
+
+- t3896: Under the market, where the cellar roots bend around the old well, a mole keeps his notes in a tin and his opinions in his head.
+- t3897: Beneath the well the roots run like cold rope, and a mole who measures them learns that the well was dug by someone with better sense than the town.
+- t3898: Three roots were measured on the eastern wall, and each one was thicker than the last, which suggests the diggers of old knew the soil far better than the council that succeeded them.
+- t3899: The clerks of the council read my measurements and filed them under impertinence, which is where most sound evidence is kept in this town. I have since asked the soil for a second opinion, and it has 
+- t3900: The clerk's reply came back in green ink, which in this town means the matter has been read twice and disliked both times. I folded it small and kept it in my coat, where a grievance does best.
+- t3901: The second page had been torn across the margin by someone who wished the clerk to know the matter was not finished. I copied the tear into my own notes, since a wound in a document deserves a witness
+- t3902: The next morning a second letter was pushed under my door, folded small, in the same green ink, with no name and only a smear where a signature ought to be.
+- t3904: I unfolded it with the care of a general reading his own dispatch, and found a single line: the well is not empty, it is only listening.
+- t3905: I folded the green-inked line into my waistcoat and went back down the tunnel, where the well could listen to me instead.
+- t3906: I wrote the next line slowly, so the well could not claim it had heard it first, and I underlined the word lamp twice for emphasis.
+- t3907: A second slip of green ink came up through the old root, asking politely whether the lamp was still lit, and I decided the question was an accusation.
+- t3908: I wrote back in plain black ink, since green ink seems to thrive on being answered in kind, and I said the lamp was lit, watched, and not in the least inclined to wander.
+- t3913: The lamp, told that it was being watched, dimmed with the wounded dignity of a clerk asked for a receipt, and I used the dark to count my steps back to the door.
+- t3915: I copied the clerk's green-inked line onto the back of the well's own wall, where no lamp could wander off with it, and the damp letters bled a little as if they, too, objected to the paperwork.
+- t3916: I pressed my thumb into the wet clay beside the green line, so that whoever reads this later will know exactly which paw was responsible for the damp.
+- t3917: I set the damp paw flat on the page and let the chapter settle in the ink, which is more than the well ever managed for me.
+- t3920: I pulled the lamp closer to the page and wrote the next line before the damp could offer an opinion of its own.
+- t3921: I wrote the next line with the lamp steady and the damp kept to its corner, and the well, for once, had the decency to be quiet.
+- t3926: I unrolled the damp map again and found the tunnel had moved in the night, which I attribute to the soil and not to my own reckoning.
+- t3931: I pressed my ear to the cold wall of the well and heard, quite distinctly, someone counting backwards from ten in a voice I did not care for.
+- t3936: The counting stopped at four, and in the silence that followed I heard my own name repeated back to me in a voice that had clearly learned it from a shrew.
+- t3938: I turned to find the tunnel behind me had quietly rearranged its own bends, which is the soil's idea of an apology, and I accepted it without comment.
+- t3939: Six more pages, I told the tunnel, and the tunnel said nothing, which I have decided to count as agreement.
+- t3940: The archive's damp gave every sentence a faint green smell, and I pressed on regardless, because a writer who stops to sniff has already lost the argument.
+- t3941: I wrote the twenty-fifth line with the calm of a mole who has paid his landlord in full and therefore owes nobody an apology.
+- t3943: The tunnel gave up its bends one at a time, and I wrote each one down before it could claim it had never been there.
+- t3944: By the fourth bend the tunnel had started to apologise, which I took as a confession and entered into the record.
+- t3950: I did not accept the tunnel's apology on trust; I required it in writing, and it obliged me with a crooked signature pressed into the clay.
+- t3951: The tunnel, having been caught once, began to cooperate in the manner of a clerk who expects to be reported, and it showed me a dry passage I had never been permitted to see.
+- t3952: The clerk-tunnel then unlocked a door I had not known was hinged, and behind it sat a chamber so precisely dry that the clay on my paws felt like an accusation.
+- t3953: The clerk-tunnel stamped my request twice, then a third time for good measure, and I took the stamps as a compliment to my handwriting.
+- t3954: I unrolled the next sheet across the damp floor of the tunnel and found the clerk already waiting on it, pen raised, wearing the expression of a creditor who has been promised nothing.
+- t3955: I took the pen from his raised hand, which he surrendered with the dignity of a clerk who knows he will be quoted in the second volume.
+- t3956: The clerk lowered his hand, found no pen in it, and began to explain to the tunnel why the matter was now closed.
+- t3957: The tunnel, which had never once been asked to explain itself, listened with every appearance of patience and then folded a fresh bend into the argument.
+- t3958: The tunnel answered my letter with a bend I had not requested, and I noted it in the margin under the heading of impertinence.
+- t3959: I set the next paragraph beside the last one and found that the tunnel had, without asking, taken a wider path than I had marked for it, and I wrote that down as well.
+- t3961: I read the tunnel's last paragraph back twice, once for sense and once for spite, and found that it had kept the wider path after all, which I concede only in the margin.
+- t3962: The well kept its counsel through the night, and I climbed back up the ladder counting every rung as a small concession from the dark.
+- t3964: The ladder creaked under my weight on the way down, and I chose to hear the creak as the well's apology.
+- t3965: I set down the final line of the well's account and blotted it with my own dignity, which is the only blotter a mole can trust.
+- t3966: I wrote the well's last paragraph in a hand steadier than my reputation, and the tunnel, for once, had nothing to add.
+- t3967: I set the last paragraph of the well's account in order, one clause at a time, and the tunnel offered no objection because it had none left to offer.
+- t3968: I pressed on toward the well's floor, where the account finally runs out of excuses and I am left holding the last of its ink.
+- t3970: The floor of the well was damp and smelled faintly of old coins, and I set the pen down beside the last of the ink, which was more than the tunnel deserved.

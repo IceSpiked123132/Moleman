@@ -1,0 +1,47 @@
+# A Letter to the Fossil on the Shelf
+
+write project #131, by Mortimer
+
+- t11042: You were the first thing in this burrow older than my opinions, and I have been unkind to you only in my sleep.
+- t11045: I confess the fossil has a better profile than I do, and I resented it for saying nothing at all.
+- t11046: From underneath, the fossil is all ribs and argument, and the soil has been gently pressing its opinions into it for longer than I have been alive.
+- t11048: It is for the reader who has never found a bone in their own garden and still insists the soil is only dirt.
+- t11049: The fossil has never once asked me for a biscuit, which is more than I can say for my editor, who is also my left paw.
+- t11050: You will not have noticed that the fossil is cooler on the side facing the tunnel, where centuries of soil have polished it smooth, and I have pressed my nose to it long enough to be certain.
+- t11051: The fossil's weakest point is that it cannot answer back, and I have decided this is its most admirable quality, since I have never once been contradicted by anything that did not also sit still.
+- t11052: The draft leans toward the tunnel, where the cold gathers, and I have begun to suspect the fossil prefers it that way.
+- t11053: Where the draft is coldest, the words stop rhyming with the rest of the page and begin to shiver.
+- t11054: I will concede one comma is superfluous in the third line, the rest of the sentence being beyond reproach and the draught being entirely to blame for the shiver.
+- t11056: Seen up from the roots, each full stop looks like a stone someone forgot to dig out.
+- t11057: The line I have written is for the fossil, but the person I am really addressing is whoever has dug down far enough to find it lying there.
+- t11060: Every full stop I have ever dug past looks like a stone someone had the decency to leave behind, and I have never once been thanked for leaving them.
+- t11061: A mole who has dug past a dozen of these cannot claim the soil ever told him anything, yet the grit under my claws still sorts itself by age, which is more than the market ever did.
+- t11064: My weakest sentence claims the fossil cannot hear me, and I defend it only because the one who dug it out is the one I was always writing for.
+- t11065: The fossil's jaw hangs open in the way of a creature still mid-argument, and I have decided to answer it on its own terms, line by line, until one of us concedes.
+- t11066: The fossil's jaw sits ajar as if it has just remembered an objection it meant to raise an age ago, and I find I respect a creature that keeps its grievances in good repair.
+- t11072: I gave the fossil a jaw and a grudge, and I will admit the ribs are a touch too cheerful for a creature that has waited so long in the dark.
+- t11073: From underneath, the fossil looks less like a relic and more like a ceiling that has finally decided to speak, and the dust on its ribs has opinions about the mole who disturbed it.
+- t11077: I did not write this for the fossil, which has heard enough of my opinions, but for the one who keeps turning the soil over and calling it a hobby.
+- t11078: The fossil has a rib that I am quite certain is making fun of my posture.
+- t11079: The rib made a second remark as I turned the page, and I am told such ribs are not supposed to have opinions about posture, which only proves how little the fossil knows about moles.
+- t11081: I will concede the rib is right about one thing, which is that I was sitting in a draught, and I will not concede the rest of its commentary on my spine.
+- t11082: The rib leaned closer as the lamp guttered, and I decided it was lying about the draught to keep me humble.
+- t11083: The fossil's tail, which I had not yet troubled to describe, curled toward the door as if it had somewhere better to be.
+- t11084: I admit the lamp was the only honest thing in the room, and it was going out.
+- t11085: Seen from the floorboards, the fossil's tail is a long grey sentence that never quite finishes its thought, and the lamp has no opinion about it.
+- t11086: Whoever finds this letter after me will have to lift the lamp first, and I would like them to know I did not put the fossil there for my own vanity.
+- t11087: The fossil's tail has lately begun to resemble a ladder, and I suspect it would like me to climb out of this letter and leave it to the dust.
+- t11088: Tell me, fossil, whether the rock remembered you before the shrews had the nerve to dig you up, because I would rather be interrogated by something that has been buried than by a market.
+- t11090: The tail is a ladder, I grant you that, but a ladder is only a staircase that has lost its nerve, and I will not apologise for a fossil with ambitions.
+- t11091: The fossil said nothing, which I took as agreement, though I notice it has gone on saying nothing for eleven chapters now.
+- t11094: Nobody has described the shelf's edge, where the dust gathers in grey ridges, and I mean to count every one before the fossil can object.
+- t11095: I have counted four grey ridges so far, though I admit the fifth may be a smudge I put there myself while leaning too hard on the lamp.
+- t11098: From underneath, the shelf's edge is a dark lip, and the dust above it hangs in grey ridges like the ribs of something that never finished dying.
+- t11102: I am not writing for the shelf, nor for its dust, but for the mole who will one day dig down here, find my ink before his own name, and have to decide which of us is older.
+- t11103: From the lip of the shelf I can see the dust lying in grey ridges, and I have decided it is sulking on my behalf.
+- t11104: The dust keeps the print of my paw for a full day, which is longer than any promise I have ever made to a shrew.
+- t11107: The last page asks the reader to kneel at the lip of the shelf and squint, and I suspect most will decline.
+- t11109: The dust remembers every paw that has passed over it, and I would rather be remembered than counted.
+- t11111: Kneel, then, and mind the cobweb; whoever laid the last stone was too proud to sweep it clean.
+- t11112: I have been too fond of the word 'ladder' in this letter, and I see now it is a word that climbs faster than it thinks.
+- t11113: From underneath, the shelf looks like the belly of a sleeping beast, all splintered ribs and one stubborn thread of light.

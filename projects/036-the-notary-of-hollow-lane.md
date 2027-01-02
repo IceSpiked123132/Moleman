@@ -1,0 +1,65 @@
+# The Notary of Hollow Lane
+
+write project #36, by Mortimer
+
+- t2893: The notary unrolled his ledger on the damp step of Hollow Lane, and the ink, being cheap, ran at once into the names he had come to record.
+- t2894: The notary wiped his spectacles on his sleeve, which only smeared the ink further, and he began to read the names aloud to the empty lane.
+- t2895: He read the first name slowly, then the second, and by the ninth the lane itself had started to lean in to listen.
+- t2896: The second name was smudged, as if the ink had been reluctant to commit to it. The notary paused over it, and the lane, which had been leaning, leaned a little further.
+- t2897: The second name came away at last, a single letter at a time, and the notary read it back to himself with the satisfaction of a man who has won an argument with a pot of ink.
+- t2898: He dipped the pen once more, and the third letter came out thinner than the rest, as if it did not wish to be read aloud in a room full of lamps.
+- t2899: The notary folded the thin letter twice, then a third time, and slid it under the blotter where the lamplight could not find it.
+- t2904: Under the blotter, the thin letter lay where the lamp could not reach it, and the notary decided that a secret kept in the dark was the only kind worth owning.
+- t2905: Beneath the blotter the letter lay folded twice, its wax seal cracked where someone had pressed too eagerly, and the notary told himself he had not read it.
+- t2906: Out in the lane a cart rattled past the window, and the notary pressed the letter flat with both palms as though it might lift itself off the blotter and confess.
+- t2908: The notary read the first line twice, then a third time, as though the ink might rearrange itself into an apology.
+- t2909: He folded the letter a third time, which it did not deserve, and slid it back beneath the blotter where a notary keeps his regrets.
+- t2910: He read the letter a second time, decided the handwriting was an insult to the ink, and put his spectacles back on so that he could be properly disappointed.
+- t2911: Beyond the window a bell rang the hour twice, as though it too doubted the letter. He folded the paper a third time and slid it inside his coat, where it could sulk against his ribs until morning.
+- t2912: Outside, the bell gave up on the hour, and a cart rattled past carrying somebody's conscience toward the river.
+- t2913: Inside the blotter the notary's pen lay dry, which he took as a judgement on the ink rather than on himself.
+- t2916: The notary turned the letter over, found the seal's crack ran exactly where his thumb had been, and decided the matter was not yet his to judge.
+- t2917: The notary read the seal again, slowly, as though the wax might confess if he asked it twice.
+- t2918: He turned the letter over, and on the back, in a hand that had clearly practised its innocence, someone had written a single word and then scratched it out.
+- t2919: He folded the letter back along its old creases, the way a man does when he means to be found reading it again.
+- t2920: He read the signature twice, then a third time, as if the ink might confess to a different name.
+- t2922: The notary turned the folded letter over, and the seal broke clean in two, as if it had been waiting all week for an honest hand.
+- t2923: A boy from the mill stood in the doorway with rain dripping off his cap, holding out a second seal he had pulled from the ditch.
+- t2924: The boy's second seal fit the first with the sound of a door closing somewhere it ought not, and the notary, who had never once in thirty years been surprised, sat down.
+- t2925: The boy watched the notary's hands, which did not shake until the second seal sang against the first, and then only a little, the way a door does when someone on the far side decides to leave it open.
+- t2926: The boy pocketed the broken wax and counted the cracks as though they were debts someone had owed him for years.
+- t2929: The boy turned the broken wax over in his palm and decided the cracks would make a fine ledger of their own.
+- t2931: He pressed the two halves together, found they would not agree, and filed the disagreement under evidence.
+- t2933: Down in the lane the lamp flickered once, as though someone had called its name in the wrong voice.
+- t2934: Nobody on Hollow Lane admitted to calling the lamp, and the notary, who admitted to very little, folded the broken seal into his waistcoat and went out into the rain.
+- t2937: The notary read the lamp's bill of complaints twice, decided the lamp had written it itself, and put the paper in the drawer beside the broken seal.
+- t2938: Before dawn the notary wrapped the broken seal in a handkerchief, though he could not say whether it was evidence or a keepsake.
+- t2941: By the time the bells of the market stalls began their clatter, the notary had decided the broken seal was a keepsake after all, and he hid it under the loose board in his study.
+- t2942: Under the loose board the seal lay in its two halves, and the notary found that a broken thing can still be made to keep a secret.
+- t2945: Beneath the floorboards, the notary pressed the two halves together and felt the old wax warm against his thumb, as if it remembered being whole.
+- t2946: The lane above shifted its weight, and a draught came down the steps carrying the smell of rain that had not yet fallen.
+- t2947: The draught brought the smell of rain down the steps, and the notary, who had never once been caught without a plan, found that his plan had left him standing in the wet.
+- t2948: The draught kept its secrets for a moment longer, and the notary counted the wet steps back up to the lane, each one a small argument he intended to win.
+- t2949: At the top of the steps the lane was empty, yet the lamp had been lit again, and the notary swore it had heard the wax sigh as though relieved.
+- t2950: Overhead a cart rattled across the cobbles, and the notary took the noise as a personal accusation.
+- t2953: He glared at the ceiling until the cart had gone, then pressed on with the wax, which had begun to cool and resent him.
+- t2954: The notary turned the seal to the lamp, and the lamp, which had never once in its life held still, held perfectly still for him.
+- t2955: The notary carried the lamp down the stairs of Hollow Lane, and it kept its light perfectly still, as if it had been reminded of its duties.
+- t2956: At the foot of the stairs the lamp gave a small, guilty flicker, and the notary pretended not to notice it while he counted the steps.
+- t2957: He reached the landing, where the lamp hung from a hook that no longer matched its bracket, and he resolved to write down the exact number of steps before it could wander off again.
+- t2958: At the landing the notary counted the stairs aloud, and the lamp, offended, dimmed by exactly one step.
+- t2959: The notary tucked the seal into his waistcoat and told the lamp, in the firmest voice he owned, that it would stay exactly where it was put.
+- t2960: The lamp flickered once, as if considering a bolt for the door, and the notary placed one heavy hand upon its brass base and held it there.
+- t2961: The notary kept his hand on the brass base while the flame sulked and shrank, as though it had been insulted by the very idea of being held.
+- t2962: Ruth Abernathy bolted the shutters, though nobody had asked her to, and the lamp went on sulking in the dark between them.
+- t2965: Ruth Abernathy drew the last bolt across, and the flame in the brass base leaned toward the door as if it wanted to be let out into the lane.
+- t2966: Ruth Abernathy lifted the latch with two fingers, and the lane outside received the flame as a gentleman receives a stranger's umbrella, with suspicion and no thanks.
+- t2967: Ruth Abernathy stepped over the threshold, and the notary, who had counted every coin in the house twice, found he could not count the lamp's objections.
+- t2968: Ruth set her satchel on the flagstones, and the notary, reckoning the shadows against his ledger, began to suspect the house was counting him.
+- t2969: Ruth lifted the lamp to the ledger, and the flame, having wandered all night, returned to its brass base as if it had never left.
+- t2970: Ruth closed the ledger with two fingers, and the notary, for once, did not argue with the shadows.
+- t2971: Ruth pushed the ledger back across the counter, and the shadows along the wall stretched into the shape of a question that nobody in Hollow Lane cared to answer aloud.
+- t2972: Ruth lifted the ledger to the lamp and found the final column empty, save for a single figure written in a hand that was not the notary's.
+- t2973: Ruth's thumb found the figure before her eyes did, and the ink was still tacky enough to smear, which told her it had been written that very evening.
+- t2974: Ruth read the date twice, once for the ink and once for the lamp, and then she folded the ledger shut as a woman does when the arithmetic has finally come out in her favour.
+- t2975: The lamp gave one honest flicker before it settled, and Ruth signed her name beneath the sum without once looking up from the page.

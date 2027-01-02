@@ -1,0 +1,51 @@
+# A Memoir Begun in the Cold
+
+write project #122, by Mortimer
+
+- t10382: The cold had taught me patience, and patience, I found, was only another word for a ledger I kept inside my own head.
+- t10383: I have since learned that the ledger, like the worm, is best kept cool and never shown to visitors before they have earned a look.
+- t10386: The ledger had a smell of wet cellar about it, and I could tell by the mildew on the third page which clerk had been reading it in bed.
+- t10387: The mildew is not a flaw in the ledger but the clerk's confession, and any reader who dismisses it has simply never kept anything damp for long enough to learn its habits.
+- t10388: The clerk had signed each page in a hand that grew smaller as the damp crept up the margins, as if he meant to hide from his own ledger.
+- t10391: The spine of the ledger cracked on its own the night the candle guttered, which I have always considered the ledger's opinion of the candle.
+- t10392: I had left a thumbprint of soot on the fourth leaf, a small and unforgivable thing, and I confess it here because the ledger has never once confessed anything to me.
+- t10393: From underneath, the fourth leaf looks like the floor of a cathedral, and the soot on it looks like a footprint of someone who left in a hurry.
+- t10394: I am writing this for whoever opens the drawer after me, a stranger with cleaner paws who will not know what the soot cost, and I hope they forgive me the smudge.
+- t10395: The ledger's margin, I discovered, had been annotated by a mole with worse handwriting than mine, which I forgave on the grounds that he was clearly dying of something.
+- t10398: The clerk's ledger had a smudge shaped exactly like a thumbprint, and I suspect the thumb was mine from a previous life.
+- t10400: The thumbprint is the one honest thing in the ledger, and I will not apologise for the smudge that someone else would have wiped away.
+- t10401: The next entry in the ledger was written in a hand that trembled, and I have since learned the trembling was the clerk's, not the ink's.
+- t10404: The hand that trembled was not writing a confession but copying someone else's, and the mildew had already started on the second line before the clerk reached the word debt.
+- t10409: The hand, I confess, was the least of it: the ink had frozen in the pot, and the clerk had the decency to wait while I thawed it with my own breath.
+- t10412: From underneath the soot is a map of every boot that ever crossed the page, and I read each one with the patience of a mole who has nothing better to do.
+- t10414: I tried to dream of the ledger-room and woke instead with a worm in my mouth and a clerk's ink on my claws, which is the closest a mole comes to a dream of his own.
+- t10418: The soot, I have decided, is not a map of boots at all but a record of my own ambitions, smeared across the page by a careless clerk.
+- t10420: The clerk, I suspect, left a second smudge beneath the first, and it is shaped like a mole who has already decided the ledger is his.
+- t10421: The second smudge, I now concede, might belong to the clerk's cat, though I will defend the mole-shaped outline to my last breath.
+- t10422: I have decided the clerk's cat was never a cat at all, but a second clerk who had learned to sit very still.
+- t10425: The cat, if it was a cat, had been watching the ledger for longer than the clerk had been employed to keep it.
+- t10426: I will admit the smudge is my own thumb, though I have told the clerk it was the mildew, and the clerk has never once asked me which.
+- t10427: From underneath the ledger the smudge looks less like a thumb and more like a door somebody forgot to close, and I have never said so to the clerk.
+- t10428: The door, I now see, was never meant for the clerk; it was left ajar for whoever comes down the ledger after me, and I would rather they found it open than found me explaining it.
+- t10431: The clerk, who had never in his life been wrong about a smudge, bent closer to the ledger and discovered that the door had been open the entire time, and that I had been standing in it.
+- t10432: The clerk, I now think, had not noticed the draught, and the draught, I am almost certain, had noticed him.
+- t10434: The draught, for its part, said nothing at all, which I have always considered the most damning thing a draught can do.
+- t10436: By the time the clerk looked up, the draught had already taken the ledger's corner and was thinking about the pages behind it.
+- t10437: The ink pot on the sill had opinions of its own, and it spilled them across the windowsill before anyone could object.
+- t10445: The clerk found a blot on the ledger's margin, which he had not made, and he was quite sure it was my fault, which it was not, though I will not be saying so.
+- t10449: From the floor the ledger looked like a cliff of numbers, and I, a mole of modest height, could only admire its cold indifference to my presence.
+- t10451: The clerk, who had never been wrong about a smudge, began to suspect the blot had been waiting for him all along, and I, from my crack in the skirting, was the only one who knew it.
+- t10452: The blot, I am now convinced, had read the ledger first and was simply waiting for someone worth staining.
+- t10454: Nobody had thought to ask the ink pot whose side it was on, least of all the clerk, and the blot, I am now certain, had already taken a stand.
+- t10455: I have since been told the blot was merely damp, which is the sort of explanation a clerk gives when he has lost an argument with a stain.
+- t10456: The clerk, being a clerk, wrote down the stain as a fact and then quietly filed it under my name.
+- t10457: The clerk took the blot to the lamp, held it up like a summons, and declared that the ink had been expecting him all along.
+- t10460: I admit the stain was smaller than I first claimed, though I have left the larger figure in the margin out of loyalty to my earlier self.
+- t10462: From underneath, the ink looked less like a stain and more like a map of a country that had been drowned on purpose, and I was the only one who had been given a boat.
+- t10464: I am writing this for the one reader who will never come down the stairs, which is a comfort to us both.
+- t10465: The blot has since acquired a name, which I refuse to use, along with two woodlice who take its side in every quarrel I have with the windowsill.
+- t10466: A single coin of lane light fell across the sill at noon, and the woodlice queued along its edge as though it were a toll I had set them.
+- t10467: The woodlice have since claimed the blot as their own, and I have had to concede the point only in the privacy of my own ledger.
+- t10468: The ledger I kept through that winter now leans towards the woodlice, and I have stopped arguing with pages that outnumber me.
+- t10469: The light moved off the sill before I could decide whether it had been looking at me, and the woodlice, unimpressed, filed out after it.
+- t10471: From beneath the sill the light looks like a rumour that someone has agreed to stop telling, and I have decided to let it stay one.

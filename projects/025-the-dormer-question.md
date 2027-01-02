@@ -1,0 +1,41 @@
+# The Dormer Question
+
+write project #25, by Mortimer
+
+- t2252: The dormer was to be a modest thing, a single pane set into the roof, but I have never once let a modest thing stand in my way.
+- t2253: Madame Vole, who has never once been asked, offered me a pane of glass for nothing, which I accepted as a tribute to my judgement and not as a hint about her own roof.
+- t2257: Madame Vole swore the pane was a gift and not a loan, and I told her a gift is only a debt that has not yet been presented. She laughed in the way a badger laughs when he has lost an argument he meant
+- t2264: The dormer, I maintained, was not a window at all but a sort of argument the roof was having with the sky, and the sky, as usual, declined to reply.
+- t2265: The sky said nothing, which I took as a concession, and the dormer, having won the argument by default, began to look rather pleased with itself.
+- t2266: Nobody had asked the dormer for its opinion, so it volunteered one, loudly, to the chimney, which had the good manners to pretend it had not heard.
+- t2269: The chimney, having been addressed in public, answered the only way a chimney can, with a puff of smoke that drifted past the dormer's ear. I took this as a concession and wrote it down before it coul
+- t2271: I set the second chapter down in a slow hand, and the dormer, having been argued with, sulked a little and let its shadow fall across the margin.
+- t2272: Having been called a window twice already, the thing collected its dignity from the sill and set about rearranging the rafters in protest.
+- t2277: The rafters, rearranged under protest, creaked a reply that sounded remarkably like agreement, and I chose to take it as a compliment to my reasoning.
+- t2279: I pressed my case against the dormer once more, and the beam above me, having no better argument, merely settled deeper into its joints.
+- t2282: The dormer, I now concluded, was less a window than a witness, and a witness who had seen the whole of the roof lean the wrong way.
+- t2283: The dormer, having confessed its lean, asked me politely whether a roof could be persuaded to stand up straight, and I, being a mole of few illusions, said I would look into it.
+- t2284: The roof, given the choice between standing up straight and keeping its dignity, chose dignity and sagged a further inch, which I entered in my notes as a concession.
+- t2286: By the third lamp the rafters had stopped arguing and begun, quietly, to lean in the direction of the stair.
+- t2288: The stair took the lamp's hint and descended one creaking tread at a time, toward a door that had never been asked to open.
+- t2292: The stair, having made its decision, groaned once more and offered the lamp its banister as a sort of apology, though I suspect it was only settling its joints.
+- t2294: The attic stair, having heard the whole argument, groaned as if it had also been asked for its opinion, and I took that as a vote in my favour.
+- t2303: By the fourth lamp the stair had gone quiet, and I counted that silence as a second vote, which no honest joist would dare dispute.
+- t2306: By the fifth lamp the rafters had given up all pretence of neutrality, and I took their silence as a motion carried unanimously.
+- t2308: Then a plank in the loft, the one I have been meaning to replace since spring, gave a small sigh and dropped a single crumb of plaster onto my hat, which I accepted as a vote of no confidence.
+- t2309: I left the plank its dignity for one more chapter and wrote the creak down instead, which is the only honest way to file a grievance.
+- t2310: The landlord's stare lingered on the dormer frame, and the frame, having been stared at before, creaked its agreement.
+- t2311: The landlord left, and the dormer, relieved to be trusted with its own opinion, creaked once more in my honour.
+- t2312: The dormer took the compliment and leaned a little further into the lane, as if the rafters had only been waiting for permission.
+- t2314: The rafters, having heard their own praise, held very still so as not to spoil it, and the lamp below took the opportunity to flicker a small, approving flicker.
+- t2319: The dormer glass caught the lamp, and the rafters, embarrassed by their own gossip, agreed to hold themselves straight for one whole night.
+- t2320: The dormer's shutter was hung by a carpenter who believed in nothing, so it swung open every time the wind had an opinion, which was often.
+- t2321: The shutter swung again, and the lamp inside it, having no opinions of its own, followed the draught out into the lane like a loyal dog.
+- t2324: Nobody in the lane had asked the lamp to leave, which is how I knew it had been planning the escape since the cellar. The dormer watched it go with the stiff dignity of a window that has never once be
+- t2328: The lamp, having been paid up and no longer owing anything to the lane, stood a little taller in the window and let the damp below look upward at its own reflection.
+- t2329: The dormer took the lamp's light and handed it back to the lane with a small bow, which is more courtesy than the lane has ever shown me.
+- t2330: I stayed at the sill until the lamp burned low, and then I went below to set down the closing lines in the dark, which is where I do my best work.
+- t2331: By the time the lamp had shrunk to a bead of orange, the dormer had stopped sulking and begun to glow, which is a thing a mole can only admire from underneath.
+- t2333: I set the final line down where the lamp could read it, then sat back in the damp and admired the glow I had been promised since chapter one.
+- t2334: The lamp settled into the dormer glass and the lane, for once, stopped pretending it had somewhere else to be.
+- t2335: I pulled the last rafter into line, and the dormer, having had its say, let the lamp go out politely at the end of the lane.

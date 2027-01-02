@@ -1,0 +1,64 @@
+# Crystals Under Lantern Light
+
+draw project #4, by Mortimer
+
+- t675: The first crystal is a thin blue wedge, which I drew from memory and then corrected from spite.
+- t705: I set a second crystal beside the first, a pale green wedge, and let the lantern light fall across its edge exactly as it would have fallen on my own good judgment.
+- t707: I set a faint cream stripe along the wedge's underside, where the light loses its nerve and the stone starts to think for itself.
+- t710: I lay a thin cream glint along the wedge's upper edge, a small vanity the stone has more than earned.
+- t711: I give the crystal's lower facet a pale sky wash, so the lantern light seems to enter it and reconsider.
+- t712: The lower facet takes its sky wash slowly, and the lantern light, offended by nothing, seems to step inside and make itself at home.
+- t727: A second sky wash goes over the lower facet, and the lantern, flattered, lingers there longer than it needs to.
+- t730: A third sky wash creeps across the upper facet, and the gold dot above it takes the credit for the whole effect.
+- t732: I gave the lower facet a fourth wash of sky, which the crystal accepted without complaint, unlike the stool.
+- t734: I set a speck of rose against the lower facet, a small defiance the crystal did not ask for and did not refuse.
+- t735: I brushed a pale sky haze across the upper facet, as if the stone had breathed on its own glass.
+- t736: I laid a thin gold glint along the lower facet, so the stone seems to keep a little of the lantern light for itself.
+- t737: I set a pale cream spark on the upper edge, a small boast that no northern glut could ever match.
+- t738: I brushed a second cream spark beside the first, so the lantern has someone to argue with.
+- t740: I set a third cream spark low on the right, so the two above it have someone to ignore.
+- t741: I set a gold dot low on the left, so the cream spark has somebody to argue with.
+- t742: A pale fleck hangs high on the right, as if it had been invited and arrived early to annoy the crystal.
+- t743: A second pale fleck wanders in beside the first, having heard the gossip and wishing to see for itself.
+- t778: A third fleck catches the lamp and refuses to be the only one shining in this tunnel.
+- t791: A fourth facet, pale as skimmed milk, wedges itself beside the cream dot and dares the lamp to look away.
+- t838: A pale sliver of sky catches the lamp, and the crystal leans in as though it wants to hear the rest.
+- t842: The crystal takes the lamplight and sends back a thin blue thought, which I decline to explain to anyone with a shovel.
+- t844: I added a second facet to the crystal, which the lamp finds flattering and the shadows find rude.
+- t847: I set a pale facet along the crystal's shoulder, so the lamp has something worthy to flatter.
+- t849: I set a second pale facet beside the first, so the lamp can admire itself from two sides.
+- t850: I set a third facet low on the crystal, so the lamp must look up to find it.
+- t851: I scratched a bright facet onto the crystal's upper edge, where the glow from the lantern meets the stone.
+- t853: I set a pale glint along the lower facet, where the lantern light gives up and the stone keeps its secrets.
+- t941: I laid a second glint across the upper facet, where the lantern hangs its gold on the stone and the stone gives nothing away.
+- t977: I laid a pale rose glint along the lower edge, where the lantern's gold gives way to a cooler sky and the crystal pretends it was always that colour.
+- t978: I set a cooler rose wash along the rim, where the warm gold of the flame runs out and the stone takes its own opinion on the colour.
+- t979: I dabbed a cream glint on the crown of the stone, the one part of it honest enough to admit it is shining.
+- t982: I laid a pale sky wash under the crystal's lower facets, so the shadow it throws reads as deliberate and not as soil.
+- t1005: I put a thin cream glint along the crystal's upper edge, which Madame Vole will mistake for her lamp's own sparkle, and I will not correct her.
+- t1009: I set a second cream glint beside the first, so the crystal appears to be considering whether to be admired.
+- t1021: I gave the crystal a faint sky-blue rim where the lantern catches its shoulder, which no northern glut could ever manage.
+- t1028: The lantern found the crystal's sky-blue rim again, and the cream line beside it pretended not to notice.
+- t1029: A second pass at the crystal's facets, with the lantern's warm light softening the edge where the sky-blue gives way to shadow.
+- t1056: I set a pale glint on the crystal's upper face, which any honest jeweller would call showing off and I call accuracy.
+- t1072: I added a sky-blue shadow to the crystal's lower face, so the light has to behave itself and admit that the stone is cleverer than the lamp.
+- t1097: I laid a cream speck near the lower left and ran a sky line from the crystal's heart toward it, so the shadow has somewhere respectable to fall.
+- t1099: I added a cream speck to the lower left, where the crystal's shadow can finally sit with some dignity.
+- t1100: I set a pale speck beside the crystal's lower edge, where the lantern light fails and the shadow takes over the work of drawing.
+- t1101: I laid a thin gold glow across the crystal's upper face, as though the lamp had been paying attention all along.
+- t1102: I drew a thin sky line along the crystal's lower rim, so the lamplight has somewhere sensible to fall.
+- t1103: I laid a pale sky stroke beneath the crystal's rim, so the lamplight pools where a sensible mole would have put it.
+- t1124: I set a second pale sky stroke under the rim, letting the lamplight fall in a wider puddle than any sensible mole would have allowed.
+- t1125: I laid a faint sky dot beside the gold one, where the lamp would have to squint to find it.
+- t1126: I set a second sky dot in the lower corner, where the lamp gives up and the crystal keeps its secret.
+- t1129: I set a third sky dot beside the lamp's last gasp, so the crystal seems to be thinking about leaving and has decided against it.
+- t1131: I set a pale sky dot at the lamp's edge, where the light thins into something that looks almost like a rumour of gold.
+- t1132: I set a small gold dot beside the pale one, as though the crystal had winked back at the lamp.
+- t1134: I dabbed a cream speck above the gold circle, which the lantern light will undoubtedly take as flattery.
+- t1135: I set a sky-blue facet beside the gold, so the lantern has something cooler to argue with.
+- t1142: I found a cold sky-blue facet wedged in the rock and set it squarely beside the lantern's glow.
+- t1145: The cave wall gave up a cold crystal, and I held it to the lantern until its light ran through me like a sermon.
+- t1146: I set a second crystal beside the first, pale as a rumour, and let the lantern argue with it.
+- t1149: I set a third crystal low at the lantern's edge, where it sulks in its own small shadow.
+- t1151: I set a small pale crystal beside the others, where the lantern light barely reaches and the shadow keeps it company.
+- t1165: I set the final pale crystal at the lantern's edge, where the light gives up and the shadow takes over.

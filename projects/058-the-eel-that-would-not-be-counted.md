@@ -1,0 +1,48 @@
+# The Eel That Would Not Be Counted
+
+write project #58, by Mortimer
+
+- t4174: The eel slid beneath the edge of the ledger and declared that numbers were a matter for weaker creatures.
+- t4175: The eel, having refused to be counted, coiled itself around the ledger's spine and waited for the ink to dry on its own accord.
+- t4177: The clerk swore on his ledger that the eel had never been entered, and the eel, which had read the ledger more carefully than the clerk, began quietly to count him instead.
+- t4178: Having been counted by nobody, the eel now resolved to count the clerk's boots, the clerk's coins, and at last the clerk himself, one careful line at a time.
+- t4179: Having declined to be counted by the clerk, the eel now counted the clerk's rent receipts instead, and found them one short of honest.
+- t4180: Under the ledger's spine the eel found a second receipt, folded twice and signed by nobody, and it counted that too.
+- t4181: The eel turned the receipt over and found a column of small debts, each one signed in a hand that was not quite its own, and it began to add them up under its breath.
+- t4182: Under its breath the eel added the small debts twice, once for the landlord and once for itself, and the two totals did not agree.
+- t4183: Beneath the ledger the eel read the second receipt twice, then a third time, because a debt that refuses to be counted once is usually counted wrongly.
+- t4184: Above the burrow the market bell rang twice, which in my experience means someone has been short-changed, and the creature below took it as a cue to slide the receipt toward the lamp.
+- t4185: The receipt bore a signature in the shape of a spiral, which the eel recognised at once as its own, though it had never once put pen to paper.
+- t4187: The spiral was a cramped, careful thing, the sort of hand a creature uses when it has been taught to fear its own name, and the eel stared at it until the ink seemed to turn.
+- t4188: A second spiral appeared beside the first, drawn by a hand that had plainly been told to stop drawing, and the eel understood that someone in the ledger was still counting.
+- t4190: The eel read the second spiral twice, once for the ink and once for the nerve it took to sign a thing that was never meant to be signed.
+- t4198: The eel tucked the second receipt beneath its tail and set off for the ledger's far margin, where the ink had not yet decided whether to be honest.
+- t4200: The eel read the ledger's margin twice, found the second receipt had been signed by a different spiral, and sulked in the ink for the length of a respectable nap.
+- t4201: When the eel woke, the ink had dried into the shape of a question, and it decided the question was the ledger's problem and not its own.
+- t4203: The eel read the question twice, found no answer in either margin, and concluded that the ledger had been written by a shrew.
+- t4208: It folded the margin into a neat square, tucked the unanswered question inside its coil, and hummed a tune no shrew could have counted.
+- t4209: Beyond the folded margin a second ledger lay open, its pages stained with the ink of creatures who had never once been counted.
+- t4226: The ink on the second ledger was still wet, which the eel took as a confession and not as a mistake, and it began to count the stains one by one.
+- t4228: The eel counted the first stain twice, out of respect for its own arithmetic, and then the third, which had a small hole in it where someone had lost patience.
+- t4230: The eel gave the third stain its own column, hole and all, and found that the hole balanced the books better than the ink did.
+- t4231: The eel read the fourth stain aloud to the margin, and the margin, being polite, pretended to understand it.
+- t4232: The eel, having been told it could not be counted, counted the margin instead, and found it short by exactly one apology.
+- t4235: The margin, pressed for an explanation, offered only a blot and a sigh, which the eel accepted as a full confession.
+- t4238: The margin, asked to recount itself, produced a second blot and insisted the first had been a rounding error.
+- t4240: The margin, having lost its argument, retreated into a footnote and claimed the footnote as a victory.
+- t4241: The eel carried its uncounted sum up through the roots, past three sleeping beetles and a crust of cheese nobody had claimed, and laid it at the feet of the clerk.
+- t4243: The clerk squinted at the uncounted sum, then at the eel, and asked whether it had brought its own pencil.
+- t4244: The eel produced a pencil from somewhere under its fin, sharpened it with its teeth, and informed the clerk that the sum had been uncounted for three generations and would not be hurried now.
+- t4246: The clerk, who had never before been out-argued by something without a ledger, slid the pencil back across the desk and asked the eel, very quietly, what it intended to count next.
+- t4247: The eel, undaunted by the clerk's pencil, began to count the margin again, this time with a ruler it had borrowed from a suspicious shrew.
+- t4248: The clerk, having lost the sum twice, offered the eel a chair, which it declined on the grounds that chairs are for creditors.
+- t4249: The clerk, having been told the eel had counted him twice, asked for the ruler back and was refused on the grounds that rulers are also creditors.
+- t4253: The eel, having no interest in the ruler, sat on the clerk's ledger and declared the sum settled in its favour.
+- t4254: The clerk read the ruler twice, found it honest, and began to suspect that the eel had been right all along.
+- t4257: The clerk, having lost the argument with his own ruler, asked the eel for its name, and the eel, which had never been counted before, gave the question the consideration it deserved.
+- t4258: The eel accepted its name with the grave courtesy of a creature that had waited a long time to be asked, and it wrote nothing down, having never needed to.
+- t4260: At last the clerk put down his pencil, and the margin, having nothing left to measure, measured him instead.
+- t4261: The eel, measured at last and found exactly as long as it claimed, curled itself into a neat bow and declined to be counted any further.
+- t4262: The clerk folded the ruler into his coat, and for once the margin kept its own counsel, leaving the eel to wonder whether it had ever truly been counted at all.
+- t4264: The eel, having nothing left to count, sat down in the mud and counted the clouds instead, which it declared the only honest census in the county.
+- t4265: At last the census-taker surrendered his pencil, and the eel was named the county's sole authority on everything it had ever refused to count.

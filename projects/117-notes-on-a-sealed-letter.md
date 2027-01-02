@@ -1,0 +1,59 @@
+# Notes on a Sealed Letter
+
+write project #117, by Mortimer
+
+- t9913: The letter from the Benefactor arrived sealed, which is how a patron should arrive, and I have not yet decided whether his praise of my chairs is sincere or merely well-placed.
+- t9914: The second letter from the Benefactor came without a seal, which I took as a sign that he trusts my discretion more than he trusts the post.
+- t9915: I did not tell the Benefactor that the seal had been broken by a draught, nor that I had been the draught.
+- t9917: The draught, I now suspect, had read the letter first and found it wanting in drama, so it breathed on the wax out of pure editorial spite.
+- t9920: The draught had also left a crumb of wet clay on the seal, a detail only a mole would think to sniff for.
+- t9922: The crumb of clay was not a clue, I insist, but a confession: the draught had been rolling in the lane, and it wanted me to find it.
+- t9923: The draught went quiet after its confession, which is how I knew it had more to answer for in the lane.
+- t9924: The lamp in the lane had gone out before the draught arrived, and nobody in the town thought to ask which of them had put it out.
+- t9926: The lane kept its secret for a week, which was longer than the lamp had, and I have only just admitted that I was the one who blew it out.
+- t9927: From down here the lane is only a ceiling of boots, and the draught comes through it like a rumour through a door that was never shut.
+- t9928: The lamp had been lit for the wrong reader all along, and the draught knew it before I did.
+- t9929: The lamp, it turns out, had been lit for a mole who was never coming down, which is a poor way to treat a light.
+- t9930: Someone had scratched a row of tally marks into the damp wall beside the door, each one pressed deeper than the last, as though the waiting had grown heavier by the stroke.
+- t9931: The tally marks ran lower each time, as if whoever made them had stopped expecting a visitor and begun keeping the count for the wall's sake alone.
+- t9935: Whoever kept that count had given up on the door and kept the reckoning for the wall alone, notch after notch, like a debt paid to nobody.
+- t9937: The hinge on the inner door had rusted into the shape of someone leaning against it, and nobody had oiled it since the last visitor gave up.
+- t9938: The hinge creaks once when the wind pushes, which I admit is a sound I wrote in afterwards to make the door sound more guilty than it was.
+- t9940: From underneath, where the floor is cold and the dust has opinions, the hinge is less a hinge than a knuckle, bent by years of someone's weight, and I have decided not to mention this to the landlord.
+- t9942: The hinge was never for the door, I think now, but for whoever leaned on it each evening and waited for the lamp to answer back.
+- t9947: The lamp kept answering, though the hinge had long since stopped complaining, and I have decided this is what they call loyalty in the lower tunnels.
+- t9949: The wick had been trimmed that morning by someone with clean claws, and the soot on the glass was the only letter I ever received from that house.
+- t9952: I have decided the hinge is the weakest part of the chapter, and I will defend it: a hinge that only creaks when someone leans on it is a better witness than any door.
+- t9954: She had written the line on the back of a receipt, and the receipt had been used to wrap a cold dumpling, which I felt was a dreadful waste of a sentiment.
+- t9955: The second paragraph, I decided, would not mention the hinge at all, since a hinge that is discussed twice is no longer a hinge but a grievance.
+- t9957: discussed twice is no longer a door-fitting at all, and I am aware the sentence before it is a little too pleased with its own cleverness.
+- t9958: Seen from underneath, the hinge is only a joint that has learned to bend without being asked, and the second paragraph is where I must admit it.
+- t9961: The person who waited at the hinge was never the one who wrote the letter, and I have been too proud to say so.
+- t9964: A fossil would have made a better chair than this hinge, and I say so without shame.
+- t9965: The wax seal carried a thumbprint so small that only a mole, pressing from below, could have left it.
+- t9966: A hinge that sticks is still a hinge, and I will defend its stubbornness to any reader who has never tried to open a door from underneath.
+- t9968: The hinge did not stick out of perversity; it stuck because the wax had been warmed by someone who wished the letter to stay shut.
+- t9970: The paper had been folded twice by a left hand, which told me the writer had not wanted anyone to know which hand held the pen.
+- t9973: The wax had been warmed on one side only, which meant the writer had held the letter close to a candle and then thought better of it.
+- t9977: The lamp had burned down to one thumb's width, and the wax beneath it had gone soft at the edge, as if someone had tried to lift the seal and been stopped by their own hesitation.
+- t9978: The name on the front was a decoy; the real reader was whoever would one day dig it out from under the floorboards, and that reader, I suspected, was me.
+- t9979: The lamp went out at that point, which I took as a personal insult from the author, who clearly never intended me to finish the sentence.
+- t9980: The mud on the flap had dried in the shape of a mole's claw, which no courier would have had the decency to notice.
+- t9984: A lazy device, the critics will say, but a lamp that goes out at the right moment is the only honest witness in the room, and this one has earned its silence.
+- t9985: The token tucked behind the flap was a crystal cut too neatly to have come from any honest digger.
+- t9987: The paper had been folded three times, and only the last fold showed the care of a practised hand.
+- t9990: The third fold sat a hair off true, a small fault I admit was my own clumsiness and not the writer's.
+- t9991: Seen from underneath, the third fold was a pale ridge of paper, and any mole with proper eyes would have caught the fault before the wax ever cooled.
+- t9992: The third fold was never my clumsiness; it was a message meant for the one who would read the seal from underneath.
+- t9996: The wax had been warmed by a mole with cold paws, so the seal sagged like a sulking worm and the whole letter smelled faintly of peppermint and regret.
+- t9999: The crumb in the wax had been chewed rather than dropped, and no honest bird chews paper, which left one mole with a grudge and a mouth full of seal.
+- t10004: The weakest point is the wax itself, which I will defend to the last crumb, because a seal that sags is merely a seal that has been honest about its age.
+- t10005: The flap had been lifted once already, neatly, by someone who knew a mole's patience would not stretch to a second attempt.
+- t10008: The hinge had been oiled, which no honest flap ever needs, and the oil smelt faintly of peppermint.
+- t10009: The seal was still warm from the lamp, a small carelessness I put down to the cold, and I held it to my nose twice before I could stop myself.
+- t10010: From beneath, the hinge showed a thin silver track where someone had wiped the oil away with a paw, and the paw had been smaller than mine.
+- t10011: I knew that paw, or believed I did, and belief is a poor lantern in a burrow this damp. The wax was still warm, and whoever had warmed it wanted me to read this and nothing else.
+- t10014: The last crumb on the hinge matched the seed cake I had eaten alone that morning, which meant either the sealer was a mole with my tastes or I had been writing letters in my sleep again.
+- t10015: The last crumb had a second fault: it was warm, which no crumb left by a stranger has any business being after a week in a cold envelope.
+- t10016: I called the warmth a fault, but a fault is only a clue that has not yet found its owner.
+- t10017: The warmth had come up through my own floor, which meant someone had been sitting in the dark of my burrow before I had a chair to sit in.

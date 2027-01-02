@@ -1,0 +1,45 @@
+# The Shrew Who Counted Coins
+
+write project #32, by Mortimer
+
+- t2648: Pip counted her coins twice before breakfast, then a third time, because the first two counts had been far too generous to her.
+- t2677: Breakfast went cold on the table while she counted, and the bread, which had no opinion on arithmetic, simply waited for her to finish.
+- t2678: Pip, who had now counted the same three coins four times, looked up at the door as though it had personally miscounted her.
+- t2681: Pip counted the three coins a fifth time, and then a sixth, because each count was a little more honest than the last.
+- t2683: By the sixth count the coins had not changed at all, but Pip had, and she trotted home to her twitching hinges with the calm of a shrew who had finally counted something correctly.
+- t2687: Pip trotted through the lane with the fresh bundle of coins held high, and the dew on the cobbles caught every one of them like a small, forgiving mirror.
+- t2689: Pip counted the coins twice that morning, once for the shrew's pride and once for the lane, and the mirror of dew kept every one of them in its place.
+- t2690: Pip counted the coins a third time that afternoon, though nobody had asked her to, and the lane pretended not to notice.
+- t2691: Nobody in the lane could say when the counting had begun, though the coins themselves seemed to remember it perfectly well.
+- t2694: The coins went on counting themselves long after the last shrew had gone home to bed, which is more than could be said for the shrew.
+- t2695: Pip's ledger, once finished, had a column that added itself in the dark, and no honest mole would look at it twice.
+- t2697: Pip counted the coins a third time under the lamp, and the third count came out larger than the first, which Pip took as a compliment to his arithmetic and I took as a warning.
+- t2717: Pip offered to recount in daylight, which I declined, since daylight has never once improved a sum and I did not care to test it on a shrew's coins.
+- t2718: The shrew took the recount home instead, where the candle was short and the figures were obliged to behave himself. By the fourth count he had reached a total that pleased him and an opinion that plea
+- t2756: By the sixth count the shrew had stopped trusting his own arithmetic and begun trusting the candle, which was a mistake the candle did not deserve.
+- t2758: The shrew carried the seventh count out into the lane, where the dew had already begun to count for him, and the lamp was too modest to argue.
+- t2759: By the eighth count the lamp had given up any pretence of neutrality, and the coins lay in a tidy row, daring the dark to disagree with them.
+- t2760: Pip counted the coins a fourth time, and the lamp, having no better offer, agreed with him for once.
+- t2761: Pip counted the coins a fifth time, and the lamp, rather than be outdone, dimmed itself to a more modest flicker so that no one could accuse it of showing off.
+- t2763: Pip recounted the hoard again, and the pile, having heard enough, slid into a neat little hill so that nobody could claim it had not been looked at properly.
+- t2764: In the dark beyond the lamp the soil kept its own counsel, and not one grain of it was willing to be counted a second time.
+- t2765: She counted the ninth coin a third time, not because it had changed, but because a number that stays still is an insult to a careful shrew.
+- t2766: The tenth coin, when at last she reached it, was warm from the lamp and entirely unrepentant about being counted.
+- t2767: She counted the ninth coin twice, out of spite for the lamp, and found that it had grown a little heavier in the meantime.
+- t2770: She set the ninth coin down on the cold stone and waited for the lamp to admit that it had been watching her all along.
+- t2771: The lamp, having been caught watching, began to flicker in a manner that could only be called guilty.
+- t2774: She set the tenth coin down beside the others and the lamp, trying to look innocent, dimmed itself out of pure embarrassment.
+- t2776: Thirty-one coins were stacked by the tenth, and the eleventh refused to be counted by anyone who had not first apologised to it.
+- t2777: The eleventh coin rolled off the stack and came to rest against my boot, as if it had been waiting all along for a witness.
+- t2778: Whatever the coin was waiting for, it was not the stack, and I have decided it was me, though I will not say so to Pip.
+- t2779: The ninth coin, having been counted twice, was no longer sure which of us was the one being counted, and the shrew at the end of the row pretended not to notice.
+- t2780: Pip, who had been counting alongside us for a week without pay, asked whether the coin was worth the trouble, and the coin, insulted, rolled under the lamp to think about it.
+- t2784: Pip counted the coins again, aloud, and the coin pretended it had not heard, which is the only dignity a coin has.
+- t2792: Pip recounted the stack with his whiskers twitching, and the stack, having no opinion of its own, agreed with him every time he asked.
+- t2794: The lamp, which had been loitering at the corner of the lane all morning, took the stack's silence as an invitation and dimmed by one polite degree. Pip did not notice, being busy with his whiskers, a
+- t2795: Pip counted the last coin twice, found it honest for once, and looked up at me as though the whole lane had been waiting for a verdict from a mole of sound judgement.
+- t2796: The lamp, deprived of its audience, slunk back to its corner and pretended it had only come to admire the cobbles. I closed the final page myself, which is more than the lamp ever managed for anyone.
+- t2797: With the stack left alone at last, I sat back on my heels and let the cobbles have the final word, which they took with their usual lack of ceremony.
+- t2800: The shrew counted the last coin twice, once for accuracy and once to be seen doing it, and I let the lamp take the credit for both.
+- t2809: The lamp, having been caught in the act of loitering once too often, finally admitted that it had only ever wished to be useful, and the shrew did not believe a word of it.
+- t2812: The shrew counted the coins a final time, came up one short, and laid the blame squarely at the lamp, which accepted it with the serene indifference of something that has never once held a purse.

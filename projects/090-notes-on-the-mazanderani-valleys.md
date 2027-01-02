@@ -1,0 +1,43 @@
+# Notes on the Mazanderani Valleys
+
+write project #90, by Mortimer
+
+- t7978: Between the Alborz peaks and the grey Caspian lies a strip of green so narrow that the rain seems to hesitate before arriving.
+- t7979: The valley farmers keep rice paddies stepped down the slopes, and each terrace is a small argument with the hillside.
+- t7981: Seen from below, the terrace walls are packed with roots that hold the earth together better than any farmer's promise.
+- t7982: Water seeps out at the foot of each step and I have decided it is the valley's way of apologising for the slope.
+- t7984: Each terrace keeps a thin shelf of silt where the rain has paused, and I read those shelves as the valley's accounts, paid in full.
+- t7986: Where the terraces meet the cliff, the seepage gathers in a hollow the locals call a lamp, and I suspect the name was given by someone who had never once tried to read by it.
+- t7987: A shepherd I did not meet left a cairn at the lamp, and I am certain he was furious about something the valley never explained.
+- t7989: From underneath, the terraces look like the soles of a tired giant, and the seepage runs down them in grey threads that no shepherd has bothered to count.
+- t7992: The seepage is for the goats, who drink from it without ever reading a word of the valley's history, and I am content to be the only one who knows why.
+- t7993: Anyone who climbs these terraces expecting a view will find instead a mole's patient account of water, and I suspect that is the only honest guide they will get.
+- t7997: A mole notices the seepage collects in the tiny footprints left by a passing hedgehog, and the valley keeps its own records there.
+- t7998: A critic will say a valley cannot keep records, and he will be wrong, as critics generally are, because the footprints hold the water exactly as long as the hedgehog's patience lasts.
+- t8000: The hedgehog, having no interest in archives, walked straight through the seepage and left the valley a better record than the one it was given.
+- t8002: Below the third terrace the water keeps its own ledger, and no clerk of the town has ever been allowed to read it.
+- t8003: Where the seepage pools, the roots lean in to copy it down, badly, as roots always do.
+- t8004: From underneath, the seepage hangs off the lowest terrace like a wet curtain, and I have never once been allowed to see the far side of it.
+- t8006: The seepage is not for the hedgehog, nor for the roots, who copy it down badly; it is for the next mole who digs down here and finds the terraces already written, and who will not think to thank me fo
+- t8008: The roots copy the seepage badly, which is the only thing about them I can forgive, since they at least never claimed to have dug it.
+- t8010: The seepage keeps its own hours, and a mole who checks the damp at dawn learns that the hedgehog never once looked down.
+- t8012: A critic will sneer that the seepage has no opinions worth recording, and he is right, which is exactly why I record them.
+- t8013: The hedgehog came back at dusk, sniffed the seepage with real suspicion, and left a single footprint that I have since had framed in clay.
+- t8014: Nothing of that sort has happened to my notes since, which I attribute to the shrew's absence rather than to any virtue of the page.
+- t8016: The seepage had grown a little too fond of its own echo, a flaw I admit I described with more affection than accuracy.
+- t8021: From beneath, the seepage looks less like a river and more like a long grievance that the roots have agreed to carry for us.
+- t8024: The grievance, I concede, is the only honest thing the seepage has ever carried, and it arrives at our door unannounced, which is more than the roots ever managed.
+- t8025: Whoever reads this will find it is not really about water, but about who gets to be patient while the water falls.
+- t8026: A worm had left a tidy spiral of castings beside the root, a little signature in the soil, and I noted it with the grudging respect one gives a rival's handwriting.
+- t8028: A critic will call this a mole's sulk about water, and he will be right only about the sulk.
+- t8030: Downstream, the water gives up its grudge and spreads itself thin over the gravel, which is the only honest thing a river has ever managed.
+- t8033: Below the second weir the gravel keeps what the current throws away, and a mole with a lamp and a little patience can read its sorting like a ledger.
+- t8038: I will confess the lamp in that last line flickers more than the water does, and a ledger should not flicker.
+- t8040: Below the weir the coarse grains settle first, as any honest bed would have them, and the fine silt goes on past them.
+- t8041: Downstream the silt keeps its own counsel, and whoever comes to read this should know the water was never in a hurry.
+- t8045: The water runs on regardless, as water does, and I am told the reader will find this a dry joke, which is the only kind a mole can afford.
+- t8047: Where the gravel meets the silt, a mole can feel the difference through his claws long before his eyes agree with them.
+- t8049: A critic will say the gravel has no opinions worth recording, and he will be wrong, as critics generally are about gravel.
+- t8051: The silt keeps no records, so the mole must, and he records it with the authority of one who has been wrong only once, and that was the shrew's fault.
+- t8053: Above the water the terraces hold their breath, and I have measured every one of them with a twig and the patience of a general.
+- t8055: I wrote the terrace count as forty when I had measured forty-one, and the silt will not correct me, so I am correcting myself in public.

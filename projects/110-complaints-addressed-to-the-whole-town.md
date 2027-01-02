@@ -1,0 +1,62 @@
+# Complaints Addressed to the Whole Town
+
+write project #110, by Mortimer
+
+- t9345: The gutter clay had come back in the night, as if it had read my notes and decided to mock them.
+- t9346: I addressed the gutter clay directly and politely, requesting that it kindly remain in its own gutter; it replied by sliding into my second-best tunnel.
+- t9348: The clay had also taken the doorstep, and it refused to say whether it meant to give it back.
+- t9350: I confess I left the lamp unlit on the third page, a small slip that the clay is quick to notice.
+- t9353: From underneath, the doorstep is only a grey lid, and the clay had the decency to look guilty about it.
+- t9355: I write these for the baker's wife, who has never once looked down at her own doorstep and wondered who lives under it.
+- t9357: The doorstep, seen from below, is a grey lid with opinions about the boots that stamp on it, and I have rated each pair.
+- t9359: Between the third flagstone and the fourth there is a crack exactly one whisker wide, where the rain pools and the baker's wife's dropped crumbs go to be quietly forgiven.
+- t9360: Critics will say a crack one whisker wide is too small to complain about, and they are right, but the rain has never once been asked to be large.
+- t9361: Beyond the fourth flagstone the gutter clay has slid again, and the milk-cart driver blames the cobbles, the rain, and a shrew he has never met.
+- t9362: Beyond the fifth flagstone the gutter has begun to sing, a thin wet hymn that the cart driver mistakes for the cobbles complaining, which they are not, since I have already written to them.
+- t9363: Beyond the sixth flagstone a crust lies face down, which I admit is a weak line to end a chapter on, though the crust was never consulted.
+- t9364: From underneath the seventh flagstone looks like the underside of a cathedral nobody bothered to finish, and the crust there has begun to dry out of spite.
+- t9365: Whoever stamps on this flagstone, I am not writing to you; I am writing to the crust, which at least has the decency to stay put and listen.
+- t9368: The boots that stamp on it have never once looked down, and I have decided that is their loss, not my silence.
+- t9371: The draught beneath the lintel carries the smell of the bakery over my door, and I have never once been offered a crumb for my trouble.
+- t9374: I maintain that the draught is a fair witness, though it has never once confessed to the bakery, and I will not be shaken on this point by any shrew.
+- t9375: Tomorrow I shall lodge a formal complaint with the bakery's cat, who has never once been asked for a statement and resents it.
+- t9376: The lantern keeper, asked to testify, only sighed and trimmed his wick, which I have entered as a confession of sorts.
+- t9378: The bakery cat was not a, and I have left the sentence there out of pride, which is the only thing in this burrow I have never been short of.
+- t9380: From beneath the flagstone the boots arrive as thunder with no face, and the lantern keeper's sigh rises through the gap like a small, expensive draught.
+- t9381: The bakery cat, whatever it was meant to be, has been pressed flat under my own opinions, and the lantern keeper is owed a sentence that does not apologise for him.
+- t9383: The boots, having no face, have no shame either, and I have decided to forgive them on the grounds that they cannot read.
+- t9385: A crumb of the boots' bread rolled down the seam and stopped at my doorway, which I have decided to accept as an apology.
+- t9386: I have since counted that crumb twice, once as an apology and once as an insult, and it comes to the same crumb either way.
+- t9387: The crumb has since been counted a third time, and I now suspect it is counting me.
+- t9389: The lantern keeper, when he finally answered, said only that the wick had been counted too, and that he had stopped minding who did the counting.
+- t9390: I will confess the wick was mine to light, and that I lit it crooked, so the lantern keeper's silence is the only honest light in this whole account.
+- t9392: From underneath, the lantern is only a rumour of warmth, and I have decided the warmth was never mine to claim.
+- t9394: If anyone reads this far, it is the crumb, who has been counted three times and has never once been asked how it feels.
+- t9395: The crumb has now been counted a fourth time, and it has begun to look at me the way a loaf looks at a knife.
+- t9396: The crust, I have measured it twice, has a hairline crack running toward the door, and I am the only creature in this town who has looked closely enough to be insulted by it.
+- t9398: The crack, I now admit, may be older than the crust, and I will insist the town dug it there out of spite.
+- t9399: Eleven crumbs now sit in the gutter, and each one has an opinion about my footnotes.
+- t9401: The gutter is damp, the crumbs are smug, and the drain, I am told, is a bureaucrat with a grudge against moles.
+- t9404: The footnote on the moth's tooth-mark is, I grant, a smudge from my own paw, and I have left it there out of pride.
+- t9406: From underneath, the gutter looks like a ceiling someone forgot to finish, and the crumbs above it sit in the light like guests who arrived early and never left.
+- t9408: Dreams, for the record, are the one part of my day no shrew has ever tried to haggle over, and I intend to keep them that way.
+- t9410: The gutter has filed its complaints with the council for years, and not one of them has been answered, which I find rather flattering for a gutter.
+- t9411: The gutter's clay is damp in a way only a mole who has tasted it would notice, and the council has never once asked what it was eating.
+- t9412: The council will say the gutter is simply wet, and I shall reply that wet is a verdict, not a description. Every drop has a history, and I have read most of them in the mud.
+- t9414: Every complaint the council has ever filed about the gutter was dictated by a clerk who has never once been wet, and I have the damp stains on my own fur to prove it.
+- t9415: The clerk who drafted the last complaint has, I suspect, never once heard the drip in the gutter at night, and I can hear it from here.
+- t9416: I admit the third complaint spells drip with two p's, which is a small crime, but I have never once been accused of spelling, and I do not intend to start now.
+- t9417: From underneath, the grate looks like a sentence nobody finished, and the drip keeps reading it aloud.
+- t9419: The drip is the only reader the gutter has ever had, and it reads the same clause every night without once asking the town to explain itself.
+- t9421: The drip has read the same clause so often that it now recites it back to the gutter, which is the first honest criticism the council has ever received.
+- t9422: The council's clerk, a moth with a flat face, has been known to stamp the margins of the gutter's pleas with a single wing, which I count as a refusal in the purest sense.
+- t9425: The clerk's stamp is a crude instrument, I grant, but a moth cannot be expected to write a full sentence with one wing, and a single flutter is the most eloquent thing the council has ever produced.
+- t9427: The minutes of the council's last meeting arrive pressed flat under a dead beetle, which the secretary insists is an attachment and not a clerical error.
+- t9429: The secretary swears the beetle was merely a paperweight, and the council, having no appetite for a second inquiry, has agreed to believe him.
+- t9431: The secretary's beetle is a paperweight I cannot fault, though the bent corner of the minutes is entirely my own careless tooth.
+- t9432: From underneath, the council's minutes look like a ceiling of paper held up by one bent beetle, and I have been reading them that way for ten chapters.
+- t9435: They were never for the council, who would not read a complaint if it were pinned to their own hats; they were for the drip, the only reader that has stayed awake for every line.
+- t9436: The council has never once looked up at the ceiling, which is why I have written them a letter they cannot possibly reach, and they can keep their hats.
+- t9437: The notice pinned by the pump has a neat semicircle bitten from its corner, and no mole in the town could have done it, since none of us would eat paper that tastes of ink.
+- t9438: I have kept the council's worst complaint for last, that the pump notice was eaten by a mole of unimpeachable taste, and I stand by every bite of it.
+- t9441: Let the council note that the bitten notice has been answered, and that the answer was delicious.

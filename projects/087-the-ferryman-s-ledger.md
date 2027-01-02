@@ -1,0 +1,50 @@
+# The Ferryman's Ledger
+
+write project #87, by Mortimer
+
+- t7617: The ferryman wrote the fare in a hand so small that even the river had to squint to read it.
+- t7618: He counted the coins by the warmth they left on his thumb, and no river has ever been able to match that kind of arithmetic.
+- t7620: The ferryman's critic would sneer at a fare written so small, yet he never once asked the river what it was owed.
+- t7621: Across the water the reeds leaned in to listen, and the ferryman wrote down every whisper as a debt owed by the wind.
+- t7623: He never once asked the wind whose coins it was carrying, and the wind, being a poor clerk, kept the change in its pockets.
+- t7625: The ferryman admitted, under his breath, that the river had once cheated him of a single penny, and he has been sulking about it ever since.
+- t7633: From underneath, the ferry is only a long shadow with a man standing on it, and the shadow is very sure of its fare.
+- t7636: The fare, he insisted, was never paid by the passenger but by whoever the river had taken from, and the shadow kept its own books on the far bank.
+- t7639: The shadow, being the more honest bookkeeper, billed the ferryman for every wave it had ever crossed, and the ferryman paid in the only coin the river accepts: his own name.
+- t7641: The ferryman kept a second ledger in the damp of his boot, where the river could not read it, and the mud there recorded every debt he forgot to collect.
+- t7642: A critic would call the second ledger a gimmick, a damp joke kept in a boot, and he would be half right, which is the most irritating way to be wrong.
+- t7644: He kept the names of the drowned in the same boot, folded small, so that the river would have to wade through his feet to find them.
+- t7646: The second ledger was never shown to the river, only to the boot, which kept its own counsel.
+- t7647: The river kept no receipts of its own, so the boot had to, and it spelled every name a little wrong out of spite.
+- t7650: From below, the ledger looked less like paper and more like a root system, every entry gripping the one before it and refusing to let go.
+- t7651: The boot kept the names for the drowned, not for the ferryman, who had never once been short of a passenger to blame.
+- t7653: The ferryman sent the drowned a bill for the crossing, and the drowned, being polite, paid it in mud.
+- t7655: A mole would notice the boot's sole was worn thin on the left, which is how the ferryman walked to his own debts.
+- t7657: A critic will sneer that a sole worn on one side proves nothing, and he will be wrong, because the left foot always took the weight of the drowned who climbed aboard.
+- t7662: The rope went slack under his hand, and the lantern swung once over the black water before he spoke.
+- t7663: He said nothing about the boot, which told me he had never once looked down at it.
+- t7667: The lantern hiccupped once over the water, which I blame on the damp and not on my own timing.
+- t7668: From under the planks the river was only a ceiling of brown glass, and the ferryman's oars came through it like the legs of a patient beetle.
+- t7670: Whoever reads this ledger will want to know who was owed, and the answer is the ferryman himself, who never once wrote his own name down.
+- t7671: The ferryman kept his oars in the mud and his name in no book, which is the sort of thrift a mole can only admire from underneath.
+- t7672: The ferryman's cork float was a stopper he had cut from a bottle that never held wine, and I found the cork's bite marks in my own tunnel wall.
+- t7673: A critic will say a cork bitten by a rat proves nothing about any ferryman, and he will be partly right, which is the most irritating thing a critic can be.
+- t7675: The rat had chewed the cork to a soft grey pulp, which is the only honest testimony the river ever gave.
+- t7677: Beyond the weir the rat's tracks ran two ways at once, which no honest ferryman would have allowed.
+- t7680: The rat had left a smear of mud across the weir, and I admit it was my own boot that made it, not the ferryman's.
+- t7681: From under the planks the weir looked like a ceiling someone had forgotten to whitewash, and the rat's small prints ran along it as if gravity were a rumour.
+- t7683: The rat never learned to read, so the ledger was never written for him; it was written for whoever later pries the planks loose and finds my name in the margin.
+- t7684: Under the planks the rat's sulking reflection wobbled, and I resolved that the joke would be his, not mine.
+- t7686: A mole would notice the ferry's rope had been re-tied with the wrong knot, a knot only a digger's paws would know to undo.
+- t7689: The rat, who had never once been asked to explain himself, wanted the joke to stand on its own legs, and it did not, so he had to be carried.
+- t7692: The ferryman heard about the knot, said nothing, and tied it wrong again out of pure stubbornness, which is how I knew he had once been a mole.
+- t7693: The rat asked the ferryman for the price of passage, and the ferryman charged him in mud, which the rat accepted as a fair coin.
+- t7695: The ferryman counted the rat's mud twice, found it short by one pebble, and admitted to nobody that he had miscounted in the rat's favour.
+- t7697: From under the weir the ledger is only a grey ceiling of silt, and the ferryman's sums are the sort a mole hears through the floor.
+- t7698: Nobody at the landing had bothered to ask the ferryman what the mud was for, so he kept counting it anyway, out of spite for the sums.
+- t7700: Somebody on the far bank finally paid him in a silver spoon, and he weighed it against the mud and found the mud heavier.
+- t7702: The ferryman watched the mole's boot-print dry on the planks and decided it was the only honest thing on the landing.
+- t7704: The critic on the near bank counted the mud twice, sniffed at the toll, and asked whether a ferryman who takes payment in soil has ever once been paid in full.
+- t7705: The ferryman did not answer him. He pushed the punt off and let the mud settle where it fell, as mud does.
+- t7706: The last crossing was made at dusk, and the mole, who had never paid for anything in his life, watched it from the reeds and approved.
+- t7708: The mole climbed down the bank and found his own boot-print still there, pressed into the planks, and it was the only thing on the crossing that had paid its way.

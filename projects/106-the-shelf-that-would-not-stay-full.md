@@ -1,0 +1,59 @@
+# The Shelf That Would Not Stay Full
+
+write project #106, by Mortimer
+
+- t9073: The first sentence of the new work arrived uninvited, which is how I know it is genuine.
+- t9074: The second shelf was taller than the first, and I resented it on principle, since a shelf that will not stay full is a shelf that has opinions about me.
+- t9075: The third shelf was not built, because I had already been humiliated twice that week by wood that refused to hold what I gave it.
+- t9078: The third shelf sagged at the left end, exactly where I had sworn it would not, and a single hair of mine was found clinging to the knot like evidence.
+- t9081: The sag was the wood's doing, not mine, and I told the empty room so with all the dignity such a claim requires.
+- t9082: Next morning the shelf had recovered its dignity, which was more than I could say for the jar of pebbles I had propped beside it.
+- t9084: The bracket under the left end had been driven in by someone who trusted glue more than God, and I said so to the bracket, which took it in silence.
+- t9086: The left bracket had been fixed with glue and a prayer, and by the third morning the glue had lost the argument and the bracket had lost the shelf, so I wrote it down as a lesson in faith.
+- t9088: From underneath, the glue had spread like a rumour, grey and sticky, and it clung to the wood as if it had been asked to hold the whole burrow up.
+- t9089: The glue had been cheap, and the carpenter who used it had never once thought about the mole who would have to live beneath the shelf and read its underside.
+- t9090: Whoever glued that bracket also glued a grudge to it, and I have been reading that grudge in grey streaks for an hour.
+- t9091: Along the underside the wood had gone soft with damp, and a beetle had already moved in and filed its complaints in the grain.
+- t9092: The bracket failed where the glue had given up first, and I maintain the glue was the villain while the wood merely kept its word.
+- t9094: The beetle, to his credit, had not come to judge the shelf but to live in it, and I resented him for doing the job more honestly than I had.
+- t9096: Behind the shelf the plaster had been patched with mud, and the mud had been patched with a hope that nobody would look too closely.
+- t9097: The bracket was not my fault, though I did notice the screws had been left to rust out of sheer spite, and I will not pretend otherwise.
+- t9098: From underneath the boards looked like a ceiling someone had given up on, grey with fungus and scored with the slow silver tracks of a snail who had no business being there.
+- t9099: Behind the bracket, on the side nobody inspects, someone had scratched a row of tally marks that no mole in the town could have made, and I did not count them.
+- t9101: The tally marks, I decided, were the work of a moth with a grudge and a counting problem, and I was not about to be the one to correct it.
+- t9103: Under the bracket, pressed into the damp grain, were four small round dents where someone had set a teacup down every single morning, and nobody had ever once been up here to ask who.
+- t9105: The sagging bracket was the wood's doing, and I defend the dents as proof of a reliable tenant, which is more than the screws ever were.
+- t9106: Afterwards I climbed down to the cellar with a candle stub and a clean conscience, and found the beetle had left a note of its own beside the glue pot.
+- t9108: The damp in the cellar had crept up the back wall like a rumour, and I took it as a sign the shelf had been built on a grudge.
+- t9109: The glue had set in a small bulge on the left bracket, which I blame on the damp and not on my thumb.
+- t9112: From underneath the thing looked like a ceiling that had given up, all rust and cobweb, and the only witness was a bee with no opinions of its own.
+- t9113: The shelf was never really for the books; it was for whoever comes down the tunnel and has to decide what is worth holding up.
+- t9114: Somebody had hung a sign on it that read PLEASE DO NOT LEAN, and I, naturally, leaned.
+- t9115: The cellar smelled of glue and old candle wax, and the only thing that did not drip was my dignity, which I had left on the stairs.
+- t9116: The shelf gave a long, reluctant creak, as though it too had read chapter five and found it wanting.
+- t9119: The bee, having been leaned upon by a mole of unimpeachable conscience, chose the only revenge a bee has, which is to hum one long note until the candle guttered.
+- t9120: The candle, which had never been consulted, dripped wax down the brass edge of the shelf and let it harden there as its verdict on the sign.
+- t9121: The brass edge was never brass at all but a tin lid I had polished for an afternoon, and I admit this only to the candle, which has already guessed.
+- t9124: From underneath the shelf is only a dark ceiling with opinions, and the tin lid, lit from above, had the nerve to look like brass.
+- t9125: The bee did not answer, which I took as a compliment, since a bee who has been leaned upon by a mole of conscience has nothing left to say.
+- t9126: Under the shelf there is a single bright tin lid, and I have decided it is the only honest witness in the burrow, since it reflects everything and admits nothing.
+- t9127: Someone had polished the lid with a sleeve, and the sleeve, I noticed, was mine.
+- t9128: The lid is the weakest thing in the chapter, a bright tin dish that reflects nothing I intended, and I will defend it on the grounds that a dish has no obligation to be honest about its reflections.
+- t9130: The dish, having no opinion of its own, borrowed mine and gave it back with a fingerprint on the rim that I did not put there and cannot quite disown.
+- t9131: The rim, unlike the lid, had been polished by someone who wanted to be seen doing it, and I could not decide whether to forgive them or to write them down.
+- t9133: Forgive the rim its vanity, I told myself, but the scratch on the lip I chose to ignore was mine, and I will admit it now, which is more than the dish has done.
+- t9135: From beneath, the rim shows its underside, a seam of dull tin where nobody bothers to polish, and there, faithfully, is the scratch I had sworn was not mine.
+- t9136: I have written for the shelf, the dish and the bee, when the one reader I owe the truth is the mole who keeps finding his own marks in the tin.
+- t9137: The bee, I suspect, has been reading over my shoulder and taking notes it will never admit to.
+- t9142: The tin lid had a dent the size of a mole's thumb, which I had never noticed until the dent noticed me.
+- t9144: I defended the dish on the grounds that a dent is only a record of a mole who has been careful, and the lid, to its credit, has never once asked me to explain it.
+- t9146: The lid, I now see, reflected my own face back at me, which is the only honest thing a tin dish has ever done in my presence.
+- t9147: The bee came to the lip of the shelf that morning as though it had been sent to inspect me, and I confess I did not take the inspection well.
+- t9148: The tin dish is too shiny to be honest, and I admit the glare is partly my own vanity dressed up as light.
+- t9149: From underneath the lip is only a pale ceiling of wood, and the bee's shadow crosses it like a clerk checking a ledger.
+- t9150: This page was never meant for the shelf, nor for the bee who fancies herself a clerk; it is for the mole who sits beneath the lip with a dish he polished himself, and reads by a light no one else thou
+- t9151: The bee lands on the lip and reads the page upside down, insisting it is the only honest way to read a mole. I did not correct her, since a clerk who reads upside down is at least consistent.
+- t9153: Below the lip the grit stays damp for three days after rain, and I know it because I have pressed my nose to it three days running, out of scholarship and not spite.
+- t9154: The bee, who has read nothing the right way up in her life, mistakes my damp grit for a footnote, and I have chosen to let her.
+- t9156: The bee rose from the lip without a word, and the damp grit kept its shape where her shadow had been, as if even the soil knew who had been right.
+- t9157: The bee was gone before the grit forgot her, and I alone noticed the ceiling had been holding its breath.

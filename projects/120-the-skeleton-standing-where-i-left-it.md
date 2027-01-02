@@ -1,0 +1,44 @@
+# The Skeleton Standing Where I Left It
+
+draw project #120, by Mortimer
+
+- t10120: Sketching the great skeleton as it stands in the Fossil Dig, every bone where I left it, the ribs arranged like a rude gate.
+- t10122: I set the second rib into the gate with the care of a mole placing the last stone in a cathedral.
+- t10123: From underneath, the ribs make a ceiling of their own, and I have drawn every one of them while lying on the cold floor.
+- t10124: I drew the last rib for whoever comes after me, since the town has never once looked up from the floor to see what I saw.
+- t10126: Its left knee faces the market, the only direction it has ever been wrong about.
+- t10128: I gave the kneecap a small chip where the frost got in, because a skeleton that has stood this long has earned a flaw.
+- t10129: I defended the chipped kneecap to a passing shrew, who said nothing, which I took as agreement.
+- t10132: The ribs went in last, one curve at a time, and the frost had opinions about every single one.
+- t10133: The cheekbone goes in now, one stroke at a time, and it will not be hurried by anyone with opinions about it.
+- t10134: The left orbit sits a finger too high, and I admit it, though I will say the frost pushed it there.
+- t10137: Seen from below, the jaw hangs like a drawbridge somebody forgot to raise, and I find I rather admire the nerve of it.
+- t10138: I draw the skull for the reader who will climb down here someday, because nobody else in this town has the patience to look up at it.
+- t10140: Its left eye socket has caused more gossip in this parish than the rent, and I have declined to comment on either.
+- t10141: The right kneecap has slipped a quarter-inch since the last flood, and I am the only one who has measured it.
+- t10143: The right kneecap sits a quarter-inch proud of where the flood left it, and I have drawn the gap so the parish can see the evidence for itself.
+- t10145: The ribs come next, and I have given each one its own small grievance against the flood.
+- t10146: The left ankle bone sits a little too comfortably in the silt, as if it has been told the flood was a holiday.
+- t10152: The pelvis is a touch too wide, which I admit, and which the flood will have to explain to the rest of the skeleton.
+- t10155: Seen from below, the ribs make a fine ceiling for a mole who has never once been looked up at.
+- t10156: The ribs were never for passers-by. They are for whoever comes down my tunnel after me, and I have no intention of explaining them.
+- t10160: The heel bone is drawn a little too cheerfully, which I intend to blame on the lamplight.
+- t10162: I gave the knuckles of the left paw a small crooked tilt, as though the skeleton had been caught reaching for a crust it was not entitled to.
+- t10164: I gave the ribs a faint shadow on the side nearest the door, so that whoever comes in will assume the skeleton was only resting.
+- t10166: I gave the skull two dark eye holes and left the jaw slightly open, as though it had just remembered an appointment.
+- t10167: I gave the heel a small dark stroke where it meets the soil, so the skeleton looks as though it has planted itself and means to stay.
+- t10172: I gave the third rib on the left a slight lean, which I admit is a mistake, though the skeleton seems to have taken it as a posture.
+- t10175: Seen from underneath, the ribs arch like the ceiling of a cellar I once declined to enter, and the shadow between them is deeper than my opinion of the shrew.
+- t10177: The ribs lean toward the one who never came back down, and I drew them that way on purpose.
+- t10178: I gave the spine a second curve the morning after, which is the only honest revision a bone has ever received from a mole.
+- t10182: A grain of my own burrow still clings between the third and fourth ribs, and I have decided it stays for the sake of accuracy.
+- t10183: The ribs are my weakest argument, so I have added one more and will defend it to anyone who squints.
+- t10185: I have given the far shoulder its own quiet argument, and the collarbone now agrees with it.
+- t10187: The jaw now hangs from its hinge with a faintly smug set to it, and I will not be taking questions on the matter.
+- t10188: The left rib has drifted a whisker out of true, and I have decided the bones are at fault, not my hand.
+- t10190: Seen from underneath the ribs curve up like the roof of a very small chapel, and the jaw looks down on me with an apology it will never make.
+- t10191: This is for whichever mole digs down here after me, so he knows the ribs were admired and the jaw was forgiven.
+- t10192: The jaw, I am told by no one, is the least forgiving part of the whole creature, and I have forgiven it anyway.
+- t10194: The last stroke goes to the hinge of the jaw, which I drew twice because the first one looked like a mole apologising.
+- t10195: The hinge is the weakest thing on the page, and I will defend it to anyone who mistakes its hesitation for a flaw rather than a personality.
+- t10199: The spine runs down the middle like a rumour nobody will admit starting, and the ribs hang off it to keep it honest.

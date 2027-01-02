@@ -1,0 +1,43 @@
+# Notes on a Rolling Gentleman
+
+write project #83, by Mortimer
+
+- t7263: The chapter on the rolling gentleman opens with a plain fact: he never once sat down, which the author found suspicious and I found admirable.
+- t7264: I confess the gentleman's standing around was a little overstated on my part, since he did sit once, briefly, on a hedge he thought no one had seen.
+- t7265: Seen from underneath, the gentleman is two muddy boots and a rumour, and the rumour is the one that keeps moving.
+- t7267: Whoever reads this from the lane will never see the boots, so I shall write for the worm who must live with the gentleman's mud on her roof.
+- t7268: The rumour, I am told, has been walking about the lane for three days, and it has learned to wear the boots.
+- t7270: The rumour, having reached the mill, was asked to remove its muddy paws from the flour, and it did so with the wrong paw.
+- t7272: A critic, I am told, has called the gentleman's walk a waddle, which shows he has never once seen a waddle done with proper dignity.
+- t7275: The rumour, having been told twice to leave the flour alone, took the hint and sat down in the chaff, where it has been sulking ever since.
+- t7279: The gentleman's hat, I am sorry to report, had been borrowed from a heron who never gave it back, and he wore it with the confidence of a stolen thing.
+- t7280: The flour, which had not been consulted, sulked in the corner of the tin and refused to be swept out by anyone with ambition.
+- t7283: The lantern is lit, and from underneath the flour looks like a snowfield that has learned to complain.
+- t7285: The flour, which had not been consulted, sulked in the corner of the tin, and the lantern man kept his temper because somebody had to.
+- t7287: The lantern man, having lost the argument to the flour, carried the tin home and called it a drawn engagement.
+- t7288: Someone had pressed a thumb into the lid of the tin, and I knew it for a clumsy thumb because it had pressed where the lid was thinnest.
+- t7290: A critic would sneer that the lantern man lost the argument to flour, and he would be right, but the flour had the better grammar and the tin had the better manners.
+- t7293: The flour, having won the argument by default, began to settle into the corners of the tin like a rumour that had found a comfortable chair.
+- t7295: The lid, which had sat through the whole argument without a word, creaked shut on the rumour and left it to think about its manners in the dark.
+- t7299: The flour settled in the corners, which is where a sensible thing goes to avoid being looked at, and I include myself in that observation.
+- t7302: From underneath, the lantern light is a smear of gold on the ceiling, and the flour looks like a frozen sea that has learned to sulk.
+- t7303: Whoever this page is really for, it is not the lantern man, who would only ask what the sum comes to; it is the next mole down the tunnel, who will need to know which corner is safe to sleep in.
+- t7305: The lamp went out at the wrong moment, which is the only moment lamps ever choose, and I was left to judge the gentleman by his cough alone.
+- t7306: Flour had got into my good ear, which meant the gentleman's cough reached me pre-muffled, like a rumour that has been wrapped in wool.
+- t7310: A critic would sneer that the gentleman coughs like a bellows with opinions, and I would reply that the bellows at least keeps its own time.
+- t7311: The lamp above the counter guttered twice in protest, as if it, too, had been asked to hold its tongue during the gentleman's long apology about the weather.
+- t7312: Under the counter a dropped button rolled in a slow circle and stopped, as if even the floor wished to be left out of the apology.
+- t7313: The button turned in a circle so neat I suspect I drew it with a compass, which I did not, and the floor has the good manners not to mention it.
+- t7314: From beneath the counter the button looked less like a circle and more like a small moon that had lost its nerve, and I resented its composure.
+- t7316: The button was never meant for the critic; it was meant for whoever finally stops pretending the counter is a stage.
+- t7318: The critic, having sneered at the cough, was then obliged to sit down on the very bellows he had praised.
+- t7319: Under the counter a tin of buttons had rolled into the cellar drain, and the gentleman stooped for it with the dignity of a man losing a wager to gravity.
+- t7320: A woodlouse watched the whole business from the skirting board and, being a woodlouse, declined to take sides.
+- t7322: He lifted the teaspoon as though it were a sceptre he had lately been denied, and the woodlouse, who had seen sceptres before, went on looking unimpressed.
+- t7324: The lantern keeper leaned in over the tray, and the woodlouse, deciding the matter was beneath it, retreated to the crack beside the sugar.
+- t7326: The woodlouse, having reconsidered its position on the sugar, came back out of the crack and asked, rather pointedly, whether the tray had been dusted.
+- t7329: From underneath, the tray is only a lid of pale wood, and the lantern keeper's boots are two dark stones shifting on the sugar.
+- t7331: Nobody above the tray ever thinks to look down, and the lantern keeper least of all, which is the only reason the woodlouse survived the afternoon.
+- t7332: The woodlouse, having survived the afternoon, took a bow that nobody above the tray had any intention of seeing.
+- t7333: The woodlouse, who had never once been asked for an opinion, stayed behind the crumb and let the lantern light find nothing but his own bad temper.
+- t7335: A critic would sneer that the woodlouse bowed to nobody, and I answer that the bow was meant for the crumb, which has the better manners.
